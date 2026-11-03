@@ -7,6 +7,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { emptyTimeline, timelineMediaIds, timelineSchema } from "../core/schema.js";
 import { creativeLibrary } from "../core/library.js";
+import { CREATIVE_STYLES } from "../core/library.js";
+import { createStyleExample } from "./style-packs.js";
 import { ProjectStore, type DiskProject, type ResolvedAsset } from "./project-store.js";
 import { packageRoot, serveFile } from "./render-host.js";
 import { inside, hashBytes } from "./files.js";
@@ -64,6 +66,7 @@ export async function startStudio(root: string, options: { port?: number; captur
         } finally { res.off("close", cancel); }
       }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/kit/style-example" && method === "POST") { const input = z.object({ styleId: z.string().max(100) }).strict().parse(await inputJson(req)); json(res, store.view(await createStyleExample(store, input.styleId)), 201); return; }
       if (route === "/api/video-editor/bundle" && method === "POST") {
         json(res, projectView(await importProjectArchive(store, await body(req, MAX_BUNDLE_BYTES))), 201); return;
       }
@@ -130,9 +133,11 @@ export async function startStudio(root: string, options: { port?: number; captur
       if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); const file = await inside(store.root, path.relative(store.root, job.output)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
+      const creative = route.match(/^\/creative-assets\/styles\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|style\.json|example\.json|props\.schema\.json|review\.json|STYLE\.md|prompt\.md|rubric\.md|assets\/illustration\.png|blocks\/(?:title|list|counter|browser|end-card|transition)\.json)$/);
+      if (creative && CREATIVE_STYLES.some(s => s.id === creative[1])) { const file = await inside(path.join(packageRoot, "library/styles"), `${creative[1]}/${creative[2]}`); await serveFile(req, res, file, creative[2].endsWith(".mp4") ? "video/mp4" : creative[2].endsWith(".png") ? "image/png" : creative[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       if (["/studio.js", "/studio.css"].includes(route)) { await serveFile(req, res, path.join(packageRoot, "dist/browser", route.slice(1)), route.endsWith(".css") ? "text/css" : "text/javascript"); return; }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(route)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), route.slice(1)), "font/woff2"); return; }
-      if (["/", "/video-editor", "/mcp", "/assets"].includes(route)) {
+      if (["/", "/video-editor", "/mcp", "/assets", "/gallery"].includes(route)) {
         res.setHeader("Set-Cookie", `v4v_kit_${namespace}=${secret}; HttpOnly; SameSite=Strict; Path=/`);
         res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
         res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Video Kit Studio</title><link rel="stylesheet" href="/studio.css"></head><body><div id="root"></div><script type="module" src="/studio.js"></script></body></html>'); return;

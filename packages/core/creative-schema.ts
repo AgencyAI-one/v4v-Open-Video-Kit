@@ -46,6 +46,8 @@ export const brandSchema = z.object({
   background: hex.optional(), foreground: hex.optional(), accent: hex.optional(),
   font: z.enum(EDITOR_FONT_IDS).optional(), logoAssetId: identifier.optional(),
 }).strict();
+// Overrides must not fill an omitted name with "" and erase the existing brand.
+export const brandOverrideSchema = brandSchema.extend({ name: z.string().max(160).optional() });
 
 export const motionSchema = z.object({
   blockId: z.enum(MOTION_BLOCK_IDS),
@@ -53,7 +55,7 @@ export const motionSchema = z.object({
   seed: z.number().int().min(0).max(2147483647).default(1),
   props: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/), value).default({}),
   styleId: identifier.optional(),
-  styleOverrides: brandSchema.optional(),
+  styleOverrides: brandOverrideSchema.optional(),
   timeOffset: z.number().finite().nonnegative().optional(),
   sourceDuration: z.number().finite().positive().max(7200).optional(),
   mediaAssetId: identifier.optional(),
@@ -87,7 +89,7 @@ export const transitionSchema = z.object({
   easing: z.enum(EASING_IDS).default("ease-in-out"),
   handles: z.literal("hold").default("hold"),
 }).strict();
-export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), overrides: brandSchema.optional() }).strict();
+export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), overrides: brandOverrideSchema.optional() }).strict();
 export const creativeClipFields = {
   motion: motionSchema.optional(), shot: shotSchema.optional(), capture: captureSchema.optional(),
   effects: z.array(effectSchema).max(16).optional(),
@@ -98,4 +100,5 @@ export type ClipAnimation = z.infer<typeof animationSchema>;
 export type ClipEffect = z.infer<typeof effectSchema>;
 export type EditorTransition = z.infer<typeof transitionSchema>;
 export type Brand = z.infer<typeof brandSchema>;
+export type BrandOverride = z.infer<typeof brandOverrideSchema>;
 export type Motion = z.infer<typeof motionSchema>;

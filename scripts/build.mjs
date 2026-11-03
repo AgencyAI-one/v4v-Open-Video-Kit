@@ -7,7 +7,7 @@ await mkdir("dist/browser", { recursive: true });
 await mkdir("public/schemas", { recursive: true });
 await build({ entryPoints: ["packages/renderer/browser.ts"], bundle: true, outfile: "dist/browser/renderer.js", format: "iife", target: "chrome120", sourcemap: true });
 await build({ entryPoints: ["packages/editor/studio-entry.tsx"], bundle: true, outfile: "dist/browser/studio.js", format: "esm", target: "chrome120", sourcemap: true });
-for (const file of ["editor.module.css", "creative.module.css", "studio.css"]) await copyFile(`packages/editor/${file}`, `dist/editor/${file}`);
+for (const file of ["editor.module.css", "creative.module.css", "gallery.module.css", "studio.css"]) await copyFile(`packages/editor/${file}`, `dist/editor/${file}`);
 for (const [name, schema] of [["timeline", timelineSchema], ["operation", editorOperationSchema]]) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-7" });
   json.title = name;

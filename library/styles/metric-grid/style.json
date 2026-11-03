@@ -1,0 +1,37 @@
+{
+  "id": "metric-grid",
+  "name": "Metric Grid",
+  "nameUk": "Сітка даних",
+  "category": "motion",
+  "description": "Aligned columns, compact rules and numerical hierarchy make comparisons readable.",
+  "descriptionUk": "Колонки, лінійки й числова ієрархія роблять дані придатними до порівняння.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f5f6f7",
+    "foreground": "#162332",
+    "accent": "#df4939",
+    "muted": "#df4939",
+    "font": "inter",
+    "motif": "grid",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "split",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "grid",
+    "editorial",
+    "reveal"
+  ]
+}

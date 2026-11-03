@@ -1,0 +1,37 @@
+{
+  "id": "amber-film",
+  "name": "Amber Film",
+  "nameUk": "Тепла плівка",
+  "category": "era",
+  "description": "Warm restrained color, subtle grain and leisurely titles evoke analog travel films.",
+  "descriptionUk": "Тепла палітра, легка фактура й повільні титри для спостережної історії.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#3b2c20",
+    "foreground": "#f3e5c7",
+    "accent": "#eab176",
+    "muted": "#eab176",
+    "font": "playfair-display",
+    "motif": "film",
+    "layout": "center",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "dip-black",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "era",
+    "film",
+    "center",
+    "drift"
+  ]
+}

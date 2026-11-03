@@ -13,3 +13,4 @@ export * from "./capture.js";
 export * from "./capture-project.js";
 export * from "./capture-host.js";
 export * from "./factory.js";
+export * from "./style-packs.js";

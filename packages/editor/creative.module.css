@@ -32,3 +32,5 @@
 .issues li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 18px; }
 .issues strong { font-size: 10px; color: #a25b28; }
 .issues button { grid-column: 2; justify-self: start; background: transparent; border: 0; color: var(--accent); padding: 0; }
+.galleryDialog { width: min(1480px, calc(100vw - 36px)); max-width: none; max-height: calc(100vh - 36px); padding: 0; border: 0; border-radius: 5px; color: #242624; box-shadow: 0 30px 100px #0005; }
+.galleryDialog::backdrop { background: #111a17a6; }

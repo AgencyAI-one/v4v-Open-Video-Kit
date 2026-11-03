@@ -3,3 +3,4 @@ export { EditorHostProvider, useEditorHost, httpPortableBundles, httpCapture, ty
 export type { EditorCaptureResult } from "./capture.js";
 export { editorRequest, probeLocalMedia, downloadBlob } from "./client.js";
 export * from "./local-draft.js";
+export { CreativeGallery } from "./CreativeGallery.js";

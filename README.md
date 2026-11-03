@@ -76,3 +76,5 @@ Tests exercise real Chromium and FFmpeg, v1 visual regression, transitions, dete
 Apache-2.0 for this repository's original code. Bundled fonts retain their SIL OFL or Apache-2.0 licenses. See [NOTICE](NOTICE) and [third-party notices](docs/THIRD_PARTY.md). FFmpeg and Chromium are installed separately; this repository does not relicense their binaries.
 
 The [nine-role factory](docs/factory.md) records source-backed scripts, storyboards, editable assembly, actual frame evidence and at most two repair passes. It works through CLI and local MCP, with resumable revisions and verified release files. Creative decisions come from the connected agent or person; there are no hidden model calls.
+
+Original [style packs and gallery](docs/style-library.md): 30 parameterized native packs, each with its own 12-second film, source illustration, prompt, rubric and hash manifest. Use `v4v style-example paper-notes` or open `/gallery` in local Studio. The 150-technique library remains a separate workstream.

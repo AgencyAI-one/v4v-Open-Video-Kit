@@ -1,0 +1,37 @@
+{
+  "id": "before-after",
+  "name": "Before / After",
+  "nameUk": "До і після",
+  "category": "product",
+  "description": "Matched frames compare an actual before and after with labels and evidence.",
+  "descriptionUk": "Підписані парні кадри показують реальну зміну в порівнюваних умовах.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f4f6f8",
+    "foreground": "#253240",
+    "accent": "#2c8a83",
+    "muted": "#2c8a83",
+    "font": "inter",
+    "motif": "plain",
+    "layout": "split",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "split",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "plain",
+    "split",
+    "reveal"
+  ]
+}

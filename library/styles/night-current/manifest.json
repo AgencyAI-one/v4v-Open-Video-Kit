@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "kind": "style",
+  "id": "night-current",
+  "version": "1.0.0",
+  "status": "verified",
+  "compatibility": {
+    "timelineVersions": [
+      2
+    ],
+    "fps": [
+      24,
+      25,
+      30,
+      60
+    ],
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1",
+      "4:5"
+    ],
+    "runtime": "reviewed-native-blocks"
+  },
+  "attribution": "V4V Open Video Kit contributors. Original code, text and illustrative media.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "font": "unbounded",
+    "fontLicense": "OFL-1.1",
+    "blocks": [
+      "title",
+      "list",
+      "counter",
+      "browser",
+      "end-card"
+    ]
+  },
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "previewInfo": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "duration": 12,
+    "audio": "silent"
+  },
+  "assets": [
+    {
+      "id": "style-illustration",
+      "file": "assets/illustration.png",
+      "source": "Original Canvas illustration in scripts/build-library.mjs; fictional workshop interface, not a captured product",
+      "license": "Apache-2.0",
+      "sha256": "ea38884870c35f5de89f0898394daf30f15e8b7a89d56a3360b843c5458a3011"
+    }
+  ],
+  "files": [
+    {
+      "path": "STYLE.md",
+      "sha256": "82cccf0ca21faf0c124075065a2131148ebfb47bc8fbae11b9975eb258d818c9",
+      "bytes": 2140
+    },
+    {
+      "path": "assets/illustration.png",
+      "sha256": "ea38884870c35f5de89f0898394daf30f15e8b7a89d56a3360b843c5458a3011",
+      "bytes": 58011
+    },
+    {
+      "path": "blocks/browser.json",
+      "sha256": "b3ac8d79da59dad674712339db2d781b835cc0fd6764c1a5bb97b2ea876081a4",
+      "bytes": 1378
+    },
+    {
+      "path": "blocks/counter.json",
+      "sha256": "554008248f2d02228d9e21abf29f6ca251e59edb2a6396e13b52babaf610c356",
+      "bytes": 1313
+    },
+    {
+      "path": "blocks/end-card.json",
+      "sha256": "944c547b01ec1e3054f2b9cda23ab04f2042b841eea3013205acf2ec93e74416",
+      "bytes": 1261
+    },
+    {
+      "path": "blocks/list.json",
+      "sha256": "91c2767f6a54c66f4cc5475ea2692c589a36df9c0579ccc43915742d538274a9",
+      "bytes": 1289
+    },
+    {
+      "path": "blocks/title.json",
+      "sha256": "ac6fbb767dd2f92aba5041ee7b497e49005dfa2a44d54b552b1fb023dc043c71",
+      "bytes": 1270
+    },
+    {
+      "path": "blocks/transition.json",
+      "sha256": "c8650f240d45e40addac792a4bb94ceaf9d718355f191d671edde20690691991",
+      "bytes": 92
+    },
+    {
+      "path": "example.json",
+      "sha256": "4add62ae8e8d04dcea28222f48dc5ca3a42a654642bcf0dc9466e17f17d956df",
+      "bytes": 9600
+    },
+    {
+      "path": "poster.png",
+      "sha256": "e46d264da494fe9b21002ec93c9a662cbf3efab058ffe2cf898e98482ceca53b",
+      "bytes": 523259
+    },
+    {
+      "path": "preview.mp4",
+      "sha256": "cf8f6947f36d2af177bebf387710c22fadb3411d6022defb947cac082a83906a",
+      "bytes": 610767
+    },
+    {
+      "path": "prompt.md",
+      "sha256": "5b2ff4b7645e91b928507ae73f9320557dd42e9b0c703a7b0418c332c1cc03c1",
+      "bytes": 1085
+    },
+    {
+      "path": "props.schema.json",
+      "sha256": "c79b84ac967677d29daeff7097fe6785f1be655d832e2b233e00f11b366170b2",
+      "bytes": 3057
+    },
+    {
+      "path": "review.json",
+      "sha256": "5f2eeb1be7a8ae067899117aa26c1c463445baa10a2f37a44ff40dd6b224c306",
+      "bytes": 1858
+    },
+    {
+      "path": "rubric.md",
+      "sha256": "f1d9e27c20f868f6db4feaba54a653decb6eac42557558b51be5924a5757dcf9",
+      "bytes": 1402
+    },
+    {
+      "path": "style.json",
+      "sha256": "5456c4fa8c0a16052d6dde5531a83435b2cfd3951b91e5c462293d5875855dad",
+      "bytes": 871
+    },
+    {
+      "path": "contact-sheet.png",
+      "sha256": "5a2b2051b2b2e208433d34e001cd436c5704d900d79d42065f7a83a013b3e27d",
+      "bytes": 292471
+    }
+  ],
+  "verification": {
+    "review": "review.json",
+    "rendererVersion": "0.1.11",
+    "source": "original editable fixture; no AI generation or third-party media",
+    "rendererSha256": "c19a9dd360ec7a4cc584363770f323d90e01b4592c3d9fc684b68655c66ea980"
+  }
+}

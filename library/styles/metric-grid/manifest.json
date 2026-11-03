@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "kind": "style",
+  "id": "metric-grid",
+  "version": "1.0.0",
+  "status": "verified",
+  "compatibility": {
+    "timelineVersions": [
+      2
+    ],
+    "fps": [
+      24,
+      25,
+      30,
+      60
+    ],
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1",
+      "4:5"
+    ],
+    "runtime": "reviewed-native-blocks"
+  },
+  "attribution": "V4V Open Video Kit contributors. Original code, text and illustrative media.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "font": "inter",
+    "fontLicense": "OFL-1.1",
+    "blocks": [
+      "title",
+      "list",
+      "counter",
+      "browser",
+      "end-card"
+    ]
+  },
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "previewInfo": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "duration": 12,
+    "audio": "silent"
+  },
+  "assets": [
+    {
+      "id": "style-illustration",
+      "file": "assets/illustration.png",
+      "source": "Original Canvas illustration in scripts/build-library.mjs; fictional workshop interface, not a captured product",
+      "license": "Apache-2.0",
+      "sha256": "ca85216df37d53c7f2528b723469223411eab1aad843987a753e3fc8990bc621"
+    }
+  ],
+  "files": [
+    {
+      "path": "STYLE.md",
+      "sha256": "237b6001b65e790117869a438ea0bbd8f58df4f4ae1bead25538c0a16fbc3a00",
+      "bytes": 2156
+    },
+    {
+      "path": "assets/illustration.png",
+      "sha256": "ca85216df37d53c7f2528b723469223411eab1aad843987a753e3fc8990bc621",
+      "bytes": 58245
+    },
+    {
+      "path": "blocks/browser.json",
+      "sha256": "f1911eb1dd7ea969471b6b22faa98b4d3d8dc32f85871f7174df856c2e22c13a",
+      "bytes": 1374
+    },
+    {
+      "path": "blocks/counter.json",
+      "sha256": "7ee38f1b988b5b834777a1bc624976ea7a7e97936b9b7ec7ba52fc3105eb0d25",
+      "bytes": 1309
+    },
+    {
+      "path": "blocks/end-card.json",
+      "sha256": "6c15e5fce2d471fd8c0f3ed6a4ba86e3c967fc437575a749ffe1f2f22473f956",
+      "bytes": 1257
+    },
+    {
+      "path": "blocks/list.json",
+      "sha256": "f5f54d5404047c7f72385fb067f5e700ccf3eb524fb76e459ac543ab68cba68f",
+      "bytes": 1320
+    },
+    {
+      "path": "blocks/title.json",
+      "sha256": "278b1739567b3bb2395bc1dd99b6bb6eee3ed6afcdf886ebcf127a2ff4c9dcaf",
+      "bytes": 1264
+    },
+    {
+      "path": "blocks/transition.json",
+      "sha256": "7c468478880812fdd0277319c2710ecf3ce67167c305efcb022522ae69bb4a87",
+      "bytes": 90
+    },
+    {
+      "path": "example.json",
+      "sha256": "b292ee7630ccde0fff19fa9e0b54c407661085fa30f08a2310ff525ff5b12235",
+      "bytes": 9601
+    },
+    {
+      "path": "poster.png",
+      "sha256": "6fc906b925375872cf9626009a813636314ce14974c13deb6e516a6eede3154d",
+      "bytes": 39641
+    },
+    {
+      "path": "preview.mp4",
+      "sha256": "070539874038466c936f2e09a80fa59dece6bd074ebd75557702f9e85b64b927",
+      "bytes": 350570
+    },
+    {
+      "path": "prompt.md",
+      "sha256": "f772a5b44306d81fe7e491c12d2e9e8c799d44b8a0851dab67aaf162949d3280",
+      "bytes": 1112
+    },
+    {
+      "path": "props.schema.json",
+      "sha256": "c79b84ac967677d29daeff7097fe6785f1be655d832e2b233e00f11b366170b2",
+      "bytes": 3057
+    },
+    {
+      "path": "review.json",
+      "sha256": "a20c20fcdf73c63ad80bec0a31603a8e35cf7195f67a2a33659a1c5d2ac36cea",
+      "bytes": 1858
+    },
+    {
+      "path": "rubric.md",
+      "sha256": "257ef38732668e733ed0bc3a9cda7374af0f1945a40b0d8572719ed4dacd2e33",
+      "bytes": 1385
+    },
+    {
+      "path": "style.json",
+      "sha256": "5f125fc64b307391daeb18ffa9c47b2cca65597406d3b48374e1f2aceee6e4e0",
+      "bytes": 901
+    },
+    {
+      "path": "contact-sheet.png",
+      "sha256": "747bb111a95302fea41035b29d719155bfbd610c7f6aa2eb82adb2b5cc31f6b5",
+      "bytes": 154545
+    }
+  ],
+  "verification": {
+    "review": "review.json",
+    "rendererVersion": "0.1.11",
+    "source": "original editable fixture; no AI generation or third-party media",
+    "rendererSha256": "c19a9dd360ec7a4cc584363770f323d90e01b4592c3d9fc684b68655c66ea980"
+  }
+}

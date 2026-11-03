@@ -16,6 +16,7 @@ export type EditorHost = {
   /** A host can recover its pre-package drafts without changing the shared storage format. */
   legacyDraftKey?: (userId: string | null) => string;
   agentUrl: string;
+  creativeAssetUrl: (file: string) => string;
   generationHref: (module: string) => string;
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
@@ -34,6 +35,7 @@ const defaultHost: EditorHost = {
   brand: <a href="/" aria-label="Open Video Kit home" style={{ color: "inherit", fontWeight: 650, textDecoration: "none", whiteSpace: "nowrap", letterSpacing: "-.03em" }}>Open Video Kit</a>,
   draftNamespace: "local",
   agentUrl: "/mcp",
+  creativeAssetUrl: file => `/creative-assets/${file}`,
   generationHref: () => { throw new Error("Connect a generation provider first."); },
   defaultGenerationModule: "",
   capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true, creative: true },

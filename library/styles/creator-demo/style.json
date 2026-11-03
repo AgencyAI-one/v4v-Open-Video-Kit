@@ -1,0 +1,37 @@
+{
+  "id": "creator-demo",
+  "name": "Creator Demo",
+  "nameUk": "Демонстрація автора",
+  "category": "product",
+  "description": "Portrait footage, direct captions and brief proof inserts make an approachable demonstration.",
+  "descriptionUk": "Особистий портретний запис, прямі субтитри та короткі доказові вставки.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#171c26",
+    "foreground": "#fffaf1",
+    "accent": "#eda06c",
+    "muted": "#eda06c",
+    "font": "rubik",
+    "motif": "frame",
+    "layout": "poster",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "zoom-in",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "frame",
+    "poster",
+    "spring"
+  ]
+}

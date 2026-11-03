@@ -1,0 +1,37 @@
+{
+  "id": "unbox-details",
+  "name": "Unbox Details",
+  "nameUk": "Деталі розпакування",
+  "category": "product",
+  "description": "Close product details, numbered reveals and generous pauses guide an unboxing sequence.",
+  "descriptionUk": "Крупні плани й нумеровані відкриття дають час роздивитись комплект.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#e8ded0",
+    "foreground": "#2e2722",
+    "accent": "#9d533c",
+    "muted": "#9d533c",
+    "font": "playfair-display",
+    "motif": "frame",
+    "layout": "split",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "iris-open",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "frame",
+    "split",
+    "drift"
+  ]
+}

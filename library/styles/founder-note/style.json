@@ -1,0 +1,37 @@
+{
+  "id": "founder-note",
+  "name": "Founder Note",
+  "nameUk": "Слово засновника",
+  "category": "product",
+  "description": "A person's real recording leads; supporting facts appear as quiet margin notes.",
+  "descriptionUk": "Особистий запис веде історію; спокійні примітки доповнюють перевіреними фактами.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#e9eadf",
+    "foreground": "#273a30",
+    "accent": "#b45938",
+    "muted": "#b45938",
+    "font": "roboto-slab",
+    "motif": "paper",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "dip-black",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "paper",
+    "editorial",
+    "drift"
+  ]
+}

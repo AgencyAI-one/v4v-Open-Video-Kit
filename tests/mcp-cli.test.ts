@@ -21,6 +21,23 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("discovers complete style packs, imports original sources and previews changes without a write", async () => {
+    const item = await tool("get_creative_item", { kind: "style", id: "paper-notes" });
+    expect(item.data).toMatchObject({ id: "paper-notes", license: "Apache-2.0", preview: "styles/paper-notes/preview.mp4" });
+    expect(await command(["item", "paper-notes", "--kind", "style"])).toEqual(item.data);
+    const format = await tool("get_style_format_guide"), resource = await client.readResource({ uri: "v4v://style-format" });
+    expect(JSON.parse(String(resource.contents[0].text))).toEqual(format.data);
+    const created = await tool("create_style_example", { style_id: "paper-notes" }); expect(created.result.isError, JSON.stringify(created.data)).not.toBe(true);
+    const plan = await tool("apply_style", { project_id: created.data.id, revision: created.data.revision, style_id: "blueprint-lines", dry_run: true });
+    expect(plan.data.dryRun).toBe(true); expect(plan.data.changedClipIds).toHaveLength(5);
+    expect((await tool("get_editor_project", { project_id: created.data.id })).data).toEqual(created.data);
+    const cliPlan = await command(["apply-style", "blueprint-lines", "--project", String(created.data.id), "--revision", String(created.data.revision), "--dry-run"]);
+    expect(cliPlan.timeline).toEqual(plan.data.timeline);
+    const applied = await tool("apply_style", { project_id: created.data.id, revision: created.data.revision, style_id: "blueprint-lines" });
+    expect(applied.data.timeline).toEqual(plan.data.timeline);
+    const stale = await tool("apply_style", { project_id: created.data.id, revision: created.data.revision, style_id: "signal-type", dry_run: true }); expect(stale.result.isError).toBe(true);
+    const installed = await command(["add", "paper-notes"]); expect(installed.files).toBeGreaterThan(15);
+  });
   it("exposes valid schemas and the canonical editor guide resource", async () => {
     const tools = await client.listTools(); expect(tools.tools.find(t => t.name === "edit_editor_project")?.inputSchema.properties?.operations).toBeTruthy();
     expect(tools.tools.map(t => t.name)).toContain("apply_style");

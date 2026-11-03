@@ -1,0 +1,37 @@
+{
+  "id": "offer-sequence",
+  "name": "Offer Sequence",
+  "nameUk": "Пропозиція кроками",
+  "category": "product",
+  "description": "Present the product, verified offer and next step as separate readable beats.",
+  "descriptionUk": "Предмет, підтверджена пропозиція й наступний крок рознесені на окремі сцени.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#172722",
+    "foreground": "#f4eddd",
+    "accent": "#eeb951",
+    "muted": "#eeb951",
+    "font": "oswald",
+    "motif": "stripes",
+    "layout": "poster",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "wipe-left",
+    "caption": "kinetic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "stripes",
+    "poster",
+    "spring"
+  ]
+}

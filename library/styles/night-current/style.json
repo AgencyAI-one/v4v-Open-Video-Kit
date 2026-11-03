@@ -1,0 +1,37 @@
+{
+  "id": "night-current",
+  "name": "Night Current",
+  "nameUk": "Нічний струм",
+  "category": "motion",
+  "description": "Soft luminous contours and slow depth changes for music or future-facing ideas.",
+  "descriptionUk": "Світлові контури й повільний рух для атмосферного вступу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#100e25",
+    "foreground": "#f9f3ff",
+    "accent": "#f16ad8",
+    "muted": "#f16ad8",
+    "font": "unbounded",
+    "motif": "neon",
+    "layout": "center",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "zoom-in",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "neon",
+    "center",
+    "drift"
+  ]
+}

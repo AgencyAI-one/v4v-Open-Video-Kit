@@ -1,0 +1,44 @@
+{
+  "status": "verified",
+  "reviewer": "Codex visual review of all 150 original scene frames, 2026-11-03; not human beta",
+  "schema": "passed",
+  "render": {
+    "frames": 360,
+    "duration": 12,
+    "width": 540,
+    "height": 960,
+    "hasAudio": false,
+    "sha256": "60101aa7a69f6895f95469ddb3e4f02c1dc74edf6c63906270755dc398c841e1",
+    "browserVersion": "145.0.7632.6"
+  },
+  "frameEvidence": [
+    {
+      "time": 1.2,
+      "sha256": "a69368d67a6f6300664cef43bc74b6879984a42875eeab395c9861418b37c711"
+    },
+    {
+      "time": 3.6,
+      "sha256": "13322977ad38c10c071882d91e48e7ee5e2674237f833e1bba75753755b447b7"
+    },
+    {
+      "time": 6,
+      "sha256": "c41d9ced118a680770f5a975fde095e304da9cf8a6b3b0671aef82c9f82bb5ab"
+    },
+    {
+      "time": 8.4,
+      "sha256": "4d5a0ad4f473397b47f836ce9fda805034684777675c1f7939252b24307a555b"
+    },
+    {
+      "time": 10.8,
+      "sha256": "25ba70366d6c53cc3e63571544c8c4c5c97e2cd114da53dcad10a838c1546483"
+    }
+  ],
+  "visual": "Reviewed all five actual composited scene frames at 1.2, 3.6, 6, 8.4 and 10.8 seconds. Ukrainian headlines, three-item lists, labelled original illustrations, counters and CTA are visible, without clipping. Font/motif/palette treatment is coherent in this native scene family.",
+  "audio": "Intentionally silent; no voice-quality claim.",
+  "p0": [],
+  "acceptedP1": [
+    "These are editable native scene-family demonstrations. Product/founder/review styles require the author’s real footage and verified claims before a real campaign.",
+    "Fine details inside the fictional UI are illustrative, not instructions or evidence to read on a phone. The scene is explicitly labelled.",
+    "The 12-second previews are intentionally silent; no speech-quality or human motion-screening acceptance is claimed. Longer narration needs adjusted scene durations."
+  ]
+}

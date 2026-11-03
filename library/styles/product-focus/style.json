@@ -1,0 +1,37 @@
+{
+  "id": "product-focus",
+  "name": "Product Focus",
+  "nameUk": "Товар у центрі",
+  "category": "product",
+  "description": "Give a real product photograph room to breathe; reveal one benefit at a time.",
+  "descriptionUk": "Вільний простір навколо реального предмета й одна перевага на сцену.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#ece9e1",
+    "foreground": "#282521",
+    "accent": "#98764e",
+    "muted": "#98764e",
+    "font": "manrope",
+    "motif": "plain",
+    "layout": "center",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "dissolve",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "plain",
+    "center",
+    "drift"
+  ]
+}

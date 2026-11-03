@@ -1,0 +1,29 @@
+# Нічний струм / Night Current
+
+Світлові контури й повільний рух для атмосферного вступу.
+
+Soft luminous contours and slow depth changes for music or future-facing ideas.
+
+## Палітра / Palette
+
+Background #100e25; foreground #f9f3ff; accent #f16ad8; muted #f16ad8. Font: unbounded, bundled OFL-1.1. Layout: center; motif: neon.
+
+## Рух / Motion
+
+Поява native-блоку: 0,65 с, ease-out; для cut — одразу. Ритм прикладу: 5 сцен по 2,4 с. Перехід zoom-in: 0,36 с, ease-in-out, held handles; монтаж та звук не зміщуються. Caption preset: classic. Приклади без звуку; для озвучки подовжуйте сцени під справжній запис.
+
+## Матеріали / Sources
+
+Короткий заголовок і власні нічні кадри або абстрактні форми.
+
+Приклад містить власний навчальний макет, а не справжній продукт, відгук чи ціну. Число 3 означає три пункти сценарію. No performance, sales or user claims are made.
+
+## BANNED
+
+Стробоскоп; світіння замість контрасту тексту; понад один активний заголовок.
+
+У всіх форматах: не обрізайте текст; не накривайте факти декором; не переносіть сторонні кадри, шрифти чи музику без права. Do not invent quotations, prices, scarcity or statistics.
+
+## Редагування / Editing
+
+blocks/ містить незалежні параметризовані native-сцени: title, list, browser з mediaAssetId, counter і end-card; transition.json задає стик. Схеми props — у props.schema.json. Тексти, seed, медіа, тривалість, palette/font overrides редагуються в Studio або MCP. example.json — повний таймлайн. 9:16, 16:9, 1:1, 4:5; 24/25/30/60 fps.

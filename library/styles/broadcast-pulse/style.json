@@ -1,0 +1,37 @@
+{
+  "id": "broadcast-pulse",
+  "name": "Broadcast Pulse",
+  "nameUk": "Ритм ефіру",
+  "category": "motion",
+  "description": "Condensed headings and diagonal beats give short updates an editorial rhythm.",
+  "descriptionUk": "Вузькі заголовки й діагональний ритм для коротких інформаційних випусків.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#171717",
+    "foreground": "#fafafa",
+    "accent": "#f7c948",
+    "muted": "#f7c948",
+    "font": "oswald",
+    "motif": "stripes",
+    "layout": "poster",
+    "radius": 4,
+    "motion": "cut",
+    "intensity": 0.5,
+    "transition": "slide-up",
+    "caption": "kinetic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "stripes",
+    "poster",
+    "cut"
+  ]
+}

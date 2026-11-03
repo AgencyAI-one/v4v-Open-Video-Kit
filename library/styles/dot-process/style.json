@@ -1,0 +1,37 @@
+{
+  "id": "dot-process",
+  "name": "Dot Process",
+  "nameUk": "Процес у точках",
+  "category": "motion",
+  "description": "Connected dots and rounded labels reveal steps in a friendly, ordered process.",
+  "descriptionUk": "Крапки та округлі підписи послідовно відкривають етапи процесу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f4f1e9",
+    "foreground": "#1f3534",
+    "accent": "#d15b2c",
+    "muted": "#d15b2c",
+    "font": "comfortaa",
+    "motif": "dots",
+    "layout": "center",
+    "radius": 40,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "clock",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "dots",
+    "center",
+    "spring"
+  ]
+}

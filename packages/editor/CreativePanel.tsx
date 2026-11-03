@@ -9,6 +9,9 @@ import { EDITOR_FONT_CATALOG } from "../core/fonts.js";
 import { clipAtTime } from "../core/animation.js";
 import { checkTimeline } from "../core/check.js";
 import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
+import { planStyleApplication } from "../core/style-pack.js";
+import { CreativeGallery } from "./CreativeGallery.js";
+import { useEditorHost } from "./host.js";
 import { drawEditorFrame, EditorResources } from "../renderer/render.js";
 import s from "./editor.module.css";
 import c from "./creative.module.css";
@@ -31,6 +34,8 @@ function StylePreview({ style }: { style: CreativeStyle }) {
 const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1] };
 const labels = { x: "Horizontal position", y: "Vertical position", width: "Width", height: "Height", rotation: "Rotation", opacity: "Opacity", scale: "Scale" };
 export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError }: { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
+  const host = useEditorHost(), [previewStyle, setPreviewStyle] = useState<string | null>(null), dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (previewStyle) dialog.current?.showModal(); }, [previewStyle]);
   const [tab, setTab] = useState<"styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
   const [scope, setScope] = useState<"project" | "selection">("project"), [query, setQuery] = useState("");
   const [category, setCategory] = useState("all"), [property, setProperty] = useState<typeof ANIMATION_PROPERTIES[number]>("opacity");
@@ -56,7 +61,8 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
       <p className={s.mutedHint}>Style changes preserve your words, media and edit timing.</p>
       <label className={s.field}><span>Find a style</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Product, paper, cinematic…" /></label>
       <div className={c.filters}>{["all", "motion", "product", "era"].map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
-      <div className={c.styles}>{CREATIVE_STYLES.filter(style => (category === "all" || style.category === category) && `${style.name} ${style.nameUk} ${style.description}`.toLowerCase().includes(query.toLowerCase())).map(style => <button key={style.id} className={c.style} aria-label={`Apply ${style.name}`} aria-pressed={timeline.style?.id === style.id} disabled={scope === "selection" && !selectedIds.length} title={style.description} onClick={() => apply([{ type: "apply_style", styleId: style.id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }])}><StylePreview style={style} /><span>{style.name}</span><small>{style.category}</small></button>)}</div>
+      <div className={c.styles}>{CREATIVE_STYLES.filter(style => (category === "all" || style.category === category) && `${style.name} ${style.nameUk} ${style.descriptionUk} ${style.description}`.toLowerCase().includes(query.toLowerCase())).map(style => <button key={style.id} className={c.style} aria-label={`Review ${style.name}`} aria-pressed={timeline.style?.id === style.id} disabled={scope === "selection" && !selectedIds.length} title={style.description} onClick={() => setPreviewStyle(style.id)}><StylePreview style={style} /><span>{style.name}</span><small>{style.category}</small></button>)}</div>
+      {previewStyle ? <dialog ref={dialog} className={c.galleryDialog} aria-label="Style preview and application plan" onCancel={() => setPreviewStyle(null)} onClose={() => setPreviewStyle(null)}><CreativeGallery initialId={previewStyle} assetUrl={host.creativeAssetUrl} onClose={() => setPreviewStyle(null)} applySummary={id => { const plan = planStyleApplication(timeline, id, scope === "selection" ? { clipIds: selectedIds } : {}); return `План: ${plan.changedClipIds.length} кліпів, ${plan.transitions.length} переходів. Заблоковано: ${plan.preservedClipIds.length}; медіа без автоматичного перефарбування: ${plan.unsupportedClipIds.length}. Текст, джерела, монтаж і звук зберігаються. Бренд і ручні перевизначення мають пріоритет.`; }} onApply={id => { apply([{ type: "apply_style", styleId: id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }]); setPreviewStyle(null); }} /></dialog> : null}
       <details className={c.section}><summary>Brand colors & font</summary><p className={s.mutedHint}>Brand settings take precedence over a style’s palette.</p>
         {(["background", "foreground", "accent"] as const).map(key => <label key={key} className={s.field}><span>{key[0].toUpperCase() + key.slice(1)}</span><input type="color" value={timeline.brand?.[key] || (key === "background" ? timeline.background : key === "foreground" ? "#ffffff" : "#6c3bed")} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, [key]: e.target.value } }])} /></label>)}
         <label className={s.field}><span>Font</span><select value={timeline.brand?.font || ""} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, font: e.target.value || undefined } }])}><option value="">Style font</option>{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>

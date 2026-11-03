@@ -1,0 +1,29 @@
+# Огляд із доказами / Honest Review
+
+Реальні записи й атрибутовані спостереження підтримують зважений огляд.
+
+Quoted user evidence and real footage support a measured product review.
+
+## Палітра / Palette
+
+Background #f8f5ed; foreground #292722; accent #5a8067; muted #5a8067. Font: nunito, bundled OFL-1.1. Layout: editorial; motif: paper.
+
+## Рух / Motion
+
+Поява native-блоку: 0,65 с, ease-out; для cut — одразу. Ритм прикладу: 5 сцен по 2,4 с. Перехід dissolve: 0,36 с, ease-in-out, held handles; монтаж та звук не зміщуються. Caption preset: caption-soft. Приклади без звуку; для озвучки подовжуйте сцени під справжній запис.
+
+## Матеріали / Sources
+
+Дозволений запис оглядача, методика та перевірені цитати.
+
+Приклад містить власний навчальний макет, а не справжній продукт, відгук чи ціну. Число 3 означає три пункти сценарію. No performance, sales or user claims are made.
+
+## BANNED
+
+Вигадані відгуки; постановочний тест без позначення; приховані обмеження.
+
+У всіх форматах: не обрізайте текст; не накривайте факти декором; не переносіть сторонні кадри, шрифти чи музику без права. Do not invent quotations, prices, scarcity or statistics.
+
+## Редагування / Editing
+
+blocks/ містить незалежні параметризовані native-сцени: title, list, browser з mediaAssetId, counter і end-card; transition.json задає стик. Схеми props — у props.schema.json. Тексти, seed, медіа, тривалість, palette/font overrides редагуються в Studio або MCP. example.json — повний таймлайн. 9:16, 16:9, 1:1, 4:5; 24/25/30/60 fps.

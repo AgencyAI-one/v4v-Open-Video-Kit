@@ -1,0 +1,32 @@
+import { z } from "zod";
+import { creativeLibrary, creativeStyle, type LibraryKind } from "./library.js";
+import { styleGuidance } from "./style-guidance.js";
+import { styleExampleTimeline, styleDefinitionSchema, stylePackManifestSchema } from "./style-pack.js";
+import { motionPropsSchemas } from "./motion-blocks.js";
+import { animationSchema, effectSchema, transitionSchema } from "./creative-schema.js";
+import { TEXT_STYLE_PRESETS } from "./text-style.js";
+import { htmlMotionPackage } from "./html-motion.js";
+
+export function getCreativeItem(kind: LibraryKind, id: string) {
+  const item = creativeLibrary().find(item => item.kind === kind && item.id === id);
+  if (!item) throw new Error(`Unknown ${kind}: ${id}. Search the installed library first.`);
+  const common = { ...item, source: "V4V original", license: "Apache-2.0", attribution: "V4V Open Video Kit contributors", formats: ["9:16", "16:9", "1:1", "4:5"], fps: [24, 25, 30, 60], execution: "Reviewed bundled code only; timeline props never execute scripts." };
+  const schema = (value: z.ZodType) => z.toJSONSchema(value, { io: "input", target: "draft-7" });
+  if (kind === "style") {
+    const style = creativeStyle(id), guide = styleGuidance(id);
+    return { ...common, style, guide, schema: schema(styleDefinitionSchema), manifestSchema: schema(stylePackManifestSchema),
+      preview: `styles/${id}/preview.mp4`, poster: `styles/${id}/poster.png`, manifest: `styles/${id}/manifest.json`,
+      example: styleExampleTimeline(id), exampleMedia: [{ id: "style-illustration", path: `styles/${id}/assets/illustration.png`, source: "Original fictional workshop illustration", license: "Apache-2.0" }],
+      files: ["STYLE.md", "style.json", "props.schema.json", "prompt.md", "rubric.md", "review.json"].map(file => `styles/${id}/${file}`),
+      limits: ["The 12-second preview is intentionally silent.", "Product footage and claims must be supplied and verified by the author.", "Only registered, reviewed packs can be applied; downloading a JSON file does not execute or register code."] };
+  }
+  if (kind === "block") { const html = htmlMotionPackage(id), blockId = html?.blockId || id; return { ...common, ...(html ? { html } : {}), schema: schema(motionPropsSchemas[blockId as keyof typeof motionPropsSchemas]), example: { type: "add_clip", clip: { kind: "motion", trackId: "visual", start: 0, duration: 5, motion: { blockId, ...(html ? { htmlPackageId: id } : {}), props: { title: "Ваша історія" } } } } }; }
+  if (kind === "effect") return { ...common, schema: schema(effectSchema), operation: "set_effects", ranges: { brightness: [0, 2], contrast: [0, 3], saturation: [0, 3], grayscale: [0, 1], sepia: [0, 1], hue: [-360, 360], blur: [0, 40], vignette: [0, 1], grain: [0, 1], pixelate: [1, 80] }[id] };
+  if (kind === "transition") return { ...common, schema: schema(transitionSchema), operation: "set_transition", limits: ["Adjacent visual clips on the same track; held symmetric handles; no ripple or audio retiming."] };
+  if (kind === "caption") return { ...common, preset: TEXT_STYLE_PRESETS.find(p => p.id === id), limits: ["Word highlighting requires genuine source word timestamps; sentence cues remain untimed within the cue."] };
+  return { ...common, schema: schema(animationSchema) };
+}
+
+export function getStyleFormatGuide() {
+  return { version: 1, schema: z.toJSONSchema(stylePackManifestSchema, { io: "input", target: "draft-7" }), guide: "A style pack is data: tokens, five editable block examples, transition preset, 12-second silent preview, original media, UA/EN prompt and rubric, hashes and review evidence. Community contributions are validated and registered in the bundled core after review; arbitrary TS/JS/HTML is never loaded. Use get_creative_item(kind=style,id) for a particular pack. apply_style supports dry_run with the same revision and operation as commit. It preserves timing/media/text, respects locks and reports unsupported footage. Changing only the palette does not validate factual claims or voice quality." };
+}

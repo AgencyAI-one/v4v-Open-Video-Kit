@@ -24,6 +24,30 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("plays the gallery film, filters packs and opens an editable example with original media", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/gallery`); await page.getByRole("button", { name: "Preview Paper Notes", exact: true }).click();
+      const film = page.getByLabel("Paper Notes preview film");
+      await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThanOrEqual(2);
+      expect(await film.evaluate((video: HTMLVideoElement) => video.duration)).toBe(12);
+      await film.evaluate((video: HTMLVideoElement) => video.play());
+      await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(.1);
+      await film.evaluate((video: HTMLVideoElement) => video.pause());
+      await page.getByRole("button", { name: "Продукт", exact: true }).click(); expect(await page.getByRole("button", { name: /^Preview / }).count()).toBe(10);
+      await page.getByRole("button", { name: "Усі", exact: true }).click();
+      await page.getByRole("tab", { name: "JSON", exact: true }).click(); await page.getByText('"style-illustration"', { exact: false }).waitFor();
+      const previous = await studio.store.list();
+      await page.getByRole("button", { name: "Відкрити приклад у Studio ↗", exact: true }).click();
+      await page.waitForURL(/\/video-editor\?project=/);
+      const project = await studio.store.get(new URL(page.url()).searchParams.get("project")!);
+      expect(previous.some(p => p.id === project.id)).toBe(false); expect(project.assets).toHaveLength(1); expect(project.timeline.style?.id).toBe("paper-notes");
+      await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${studio.url}/gallery?style=paper-notes`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect((await page.request.get(`${studio.url}/creative-assets/styles/paper-notes/preview.mp4`, { headers: { Range: "bytes=0-63" } })).status()).toBe(206);
+      expect((await page.request.get(`${studio.url}/creative-assets/styles/paper-notes/../../../../package.json`)).status()).toBe(404);
+    } finally { await page.close(); }
+  }, 30000);
   it("edits HTML scenes, matches preview pixels to the export host and completes a background MP4", async () => {
     await studio.store.create({ ...emptyTimeline(), width: 480, height: 320 }, "html-ui");
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -87,6 +111,12 @@ describe("local Studio", () => {
     try {
       await page.goto(`${studio.url}/video-editor?project=ui`);
       await page.getByRole("button", { name: "Design", exact: true }).click();
+      await page.getByRole("button", { name: "Review Paper Notes", exact: true }).click();
+      const before = await studio.store.get("ui");
+      await page.getByRole("dialog", { name: "Style preview and application plan" }).waitFor();
+      await page.keyboard.press("Escape"); expect(await page.getByRole("dialog").count()).toBe(0);
+      expect((await studio.store.get("ui")).revision).toBe(before.revision);
+      await page.getByRole("button", { name: "Review Paper Notes", exact: true }).click();
       await page.getByRole("button", { name: "Apply Paper Notes", exact: true }).click();
       await expect.poll(async () => (await studio.store.get("ui")).timeline.style?.id, { timeout: 10000 }).toBe("paper-notes");
       await page.getByRole("button", { name: /^Intro, / }).press("Enter");

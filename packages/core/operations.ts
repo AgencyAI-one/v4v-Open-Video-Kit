@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TEXT_PRESET_IDS, textPreset } from "./text-style.js";
 import { audioSettingsSchema } from "./audio-settings.js";
-import { brandSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
+import { brandSchema, brandOverrideSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
 import { creativeStyle } from "./library.js";
 import {
   addCaptions,
@@ -25,7 +25,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandSchema.optional() }).strict(),
+  z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandOverrideSchema.optional() }).strict(),
   z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
   z.object({ type: z.literal("set_transition"), transition: transitionSchema }).strict(),
   z.object({ type: z.literal("remove_transition"), transitionId: z.string() }).strict(),
@@ -100,14 +100,14 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
           timeline = freezeLockedMotionStyles(timeline);
           timeline.style = { id: style.id, version: STYLE_VERSION, ...(op.overrides ? { overrides: op.overrides } : {}) };
           timeline.background = brand.background || style.tokens.background;
-          timeline.transitions = timeline.transitions?.map(t => {
-            const clip = timeline.clips.find(c => c.id === t.toClipId)!;
-            return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked ? t : { ...t, kind: style.tokens.transition };
-          });
         }
+        timeline.transitions = timeline.transitions?.map(t => {
+          const clip = timeline.clips.find(c => c.id === t.toClipId)!;
+          return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id) ? t : { ...t, kind: style.tokens.transition };
+        });
         timeline.clips = timeline.clips.map(clip => {
           if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
-          if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleOverrides: op.clipIds ? op.overrides : undefined } };
+          if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleOverrides: op.clipIds && op.overrides ? { ...clip.motion.styleOverrides, ...op.overrides } : clip.motion.styleOverrides } };
           if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean"), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
           return clip;
         });

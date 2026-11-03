@@ -1,0 +1,37 @@
+{
+  "id": "frame-studies",
+  "name": "Frame Studies",
+  "nameUk": "Композиційні етюди",
+  "category": "motion",
+  "description": "Framed evidence, asymmetrical captions and slow reveals suit analytical visual essays.",
+  "descriptionUk": "Асиметричні підписи й рамки спрямовують увагу на візуальні докази.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f0ece4",
+    "foreground": "#202024",
+    "accent": "#4661c8",
+    "muted": "#4661c8",
+    "font": "roboto-slab",
+    "motif": "frame",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "zoom-out",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "frame",
+    "editorial",
+    "reveal"
+  ]
+}

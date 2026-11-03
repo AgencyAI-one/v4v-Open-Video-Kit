@@ -1,0 +1,37 @@
+{
+  "id": "cut-paper",
+  "name": "Cut Paper",
+  "nameUk": "Шари паперу",
+  "category": "motion",
+  "description": "Offset paper shapes, hard silhouettes and elastic arrivals create a tactile story.",
+  "descriptionUk": "Контрастні паперові шари та пружна поява створюють тактильну історію.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#efdfc2",
+    "foreground": "#2b392b",
+    "accent": "#b84e2e",
+    "muted": "#b84e2e",
+    "font": "rubik",
+    "motif": "paper",
+    "layout": "split",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "slide-left",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "paper",
+    "split",
+    "spring"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "comic-proof",
+  "name": "Comic Proof",
+  "nameUk": "Історія в панелях",
+  "category": "motion",
+  "description": "Bold panels and halftone accents turn a sequence of ideas into a visual conversation.",
+  "descriptionUk": "Великі панелі та растрові акценти перетворюють пояснення на послідовність сцен.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#fff2ce",
+    "foreground": "#251f2a",
+    "accent": "#c74466",
+    "muted": "#c74466",
+    "font": "rubik",
+    "motif": "halftone",
+    "layout": "split",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "iris-close",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "halftone",
+    "split",
+    "spring"
+  ]
+}

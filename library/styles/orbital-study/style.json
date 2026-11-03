@@ -1,0 +1,37 @@
+{
+  "id": "orbital-study",
+  "name": "Orbital Study",
+  "nameUk": "Орбітальні схеми",
+  "category": "motion",
+  "description": "Circular paths connect a central idea to supporting facts and measured counters.",
+  "descriptionUk": "Колові зв'язки навколо центральної ідеї допомагають пояснити взаємодію.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#eef1f5",
+    "foreground": "#152338",
+    "accent": "#2864dc",
+    "muted": "#2864dc",
+    "font": "manrope",
+    "motif": "orbits",
+    "layout": "center",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "iris-open",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "orbits",
+    "center",
+    "drift"
+  ]
+}

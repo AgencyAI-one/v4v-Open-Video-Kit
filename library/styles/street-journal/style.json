@@ -1,0 +1,37 @@
+{
+  "id": "street-journal",
+  "name": "Street Journal",
+  "nameUk": "Вуличний щоденник",
+  "category": "era",
+  "description": "Loose chapter cards and observational real footage support an intimate essay film.",
+  "descriptionUk": "Короткі розділи та спостережні кадри вибудовують особисте міське есе.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f2eee5",
+    "foreground": "#20252a",
+    "accent": "#b4423c",
+    "muted": "#b4423c",
+    "font": "playfair-display",
+    "motif": "frame",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "cut",
+    "intensity": 0.5,
+    "transition": "dissolve",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "era",
+    "frame",
+    "editorial",
+    "cut"
+  ]
+}

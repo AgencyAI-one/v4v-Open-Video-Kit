@@ -23,6 +23,9 @@ import { captureProjectSources } from "../local/capture-project.js";
 import { randomUUID } from "node:crypto";
 import { FactoryStore } from "../local/factory.js";
 import { getFactoryGuide } from "../core/factory-guide.js";
+import { installStylePack, validateStylePack, createStyleExample } from "../local/style-packs.js";
+import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
+import { planStyleApplication } from "../core/style-pack.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
@@ -32,8 +35,12 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   update --file timeline.json --project ID --revision N
   edit --file operations.json --project ID --revision N
   captions FILE --project ID --revision N [--source-clip ID]
-  apply-style STYLE --project ID --revision N
+  apply-style STYLE --project ID --revision N [--dry-run]
   add STYLE                         install a bundled style and example locally
+  style-example STYLE               create an editable project with original media
+  style-check DIRECTORY             validate pack files, hashes, schema and preview
+  style-guide                       read the community format and schema
+  item ID --kind style|block|effect|transition|caption
   library [query]                   discover built-in creative capabilities
   capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
   check --project ID
@@ -60,8 +67,8 @@ Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
 Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
 Writes require the current revision. No account, key or credits required.
 `;
-const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage"];
-const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed"].map(name => [name, { type: "boolean" as const }])]);
+const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage"];
+const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
   const flag = (name: string) => values[name] === true;
@@ -108,13 +115,16 @@ async function main() {
   if (command === "update") return store.view(await store.update(projectId(), revision(), await readJson(path.resolve(arg("file", true)!))));
   if (command === "edit") return store.view(await store.edit(projectId(), revision(), await readJson(path.resolve(arg("file", true)!))));
   if (command === "captions") return store.view(await store.edit(projectId(), revision(), [{ type: "add_captions", cues: parseCaptionImport(await readFile(path.resolve(positional()), "utf8")), sourceClipId: arg("source-clip") }]));
-  if (command === "apply-style") return store.view(await store.edit(projectId(), revision(), [{ type: "apply_style", styleId: positional() }]));
-  if (command === "add") {
-    const style = creativeStyle(positional()); await store.init();
-    const directory = await inside(root, `library/styles/${style.id}`);
-    await atomicWrite(path.join(directory, "style.json"), jsonBytes(style)); await atomicWrite(path.join(directory, "example.json"), jsonBytes(demoTimeline({ styleId: style.id })));
-    return { installed: style.id, version: style.version, directory, license: style.license };
+  if (command === "apply-style") {
+    const project = await store.get(projectId()); if (project.revision !== revision()) throw new KitError("CONFLICT", "Project changed. Read its latest revision.", 409);
+    const plan = planStyleApplication(project.timeline, positional());
+    return values["dry-run"] ? { dryRun: true, revision: project.revision, ...plan } : store.view(await store.edit(project.id, project.revision, [{ type: "apply_style", styleId: positional() }]));
   }
+  if (command === "add") return installStylePack(root, positional());
+  if (command === "style-example") return store.view(await createStyleExample(store, positional()));
+  if (command === "style-check") return validateStylePack(path.resolve(positional()), { probe: true });
+  if (command === "style-guide") return getStyleFormatGuide();
+  if (command === "item") return getCreativeItem(z.enum(["style", "block", "effect", "transition", "caption", "animation", "technique"]).parse(arg("kind", true)), positional());
   if (command === "library") return { items: first ? searchCreativeLibrary(positionals.slice(1).join(" "), undefined, 100) : creativeLibrary() };
   if (command === "capture") {
     if (Boolean(arg("project")) !== Boolean(arg("revision"))) throw new KitError("INVALID_INPUT", "Capture import requires both --project and --revision.");

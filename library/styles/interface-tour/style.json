@@ -1,0 +1,37 @@
+{
+  "id": "interface-tour",
+  "name": "Interface Tour",
+  "nameUk": "Огляд інтерфейсу",
+  "category": "product",
+  "description": "Real captured screens, browser frames and timed callouts demonstrate a product feature.",
+  "descriptionUk": "Збережені екрани, браузерні рамки й послідовні пояснення показують роботу інтерфейсу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#eef3fa",
+    "foreground": "#16253b",
+    "accent": "#386ad7",
+    "muted": "#386ad7",
+    "font": "inter",
+    "motif": "grid",
+    "layout": "split",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "slide-left",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "grid",
+    "split",
+    "reveal"
+  ]
+}

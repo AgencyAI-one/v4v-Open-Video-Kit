@@ -3,6 +3,7 @@ import { editorFontCss } from "../core/fonts.js";
 import { ease, seededRandom } from "../core/animation.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
 import type { StyleMotif } from "../core/library.js";
+import { readableColor, contrastRatio } from "../core/color.js";
 
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius = 0) {
   c.beginPath(); c.roundRect(x, y, Math.max(0, w), Math.max(0, h), radius); c.fill();
@@ -69,7 +70,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const str = (key: string, fallback = "") => typeof p[key] === "string" ? p[key] as string : fallback;
   const num = (key: string, fallback: number) => typeof p[key] === "number" ? p[key] as number : fallback;
   const list = (key: string, fallback: string[]) => Array.isArray(p[key]) ? (p[key] as unknown[]).map(String) : fallback;
-  const foreground = brand.foreground || tokens.foreground, accent = brand.accent || tokens.accent;
+  const foreground = brand.foreground || tokens.foreground, accent = brand.accent || tokens.accent, background = brand.background || tokens.background;
   const font = brand.font || tokens.font;
   const fontTemplate = editorFontCss(font, 700, 1).replace("1px", "SIZE");
   const unit = Math.min(w, h), margin = unit * 0.075, inner = w - margin * 2;
@@ -85,9 +86,9 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const center = tokens.layout === "center" || tokens.layout === "poster";
   const align = center ? "center" : "left";
   const write = (value: string, x: number, y: number, width: number, height: number, size = unit * 0.075, alignment: CanvasTextAlign = align) => text(c, value, x, y, width, height, size, fontTemplate, alignment);
-  const label = () => { c.fillStyle = accent; write(str("label", brand.name || ""), margin, margin, inner, unit * 0.06, unit * 0.022, "left"); };
+  const label = () => { c.fillStyle = readableColor(background, accent, foreground); write(str("label", brand.name || ""), margin, margin, inner, unit * 0.06, unit * 0.022, "left"); };
   const image = (x: number, y: number, iw: number, ih: number) => {
-    c.save(); c.fillStyle = accent; c.globalAlpha *= media ? 1 : 0.12; box(c, x, y, iw, ih, tokens.radius);
+    c.save(); c.fillStyle = media ? background : accent; c.globalAlpha *= media ? 1 : 0.12; box(c, x, y, iw, ih, tokens.radius);
     if (media) { c.beginPath(); c.rect(x, y, iw, ih); c.clip(); const s = Math.min(iw / media.width, ih / media.height); c.drawImage(media, x + (iw - media.width * s) / 2, y + (ih - media.height * s) / 2, media.width * s, media.height * s); }
     c.restore();
   };
@@ -96,7 +97,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     case "background": break;
     case "counter": {
       write(title, margin, h * 0.2, inner, h * 0.16);
-      c.fillStyle = accent; const amount = num("value", 0), count = Math.round(amount * ease(local / Math.min(2, motion.sourceDuration || clip.duration), "ease-out"));
+      c.fillStyle = readableColor(background, accent, foreground, 3); const amount = num("value", 0), count = Math.round(amount * ease(local / Math.min(2, motion.sourceDuration || clip.duration), "ease-out"));
       write(`${count.toLocaleString("en-US")}${str("suffix")}`, margin, h * 0.42, inner, h * 0.25, unit * 0.22);
       c.fillStyle = foreground; write(subtitle, margin, h * 0.74, inner, h * 0.12, unit * 0.035); break;
     }
@@ -136,6 +137,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
         });
         c.fillStyle = accent; write(subtitle, ix + pad, iy + ih * 0.84, iw - pad * 2, ih * 0.12, unit * 0.022, "left"); c.restore();
       }
+      if (media && subtitle) { c.fillStyle = foreground; write(subtitle, margin, h * .88, inner, h * .07, unit * .025, "left"); }
       break;
     }
     case "product": {
@@ -157,7 +159,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     case "callout":
       image(margin, h * 0.2, inner, h * 0.55); c.strokeStyle = accent; c.lineWidth = unit * 0.006; c.beginPath(); c.moveTo(w * 0.72, h * 0.5); c.lineTo(w * 0.55, h * 0.71); c.stroke(); c.fillStyle = foreground; write(title, margin, h * 0.78, inner, h * 0.14, unit * 0.06); break;
     case "end-card":
-      write(title, margin, h * 0.3, inner, h * 0.25, unit * 0.11); c.fillStyle = accent; box(c, w * 0.18, h * 0.65, w * 0.64, unit * 0.12, tokens.radius); c.fillStyle = tokens.background; write(str("cta", "Learn more"), w * 0.21, h * 0.65 + unit * 0.03, w * 0.58, unit * 0.07, unit * 0.045, "center"); break;
+      write(title, margin, h * 0.3, inner, h * 0.25, unit * 0.11); c.fillStyle = accent; box(c, w * 0.18, h * 0.65, w * 0.64, unit * 0.12, tokens.radius); c.fillStyle = contrastRatio(accent, background) > contrastRatio(accent, foreground) ? background : foreground; write(str("cta", "Learn more"), w * 0.21, h * 0.65 + unit * 0.03, w * 0.58, unit * 0.07, unit * 0.045, "center"); break;
     case "technique": case "title": default: {
       const visible = tokens.motion === "type" ? title.slice(0, Math.floor(local * 24)) : title;
       write(visible, margin, h * (tokens.layout === "editorial" ? 0.24 : 0.32), inner, h * 0.31, unit * (tokens.layout === "poster" ? 0.14 : 0.1));

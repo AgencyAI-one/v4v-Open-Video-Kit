@@ -1,0 +1,150 @@
+{
+  "title": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "emptyLabel": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "additionalProperties": false
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "emptyLabel": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "items": {
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "browser": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "emptyLabel": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "url": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "items": {
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "counter": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "emptyLabel": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "value": {
+        "type": "number",
+        "minimum": -1000000000,
+        "maximum": 1000000000
+      },
+      "suffix": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "additionalProperties": false
+  },
+  "end-card": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "subtitle": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "label": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "emptyLabel": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "cta": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "additionalProperties": false
+  }
+}

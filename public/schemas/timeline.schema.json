@@ -173,7 +173,6 @@
           "type": "object",
           "properties": {
             "name": {
-              "default": "",
               "type": "string",
               "maxLength": 160
             },
@@ -820,7 +819,6 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "default": "",
                     "type": "string",
                     "maxLength": 160
                   },

@@ -2,12 +2,13 @@ import { HTML_MOTION_PACKAGES } from "./html-motion.js";
 import { STYLE_VERSION, TRANSITION_IDS, EFFECT_IDS, MOTION_BLOCK_IDS } from "./creative-schema.js";
 import { TEXT_STYLE_PRESETS, type TextPresetId } from "./text-style.js";
 import type { EditorFontId } from "./fonts.js";
+import { styleGuidance } from "./style-guidance.js";
 
 export type StyleCategory = "motion" | "product" | "era";
 export type StyleMotif = "plain" | "grid" | "paper" | "pixels" | "neon" | "orbits" | "stripes" | "dots" | "blueprint" | "halftone" | "glass" | "waves" | "frame" | "film" | "scanlines";
 export type StyleLayout = "center" | "editorial" | "split" | "poster" | "terminal";
 export type CreativeStyle = {
-  id: string; name: string; nameUk: string; category: StyleCategory; description: string;
+  id: string; name: string; nameUk: string; category: StyleCategory; description: string; descriptionUk: string;
   version: typeof STYLE_VERSION; license: "Apache-2.0"; source: "V4V original";
   tokens: { background: string; foreground: string; accent: string; muted: string; font: EditorFontId; motif: StyleMotif; layout: StyleLayout; radius: number; motion: "reveal" | "spring" | "type" | "drift" | "cut"; intensity: number; transition: typeof TRANSITION_IDS[number]; caption: TextPresetId };
   formats: string[]; tags: string[];
@@ -49,7 +50,7 @@ const styleInputs: StyleInput[] = [
 ];
 
 export const CREATIVE_STYLES: CreativeStyle[] = styleInputs.map(([id, name, nameUk, category, background, foreground, accent, font, motif, layout, motion, transition, description]) => ({
-  id, name, nameUk, category, description, version: STYLE_VERSION, license: "Apache-2.0", source: "V4V original",
+  id, name, nameUk, category, description, descriptionUk: styleGuidance(id).descriptionUk, version: STYLE_VERSION, license: "Apache-2.0", source: "V4V original",
   tokens: { background, foreground, accent, muted: accent, font, motif, layout, radius: motif === "glass" ? 28 : motif === "dots" ? 40 : 4, motion, intensity: motion === "spring" ? 0.7 : motion === "drift" ? 0.25 : 0.5, transition, caption: font === "oswald" ? "kinetic" : font === "nunito" ? "caption-soft" : layout === "editorial" ? "editorial" : "classic" },
   formats: ["9:16", "16:9", "1:1", "4:5"], tags: [category, motif, layout, motion],
 }));
@@ -64,7 +65,7 @@ export type LibraryItem = { id: string; kind: LibraryKind; name: string; descrip
 export function creativeLibrary(): LibraryItem[] {
   return [
     ...HTML_MOTION_PACKAGES.map(pack => ({ id: pack.id, kind: "block" as const, name: pack.name, description: `${pack.description} Use motion.htmlPackageId=${pack.id} and blockId=${pack.blockId}. Supports DOM preview and Canvas raster export.`, version: String(pack.version), tags: ["html", "motion", "editable", pack.blockId] })),
-    ...CREATIVE_STYLES.map(s => ({ id: s.id, kind: "style" as const, name: s.name, description: `${s.nameUk}. ${s.description}`, version: s.version, tags: s.tags })),
+    ...CREATIVE_STYLES.map(s => ({ id: s.id, kind: "style" as const, name: s.name, description: `${s.nameUk}. ${s.descriptionUk} ${s.description}`, version: s.version, tags: s.tags })),
     ...TRANSITION_IDS.map(id => ({ id, kind: "transition" as const, name: id, description: `A ${id} transition between adjacent visual clips; symmetric held handles preserve edit timing.`, version: STYLE_VERSION, tags: ["transition", "native"] })),
     ...EFFECT_IDS.map(id => ({ id, kind: "effect" as const, name: id, description: `Adjust ${id} on a visual clip. Read the effect schema for its supported range.`, version: STYLE_VERSION, tags: ["effect", "native"] })),
     ...MOTION_BLOCK_IDS.map(id => ({ id, kind: "block" as const, name: id, description: `Editable ${id} scene; inherits the project's style tokens.`, version: STYLE_VERSION, tags: ["motion", "editable"] })),

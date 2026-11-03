@@ -1,0 +1,37 @@
+{
+  "id": "honest-review",
+  "name": "Honest Review",
+  "nameUk": "Огляд із доказами",
+  "category": "product",
+  "description": "Quoted user evidence and real footage support a measured product review.",
+  "descriptionUk": "Реальні записи й атрибутовані спостереження підтримують зважений огляд.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f8f5ed",
+    "foreground": "#292722",
+    "accent": "#5a8067",
+    "muted": "#5a8067",
+    "font": "nunito",
+    "motif": "paper",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "dissolve",
+    "caption": "caption-soft"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "paper",
+    "editorial",
+    "reveal"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tape-diary",
+  "name": "Tape Diary",
+  "nameUk": "Щоденник на касеті",
+  "category": "era",
+  "description": "Timestamp-like labels and gentle scan lines frame personal documentary footage.",
+  "descriptionUk": "Скан-лінії та документальні підписи обрамлюють особисті спостереження.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#1c252d",
+    "foreground": "#e6f0e6",
+    "accent": "#74c9b2",
+    "muted": "#74c9b2",
+    "font": "jetbrains-mono",
+    "motif": "scanlines",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "cut",
+    "intensity": 0.5,
+    "transition": "dip-white",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "era",
+    "scanlines",
+    "editorial",
+    "cut"
+  ]
+}
