@@ -44,9 +44,11 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
   if (clip.kind === "text") {
     drawEditorText(c, clip, local, w, canvas.width / timeline.width, clip.audioReactive ? await audioLevel(timeline, time, resources, clip.audioSourceClipId) : 0);
   } else if (clip.kind === "motion") {
-    if (clip.motion?.htmlPackageId) throw new Error("HTML motion requires the composition host. Use the local/server renderer.");
-    const media = clip.motion?.mediaAssetId ? await mediaFrame(resources, clip.motion.mediaAssetId, clip.trimStart + local * clip.speed) : undefined;
-    drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
+    if (clip.motion?.htmlPackageId) c.drawImage(await resources.htmlFrame(raw, timeline, local, w, h), -w / 2, -h / 2, w, h);
+    else {
+      const media = clip.motion?.mediaAssetId ? await mediaFrame(resources, clip.motion.mediaAssetId, clip.trimStart + local * clip.speed) : undefined;
+      drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
+    }
   } else if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) {
     c.fillStyle = "#1e293b"; c.fillRect(-w / 2, -h / 2, w, h);
     const placeholder = { ...clip, kind: "text" as const, text: `AI SHOT · PLACEHOLDER\n${clip.shot?.prompt || "Add a prompt"}`, fontFamily: "inter" as const, fontSize: Math.min(timeline.width, timeline.height) * 0.04, textBackground: false, color: "#e2e8f0", textShadow: false };

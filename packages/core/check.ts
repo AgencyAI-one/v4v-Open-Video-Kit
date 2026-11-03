@@ -19,8 +19,6 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
     if (clip.motion?.htmlPackageId) {
       const installed = htmlMotionPackage(clip.motion.htmlPackageId);
       if (!installed || installed.blockId !== clip.motion.blockId) issues.push({ ...at, severity: "P0", code: "HTML_PACKAGE_UNAVAILABLE", message: "This HTML package is not installed or does not match the motion block." });
-      if (clip.effects?.some(effect => effect.enabled && effect.id === "pixelate" && effect.amount > 1)) issues.push({ ...at, severity: "P0", code: "HTML_PROXY_REQUIRED", message: "Pixelation of HTML needs a raster proxy. Use a native scene or remove this effect." });
-      if (timeline.transitions?.some(transition => transition.kind === "pixelate" && [transition.fromClipId, transition.toClipId].includes(clip.id))) issues.push({ ...at, severity: "P0", code: "HTML_PROXY_REQUIRED", message: "Pixelate transitions with HTML need a raster proxy. Select another transition or a native scene." });
     }
     if (clip.motion && ["product", "callout"].includes(clip.motion.blockId) && !clip.motion.mediaAssetId) issues.push({ ...at, severity: "P1", code: "MOTION_MISSING_MEDIA", message: "This block needs a product image or capture. Its media area is currently empty." });
     if (clip.motion?.blockId === "chart" && !(Array.isArray(clip.motion.props.values) && clip.motion.props.values.length)) issues.push({ ...at, severity: "P1", code: "CHART_MISSING_DATA", message: "Add verified chart values and their source; default statistics are not invented." });

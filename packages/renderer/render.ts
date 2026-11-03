@@ -1,4 +1,5 @@
 import { loadEditorFonts } from "../core/fonts.js";
+import { HtmlRasterProxy } from "./html-raster.js";
 import { drawKitFrame as drawEditorFrame } from "./frame-render.js";
 export { drawEditorFrame };
 import {
@@ -37,7 +38,21 @@ type Resource = {
 export class EditorResources {
   private resources = new Map<string, Promise<Resource>>();
   private aborted = new AbortController();
+  private html = new Map<string, { key: string; proxy: Promise<HtmlRasterProxy> }>();
   constructor(private media: EditorMedia[], private resolver: MediaResolver = loadMediaBlob) {}
+  async htmlFrame(clip: EditorClip, timeline: Timeline, time: number, width: number, height: number) {
+    if (this.aborted.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+    const key = JSON.stringify([clip, timeline.style, timeline.brand]);
+    let entry = this.html.get(clip.id);
+    if (!entry || entry.key !== key) {
+      if (entry) void entry.proxy.then(proxy => proxy.dispose()).catch(() => undefined);
+      const proxy = new HtmlRasterProxy(clip, timeline, this);
+      entry = { key, proxy: proxy.prepare().then(() => { if (this.aborted.signal.aborted) { proxy.dispose(); throw new DOMException("Cancelled", "AbortError"); } return proxy; }).catch(error => { proxy.dispose(); throw error; }) };
+      this.html.delete(clip.id); this.html.set(clip.id, entry);
+      while (this.html.size > 8) { const id = this.html.keys().next().value!; const removed = this.html.get(id)!; this.html.delete(id); void removed.proxy.then(proxy => proxy.dispose()).catch(() => undefined); }
+    } else { this.html.delete(clip.id); this.html.set(clip.id, entry); }
+    return (await entry.proxy).frame(time, width, height);
+  }
   async get(id: string): Promise<Resource> {
     let pending = this.resources.get(id);
     if (!pending) {
@@ -133,6 +148,8 @@ export class EditorResources {
   }
   dispose() {
     this.aborted.abort();
+    for (const entry of this.html.values()) void entry.proxy.then(proxy => proxy.dispose()).catch(() => undefined);
+    this.html.clear();
     for (const resource of this.resources.values())
       void resource
         .then((r) => {
@@ -257,7 +274,6 @@ export async function exportEditorVideo(
   options: EditorExportOptions = {},
 ) {
   const timeline = timelineSchema.parse(raw);
-  if (timeline.clips.some(clip => clip.motion?.htmlPackageId && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden)) throw new Error("HTML scenes export through the local Studio or V4V background worker. Browser-only export supports native scenes.");
   await loadEditorFonts(timeline.clips.filter(clip => clip.kind === "text" && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden).map(clip => clip.fontFamily));
   const duration = timelineDuration(timeline);
   if (!duration) throw new Error("Add a clip before exporting.");

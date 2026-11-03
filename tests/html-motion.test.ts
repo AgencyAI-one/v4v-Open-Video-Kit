@@ -62,7 +62,7 @@ describe("mixed HTML and native composition", () => {
     const project = await store.create(base, "transitions"), session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
     try {
       const external: string[] = []; session.page.on("request", request => { if (request.url().includes("external.invalid")) external.push(request.url()); });
-      for (const kind of TRANSITION_IDS.filter(kind => kind !== "pixelate")) {
+      for (const kind of TRANSITION_IDS) {
         const next = timelineSchema.parse({ ...base, transitions: [{ id: "t", fromClipId: "html", toClipId: "second", kind, duration: .5 }] });
         await session.page.evaluate(async value => window.__v4vKit.prepare(value, []), next);
         const first = await session.frame(1.8), middle = await session.frame(2), last = await session.frame(2.2);
@@ -72,12 +72,12 @@ describe("mixed HTML and native composition", () => {
       expect(external).toEqual([]); expect(await session.page.evaluate(() => Object.hasOwn(window, "attack"))).toBe(false);
     } finally { await session.close(); }
   }, 120000);
-  it("encodes a mixed movie and rejects unavailable HTML packages or effects before rendering", async () => {
+  it("encodes a mixed movie and rejects unavailable HTML packages before rendering", async () => {
     const base = timeline(); base.clips.forEach(clip => { clip.duration = .75; });
     const project = await store.create(base, "movie"), report = await renderProject(store, project.id, project.revision, path.join(directory, "mixed.mp4"));
     expect(report).toMatchObject({ frames: 18, width: 480, height: 320, fps: 24, hasAudio: false }); expect(report.duration).toBeCloseTo(.75, 2); expect(report.checks.ok).toBe(true);
     base.clips[1].motion!.htmlPackageId = "unknown-package"; expect(checkTimeline(base).issues).toContainEqual(expect.objectContaining({ code: "HTML_PACKAGE_UNAVAILABLE", severity: "P0" }));
     base.clips[1].motion!.htmlPackageId = "feature-columns"; base.clips[1].effects = [{ id: "pixelate", amount: 4, enabled: true }];
-    expect(checkTimeline(base).issues).toContainEqual(expect.objectContaining({ code: "HTML_PROXY_REQUIRED", severity: "P0" }));
+    expect(checkTimeline(base).issues.filter(issue => issue.severity === "P0")).toEqual([]);
   }, 60000);
 });

@@ -39,7 +39,8 @@ export class CompositionHost {
     if (!layer) {
       const wrapper = document.createElement("div"); position(wrapper, this.width, this.height); layer = { wrapper }; this.layers.set(raw.id, layer);
       this.content.append(wrapper);
-      if (raw.motion?.htmlPackageId) {
+      const raster = raw.effects?.some(effect => effect.enabled && effect.id === "pixelate" && effect.amount > 1) || this.timeline.transitions?.some(transition => transition.kind === "pixelate" && [transition.fromClipId, transition.toClipId].includes(raw.id));
+      if (raw.motion?.htmlPackageId && !raster) {
         layer.content = document.createElement("div"); wrapper.append(layer.content);
         layer.motion = createHtmlMotion(layer.content, raw, this.timeline, this.resources); await layer.motion.prepare();
         layer.overlay = document.createElement("canvas"); Object.assign(layer.overlay.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none" }); layer.content.append(layer.overlay);
