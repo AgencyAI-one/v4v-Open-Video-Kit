@@ -16,7 +16,7 @@ async function start() {
   const host: Partial<EditorHost> = {
     draftNamespace: config.namespace, capabilities: config.capabilities,
     exportVideo: async (projectId, revision, _timeline, _media, options) => {
-      let job = await editorRequest<Job>(`/api/video-editor/${projectId}/render`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, format: options.format || "mp4" }) });
+      let job = await editorRequest<Job>(`/api/video-editor/${projectId}/render`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, format: options.format || "mp4", retryFailed: true }) });
       const cancel = () => { void editorRequest(`/api/exports/${job.export_id}`, { method: "DELETE" }).catch(() => undefined); };
       options.signal?.addEventListener("abort", cancel, { once: true });
       try {

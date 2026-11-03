@@ -1001,8 +1001,9 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       const { exportEditorVideo } = await import(
         "../renderer/render.js"
       );
-      if (host.exportVideo && (dirty.current || !snapshot.projectId)) throw new Error("Save the current project before rendering.");
-      const render = host.exportVideo ? host.exportVideo.bind(null, snapshot.projectId!, snapshot.revision) : exportEditorVideo;
+      const backgroundExport = host.exportVideo && (!host.backgroundExportOwnerOnly || snapshot.access === "owner");
+      if (backgroundExport && (dirty.current || !snapshot.projectId)) throw new Error("Save the current project before rendering.");
+      const render = backgroundExport ? host.exportVideo!.bind(null, snapshot.projectId!, snapshot.revision) : exportEditorVideo;
       const result = await render(snapshot.timeline, snapshot.media, {
         format,
         onProgress: setProgress,
@@ -2155,7 +2156,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     }} />
                   </> : <>
                   <p className={s.mutedHint}>
-                    {host.exportVideo ? (host.backgroundExportDescription || "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting.") : "Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM."}
+                    {host.exportVideo && (!host.backgroundExportOwnerOnly || access === "owner") ? (host.backgroundExportDescription || "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting.") : "Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM."}
                   </p>
                   {progress !== null ? (
                     <div className={s.exportProgress} role="status">

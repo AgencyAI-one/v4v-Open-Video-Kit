@@ -57,7 +57,7 @@ export function EditorAudioExport({ format, projectId, revision, allowed, hasCov
       <span>{progress !== null ? `Mixing audio · ${progress}%` : ({ queued: "Queued", loading_media: "Preparing audio", encoding: "Encoding and adding tags", saving: "Saving to Library" } as Record<string, string>)[job.stage] || "Processing audio"}</span>
       <p>You can close this dialog. Your export continues in the background; reopen it to check progress.</p>
     </div> : null}
-    {job?.status === "completed" && job.assetId ? <>
+    {job?.status === "completed" && (job.assetId || job.downloadUrl) ? <>
       {format === "mp3" ? <audio controls src={job.playbackUrl} className={s.audioPlayer} /> : <video controls src={job.playbackUrl} className={s.exportPreview} />}
       <p>{job.filename || "Export ready"}{job.sizeBytes ? ` · ${(job.sizeBytes / 1024 / 1024).toFixed(1)} MB` : ""}</p>
       {stale ? <p className={s.mutedHint}>This file is from an earlier revision. Export again to include your latest edits.</p> : <p className={s.mutedHint}>{job.savedToLibrary === false ? "Export ready. Download the file to keep a copy." : "Saved in Library."}</p>}

@@ -18,6 +18,7 @@ export type EditorHost = {
   generationHref: (module: string) => string;
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
+  backgroundExportOwnerOnly?: boolean;
   capabilities: { sharing: boolean; generation: boolean; transcription: boolean; audioExport: boolean; accountLibrary: boolean; creative: boolean };
   exportVideo?: (projectId: string, revision: number, timeline: Timeline, media: EditorMedia[], options: EditorExportOptions) => Promise<Blob | { blob: Blob; assetId?: string; filename?: string }>;
 };

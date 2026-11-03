@@ -36,7 +36,7 @@ export async function startStudio(root: string, options: { port?: number } = {})
   }
   const mediaView = (item: ResolvedAsset) => ({ id: item.asset.id, name: item.asset.name, kind: item.asset.kind, duration: item.asset.duration, width: item.asset.width, height: item.asset.height, url: `/api/assets/${item.asset.sha256}` });
   const projectView = (project: DiskProject) => ({ ...store.view(project), media: project.assets.map(asset => mediaView({ asset, file: "" })) });
-  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { assetId: job.assetId || job.export_id, savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
+  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
   const server = createServer(async (req, res) => {
     try {
       const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
