@@ -1003,19 +1003,21 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       );
       if (host.exportVideo && (dirty.current || !snapshot.projectId)) throw new Error("Save the current project before rendering.");
       const render = host.exportVideo ? host.exportVideo.bind(null, snapshot.projectId!, snapshot.revision) : exportEditorVideo;
-      const blob = await render(snapshot.timeline, snapshot.media, {
+      const result = await render(snapshot.timeline, snapshot.media, {
         format,
         onProgress: setProgress,
         resolver: host.mediaResolver,
         signal: exportAbort.current.signal,
       });
+      const blob = result instanceof Blob ? result : result.blob;
       const url = URL.createObjectURL(blob);
       objectUrls.current.push(url);
       setExported({
         blob,
         url,
         timelineSnapshot,
-        filename: `${snapshot.timeline.title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 80) || "video"}.${format}`,
+        assetId: result instanceof Blob ? undefined : result.assetId,
+        filename: (!(result instanceof Blob) && result.filename) || `${snapshot.timeline.title.replace(/[^\p{L}\p{N} _-]/gu, "").slice(0, 80) || "video"}.${format}`,
       });
     } catch (e) {
       showError(
@@ -2153,7 +2155,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     }} />
                   </> : <>
                   <p className={s.mutedHint}>
-                    {host.exportVideo ? "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting." : "Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM."}
+                    {host.exportVideo ? (host.backgroundExportDescription || "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting.") : "Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM."}
                   </p>
                   {progress !== null ? (
                     <div className={s.exportProgress} role="status">

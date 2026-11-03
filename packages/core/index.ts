@@ -11,3 +11,4 @@ export * from "./check.js";
 export * from "./templates.js";
 export { z } from "zod";
 export * from "./motion-blocks.js";
+export * from "./version.js";

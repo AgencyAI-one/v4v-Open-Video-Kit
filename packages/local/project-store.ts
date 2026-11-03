@@ -1,3 +1,4 @@
+import { ENGINE_VERSION } from "../core/version.js";
 import { mkdir, readdir, readFile, stat, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -130,7 +131,7 @@ export class ProjectStore {
     if (!report.ok) throw new KitError("INVALID_INPUT", "Project has blocking validation errors.", 422, report);
     const ids = new Set(timelineMediaIds(project.timeline)), assets = project.assets.filter(a => ids.has(a.id));
     for (const asset of assets) await this.assetPath(project, asset.id, true);
-    const snapshot: RenderSnapshot = { id: randomUUID(), projectId: id, revision, createdAt: new Date().toISOString(), engineVersion: "0.1.0", timelineHash: hashBytes(jsonBytes(project.timeline)), timeline: structuredClone(project.timeline), assets };
+    const snapshot: RenderSnapshot = { id: randomUUID(), projectId: id, revision, createdAt: new Date().toISOString(), engineVersion: ENGINE_VERSION, timelineHash: hashBytes(jsonBytes(project.timeline)), timeline: structuredClone(project.timeline), assets };
     await atomicWrite(await inside(await this.directory(id), `snapshots/${snapshot.id}.json`), jsonBytes(snapshot)); return snapshot;
   }
   /** Portable directory: bundle.json plus hashed assets. No cloud URLs or absolute paths. */

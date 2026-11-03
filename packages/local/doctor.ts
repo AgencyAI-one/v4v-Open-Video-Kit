@@ -1,3 +1,4 @@
+import { ENGINE_VERSION } from "../core/version.js";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -30,5 +31,5 @@ export async function doctor() {
   } catch (error) { checks.push({ name: "Bundled fonts", ok: false, detail: String(error), fix: "Reinstall the package to restore font files." }); }
   try { await access(path.join(packageRoot, "dist/browser/renderer.js")); checks.push({ name: "Renderer bundle", ok: true, detail: "Installed" }); }
   catch { checks.push({ name: "Renderer bundle", ok: false, detail: "Missing", fix: "Run npm run build in the source checkout." }); }
-  return { ok: checks.every(c => c.ok), platform: process.platform, arch: process.arch, engineVersion: "0.1.0", checks };
+  return { ok: checks.every(c => c.ok), platform: process.platform, arch: process.arch, engineVersion: ENGINE_VERSION, checks };
 }

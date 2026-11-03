@@ -6,7 +6,7 @@ import { loadEditorFont } from "../core/fonts.js";
 import "./studio.css";
 import { LibraryPage } from "./LibraryPage.js";
 
-type Job = { export_id: string; project_id: string; status: "queued" | "rendering" | "completed" | "failed" | "cancelled"; progress: number; playbackUrl?: string; error?: { message: string } };
+type Job = { export_id: string; project_id: string; status: "queued" | "rendering" | "completed" | "failed" | "cancelled"; progress: number; playbackUrl?: string; assetId?: string; error?: { message: string } };
 const root = createRoot(document.getElementById("root")!);
 async function start() {
   const config = await editorRequest<{ namespace: string; capabilities: EditorHost["capabilities"] }>("/api/kit/config");
@@ -28,7 +28,7 @@ async function start() {
         }
         if (job.status !== "completed" || !job.playbackUrl) throw new Error(job.error?.message || "Export cancelled.");
         const response = await fetch(job.playbackUrl, { signal: options.signal }); if (!response.ok) throw new Error("Cannot download the rendered video.");
-        options.onProgress?.(1); return response.blob();
+        options.onProgress?.(1); return { blob: await response.blob(), assetId: job.assetId };
       } finally { options.signal?.removeEventListener("abort", cancel); }
     },
   };

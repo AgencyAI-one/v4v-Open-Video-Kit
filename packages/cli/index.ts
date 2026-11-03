@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { ENGINE_VERSION } from "../core/version.js";
 import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -17,7 +18,7 @@ import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
 import { startStudio } from "../local/studio-server.js";
 
-const HELP = `v4v — Open Video Kit 0.1.0
+const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
   init [project-id] [--template product|reel|video] [--title text] [--language uk|en]
   list | get --project ID
@@ -53,7 +54,7 @@ async function main() {
   const arg = (name: string, required = false) => { const value = values[name]; if (typeof value === "string") return value; if (required) throw new KitError("INVALID_INPUT", `Missing --${name}.`); return undefined; };
   const integer = (name: string, required = false) => { const value = arg(name, required); return value === undefined ? undefined : z.coerce.number().int().nonnegative().parse(value); };
   const [command, first, second] = positionals;
-  if (flag("version")) return { version: "0.1.0" };
+  if (flag("version")) return { version: ENGINE_VERSION };
   if (!command || flag("help")) { if (flag("json")) return { help: HELP }; process.stdout.write(HELP); return; }
   const root = path.resolve(arg("root") || process.env.V4V_KIT_ROOT || ".v4v"), store = new ProjectStore(root);
   if (command === "mcp") { await serveMcp(root); return; }

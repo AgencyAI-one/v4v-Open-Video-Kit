@@ -1,3 +1,4 @@
+import { ENGINE_VERSION } from "../core/version.js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -46,7 +47,7 @@ export async function startStudio(root: string, options: { port?: number } = {})
         if (!(req.headers.cookie || "").split(";").some(cookie => cookie.trim() === `v4v_kit_${namespace}=${secret}`)) throw new KitError("INVALID_INPUT", "Open Studio in your browser to establish a local session.", 403);
         if (!["GET", "HEAD"].includes(method) && req.headers.origin !== url.origin) throw new KitError("INVALID_INPUT", "Local mutations require the Studio origin.", 403);
       }
-      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: "0.1.0", capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: ENGINE_VERSION, capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
       if (route === "/api/video-editor" && method === "GET") {
         const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0), list = url.searchParams.get("scope") === "shared" ? [] : await store.list();

@@ -5,7 +5,7 @@ import type { AudioExportFormat } from "../core/audio-settings.js";
 import s from "./editor.module.css";
 
 type ExportJob = {
-  export_id: string; project_id: string; revision: number; status: "queued" | "rendering" | "completed" | "failed"; stage: string;
+  export_id: string; project_id: string; revision: number; status: "queued" | "rendering" | "completed" | "failed" | "cancelled"; stage: string;
   assetId?: string; savedToLibrary?: boolean; warning?: string; downloadUrl?: string; playbackUrl?: string; filename?: string; sizeBytes?: number; error?: { message: string };
 };
 export function EditorAudioExport({ format, projectId, revision, allowed, hasCover, prepare }: {
@@ -66,9 +66,10 @@ export function EditorAudioExport({ format, projectId, revision, allowed, hasCov
     </> : null}
     {job?.warning ? <p className={s.panelMessage}>{job.warning}</p> : null}
     {job?.status === "failed" ? <p className={s.panelMessage} role="alert">{job.error?.message || "Export failed. Your project is saved."}</p> : null}
+    {job?.status === "cancelled" ? <p className={s.panelMessage}>Export cancelled. Your project is saved.</p> : null}
     {error ? <p className={s.panelMessage} role="alert">{error}</p> : null}
-    {!running && (job?.status !== "completed" || stale) ? <button className={s.primaryButton} disabled={!allowed || submitting || (format === "mp4-cover" && !hasCover)} onClick={() => void start(job?.status === "failed")}>
-      {submitting ? "Saving project…" : job?.status === "failed" ? "Retry export" : `Export ${format === "mp3" ? "MP3" : "MP4 with cover"}`}
+    {!running && (job?.status !== "completed" || stale) ? <button className={s.primaryButton} disabled={!allowed || submitting || (format === "mp4-cover" && !hasCover)} onClick={() => void start(job?.status === "failed" || job?.status === "cancelled")}>
+      {submitting ? "Saving project…" : job?.status === "failed" || job?.status === "cancelled" ? "Retry export" : `Export ${format === "mp3" ? "MP3" : "MP4 with cover"}`}
     </button> : null}
   </div>;
 }
