@@ -1,0 +1,78 @@
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { timelineDuration, type EditorClip, type Timeline } from "../core/schema.js";
+import { KitError } from "./errors.js";
+import { runProcess } from "./process.js";
+import { SAFE_MEDIA_INPUT } from "./probe.js";
+
+export type AudioSource = { path: string; hasAudio: boolean; duration: number };
+export type Loudness = { integratedLufs: number | null; truePeakDbtp: number | null; rangeLu: number | null; silent: boolean };
+export const ffmpegPath = () => process.env.V4V_FFMPEG || "ffmpeg";
+export function audibleClips(timeline: Timeline) {
+  return timeline.clips.filter(clip => {
+    const track = timeline.tracks.find(t => t.id === clip.trackId);
+    return ["audio", "video", "shot"].includes(clip.kind) && (clip.assetId || clip.shot?.resultAssetId) && clip.volume > 0 && track && !track.muted && !track.hidden;
+  });
+}
+function segmentFilter(clip: EditorClip, index: number, from: number, duration: number) {
+  const local = Math.max(0, from - clip.start), length = Math.min(clip.duration - local, from + duration - Math.max(from, clip.start));
+  const delay = Math.round(Math.max(0, clip.start - from) * 48000);
+  const filters = ["aresample=48000", ...(clip.speed !== 1 ? [`asetrate=48000*${clip.speed}`, "aresample=48000"] : []),
+    "aformat=channel_layouts=stereo", `asetpts=PTS-STARTPTS+${local}/TB`, `volume=${clip.volume}`,
+    ...(clip.fadeIn ? [`afade=t=in:st=0:d=${clip.fadeIn}`] : []),
+    ...(clip.fadeOut ? [`afade=t=out:st=${clip.duration - clip.fadeOut}:d=${clip.fadeOut}`] : []),
+    "asetpts=PTS-STARTPTS", `atrim=duration=${length}`, `adelay=${delay}S:all=1`];
+  return `[${index}:a:0]${filters.join(",")}[a${index}]`;
+}
+function loudnessJson(stderr: string): Record<string, string> {
+  const match = stderr.match(/\{\s*"input_i"[\s\S]*?\}/);
+  if (!match) throw new KitError("RENDER_FAILED", "FFmpeg did not return a loudness measurement.");
+  return JSON.parse(match[0]);
+}
+export async function measureLoudness(file: string, signal?: AbortSignal): Promise<Loudness> {
+  const result = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", ...SAFE_MEDIA_INPUT, "-i", file, "-vn", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { signal, timeout: 600000 });
+  const info = loudnessJson(result.stderr), number = (s: string) => Number.isFinite(Number(s)) ? Number(s) : null;
+  return { integratedLufs: number(info.input_i), truePeakDbtp: number(info.input_tp), rangeLu: number(info.input_lra), silent: !Number.isFinite(Number(info.input_i)) };
+}
+/** Sample-bounded windows preserve absolute fades and don't add codec padding between clips. */
+export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSource>, directory: string, options: { normalize?: boolean; signal?: AbortSignal; onProgress?: (stage: string, progress: number) => void } = {}) {
+  const duration = timelineDuration(timeline);
+  const clips = audibleClips(timeline).filter(clip => {
+    const source = sources.get((clip.assetId || clip.shot?.resultAssetId)!);
+    if (!source) throw new KitError("MISSING_ASSET", `Audio source is missing: ${clip.name}.`);
+    if (!source.hasAudio && clip.kind === "audio") throw new KitError("INVALID_INPUT", `No audio stream in ${clip.name}.`);
+    if (source.hasAudio && clip.trimStart + clip.duration * clip.speed > source.duration + 0.06) throw new KitError("INVALID_INPUT", `Trim exceeds the audio source: ${clip.name}.`);
+    return source.hasAudio;
+  });
+  if (!clips.length) return undefined;
+  const ffmpeg = (args: string[]) => runProcess(ffmpegPath(), ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-threads", "2", ...args], { signal: options.signal, timeout: 600000 });
+  const chunks: string[] = [];
+  for (let from = 0; from < duration; from += 30) {
+    const length = Math.min(30, duration - from), active = clips.filter(c => c.start < from + length && c.start + c.duration > from);
+    if (active.length > 64) throw new KitError("INVALID_INPUT", "Audio supports up to 64 simultaneous sources per 30-second window.");
+    options.onProgress?.("mixing_audio", from / duration);
+    const name = `segment-${chunks.length}.flac`, destination = path.join(directory, name);
+    if (!active.length) await ffmpeg(["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", String(length), "-c:a", "flac", destination]);
+    else {
+      const inputs = active.flatMap(clip => {
+        const local = Math.max(0, from - clip.start), take = Math.min(clip.duration - local, from + length - Math.max(from, clip.start));
+        return [...SAFE_MEDIA_INPUT, "-ss", String(clip.trimStart + local * clip.speed), "-t", String(take * clip.speed), "-i", sources.get((clip.assetId || clip.shot?.resultAssetId)!)!.path];
+      });
+      const filter = active.map((clip, i) => segmentFilter(clip, i, from, length)).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,apad=whole_dur=${length},atrim=end_sample=${Math.round(length * 48000)}[mix]`;
+      const script = path.join(directory, "mix.txt"); await writeFile(script, filter);
+      await ffmpeg([...inputs, "-filter_complex_threads", "1", "-filter_complex_script", script, "-map", "[mix]", "-c:a", "flac", "-sample_fmt", "s32", "-ar", "48000", destination]);
+    }
+    chunks.push(name);
+  }
+  const list = path.join(directory, "segments.txt"); await writeFile(list, chunks.map(name => `file '${name}'`).join("\n"));
+  const raw = path.join(directory, "mixed.wav"), output = path.join(directory, "normalized.wav");
+  await ffmpeg(["-protocol_whitelist", "file,pipe", "-f", "concat", "-safe", "1", "-i", list, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", raw]);
+  if (options.normalize === false) return raw;
+  options.onProgress?.("normalizing_audio", 0);
+  const measurement = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-i", raw, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { signal: options.signal, timeout: 600000 });
+  const info = loudnessJson(measurement.stderr);
+  if (!Number.isFinite(Number(info.input_i))) return raw;
+  const filter = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${Number(info.input_i)}:measured_TP=${Number(info.input_tp)}:measured_LRA=${Number(info.input_lra)}:measured_thresh=${Number(info.input_thresh)}:offset=${Number(info.target_offset)}:linear=true`;
+  await ffmpeg(["-i", raw, "-af", filter, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", output]);
+  return output;
+}

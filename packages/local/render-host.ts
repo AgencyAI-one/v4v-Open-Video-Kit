@@ -1,0 +1,63 @@
+import { createServer, type ServerResponse, type IncomingMessage } from "node:http";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { chromium, type Browser, type Page } from "playwright";
+import { type EditorMedia } from "../core/schema.js";
+import { ProjectStore, type RenderSnapshot } from "./project-store.js";
+import { inside } from "./files.js";
+import { KitError } from "./errors.js";
+
+export const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export async function serveFile(req: IncomingMessage, res: ServerResponse, file: string, mime: string) {
+  const size = (await stat(file)).size;
+  const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+  const start = range ? Number(range[1]) : 0, end = range?.[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+  if (range && (start >= size || end < start)) { res.writeHead(416, { "Content-Range": `bytes */${size}` }); res.end(); return; }
+  res.writeHead(range ? 206 : 200, { "Content-Type": mime, "Content-Length": Math.max(0, end - start + 1), "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", ...(range ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}) });
+  if (req.method === "HEAD") { res.end(); return; }
+  const stream = createReadStream(file, { start, ...(size ? { end } : {}) }); stream.on("error", () => res.destroy()); res.on("close", () => stream.destroy()); stream.pipe(res);
+}
+export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; close: () => Promise<void> };
+/** A private, short-lived asset origin. The browser cannot request external URLs. */
+export async function openFrameSession(store: ProjectStore, snapshot: RenderSnapshot, signal?: AbortSignal): Promise<FrameSession> {
+  const token = randomBytes(24).toString("hex"), assets = new Map<string, { path: string; mime: string }>();
+  for (const asset of snapshot.assets) assets.set(asset.id, { path: await store.assetPath(snapshot, asset.id), mime: asset.mimeType });
+  const server = createServer(async (req, res) => {
+    try {
+      if (!req.url || !["GET", "HEAD"].includes(req.method || "")) { res.writeHead(405).end(); return; }
+      const url = new URL(req.url, "http://localhost"), pathname = decodeURIComponent(url.pathname);
+      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><script src="/${token}/renderer.js"></script></body></html>`); return; }
+      if (pathname === `/${token}/renderer.js`) { await serveFile(req, res, path.join(packageRoot, "dist/browser/renderer.js"), "text/javascript"); return; }
+      if (pathname.startsWith(`/${token}/assets/`)) { const asset = assets.get(pathname.slice(`/${token}/assets/`.length)); if (asset) { await serveFile(req, res, asset.path, asset.mime); return; } }
+      if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(pathname)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), pathname.slice(1)), "font/woff2"); return; }
+      res.writeHead(404).end();
+    } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
+  });
+  await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+  const address = server.address(); if (!address || typeof address === "string") throw new KitError("IO_ERROR", "Could not start the render host.");
+  const origin = `http://127.0.0.1:${address.port}`;
+  let browser: Browser | undefined, closed = false;
+  const close = async () => { if (closed) return; closed = true; signal?.removeEventListener("abort", abort); await browser?.close(); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); };
+  const abort = () => { void close(); };
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
+    browser = await chromium.launch({ headless: true, executablePath: process.env.V4V_CHROMIUM || undefined, args: ["--disable-dev-shm-usage", "--force-color-profile=srgb", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
+    if (closed || signal?.aborted) { await browser.close(); throw new KitError("CANCELLED", "Render cancelled.", 499); }
+    const context = await browser.newContext({ viewport: { width: snapshot.timeline.width, height: snapshot.timeline.height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "UTC", serviceWorkers: "block" });
+    await context.route("**/*", route => { const url = new URL(route.request().url()); return url.origin === origin ? route.continue() : route.abort("blockedbyclient"); });
+    const page = await context.newPage(); page.setDefaultTimeout(30000);
+    await page.goto(`${origin}/${token}/`, { waitUntil: "load" });
+    const media: EditorMedia[] = snapshot.assets.map(a => ({ id: a.id, kind: a.kind, name: a.name, duration: a.duration, width: a.width, height: a.height, url: `${origin}/${token}/assets/${encodeURIComponent(a.id)}` }));
+    await page.evaluate(async ({ timeline, media }) => { await window.__v4vKit.prepare(timeline, media); await document.fonts.ready; }, { timeline: snapshot.timeline, media });
+    const frame = async (time: number) => {
+      if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
+      const data = await page.evaluate(async t => { await window.__v4vKit.frame(t); return (document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]; }, time);
+      return Buffer.from(data, "base64");
+    };
+    return { page, browserVersion: browser.version(), frame, close };
+  } catch (error) { await close(); throw error; }
+}

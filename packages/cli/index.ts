@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+import { parseArgs } from "node:util";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import { emptyTimeline, parseCaptionImport, timelineSchema } from "../core/schema.js";
+import { ASPECTS, demoTimeline } from "../core/templates.js";
+import { creativeLibrary, creativeStyle, searchCreativeLibrary } from "../core/library.js";
+import { checkTimeline } from "../core/check.js";
+import { ProjectStore } from "../local/project-store.js";
+import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
+import { errorResult, KitError } from "../local/errors.js";
+import { renderProject, snapshotProject } from "../local/render.js";
+import { cancelExport, getExport, startExport } from "../local/jobs.js";
+import { doctor } from "../local/doctor.js";
+import { serveMcp } from "../mcp-local/server.js";
+
+const HELP = `v4v — Open Video Kit 0.1.0
+
+  init [project-id] [--template product|reel|video] [--title text] [--language uk|en]
+  list | get --project ID
+  media FILE --project ID --revision N
+  update --file timeline.json --project ID --revision N
+  edit --file operations.json --project ID --revision N
+  captions FILE --project ID --revision N [--source-clip ID]
+  apply-style STYLE --project ID --revision N
+  add STYLE                         install a bundled style and example locally
+  library [query]                   discover built-in creative capabilities
+  check --project ID
+  snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
+  render --project ID --revision N --output film.mp4 [--format mp4|webm]
+  export --project ID --revision N [--format mp4|webm]   background render
+  job EXPORT-ID | cancel EXPORT-ID
+  bundle export --project ID --output DIR
+  bundle import DIR [--id ID]
+  doctor                            check Node, Chromium, FFmpeg and fonts
+  mcp                               start MCP on stdio
+
+Global: --root DIR (default ./.v4v or V4V_KIT_ROOT), --json, --help, --version.
+Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
+      --size WIDTHxHEIGHT, --style STYLE.
+Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
+Writes require the current revision. No account, key or credits required.
+`;
+const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout"];
+const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed"].map(name => [name, { type: "boolean" as const }])]);
+async function main() {
+  const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
+  const flag = (name: string) => values[name] === true;
+  const arg = (name: string, required = false) => { const value = values[name]; if (typeof value === "string") return value; if (required) throw new KitError("INVALID_INPUT", `Missing --${name}.`); return undefined; };
+  const integer = (name: string, required = false) => { const value = arg(name, required); return value === undefined ? undefined : z.coerce.number().int().nonnegative().parse(value); };
+  const [command, first, second] = positionals;
+  if (flag("version")) return { version: "0.1.0" };
+  if (!command || flag("help")) { if (flag("json")) return { help: HELP }; process.stdout.write(HELP); return; }
+  const root = path.resolve(arg("root") || process.env.V4V_KIT_ROOT || ".v4v"), store = new ProjectStore(root);
+  if (command === "mcp") { await serveMcp(root); return; }
+  const projectId = () => arg("project", true)!;
+  const revision = () => integer("revision", true)!;
+  const output = () => arg("output", true)!;
+  const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
+  const format = () => z.enum(["mp4", "webm"]).parse(arg("format") || "mp4");
+  if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "init") {
+    const template = arg("template"), aspect = z.enum(["9:16", "16:9", "1:1", "4:5"]).parse(arg("aspect") || "9:16");
+    let timeline = arg("file") ? timelineSchema.parse(await readJson(path.resolve(arg("file")!))) : template ? demoTimeline({ template: z.enum(["product", "reel", "video"]).parse(template), title: arg("title"), language: z.enum(["uk", "en"]).parse(arg("language") || "uk"), aspect, styleId: arg("style") }) : { ...emptyTimeline(), title: arg("title") || "Untitled film", width: ASPECTS[aspect][0], height: ASPECTS[aspect][1] };
+    if (arg("fps")) timeline = timelineSchema.parse({ ...timeline, fps: Number(arg("fps")), ...(Number(arg("fps")) === 60 ? { version: 2 } : {}) });
+    if (arg("size")) { const size = arg("size")!.match(/^(\d+)x(\d+)$/); if (!size) throw new KitError("INVALID_INPUT", "Size must be WIDTHxHEIGHT, for example 540x960."); timeline = timelineSchema.parse({ ...timeline, width: Number(size[1]), height: Number(size[2]) }); }
+    const project = await store.create(timeline, first || arg("id")); return { ...store.view(project), path: path.join(await store.directory(project.id), "project.json") };
+  }
+  if (command === "list") return { projects: (await store.list()).map(p => ({ id: p.id, title: p.timeline.title, revision: p.revision, updatedAt: p.updatedAt })) };
+  if (command === "get") return store.view(await store.get(projectId()));
+  if (command === "media") { const added = await store.addAsset(projectId(), revision(), path.resolve(positional())); return { project: store.view(added.project), media: store.view(added.project).media.find(m => m.id === added.asset.id) }; }
+  if (command === "update") return store.view(await store.update(projectId(), revision(), await readJson(path.resolve(arg("file", true)!))));
+  if (command === "edit") return store.view(await store.edit(projectId(), revision(), await readJson(path.resolve(arg("file", true)!))));
+  if (command === "captions") return store.view(await store.edit(projectId(), revision(), [{ type: "add_captions", cues: parseCaptionImport(await readFile(path.resolve(positional()), "utf8")), sourceClipId: arg("source-clip") }]));
+  if (command === "apply-style") return store.view(await store.edit(projectId(), revision(), [{ type: "apply_style", styleId: positional() }]));
+  if (command === "add") {
+    const style = creativeStyle(positional()); await store.init();
+    const directory = await inside(root, `library/styles/${style.id}`);
+    await atomicWrite(path.join(directory, "style.json"), jsonBytes(style)); await atomicWrite(path.join(directory, "example.json"), jsonBytes(demoTimeline({ styleId: style.id })));
+    return { installed: style.id, version: style.version, directory, license: style.license };
+  }
+  if (command === "library") return { items: first ? searchCreativeLibrary(positionals.slice(1).join(" "), undefined, 100) : creativeLibrary() };
+  if (command === "check") {
+    const project = await store.get(projectId()), report = checkTimeline(project.timeline, project.assets.map(a => a.id));
+    for (const asset of project.assets) try { await store.assetPath(project, asset.id, true); } catch (error) { report.ok = false; report.issues.push({ severity: "P0", code: "MISSING_ASSET", message: String(error), path: asset.id }); }
+    if (!report.ok) process.exitCode = 1; return report;
+  }
+  if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });
+  if (command === "render") return renderProject(store, projectId(), revision(), path.resolve(output()), { ...(arg("format") ? { format: format() } : {}), overwrite: flag("overwrite"), normalizeAudio: !flag("source-levels"), timeoutMs: integer("timeout") ? integer("timeout")! * 1000 : undefined, onProgress: flag("json") ? undefined : event => { process.stderr.write(`\r${event.stage} ${Math.round(event.progress * 100)}%${event.stage === "completed" ? "\n" : "   "}`); } });
+  if (command === "export") return startExport(store, projectId(), revision(), format(), flag("retry-failed"));
+  if (command === "job") return getExport(store, positional());
+  if (command === "cancel") return cancelExport(store, positional());
+  if (command === "bundle" && first === "export") return store.exportBundle(projectId(), path.resolve(output()));
+  if (command === "bundle" && first === "import" && second) return store.view(await store.importBundle(path.resolve(second), arg("id")));
+  throw new KitError("INVALID_INPUT", `Unknown command: ${positionals.join(" ")}. Run v4v --help.`);
+}
+try { const result = await main(); if (result !== undefined) process.stdout.write(JSON.stringify(result, null, process.argv.includes("--json") ? undefined : 2) + "\n"); }
+catch (error) { const result = errorResult(error); if (process.argv.includes("--json")) process.stdout.write(JSON.stringify(result) + "\n"); else process.stderr.write(`${result.error.code}: ${result.error.message}\n`); process.exitCode = 1; }

@@ -1,0 +1,72 @@
+# V4V Open Video Kit
+
+An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
+
+**Development status:** core, native renderer, disk projects, CLI and local MCP are implemented and tested on Linux. Shared Studio/V4V UI integration, the complete creative library, capture, HTML compositions and the agent production workflows are being implemented. This is a development checkout, not the public v0.1 launch.
+
+## Run from source
+
+Requirements: Node.js 22+, FFmpeg/FFprobe with H.264/AAC and VP9/Opus encoders, and Playwright Chromium. Dependencies and browser installation need network access once; rendering a prepared project does not.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+node dist/cli/index.js doctor
+```
+
+On Linux, missing browser system libraries can be installed using `npx playwright install-deps chromium`. `V4V_CHROMIUM`, `V4V_FFMPEG` and `V4V_FFPROBE` can select existing executables.
+
+Create an original Ukrainian demonstration and render it:
+
+```sh
+node dist/cli/index.js init first-film --template product --size 540x960 --root .v4v
+node dist/cli/index.js check --project first-film --root .v4v
+node dist/cli/index.js snapshot --project first-film --revision 1 --output review --root .v4v
+node dist/cli/index.js render --project first-film --revision 1 --output first-film.mp4 --root .v4v
+```
+
+`init --template product` makes a 35-second editable motion film; `--template reel` makes a 20-second version. Use `--language en`, `--aspect 16:9`, `--style paper-notes` or `--fps 60`. Omit `--template` for an empty project. The demonstration is illustrative; it uses no real product claims or purchased media.
+
+Every command supports `--json`. `--help` describes media import, atomic edits, subtitles, style discovery, portable bundles and background exports. In an installed package, the executable names are `v4v` and `open-video-kit`.
+
+## MCP
+
+Configure a stdio server with an absolute checkout path and a root directory that the agent may access:
+
+```json
+{
+  "mcpServers": {
+    "open-video-kit": {
+      "command": "node",
+      "args": ["/absolute/path/v4v-Open-Video-Kit/dist/cli/index.js", "mcp", "--root", "/absolute/path/my-video-workspace"]
+    }
+  }
+}
+```
+
+Read `get_editor_guide` or the resource `v4v://video-editor`. Existing editor tool names use the same timeline and operation contracts: create/get/update/edit projects, discover media and text styles, preview, export and poll. Creative discovery, `apply_style`, checks and bundle tools extend the workflow. Local import/export paths stay inside the configured root. The CLI may import an explicitly supplied file elsewhere on disk.
+
+Writes require the revision just read. Conflicts never silently overwrite another edit. A background export freezes the requested timeline and asset hashes; its detached worker survives client disconnects. Poll `get_editor_export` every five seconds and report success only after `completed`. Local MCP never spends generation credits or publishes a video.
+
+## Project format and rendering
+
+- `projects/<id>/project.json`: human-readable timeline and asset manifest.
+- `assets/<sha256>`: local, content-addressed media with provenance.
+- `revisions/`: revision journal; direct JSON edits are detected on the next read.
+- `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
+- Portable bundles: `bundle.json` plus `assets/`, verified on import. No absolute paths or expiring cloud URLs.
+
+The browser Canvas renderer uses explicit frame time, seeded motion, bundled fonts and blocked external network requests. Local FFmpeg streams frames to MP4 or WebM and mixes source audio in sample-bounded windows. Audio defaults to -14 LUFS ±1 and ≤-1 dBTP; use `--source-levels` when preserving source levels is intended. No fixed timestamp offset is used.
+
+Deterministic frame comparisons apply within a fixed Chromium/font/engine environment. System font aliases remain device-dependent. Cross-platform codec output is not promised to be byte-identical. A root Linux process disables Chromium's sandbox only for the trusted native renderer; arbitrary code packages are not accepted by this implementation.
+
+## Development
+
+```sh
+npm test
+```
+
+Tests exercise real Chromium and FFmpeg, v1 visual regression, transitions, deterministic seeks, 60 fps WebM, mixed media/audio MP4, revision conflicts, asset integrity, portable round trips, stdio MCP and detached export workers. See [the implementation ledger](docs/IMPLEMENTATION.md) for remaining work and actual verification evidence.
+
+Apache-2.0 for this repository's original code. Bundled fonts retain their SIL OFL licenses. See [NOTICE](NOTICE) and [third-party notices](docs/THIRD_PARTY.md). FFmpeg and Chromium are installed separately; this repository does not relicense their binaries.

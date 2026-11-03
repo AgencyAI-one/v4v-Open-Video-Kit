@@ -1,0 +1,77 @@
+{
+  "name": "@v4v/open-video-kit",
+  "version": "0.1.0",
+  "description": "An editable timeline for people and agents. Local video studio, renderer, CLI and MCP.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit.git"
+  },
+  "files": [
+    "dist",
+    "public",
+    "library",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./core/*": {
+      "types": "./dist/core/*.d.ts",
+      "import": "./dist/core/*.js"
+    },
+    "./renderer": {
+      "types": "./dist/renderer/index.d.ts",
+      "import": "./dist/renderer/index.js"
+    },
+    "./renderer/*": {
+      "types": "./dist/renderer/*.d.ts",
+      "import": "./dist/renderer/*.js"
+    },
+    "./local": {
+      "types": "./dist/local/index.d.ts",
+      "import": "./dist/local/index.js"
+    },
+    "./mcp-local": {
+      "types": "./dist/mcp-local/server.d.ts",
+      "import": "./dist/mcp-local/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "zod": "3.25.76",
+    "mediabunny": "1.28.0",
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "playwright": "1.58.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "25.0.9",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.25.12",
+    "vitest": "4.1.5",
+    "zod-to-json-schema": "3.25.0"
+  },
+  "bin": {
+    "v4v": "./dist/cli/index.js",
+    "open-video-kit": "./dist/cli/index.js"
+  }
+}

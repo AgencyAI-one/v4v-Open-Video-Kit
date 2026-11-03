@@ -1,0 +1,153 @@
+import { loadEditorFonts } from "../core/fonts.js";
+import { clipAtTime, ease, seededRandom } from "../core/animation.js";
+import { creativeStyle } from "../core/library.js";
+import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
+import type { EditorTransition } from "../core/creative-schema.js";
+import { audioEnvelopeLevel, drawEditorText } from "./text-render.js";
+import { drawMotionFrame } from "./motion-render.js";
+import type { EditorResources } from "./render.js";
+
+const surface = (width: number, height: number) => {
+  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  return canvas;
+};
+async function audioLevel(timeline: Timeline, time: number, resources: EditorResources, sourceClipId?: string) {
+  let energy = 0;
+  for (const source of timeline.clips) {
+    const track = timeline.tracks.find(t => t.id === source.trackId);
+    if (!source.assetId || !["audio", "video"].includes(source.kind) || track?.muted || track?.hidden || source.volume === 0 || time < source.start || time >= source.start + source.duration || sourceClipId && source.id !== sourceClipId) continue;
+    const buffer = await resources.audio(source.assetId);
+    if (buffer) energy += (audioEnvelopeLevel(buffer, source.trimStart + (time - source.start) * source.speed) * source.volume * clipGain(source, time - source.start)) ** 2;
+  }
+  return Math.min(1, Math.sqrt(energy) * 3.5);
+}
+async function mediaFrame(resources: EditorResources, id: string, time: number) {
+  const resource = await resources.get(id);
+  return resource.image || (await resource.sink?.getCanvas(Math.max(0, Math.min(time, resource.duration - 0.001))))?.canvas;
+}
+export async function drawClipFrame(canvas: HTMLCanvasElement, raw: EditorClip, timeline: Timeline, time: number, resources: EditorResources) {
+  const local = Math.max(0, time - raw.start), clip = clipAtTime(raw, local);
+  const c = canvas.getContext("2d")!;
+  const x = clip.x * canvas.width, y = clip.y * canvas.height, w = clip.width * canvas.width, h = clip.height * canvas.height;
+  const effects = (clip.effects || []).filter(e => e.enabled);
+  c.save(); c.globalAlpha = clip.opacity * clipGain(clip, local);
+  c.translate(x + w / 2, y + h / 2); c.rotate(clip.rotation * Math.PI / 180); c.scale(clip.scale, clip.scale);
+  c.filter = effects.flatMap(effect => {
+    const names: Record<string, string> = { brightness: "brightness", contrast: "contrast", saturation: "saturate", grayscale: "grayscale", sepia: "sepia", hue: "hue-rotate", blur: "blur" };
+    return names[effect.id] ? [`${names[effect.id]}(${effect.amount}${effect.id === "hue" ? "deg" : effect.id === "blur" ? "px" : ""})`] : [];
+  }).join(" ") || "none";
+  if (clip.kind === "text") {
+    drawEditorText(c, clip, local, w, canvas.width / timeline.width, clip.audioReactive ? await audioLevel(timeline, time, resources, clip.audioSourceClipId) : 0);
+  } else if (clip.kind === "motion") {
+    if (clip.motion?.htmlPackageId) throw new Error("HTML motion requires the composition host. Use the local/server renderer.");
+    const media = clip.motion?.mediaAssetId ? await mediaFrame(resources, clip.motion.mediaAssetId, clip.trimStart + local * clip.speed) : undefined;
+    drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
+  } else if (clip.kind === "shot" && !clip.shot?.resultAssetId) {
+    c.fillStyle = "#1e293b"; c.fillRect(-w / 2, -h / 2, w, h);
+    const placeholder = { ...clip, kind: "text" as const, text: `AI SHOT · PLACEHOLDER\n${clip.shot?.prompt || "Add a prompt"}`, fontFamily: "inter" as const, fontSize: Math.min(timeline.width, timeline.height) * 0.04, textBackground: false, color: "#e2e8f0", textShadow: false };
+    drawEditorText(c, placeholder, local, w * 0.85, canvas.width / timeline.width, 0);
+  } else {
+    const id = clip.assetId || clip.shot?.resultAssetId;
+    if (id) {
+      const resource = await resources.get(id);
+      if (resource.duration && clip.trimStart + clip.duration * clip.speed > resource.duration + 0.06) throw new Error(`${clip.name} extends beyond its source. Shorten the clip.`);
+      const image = await mediaFrame(resources, id, clip.trimStart + local * clip.speed);
+      if (!image) throw new Error(`Cannot decode ${clip.name}. Use a supported image, MP4 or WebM.`);
+      const scale = clip.fit === "cover" ? Math.max(w / image.width, h / image.height) : Math.min(w / image.width, h / image.height);
+      c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip();
+      c.drawImage(image, -image.width * scale / 2, -image.height * scale / 2, image.width * scale, image.height * scale);
+    }
+  }
+  c.filter = "none";
+  for (const effect of effects) {
+    if (effect.id === "vignette") {
+      const gradient = c.createRadialGradient(0, 0, Math.min(w, h) * 0.2, 0, 0, Math.max(w, h) * 0.7);
+      gradient.addColorStop(0, "transparent"); gradient.addColorStop(1, `rgba(0,0,0,${effect.amount})`);
+      c.fillStyle = gradient; c.fillRect(-w / 2, -h / 2, w, h);
+    } else if (effect.id === "grain" && effect.amount) {
+      c.save(); c.globalAlpha *= effect.amount * 0.3; c.fillStyle = "#ffffff";
+      const frame = Math.floor(time * timeline.fps), seed = clip.motion?.seed || 1;
+      for (let i = 0; i < 500; i++) c.fillRect((seededRandom(seed + frame, i * 2) - 0.5) * w, (seededRandom(seed + frame, i * 2 + 1) - 0.5) * h, 1, 1);
+      c.restore();
+    }
+  }
+  c.restore();
+  const pixels = effects.find(e => e.id === "pixelate");
+  if (pixels && pixels.amount > 1) {
+    const small = surface(Math.max(1, Math.ceil(canvas.width / pixels.amount)), Math.max(1, Math.ceil(canvas.height / pixels.amount)));
+    small.getContext("2d")!.drawImage(canvas, 0, 0, small.width, small.height);
+    c.clearRect(0, 0, canvas.width, canvas.height); c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, canvas.width, canvas.height); c.imageSmoothingEnabled = true;
+  }
+}
+
+export function compositeTransition(c: CanvasRenderingContext2D, a: HTMLCanvasElement, b: HTMLCanvasElement, transition: EditorTransition, progress: number) {
+  const p = Math.max(0, Math.min(1, ease(progress, transition.easing))), w = a.width, h = a.height, kind = transition.kind;
+  c.save();
+  if (kind === "dip-black" || kind === "dip-white") {
+    c.fillStyle = kind === "dip-black" ? "#000000" : "#ffffff"; c.fillRect(0, 0, w, h); c.globalAlpha = Math.abs(p * 2 - 1); c.drawImage(p < 0.5 ? a : b, 0, 0);
+  } else if (kind.startsWith("slide-")) {
+    const horizontal = kind.endsWith("left") || kind.endsWith("right"), direction = kind.endsWith("left") || kind.endsWith("up") ? -1 : 1;
+    c.drawImage(a, horizontal ? direction * p * w : 0, horizontal ? 0 : direction * p * h);
+    c.drawImage(b, horizontal ? -direction * (1 - p) * w : 0, horizontal ? 0 : -direction * (1 - p) * h);
+  } else if (kind === "zoom-in" || kind === "zoom-out") {
+    c.drawImage(a, 0, 0); const scale = kind === "zoom-in" ? 1.4 - 0.4 * p : 0.6 + 0.4 * p;
+    c.globalAlpha = p; c.translate(w / 2, h / 2); c.scale(scale, scale); c.drawImage(b, -w / 2, -h / 2);
+  } else if (kind === "blur") {
+    c.filter = `blur(${Math.sin(p * Math.PI) * 20}px)`; c.drawImage(p < 0.5 ? a : b, 0, 0);
+  } else if (kind === "pixelate") {
+    const source = p < 0.5 ? a : b, step = 1 + Math.sin(p * Math.PI) * 50;
+    const small = surface(Math.max(1, Math.ceil(w / step)), Math.max(1, Math.ceil(h / step))); small.getContext("2d")!.drawImage(source, 0, 0, small.width, small.height);
+    c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, w, h);
+  } else if (kind === "dissolve") { c.drawImage(a, 0, 0); c.globalAlpha = p; c.drawImage(b, 0, 0); }
+  else {
+    const closing = kind === "iris-close"; c.drawImage(closing ? b : a, 0, 0); c.beginPath();
+    if (kind === "wipe-left") c.rect(w * (1 - p), 0, w * p, h);
+    else if (kind === "wipe-right") c.rect(0, 0, w * p, h);
+    else if (kind === "wipe-up") c.rect(0, h * (1 - p), w, h * p);
+    else if (kind === "wipe-down") c.rect(0, 0, w, h * p);
+    else if (kind === "iris-open" || closing) c.arc(w / 2, h / 2, Math.hypot(w, h) / 2 * (closing ? 1 - p : p), 0, Math.PI * 2);
+    else if (kind === "split") c.rect(w * (1 - p) / 2, 0, w * p, h);
+    else if (kind === "diagonal") { c.moveTo(-h, 0); c.lineTo((w + h) * p, 0); c.lineTo((w + h) * p - h, h); c.lineTo(-h, h); c.closePath(); }
+    else if (kind === "clock") { c.moveTo(w / 2, h / 2); c.arc(w / 2, h / 2, Math.hypot(w, h), -Math.PI / 2, p * Math.PI * 2 - Math.PI / 2); c.closePath(); }
+    c.clip(); c.drawImage(closing ? a : b, 0, 0);
+  }
+  c.restore();
+}
+
+export async function drawKitFrame(canvas: HTMLCanvasElement, timeline: Timeline, time: number, resources: EditorResources) {
+  const activeTransitions = (timeline.transitions || []).filter(t => { const next = timeline.clips.find(c => c.id === t.toClipId)!; return time >= next.start - t.duration / 2 && time < next.start + t.duration / 2; });
+  const transitionIds = new Set(activeTransitions.flatMap(t => [t.fromClipId, t.toClipId]));
+  const active = timeline.clips.filter(clip => !timeline.tracks.find(t => t.id === clip.trackId)?.hidden && (transitionIds.has(clip.id) || time >= clip.start && time < clip.start + clip.duration));
+  const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type").tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
+  await loadEditorFonts(fonts);
+  const output = surface(canvas.width, canvas.height), c = output.getContext("2d")!;
+  c.fillStyle = timeline.background; c.fillRect(0, 0, output.width, output.height);
+  if (timeline.mode === "audiobook" && timeline.audioSettings?.coverAssetId) {
+    const image = await mediaFrame(resources, timeline.audioSettings.coverAssetId, 0);
+    if (image) { const scale = Math.min(output.width / image.width, output.height / image.height); c.drawImage(image, (output.width - image.width * scale) / 2, (output.height - image.height * scale) / 2, image.width * scale, image.height * scale); }
+  }
+  for (const track of timeline.tracks) {
+    if (track.hidden || track.kind === "audio") continue;
+    const clips = timeline.clips.filter(clip => clip.trackId === track.id);
+    const transitions = (timeline.transitions || []).filter(t => {
+      const next = clips.find(clip => clip.id === t.toClipId);
+      return next && time >= next.start - t.duration / 2 && time < next.start + t.duration / 2;
+    });
+    const participating = new Set(transitions.flatMap(t => [t.fromClipId, t.toClipId]));
+    for (const clip of clips) {
+      if (participating.has(clip.id) || time < clip.start || time >= clip.start + clip.duration) continue;
+      if (clip.effects?.some(e => e.id === "pixelate" && e.enabled && e.amount > 1)) {
+        const frame = surface(output.width, output.height); await drawClipFrame(frame, clip, timeline, time, resources); c.drawImage(frame, 0, 0);
+      } else await drawClipFrame(output, clip, timeline, time, resources);
+    }
+    for (const transition of transitions) {
+      const from = clips.find(clip => clip.id === transition.fromClipId)!, to = clips.find(clip => clip.id === transition.toClipId)!;
+      const a = surface(output.width, output.height), b = surface(output.width, output.height);
+      await drawClipFrame(a, from, timeline, Math.min(from.start + from.duration - 1 / timeline.fps, Math.max(from.start, time)), resources);
+      await drawClipFrame(b, to, timeline, Math.min(to.start + to.duration - 1 / timeline.fps, Math.max(to.start, time)), resources);
+      compositeTransition(c, a, b, transition, (time - to.start + transition.duration / 2) / transition.duration);
+    }
+  }
+  const target = canvas.getContext("2d"); if (!target) throw new Error("Canvas is unavailable.");
+  target.clearRect(0, 0, canvas.width, canvas.height); target.drawImage(output, 0, 0);
+}

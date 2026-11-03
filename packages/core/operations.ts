@@ -1,0 +1,212 @@
+import { z } from "zod";
+import { TEXT_PRESET_IDS, textPreset } from "./text-style.js";
+import { audioSettingsSchema } from "./audio-settings.js";
+import { brandSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
+import { creativeStyle } from "./library.js";
+import {
+  addCaptions,
+  reflowCaptionLayer,
+  captionSchema,
+  clipSchema,
+  splitClip,
+  timelineSchema,
+  trackSchema,
+  type Timeline,
+} from "./schema.js";
+
+export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandSchema.optional() }).strict(),
+  z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
+  z.object({ type: z.literal("set_transition"), transition: transitionSchema }).strict(),
+  z.object({ type: z.literal("remove_transition"), transitionId: z.string() }).strict(),
+  z.object({ type: z.literal("set_animations"), clipId: z.string(), animations: z.array(animationSchema).max(7) }).strict(),
+  z.object({ type: z.literal("set_effects"), clipId: z.string(), effects: z.array(effectSchema).max(16) }).strict(),
+  z.object({ type: z.literal("set_audio_settings"), settings: audioSettingsSchema, mode: z.enum(["video", "audiobook"]).optional() }).strict(),
+  z.object({ type: z.literal("reflow_captions"), trackId: z.string(), maxWordsPerCaption: z.number().int().min(1).max(8).default(3) }).strict(),
+  z.object({ type: z.literal("apply_text_style"), clipIds: z.array(z.string()).min(1).max(500), stylePreset: z.enum(TEXT_PRESET_IDS) }).strict(),
+  z.object({ type: z.literal("add_clip"), clip: clipSchema }).strict(),
+  z
+    .object({
+      type: z.literal("update_clip"),
+      clipId: z.string(),
+      changes: clipSchema.omit({ id: true }).partial(),
+    })
+    .strict(),
+  z.object({ type: z.literal("remove_clip"), clipId: z.string() }).strict(),
+  z
+    .object({
+      type: z.literal("split_clip"),
+      clipId: z.string(),
+      time: z.number().finite(),
+      newClipId: z.string().optional(),
+    })
+    .strict(),
+  z.object({ type: z.literal("add_track"), track: trackSchema }).strict(),
+  z
+    .object({
+      type: z.literal("update_track"),
+      trackId: z.string(),
+      changes: trackSchema.omit({ id: true }).partial(),
+    })
+    .strict(),
+  z.object({ type: z.literal("remove_track"), trackId: z.string() }).strict(),
+  z
+    .object({
+      type: z.literal("reorder_tracks"),
+      trackIds: z.array(z.string()),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("add_captions"),
+      cues: z.array(captionSchema).min(1).max(400),
+      sourceClipId: z.string().optional(),
+      stylePreset: z.enum(TEXT_PRESET_IDS).optional(),
+      maxWordsPerCaption: z.number().int().min(1).max(8).default(3),
+    })
+    .strict(),
+]);
+export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
+  const operations = z.array(editorOperationSchema).min(1).max(100).parse(raw);
+  let timeline = structuredClone(input);
+  for (const op of operations) {
+    if (op.type === "add_clip" || op.type === "update_clip") {
+      const changes = op.type === "add_clip" ? op.clip : op.changes;
+      if (changes.motion || changes.shot || changes.capture || changes.effects || changes.animations || changes.styleLocked !== undefined || changes.kind && ["motion", "shot", "capture"].includes(changes.kind)) timeline.version = 2;
+    }
+    if ("clipId" in op) {
+      const clip = timeline.clips.find((c) => c.id === op.clipId);
+      if (!clip) throw new Error(`Clip ${op.clipId} was not found.`);
+      if (timeline.tracks.find((t) => t.id === clip.trackId)?.locked)
+        throw new Error("Unlock the clip's layer first.");
+    }
+    switch (op.type) {
+      case "apply_style": {
+        const style = creativeStyle(op.styleId);
+        const brand = { ...timeline.brand, ...op.overrides };
+        if (op.clipIds?.some(id => !timeline.clips.some(c => c.id === id))) throw new Error("A style target clip was not found.");
+        timeline.version = 2;
+        if (!op.clipIds) {
+          timeline = freezeLockedMotionStyles(timeline);
+          timeline.style = { id: style.id, version: STYLE_VERSION, ...(op.overrides ? { overrides: op.overrides } : {}) };
+          timeline.background = brand.background || style.tokens.background;
+          timeline.transitions = timeline.transitions?.map(t => {
+            const clip = timeline.clips.find(c => c.id === t.toClipId)!;
+            return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked ? t : { ...t, kind: style.tokens.transition };
+          });
+        }
+        timeline.clips = timeline.clips.map(clip => {
+          if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
+          if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleOverrides: op.clipIds ? op.overrides : undefined } };
+          if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean"), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
+          return clip;
+        });
+        break;
+      }
+      case "set_brand":
+        timeline = freezeLockedMotionStyles(timeline);
+        timeline.version = 2; timeline.brand = op.brand;
+        timeline.background = op.brand.background || (timeline.style ? creativeStyle(timeline.style.id).tokens.background : timeline.background);
+        timeline.clips = timeline.clips.map(c => c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked ? c : { ...c, ...(op.brand.font ? { fontFamily: op.brand.font } : {}), ...(op.brand.foreground ? { color: op.brand.foreground } : {}), ...(op.brand.accent ? { accentColor: op.brand.accent } : {}) });
+        break;
+      case "set_effects":
+        timeline.version = 2; timeline.clips = timeline.clips.map(c => c.id === op.clipId ? { ...c, effects: op.effects } : c);
+        break;
+      case "set_animations":
+        timeline.version = 2; timeline.clips = timeline.clips.map(c => c.id === op.clipId ? { ...c, animations: op.animations } : c);
+        break;
+      case "set_transition": {
+        for (const id of [op.transition.fromClipId, op.transition.toClipId]) {
+          const clip = timeline.clips.find(c => c.id === id);
+          if (!clip || timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error("Choose two unlocked visual clips.");
+        }
+        timeline.version = 2;
+        timeline.transitions = [...(timeline.transitions || []).filter(t => t.id !== op.transition.id && t.toClipId !== op.transition.toClipId), op.transition];
+        break;
+      }
+      case "remove_transition": {
+        const transition = timeline.transitions?.find(t => t.id === op.transitionId);
+        if (!transition) throw new Error("Transition not found.");
+        const clip = timeline.clips.find(c => c.id === transition.toClipId);
+        if (timeline.tracks.find(t => t.id === clip?.trackId)?.locked) throw new Error("Unlock the transition's layer first.");
+        timeline.transitions = timeline.transitions!.filter(t => t.id !== op.transitionId);
+        break;
+      }
+      case "set_audio_settings":
+        timeline.audioSettings = op.settings;
+        if (op.mode) timeline.mode = op.mode;
+        break;
+      case "reflow_captions":
+        timeline = reflowCaptionLayer(timeline, op.trackId, op.maxWordsPerCaption);
+        break;
+      case "apply_text_style": {
+        const targets = op.clipIds.map(id => timeline.clips.find(clip => clip.id === id));
+        if (targets.some(clip => !clip || clip.kind !== "text")) throw new Error("Choose existing text or caption clips.");
+        if (targets.some(clip => timeline.tracks.find(track => track.id === clip!.trackId)?.locked)) throw new Error("Unlock the text layer first.");
+        timeline.clips = timeline.clips.map(clip => op.clipIds.includes(clip.id) ? { ...clip, ...textPreset(op.stylePreset) } : clip);
+        break;
+      }
+      case "add_clip":
+        if (timeline.tracks.find((t) => t.id === op.clip.trackId)?.locked)
+          throw new Error("Unlock the destination layer first.");
+        timeline.clips.push(op.clip);
+        break;
+      case "update_clip":
+        if (timeline.tracks.find((t) => t.id === op.changes.trackId)?.locked)
+          throw new Error("Unlock the destination layer first.");
+        timeline.clips = timeline.clips.map((c) =>
+          c.id === op.clipId ? { ...c, ...op.changes } : c,
+        );
+        break;
+      case "remove_clip":
+        timeline.clips = timeline.clips.filter((c) => c.id !== op.clipId);
+        if (timeline.transitions) timeline.transitions = timeline.transitions.filter(t => t.fromClipId !== op.clipId && t.toClipId !== op.clipId);
+        break;
+      case "split_clip":
+        timeline = splitClip(timeline, op.clipId, op.time, op.newClipId);
+        break;
+      case "add_track":
+        timeline.tracks.push(op.track);
+        break;
+      case "update_track":
+        if (!timeline.tracks.some((t) => t.id === op.trackId))
+          throw new Error("Layer not found.");
+        timeline.tracks = timeline.tracks.map((t) =>
+          t.id === op.trackId ? { ...t, ...op.changes } : t,
+        );
+        break;
+      case "remove_track":
+        if (timeline.tracks.find((t) => t.id === op.trackId)?.locked)
+          throw new Error("Unlock the layer first.");
+        timeline.tracks = timeline.tracks.filter((t) => t.id !== op.trackId);
+        timeline.clips = timeline.clips.filter((c) => c.trackId !== op.trackId);
+        if (timeline.transitions) timeline.transitions = timeline.transitions.filter(t => timeline.clips.some(c => c.id === t.fromClipId) && timeline.clips.some(c => c.id === t.toClipId));
+        break;
+      case "reorder_tracks":
+        if (
+          op.trackIds.length !== timeline.tracks.length ||
+          new Set(op.trackIds).size !== timeline.tracks.length ||
+          op.trackIds.some((id) => !timeline.tracks.some((t) => t.id === id))
+        )
+          throw new Error("Include every layer exactly once.");
+        timeline.tracks = op.trackIds.map(
+          (id) => timeline.tracks.find((t) => t.id === id)!,
+        );
+        break;
+      case "add_captions":
+        timeline = addCaptions(timeline, op.cues, op.sourceClipId, op.stylePreset, op.maxWordsPerCaption);
+        break;
+    }
+  }
+  return timelineSchema.parse(timeline);
+}
+
+/** Freeze inherited values before changing the global theme, preserving locked clips' appearance. */
+function freezeLockedMotionStyles(timeline: Timeline): Timeline {
+  return { ...timeline, clips: timeline.clips.map(clip => {
+    if (!clip.motion || !(clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked)) return clip;
+    const styleId = clip.motion.styleId || timeline.style?.id || "signal-type", tokens = creativeStyle(styleId).tokens;
+    const styleOverrides = { name: "", background: tokens.background, foreground: tokens.foreground, accent: tokens.accent, font: tokens.font, ...timeline.brand, ...timeline.style?.overrides, ...clip.motion.styleOverrides };
+    return { ...clip, motion: { ...clip.motion, styleId, styleOverrides } };
+  }) };
+}

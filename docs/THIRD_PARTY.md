@@ -1,0 +1,17 @@
+# Sources and third-party components
+
+The timeline, caption and native media foundations were extracted from the owner's V4V repository at `b4ba7e4c1dc891eedcfe7b571b189e21641fef02`. The v1 compositor reference in `tests/fixtures` is retained only for regression tests. New motion blocks, styles, templates, persistence, CLI and local MCP code are original work in this repository. Purchased Factory code, prompts, characters, examples and media are not included.
+
+Direct runtime dependencies retain their upstream licenses. Exact versions and transitive dependencies are locked in `package-lock.json`; their installed license files are authoritative.
+
+| Component | Use | Upstream license |
+|---|---|---|
+| Zod | Shared validation and tool inputs | MIT |
+| Mediabunny | Native browser media decoding/encoding | MPL-2.0 |
+| React / React DOM | Shared editor UI | MIT |
+| MCP TypeScript SDK | Local agent protocol | MIT |
+| Playwright | Deterministic Chromium orchestration | Apache-2.0 |
+
+Bundled Inter, Montserrat, Manrope, Oswald, Rubik, Roboto Condensed, Unbounded, Nunito, Playfair Display, Roboto Slab, JetBrains Mono and Comfortaa fonts retain SIL Open Font License 1.1. Their license text is adjacent to the files in `public/fonts/editor`; `packages/core/font-manifest.ts` records source URLs, script coverage and individual SHA-256 hashes. The font family names used internally are aliases, not a claim of authorship.
+
+FFmpeg/FFprobe and Chromium executables are external prerequisites. FFmpeg license obligations depend on the selected build and enabled components; a build containing libx264 is commonly GPL-enabled. Check the installed distribution before redistributing executables. The npm/source package contains neither FFmpeg nor Chromium binaries. No Remotion or GSAP dependency is required.

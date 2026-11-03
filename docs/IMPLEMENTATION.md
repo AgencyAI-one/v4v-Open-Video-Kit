@@ -1,0 +1,41 @@
+# Implementation ledger
+
+Goal: implement stages 1–5 of the approved V4V Open Video Kit plan and specification, with a working shared V4V/local editor, tested rendering, CLI/MCP, skills and library. Public launch campaigns are outside this implementation run.
+
+Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-plan-uk.md` and `tmp/ai-video-factory/TZ-v4v-Open-Video-Kit.pdf`.
+
+## Decisions
+
+- Apache-2.0, following the approved plan's recommendation. Single upstream package with core/renderer/editor/local/MCP entrypoints; V4V consumes a versioned distribution.
+- Preserve v1 projects. Version 2 introduces motion/shot/capture, effects, keyframes, styles and explicit transitions.
+- Existing V4V media/caption mathematics remain authoritative. Storage, credentials and credits stay behind adapters.
+- Do not import purchased Factory code, prompts, characters or media.
+- UI: a focused editing workspace, preview as the visual anchor, a restrained timeline and inspector. Motion communicates playback, selection and progress; no marketing hero inside the editor.
+
+## Work remaining
+
+- [ ] Shared core extraction, v1 regression, v2 schema, operations, JSON Schema, validators.
+- [ ] Deterministic native + motion rendering, HTML host, local MP4/WebM, audio, snapshots, checks.
+- [ ] Local project/asset store, atomic revisions, portable bundles, capture and reference analysis.
+- [ ] Shared React editor, local Studio, V4V integration and creative panels.
+- [ ] CLI and MCP parity, capability/library discovery, Cloud adapter and budget boundaries.
+- [ ] Original 30 styles, 150 techniques, 20 transitions, previews, gallery and community validation.
+- [ ] Original UA/EN skills and role pipeline, speech adapters, review artifacts.
+- [ ] End-to-end browser/render/MCP regression; package/install checks; platform CI.
+- [ ] Commit and push Open Video Kit; V4V changes and verification report.
+
+## Verification evidence
+
+2026-11-03, Linux x64 / Node 24.12.0 / Chromium 145.0.7632.6 / FFmpeg 4.4.2:
+
+- `npm test`: 24 passing tests across 5 files. Real browser/encoder and stdio MCP execution, not mocked exports.
+- v1 compositor regression: six frames match the original V4V compositor pixel for pixel, including rotation, opacity, Ukrainian titles and timed word highlighting. Reference commit: `b4ba7e4c1dc891eedcfe7b571b189e21641fef02`.
+- MP4 with source trimming/speed, captions and measured normalized audio; silent MP4; 60 fps WebM; deterministic seeks and motion splits; every transition family renders.
+- Revisions and competing writers, direct JSON reconciliation, path/symlink boundaries, hash verification and portable media round trip.
+- CLI→MCP→CLI edit parity, canonical guide resource, real preview images and a detached background worker rendering its frozen revision while the project changes.
+- `doctor --json`: Node, FFmpeg/FFprobe/codecs, Chromium, 12 bundled font families and renderer bundle all pass.
+- Original 35-second Ukrainian product demonstration: 540×960, 30 fps, 1,050 frames, 465,543-byte MP4, 21,704 ms render time. No audio in this demonstration; audio is exercised separately in the integration test. Artifacts under `.cache/first-product.*` are local evidence, not a published demo.
+
+Implemented foundations: versioned core, native compositor, motion blocks, styles/effects/keyframes, transitions, disk project/asset store, bundle directories, CLI, 25 local MCP tools, persistent snapshot export jobs. The checklist remains open where a workstream includes unfinished integration or capabilities. In particular HTML compositions, shared editor/V4V integration, capture, full library packs and agent workflows are still in progress.
+
+Do not mark goals complete based on file counts or generated documentation alone. macOS/Windows runs and human beta testing require actual evidence; Linux automation cannot stand in for them.
