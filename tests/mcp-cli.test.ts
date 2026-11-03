@@ -43,6 +43,32 @@ describe("CLI and MCP protocol parity", () => {
     expect((preview.result.content as Array<{ type: string }>).some(c => c.type === "image")).toBe(true);
     const missing = await tool("get_editor_project", { project_id: "missing" }); expect(missing.data.error).toMatchObject({ code: "NOT_FOUND" });
   });
+  it("coordinates nine roles over real stdio MCP and resumes the same run through CLI", async () => {
+    const guide = await tool("get_factory_guide"); expect(guide.data.roles).toHaveLength(9);
+    expect(await command(["factory", "guide"])).toEqual(guide.data);
+    const resource = await client.readResource({ uri: "v4v://factory" }); expect(JSON.parse(String(resource.contents[0].text))).toEqual(guide.data);
+    let run = await command(["factory", "init", "--id", "factory-mcp", "--request", "An original silent title film"]);
+    const submit = async (stage: string, artifact: unknown) => { const response = await tool("submit_factory_stage", { run_id: run.id, revision: run.revision, operation_id: `submit-${stage}`, submission: { stage, artifact } }); expect(response.result.isError, JSON.stringify(response.data)).not.toBe(true); run = response.data; };
+    await submit("brief", { purpose: "Original silent film", audience: "Video authors", message: "Start an idea", cta: "Create", language: "en", aspect: "1:1", duration: .5, fps: 24, styles: ["paper-notes"], audio: "silent", maxCredits: 0 });
+    await submit("sources", { sources: [], gaps: [] });
+    const script = { title: "Start an idea", scenes: [{ id: "intro", purpose: "Introduce the idea", onScreen: "Start an idea", voiceover: "", claimIds: [], sourceIds: [] }] };
+    await submit("script", script); await submit("facts", { claims: [], approvedScript: script });
+    await submit("storyboard", { styleId: "paper-notes", scenes: [{ id: "intro", start: 0, duration: .5, visual: "Editable title", sourceIds: [], techniqueIds: [], sound: "Silence" }] });
+    const project = await tool("create_editor_project", { project_id: "factory-mcp-project", timeline: { ...emptyTimeline(), version: 2, width: 320, height: 320, fps: 24, clips: [clipSchema.parse({ id: "intro", kind: "motion", trackId: "visual", start: 0, duration: .5, motion: { blockId: "title", styleId: "paper-notes", props: { title: "Start an idea" } } })] } });
+    expect(project.result.isError, JSON.stringify(project.data)).not.toBe(true);
+    await submit("assembly", { projectId: project.data.id, revision: project.data.revision, sceneClips: [{ sceneId: "intro", clipIds: ["intro"] }] });
+    expect((await command(["factory", "get", "--run", String(run.id)])).run.revision).toBe(run.revision);
+    const preview = await tool("prepare_factory_review", { run_id: run.id, revision: run.revision, operation_id: "preview" }); expect(preview.result.isError, JSON.stringify(preview.data)).not.toBe(true); run = preview.data;
+    expect((preview.result.content as Array<{ type: string }>).some(item => item.type === "image")).toBe(true);
+    const evidence = run.evidence as { frames: { time: number }[] };
+    await submit("frame-review", { reviewer: "MCP test client", inspectedTimes: evidence.frames.map(frame => frame.time), findings: [], notes: "Testing the reviewer contract with actual returned images." });
+    await submit("judgement", { reviewer: "MCP test client", decision: "accept", criteria: [{ criterion: "Editable title", passed: true, evidence: "Project uses a native title clip." }], motionReviewed: true, audioReviewed: false, reviewEvidence: "Test-supplied reviewer response; this is not a human-beta acceptance.", acceptedWarnings: [] });
+    let released = await tool("release_factory_run", { run_id: run.id, revision: run.revision }); expect(released.result.isError, JSON.stringify(released.data)).not.toBe(true);
+    let status = released.data as { run: { revision: number }; export: { status: string } };
+    for (let attempt = 0; ["queued", "rendering"].includes(status.export.status) && attempt < 5; attempt++) { await new Promise(resolve => setTimeout(resolve, 5000)); status = (await tool("get_factory_run", { run_id: run.id })).data as typeof status; }
+    expect(status.export.status).toBe("completed");
+    released = await tool("release_factory_run", { run_id: run.id, revision: status.run.revision }); expect(released.result.isError, JSON.stringify(released.data)).not.toBe(true); expect(released.data.run).toMatchObject({ status: "completed" });
+  }, 60000);
   it("freezes a revision and keeps the detached export alive without its client", async () => {
     const store = new ProjectStore(directory);
     let project = await store.create({ ...emptyTimeline(), version: 2, width: 320, height: 180, clips: [clipSchema.parse({ id: "m", kind: "motion", trackId: "visual", start: 0, duration: 0.5, motion: { blockId: "title", props: { title: "Snapshot" } } })] }, "job-project");

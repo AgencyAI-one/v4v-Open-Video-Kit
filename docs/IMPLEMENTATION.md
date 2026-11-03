@@ -14,15 +14,17 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 
 ## Work remaining
 
-- [ ] Shared core extraction, v1 regression, v2 schema, operations, JSON Schema, validators.
-- [ ] Deterministic native + motion rendering, HTML host, local MP4/WebM, audio, snapshots, checks.
-- [ ] Local project/asset store, atomic revisions, portable bundles, capture and reference analysis.
-- [ ] Shared React editor, local Studio, V4V integration and creative panels.
-- [ ] CLI and MCP parity, capability/library discovery, Cloud adapter and budget boundaries.
+- [x] Shared core extraction, v1 regression, v2 schema, operations, JSON Schema, validators.
+- [x] Deterministic native + motion rendering, HTML host/proxies, local MP4/WebM, audio, snapshots.
+- [x] Local project/asset store, atomic revisions, portable bundles, capture and reference analysis.
+- [x] Shared React editor, local Studio, V4V integration and creative panels.
+- [x] CLI and local MCP parity, editor capability/library discovery, resumable nine-role factory.
+- [ ] Cloud adapter, generation/quotes/polling and enforced cumulative budgets.
 - [ ] Original 30 styles, 150 techniques, 20 transitions, previews, gallery and community validation.
-- [ ] Original UA/EN skills and role pipeline, speech adapters, review artifacts.
-- [ ] End-to-end browser/render/MCP regression; package/install checks; platform CI.
-- [ ] Commit and push Open Video Kit; V4V changes and verification report.
+- [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
+- [ ] Speech adapters and verified language/model/license coverage.
+- [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
+- [ ] Final commits, integration and verification report after remaining workstreams.
 
 ## Verification evidence
 
@@ -65,3 +67,11 @@ Three original reviewed HTML packs now use a shared Shadow DOM composition host 
 ## HTML raster checkpoint (0.1.8)
 
 Pixelation now uses a real raster of the reviewed HTML DOM with embedded, hash-verified fonts and media pixels. A glyph readiness check prevents empty titles caused by early SVG decode completion. All three packs and twelve fonts pass DOM/Canvas pixel comparison; split/seek with animated pixelation and actual browser MP4/WebM encoding pass. All twenty transitions are enabled for HTML. The 0.1.7 mixed 35-second fixture also passed its Apple M2 Pro CI performance targets: 14.705 seconds at 540p and 26.825 seconds at 1080p; see the report linked from HTML motion. Full-library, speech, Cloud, structured factory and human-beta gates remain open.
+
+The cross-platform follow-up is **0.1.10**, verified on all three OS runners in [run 41729160618](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41729160618). Readiness now uses actual supported cmap glyphs in fixed cells; CSS ranges and SVG run spacing had produced false font failures. A lost save acknowledgement also no longer restores an identical stale browser draft over a newer saved revision. Earlier 0.1.8/0.1.9 CI failures are superseded by this passing run.
+
+## Factory checkpoint (0.1.11)
+
+Nine roles now have a persistent, revisioned coordinator accessible through CLI and stdio MCP. Stage order, source/claim references, approved scripts, storyboard timing, editable scene mapping, requested audio, actual preview hashes, P0/P1 acceptance and two repair passes are enforced. Previous artifacts survive repair; exact operation retries are idempotent. Export verifies real output and writes a portable ZIP, cover and Ukrainian/English review. Creative/factual review remains explicitly reviewer-reported; it is not inferred from a successful encoder.
+
+All 53 tests across 13 files passed locally, including a complete real MCP/CLI factory run, actual MP4 and artifact delivery, concurrent writers, modified evidence, stale montage revisions and bounded repair. The video skill validates. This does not claim human-beta acceptance, a paid Cloud generation test or speech-quality acceptance. See [factory contract](factory.md).

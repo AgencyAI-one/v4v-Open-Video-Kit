@@ -13,7 +13,7 @@ Create a finished file and its editable project. Use the user's language for scr
 ## English workflow
 
 1. Record the purpose, audience, aspect, language, duration, available media, delivery and any already authorized spending in `brief.json`. Default to a short 9:16 draft only when the request leaves format open; state the assumption. Inspect supplied material before inventing replacement scenes.
-2. Work through nine roles in order: producer, researcher, writer, director, designer, editor, technical reviewer, creative critic, release judge. One agent may perform them sequentially. Each role records its evidence and decision; changing role does not turn an assumption into evidence.
+2. Work through nine roles in order: director, researcher, writer, fact-checker, storyboard artist, editor, frame critic, judge, release QA. One agent may perform them sequentially. Each role records its evidence and decision; changing role does not turn an assumption into evidence.
 3. Save source-backed claims in `facts.json`. Write `script.md` and `storyboard.json`: scene IDs, purpose, text, source/media IDs, start/duration, motion and sound. Leave unverifiable claims out. Choose one coherent visual direction.
 4. Create the timeline. Locally, `v4v init my-video --template video --language en --json` is an editable starting example, whose sample copy must be replaced. MCP uses `create_editor_project` and atomic `edit_editor_project`. Import owned media first; use returned IDs. Read the current revision before every edit. Preserve unrelated edits on conflicts.
 5. Use supplied voice/SRT, or a discovered speech provider. Actual source word timestamps may drive captions; a script or SRT cannot supply word-level timing. Silence is a valid result when no audio is requested. Never buy generation merely because credentials are configured; reuse an explicit budget and idempotency key.
@@ -22,8 +22,14 @@ Create a finished file and its editable project. Use the user's language for scr
 
 ## Український сценарій
 
-Зроби редагований проєкт і готовий файл. У `brief.json` зафіксуй мету, аудиторію, мову, формат, тривалість, матеріали та вже погоджений бюджет. Пройди дев'ять ролей послідовно: продюсер → дослідник → сценарист → режисер → дизайнер → монтажер → технічний рев'юер → творчий критик → відповідальний за випуск. Окремі агенти для цього не обов'язкові.
+Зроби редагований проєкт і готовий файл. У `brief.json` зафіксуй мету, аудиторію, мову, формат, тривалість, матеріали та вже погоджений бюджет. Пройди дев'ять ролей послідовно: режисер → збирач матеріалів → сценарист → факт-чекер → розкадрувальник → монтажер → критик кадрів → суддя → QA випуску. Окремі агенти для цього не обов'язкові.
 
 Збережи джерела тверджень у `facts.json`, сценарій у `script.md`, сцени й таймінг у `storyboard.json`. Для локального початку використай `v4v init my-video --template video --language uk --json`, замінивши демонстраційний текст. Працюй із поточною ревізією; під час конфлікту перечитай проєкт і повтори лише потрібні зміни.
 
 Додай власні медіа, узгоджений стиль, голос або тишу відповідно до задачі. Не вигадуй факти чи таймінги слів. Перевір кадри та технічний звіт, виконай не більше двох циклів виправлень. Залишкові блокери означають чернетку. Видай відео, редагований ZIP, обкладинку та чесний звіт про фактично виконані перевірки. Платні дії потребують чинного погодженого бюджету; публікація є окремою дією.
+
+## Resumable coordinator / Відновлюваний процес
+
+When `get_editor_capabilities.local.factory` is available, read `get_factory_guide` and use its nine-stage artifact contract. Start with `create_factory_run`; submit roles through `submit_factory_stage`, render evidence through `prepare_factory_review`, and use `repair_factory_run` for at most two corrections. Editor project revision and factory run revision are different. Poll the release job through `get_factory_run`, then finish with `release_factory_run` only after the actual export completes. Reuse operation IDs for exact network retries; use a new ID for each intentional pass.
+
+Якщо локальний MCP повідомляє `factory: true`, збережи процес через `create_factory_run` та виконуй контракт `get_factory_guide`. Матеріали, факти, сценарій, розкадрування й рев’ю мають окремі артефакти. Завершення `release_factory_run` повертає перевірений файл, редагований ZIP, обкладинку й звіт. Не позначай непереглянутий рух або непрослуханий звук як перевірені. За відсутності coordinator збережи ті самі артефакти вручну й виконай редакторський workflow вище.

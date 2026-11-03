@@ -74,3 +74,5 @@ npm test
 Tests exercise real Chromium and FFmpeg, v1 visual regression, transitions, deterministic seeks, 60 fps WebM, mixed media/audio MP4, revision conflicts, asset integrity, portable round trips, stdio MCP and detached export workers. See [the implementation ledger](docs/IMPLEMENTATION.md) for remaining work and actual verification evidence.
 
 Apache-2.0 for this repository's original code. Bundled fonts retain their SIL OFL or Apache-2.0 licenses. See [NOTICE](NOTICE) and [third-party notices](docs/THIRD_PARTY.md). FFmpeg and Chromium are installed separately; this repository does not relicense their binaries.
+
+The [nine-role factory](docs/factory.md) records source-backed scripts, storyboards, editable assembly, actual frame evidence and at most two repair passes. It works through CLI and local MCP, with resumable revisions and verified release files. Creative decisions come from the connected agent or person; there are no hidden model calls.

@@ -21,6 +21,8 @@ import { exportProjectArchive, importProjectArchive } from "../local/bundle.js";
 import { capturePageForHost } from "../local/capture-host.js";
 import { captureProjectSources } from "../local/capture-project.js";
 import { randomUUID } from "node:crypto";
+import { FactoryStore } from "../local/factory.js";
+import { getFactoryGuide } from "../core/factory-guide.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
@@ -39,6 +41,13 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
   export --project ID --revision N [--format mp4|webm]   background render
   job EXPORT-ID | cancel EXPORT-ID
+  factory init --request TEXT [--id RUN]
+  factory guide                     schemas, stages and review contract
+  factory get --run RUN
+  factory submit --run RUN --revision N --operation ID --file stage.json
+  factory preview --run RUN --revision N --operation ID
+  factory repair --run RUN --revision N --reason TEXT [--stage assembly]
+  factory release --run RUN --revision N [--format mp4|webm]
   bundle export --project ID --output DIR|project.v4v.zip
   bundle import DIR|project.v4v.zip [--id ID]
   doctor                            check Node, Chromium, FFmpeg and fonts
@@ -51,7 +60,7 @@ Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
 Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
 Writes require the current revision. No account, key or credits required.
 `;
-const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms"];
+const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage"];
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -75,6 +84,17 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "factory") {
+    const factory = new FactoryStore(store), run = () => arg("run", true)!;
+    if (first === "guide") return getFactoryGuide();
+    if (first === "init") return factory.create(arg("request", true)!, arg("id"));
+    if (first === "get") return factory.get(run());
+    if (first === "submit") return factory.submit(run(), revision(), arg("operation", true)!, await readJson(path.resolve(arg("file", true)!)));
+    if (first === "preview") return factory.prepareReview(run(), revision(), arg("operation", true)!);
+    if (first === "repair") return factory.repair(run(), revision(), arg("reason", true)!, z.enum(["brief", "sources", "script", "facts", "storyboard", "assembly"]).parse(arg("stage") || "assembly"));
+    if (first === "release") { await factory.release(run(), revision(), z.enum(["mp4", "webm"]).parse(arg("format") || "mp4")); return factory.get(run()); }
+    throw new KitError("INVALID_INPUT", "Choose factory init, get, submit, preview, repair or release.");
+  }
   if (command === "init") {
     const template = arg("template"), aspect = z.enum(["9:16", "16:9", "1:1", "4:5"]).parse(arg("aspect") || "9:16");
     let timeline = arg("file") ? timelineSchema.parse(await readJson(path.resolve(arg("file")!))) : template ? demoTimeline({ template: z.enum(["product", "reel", "video"]).parse(template), title: arg("title"), language: z.enum(["uk", "en"]).parse(arg("language") || "uk"), aspect, styleId: arg("style") }) : { ...emptyTimeline(), title: arg("title") || "Untitled film", width: ASPECTS[aspect][0], height: ASPECTS[aspect][1] };
