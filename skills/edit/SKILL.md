@@ -1,0 +1,29 @@
+---
+name: edit
+description: Make targeted non-destructive edits to an existing V4V or Open Video Kit timeline, including trims, captions, styles, audio and transitions. Use when the user wants to improve supplied footage or an existing project while preserving revision safety and unrelated work. Ukrainian and English.
+license: Apache-2.0
+metadata:
+  languages: uk,en
+---
+
+# Edit / Монтаж
+
+## English
+
+Read `get_editor_guide`, `get_editor_project` and source metadata before editing. Identify the exact requested change, relevant clip IDs and the current revision. A request to shorten a film does not authorize rewriting its claims, replacing its speaker or buying new footage.
+
+1. Save an edit brief and the original revision. Inspect representative frames and listen to relevant source audio when that capability is available. Write an edit decision list with clip IDs, source in/out, new timeline placement and reason. Do not guess source duration from a thumbnail.
+2. Use atomic operations for move/trim/split, clip content, captions, style, volume, effects or keyframes. Preserve omitted fields. Respect locked tracks and read-only access. On conflict, reload and reapply the intended operations to the new revision; never replace another user's work with a stale full timeline.
+3. Source trim is in source seconds; duration is in timeline seconds; speed maps between them. Real word timings must follow trims and speed. For a word correction update the text and its genuine timings together, or deliberately remove stale timings. Retain motion source duration/time offset after a split.
+4. Review through nine roles, scaled to the edit: producer records scope; researcher verifies source; writer checks changed words; director checks sequence; designer checks treatment; editor applies operations; technical reviewer checks timing/assets; critic checks clarity; release judge accepts or records limitations. Unaffected decisions may be marked unchanged, with a reason. No need to regenerate the whole film for a small correction.
+5. Preview before/after at the changed boundaries, run `check_editor_project`, and inspect audible cuts/fades. Repair at most twice. If export was requested, create a frozen-revision job, monitor completion and return that file plus the current editable project. An older successful export remains an older revision.
+
+Never automatically rerun paid transcription after a successful transcript, or buy a replacement for a failed shot. Reuse results and current authorization. Sharing and publication need their own user instruction.
+
+## Українською
+
+Прочитай проєкт, його ревізію та метадані джерел. Запиши конкретні потрібні зміни й монтажний лист: ID кліпів, source in/out, нове місце та причину. Працюй атомарними операціями; зберігай решту монтажу, заблоковані доріжки й права доступу. За конфлікту перечитай проєкт і повтори лише потрібні правки.
+
+Trim вимірюється в секундах джерела, duration — у секундах таймлайна. Субтитри мають відповідати реальним таймінгам і швидкості. Не втрачай motion timeOffset після split. Дев'ять ролей проходять лише доречні для правки перевірки: обсяг, джерела, текст, послідовність, стиль, монтаж, технічна якість, ясність, приймання.
+
+Перевір кадри до/після зміни, звук і технічний звіт. Виконай не більше двох циклів виправлень. Якщо потрібен експорт, дочекайся його завершення та вкажи фактичну ревізію. Не запускай повторно успішну платну транскрипцію й не публікуй результат без доручення.

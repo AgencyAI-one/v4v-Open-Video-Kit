@@ -1,0 +1,29 @@
+---
+name: video
+description: Create an editable video from an idea or supplied material with Open Video Kit or V4V. Use for a complete video deliverable with a brief, storyboard, timeline, preview, export and review report. Supports Ukrainian and English; local rendering does not require a cloud account.
+license: Apache-2.0
+metadata:
+  languages: uk,en
+---
+
+# Video / Відео
+
+Create a finished file and its editable project. Use the user's language for script and review. Read `get_editor_guide` and `get_editor_capabilities`; discover styles with `get_creative_library`. Use only capabilities actually returned by the connected host.
+
+## English workflow
+
+1. Record the purpose, audience, aspect, language, duration, available media, delivery and any already authorized spending in `brief.json`. Default to a short 9:16 draft only when the request leaves format open; state the assumption. Inspect supplied material before inventing replacement scenes.
+2. Work through nine roles in order: producer, researcher, writer, director, designer, editor, technical reviewer, creative critic, release judge. One agent may perform them sequentially. Each role records its evidence and decision; changing role does not turn an assumption into evidence.
+3. Save source-backed claims in `facts.json`. Write `script.md` and `storyboard.json`: scene IDs, purpose, text, source/media IDs, start/duration, motion and sound. Leave unverifiable claims out. Choose one coherent visual direction.
+4. Create the timeline. Locally, `v4v init my-video --template video --language en --json` is an editable starting example, whose sample copy must be replaced. MCP uses `create_editor_project` and atomic `edit_editor_project`. Import owned media first; use returned IDs. Read the current revision before every edit. Preserve unrelated edits on conflicts.
+5. Use supplied voice/SRT, or a discovered speech provider. Actual source word timestamps may drive captions; a script or SRT cannot supply word-level timing. Silence is a valid result when no audio is requested. Never buy generation merely because credentials are configured; reuse an explicit budget and idempotency key.
+6. Run `check_editor_project` and inspect `preview_editor_project` at representative frames. Record findings in `review.json`. Repair at most twice, checking the new revision after each pass. Remaining blocking problems produce a clearly labelled draft with the unresolved findings.
+7. Export the requested format with `export_editor_project`; poll `get_editor_export` at least five seconds apart. Deliver only after a completed result exists. Return the file, editable project/bundle, representative cover and `quality-report.md`. Distinguish structural checks, visual inspection and actual motion/audio review. Do not publish or notify anyone without authorization.
+
+## Український сценарій
+
+Зроби редагований проєкт і готовий файл. У `brief.json` зафіксуй мету, аудиторію, мову, формат, тривалість, матеріали та вже погоджений бюджет. Пройди дев'ять ролей послідовно: продюсер → дослідник → сценарист → режисер → дизайнер → монтажер → технічний рев'юер → творчий критик → відповідальний за випуск. Окремі агенти для цього не обов'язкові.
+
+Збережи джерела тверджень у `facts.json`, сценарій у `script.md`, сцени й таймінг у `storyboard.json`. Для локального початку використай `v4v init my-video --template video --language uk --json`, замінивши демонстраційний текст. Працюй із поточною ревізією; під час конфлікту перечитай проєкт і повтори лише потрібні зміни.
+
+Додай власні медіа, узгоджений стиль, голос або тишу відповідно до задачі. Не вигадуй факти чи таймінги слів. Перевір кадри та технічний звіт, виконай не більше двох циклів виправлень. Залишкові блокери означають чернетку. Видай відео, редагований ZIP, обкладинку та чесний звіт про фактично виконані перевірки. Платні дії потребують чинного погодженого бюджету; публікація є окремою дією.

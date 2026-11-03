@@ -2,7 +2,7 @@
 
 An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
 
-**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP are implemented and tested on Linux. V4V integration, the complete creative library, capture, HTML compositions and the agent production workflows are being implemented. This is a development checkout, not the public v0.1 launch.
+**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. The complete creative library, capture, HTML compositions, speech/cloud adapters and executable agent production workflows are still being implemented. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
 
 ## Run from source
 
@@ -57,7 +57,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `assets/<sha256>`: local, content-addressed media with provenance.
 - `revisions/`: revision journal; direct JSON edits are detected on the next read.
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
-- Portable bundles: `bundle.json` plus `assets/`, verified on import. No absolute paths or expiring cloud URLs.
+- [Portable bundles](docs/portable-projects.md): `.v4v.zip` or a directory containing `bundle.json` plus hashed `assets/`, verified on import. No host filesystem paths or expiring cloud URLs.
 
 The browser Canvas renderer uses explicit frame time, seeded motion, bundled fonts and blocked external network requests. Local FFmpeg streams frames to MP4 or WebM and mixes source audio in sample-bounded windows. Audio-only MP3 (ID3 tags and cover) and static-cover MP4 support audiobook timelines up to two hours. Audio defaults to -14 LUFS ±1 and ≤-1 dBTP; use `--source-levels` when preserving source levels is intended. No fixed timestamp offset is used.
 
