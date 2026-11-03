@@ -1,20 +1,22 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { get } from "node:http";
 import { startStudio } from "../packages/local/studio-server.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 
-let directory: string, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
+let directory: string, alias: string | undefined, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
 beforeAll(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "v4v-studio-test-"));
-  studio = await startStudio(directory, { port: 0 });
+  // macOS /var resolves to /private/var. Exercise a root alias on Linux as well.
+  if (process.platform !== "win32") { alias = `${directory}-alias`; await symlink(directory, alias); }
+  studio = await startStudio(alias || directory, { port: 0 });
   await studio.store.create({ ...emptyTimeline(), version: 2, width: 320, height: 320, clips: ["Intro", "Outro"].map((name, i) => clipSchema.parse({ id: `scene-${i}`, trackId: "visual", kind: "motion", name, start: i, duration: 1, motion: { blockId: "title", props: { title: name } } })) }, "ui");
   browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 });
-afterAll(async () => { await browser?.close(); await studio?.close(); await rm(directory, { recursive: true, force: true }); });
+afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
   it("rejects cross-origin mutations, missing sessions and foreign Host headers", async () => {

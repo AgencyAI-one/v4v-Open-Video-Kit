@@ -1,5 +1,5 @@
 import { ENGINE_VERSION } from "../core/version.js";
-import { mkdir, readdir, readFile, stat, copyFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, copyFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -27,7 +27,7 @@ const MAX_ASSET_BYTES = 1024 ** 3;
 /** Disk manifest is the source of truth. Content-addressed assets survive revisions and exports. */
 export class ProjectStore {
   constructor(public root: string) { this.root = path.resolve(root); }
-  async init() { await mkdir(this.root, { recursive: true }); await mkdir(await inside(this.root, "projects"), { recursive: true }); return this; }
+  async init() { await mkdir(this.root, { recursive: true }); this.root = await realpath(this.root); await mkdir(await inside(this.root, "projects"), { recursive: true }); return this; }
   async directory(id: string) { await this.init(); return inside(this.root, `projects/${safeId(id)}`); }
   async raw(id: string) {
     try {
