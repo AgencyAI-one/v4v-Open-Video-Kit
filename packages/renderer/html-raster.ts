@@ -6,7 +6,14 @@ import { createHtmlMotion, type HtmlMotionInstance } from "./html-motion.js";
 import type { EditorResources } from "./render.js";
 
 const fontStyles = new Map<EditorFontId, Promise<string>>();
-const fontProbe = "ЇїҐґ Аа Āā £€₴", probeWidth = 640, probeHeight = 64;
+const probeWidth = 640, probeHeight = 64;
+function fontProbe(id: EditorFontId) {
+  const font = manifest.find(font => font.id === id);
+  const ranges = font?.faces.flatMap(face => face.unicodeRange.split(",").map(range => range.trim().slice(2).split("-").map(value => parseInt(value, 16))));
+  // A primary font need not include every currency glyph. Probe only declared
+  // coverage; otherwise OS-specific fallback fonts falsely look like failed loading.
+  return [..."ЇїҐґ Аа Āā £€₴"].filter(char => !ranges || ranges.some(([from, to = from]) => char.codePointAt(0)! >= from && char.codePointAt(0)! <= to)).join("");
+}
 async function inlineFont(id: EditorFontId) {
   let pending = fontStyles.get(id);
   if (!pending) {
@@ -53,7 +60,7 @@ export class HtmlRasterProxy {
     await Promise.all([this.font, this.motion.prepare()]);
     const canvas = document.createElement("canvas"); canvas.width = probeWidth; canvas.height = probeHeight;
     const c = canvas.getContext("2d")!;
-    for (const [weight, y] of [[400, 24], [700, 56]]) { c.font = editorFontCss(this.fontId, weight, 24); c.fillText(fontProbe, 0, y); }
+    for (const [weight, y] of [[400, 24], [700, 56]]) { c.font = editorFontCss(this.fontId, weight, 24); c.fillText(fontProbe(this.fontId), 0, y); }
     this.expectedFont = c.getImageData(0, 0, probeWidth, probeHeight).data;
     // SVG text and Canvas text can differ slightly at glyph edges. The budget is
     // relative to actual ink, not the mostly empty strip, so missing glyphs fail.
@@ -79,7 +86,7 @@ export class HtmlRasterProxy {
     const style = document.createElementNS(svg.namespaceURI, "style"); style.textContent = await this.font; svg.append(style);
     const object = document.createElementNS(svg.namespaceURI, "foreignObject"); object.setAttribute("width", String(width)); object.setAttribute("height", String(height)); object.setAttribute("transform", `scale(${scale})`); object.append(clone); svg.append(object);
     for (const [weight, y] of [[400, 24], [700, 56]]) {
-      const text = document.createElementNS(svg.namespaceURI, "text"); text.setAttribute("x", "0"); text.setAttribute("y", String(pixelsHigh + y)); text.setAttribute("style", `font:${editorFontCss(this.fontId, weight, 24)}`); text.textContent = fontProbe; svg.append(text);
+      const text = document.createElementNS(svg.namespaceURI, "text"); text.setAttribute("x", "0"); text.setAttribute("y", String(pixelsHigh + y)); text.setAttribute("style", `font:${editorFontCss(this.fontId, weight, 24)}`); text.textContent = fontProbe(this.fontId); svg.append(text);
     }
     const xml = new XMLSerializer().serializeToString(svg);
     if (xml === this.previousXml && this.image) return this.image;

@@ -99,9 +99,21 @@ describe("local Studio", () => {
       await expect.poll(async () => (await studio.store.get("ui")).timeline.clips[0].animations?.[0].keyframes.length, { timeout: 10000 }).toBe(1);
       await page.getByRole("tab", { name: "Transitions", exact: true }).click(); await page.getByLabel("Transition to next clip").selectOption("wipe-left");
       await expect.poll(async () => (await studio.store.get("ui")).timeline.transitions?.[0].kind, { timeout: 10000 }).toBe("wipe-left");
+      await page.getByText("All changes saved", { exact: true }).waitFor();
+      let releaseAcknowledgement = () => {};
+      const acknowledgement = new Promise<void>(resolve => { releaseAcknowledgement = resolve; });
+      await page.route("**/api/video-editor/ui", async route => {
+        if (route.request().method() !== "PUT") return route.continue();
+        const response = await route.fetch(); await acknowledgement;
+        await route.fulfill({ response }).catch(() => undefined); // old document was intentionally unloaded
+      });
       await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Step list/ }).click();
       await expect.poll(async () => (await studio.store.get("ui")).timeline.clips.length, { timeout: 10000 }).toBe(3);
-      await page.reload(); await page.getByRole("button", { name: /^Step list, / }).waitFor();
+      // The server saved the edit, but the old document cannot acknowledge it in IndexedDB.
+      try { await page.reload(); } finally { releaseAcknowledgement(); }
+      await page.unroute("**/api/video-editor/ui");
+      await page.getByRole("button", { name: /^Step list, / }).waitFor();
+      await page.getByText("All changes saved", { exact: true }).waitFor();
       expect((await studio.store.get("ui")).timeline.clips[0].motion?.props.title).toBe("Змінено у Studio");
       await page.getByRole("button", { name: "Export video", exact: true }).click();
       await page.getByRole("button", { name: "Export MP4", exact: true }).click();

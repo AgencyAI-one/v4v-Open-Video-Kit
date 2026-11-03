@@ -35,5 +35,14 @@ jobs:
         run: choco install ffmpeg --no-progress -y
       - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          TEST_RASTER_DIAGNOSTIC: .cache/html-raster-failure
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: render-diagnostics-${{ matrix.os }}
+          path: .cache/html-raster-failure*
+          if-no-files-found: ignore
+          retention-days: 7
       - run: node dist/cli/index.js doctor --json
       - run: npm pack --ignore-scripts

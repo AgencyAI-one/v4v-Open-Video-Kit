@@ -661,6 +661,9 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         if (
           savedProject?.access !== "read" &&
           draft &&
+          // A reload can interrupt the client's draft acknowledgement after the
+          // server has saved it. Prefer that identical saved revision over a stale dirty draft.
+          (!savedProject || JSON.stringify(timelineSchema.parse(draft.timeline)) !== JSON.stringify(savedProject.timeline)) &&
           (!initialProjectId.current ||
             draft.projectId === initialProjectId.current) &&
           (draft.dirty || !draft.projectId || !userId)
@@ -998,6 +1001,9 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     exportAbort.current = new AbortController();
     try {
       await saveCurrent();
+      // An autosave may have been in flight for an earlier edit. Flush the latest
+      // edit once it finishes; conflicts still stop background export explicitly.
+      if (dirty.current && !current.current.conflict) await saveCurrent();
       const snapshot = current.current;
       const timelineSnapshot = JSON.stringify(snapshot.timeline);
       const { exportEditorVideo } = await import(

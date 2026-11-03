@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { build } from "esbuild";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { clipSchema, emptyTimeline, splitClip, timelineSchema, type EditorMedia } from "../packages/core/schema.js";
@@ -35,12 +35,16 @@ it("rasterizes all reviewed HTML packs with bundled Ukrainian fonts, preserves s
           const pixels = async (data: string) => { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const c = canvas.getContext("2d")!; c.drawImage(image, 0, 0); return c.getImageData(0, 0, canvas.width, canvas.height).data; };
           const [a, b] = await Promise.all([pixels(dom), pixels(raster)]); return a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
         }, { timeline, media, dom });
-        if (difference >= .2 && process.env.TEST_RASTER_DIAGNOSTIC) {
+        if (difference >= 1 && process.env.TEST_RASTER_DIAGNOSTIC) {
+          await mkdir(path.dirname(process.env.TEST_RASTER_DIAGNOSTIC), { recursive: true });
           await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}-dom.png`, Buffer.from(dom, "base64"));
           await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}-canvas.png`, Buffer.from(await session.page.evaluate(({ timeline, media }) => window.__htmlRaster.draw(timeline, media, 1.2), { timeline, media }), "base64"));
           await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}.xml`, await session.page.evaluate(() => Reflect.get(window, "__rasterXml") as string));
         }
-        expect(difference, `${pack.id}/${font.id}`).toBeLessThan(.2);
+        // DOM screenshots and Canvas use different edge antialiasing on hosted
+        // Windows/macOS/Linux. Less than one 8-bit channel level is allowed;
+        // missing text in the initial regression differed by >4 levels.
+        expect(difference, `${pack.id}/${font.id}`).toBeLessThan(1);
       }
       const effected = timelineSchema.parse({ ...base, clips: [{ ...base.clips[0], effects: [{ id: "pixelate", amount: 8, enabled: true }], animations: [{ property: "rotation", keyframes: [{ time: 0, value: -10 }, { time: 1, value: 10 }] }] }] });
       await session.page.evaluate(({ timeline, media }) => window.__v4vKit.prepare(timeline, media), { timeline: effected, media });
