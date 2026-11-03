@@ -19,6 +19,8 @@ import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./
 import { captureOptionsSchema, type CapturePorts } from "./capture.js";
 import { captureCapability } from "./capture-host.js";
 import { captureProjectSources } from "./capture-project.js";
+import { SpeechService } from "../speech/service.js";
+import { voiceRequestSchema, speechId } from "../speech/schema.js";
 
 const json = (res: ServerResponse, data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); };
 async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
@@ -31,6 +33,7 @@ const inputJson = async (req: IncomingMessage): Promise<unknown> => JSON.parse((
 export async function startStudio(root: string, options: { port?: number; capturePorts?: CapturePorts } = {}) {
   const store = await new ProjectStore(root).init(), library = await localLibrary(store.root);
   const secret = randomBytes(32).toString("hex"), namespace = hashBytes(store.root).slice(0, 16);
+  const speech = new SpeechService(store.root);
   let port = 0;
   const allProjects = async () => [{ project: await library.get("media"), store: library }, ...(await store.list()).map(project => ({ project, store }))];
   async function resolveAsset(id: string, project?: DiskProject): Promise<ResolvedAsset> {
@@ -53,7 +56,26 @@ export async function startStudio(root: string, options: { port?: number; captur
         if (!(req.headers.cookie || "").split(";").some(cookie => cookie.trim() === `v4v_kit_${namespace}=${secret}`)) throw new KitError("INVALID_INPUT", "Open Studio in your browser to establish a local session.", 403);
         if (!["GET", "HEAD"].includes(method) && req.headers.origin !== url.origin) throw new KitError("INVALID_INPUT", "Local mutations require the Studio origin.", 403);
       }
-      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: ENGINE_VERSION, capture: { ...captureCapability(), ...(options.capturePorts ? { available: true } : {}) }, capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/config" && method === "GET") { const status = await speech.status(); json(res, { namespace, engineVersion: ENGINE_VERSION, speech: { voice: status.voice, transcription: status.transcription }, capture: { ...captureCapability(), ...(options.capturePorts ? { available: true } : {}) }, capabilities: { sharing: false, generation: false, transcription: status.transcription, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/speech" && method === "POST") { json(res, await speech.voice(voiceRequestSchema.parse(await inputJson(req))), 202); return; }
+      const speechRoute = route.match(/^\/api\/kit\/speech\/([a-zA-Z0-9_-]+)(?:\/(audio|import))?$/);
+      if (speechRoute) {
+        const [, id, action] = speechRoute;
+        if (!action && method === "GET") { json(res, await speech.get(id)); return; }
+        if (!action && method === "DELETE") { json(res, await speech.cancel(id)); return; }
+        if (action === "audio" && ["GET", "HEAD"].includes(method)) { const audio = await speech.audio(id); await serveFile(req, res, audio.file, "audio/wav"); return; }
+        if (action === "import" && method === "POST") {
+          const audio = await speech.audio(id), project = await library.get("media"), existing = project.assets.find(asset => asset.id === audio.asset.id);
+          if (!existing) await library.updateResolved(project.id, project.revision, project.timeline, [audio]);
+          else if (existing.sha256 !== audio.asset.sha256) throw new KitError("CONFLICT", "Voice Library ID already refers to a different file.", 409);
+          json(res, { media: mediaView(audio) }); return;
+        }
+      }
+      if (route === "/api/video-editor/captions") {
+        if (method === "GET" && url.searchParams.has("runId")) { const job = await speech.get(url.searchParams.get("runId")!); json(res, { runId: job.id, status: job.status === "completed" ? "succeeded" : job.status === "cancelled" ? "failed" : job.status, error: job.error?.message, cues: job.result?.transcript?.cues, warnings: job.result?.warnings }); return; }
+        if (method === "GET" && url.searchParams.has("assetId")) { const source = await resolveAsset(url.searchParams.get("assetId")!); if (!source.asset.hasAudio) throw new KitError("INVALID_INPUT", "Select media containing speech."); json(res, { credits: 0, local: true }); return; }
+        if (method === "POST") { const input = z.object({ assetId: z.string().max(100), language: z.enum(["uk", "en"]), idempotencyKey: speechId }).strict().parse(await inputJson(req)); const source = await resolveAsset(input.assetId); const job = await speech.transcribe({ operation_id: input.idempotencyKey, language: input.language }, source); json(res, { runId: job.id }, 202); return; }
+      }
       if (route === "/api/video-editor/capture" && method === "POST") {
         const input = captureOptionsSchema.extend({ url: z.string().url().max(8192) }).parse(await inputJson(req));
         const abort = new AbortController(), cancel = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", cancel);

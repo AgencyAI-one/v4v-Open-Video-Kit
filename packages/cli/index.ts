@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { V4VCloudClient, CloudAttempts, getCloudGuide, generationRequestSchema, shotSubmissionSchema } from "../cloud/index.js";
+import { SpeechService, SPEECH_MODELS, setupSpeech, installSpeechModel, getSpeechGuide } from "../speech/index.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
@@ -64,6 +65,14 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   cloud budget-get BUDGET | budget-close BUDGET
   cloud submit --file shot.json      PAID; explicit quote, budget and stable operation
   cloud get OPERATION | resolve OPERATION --revision N [--file-id ID]
+  speech guide | models | status
+  speech setup [--python python3]    explicitly install isolated Python dependencies
+  speech install MODEL              explicitly download pinned model weights
+  speech voice --file request.json  start local Ukrainian TTS; no credits
+  speech transcribe --file request.json --project ID --asset-id ID
+  speech get RUN | cancel RUN        durable local CPU inference
+  speech attach RUN --project ID --revision N
+  speech captions RUN --project ID --revision N --source-clip ID
   doctor                            check Node, Chromium, FFmpeg and fonts
   studio [--port 4242]              start the local browser editor
   mcp                               start MCP on stdio
@@ -75,7 +84,7 @@ Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --t
 Local writes require the current revision; local edit/render need no account or credits.
 Cloud is optional: set V4V_API_KEY in the environment; a key is not payment approval.
 `;
-const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id"];
+const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -99,6 +108,21 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "speech") {
+    const speech = new SpeechService(root);
+    if (first === "guide") return getSpeechGuide();
+    if (first === "models") return { models: SPEECH_MODELS };
+    if (first === "status") return speech.status();
+    if (first === "setup") return setupSpeech(root, arg("python"));
+    if (first === "install" && second) return installSpeechModel(root, second);
+    if (first === "voice") return speech.voice(await readJson(path.resolve(arg("file", true)!)));
+    if (first === "transcribe") { const p = await store.get(projectId()), asset = p.assets.find(asset => asset.id === arg("asset-id", true)); if (!asset) throw new KitError("MISSING_ASSET", "Audio/video source not found."); return speech.transcribe(await readJson(path.resolve(arg("file", true)!)), { asset, file: await store.assetPath(p, asset.id, true) }); }
+    if (first === "get" && second) return speech.get(second);
+    if (first === "cancel" && second) return speech.cancel(second);
+    if (first === "attach" && second) return speech.attach(store, second, projectId(), revision());
+    if (first === "captions" && second) return speech.captions(store, second, projectId(), revision(), arg("source-clip", true)!);
+    throw new KitError("INVALID_INPUT", "Read speech guide for setup, voice, transcribe, get, attach and captions.");
+  }
   if (command === "cloud") {
     if (first === "guide") return getCloudGuide();
     const client = V4VCloudClient.fromEnvironment();

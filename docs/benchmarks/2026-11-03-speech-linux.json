@@ -1,0 +1,344 @@
+{
+  "kind": "local-speech-development-pilot",
+  "date": "2026-11-03",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.12.0",
+  "engineVersionDuringDevelopment": "0.1.13",
+  "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+  "voice": {
+    "model": "piper-lada-uk",
+    "file": "voice.wav",
+    "sha256": "4743ff5081cd52595898d9fac4c383a72b0b518a3de60d21b90537ed917fe14e",
+    "bytes": 295980,
+    "duration": 9.248,
+    "warnings": [
+      "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+      "Missing phoneme from id map: ̪"
+    ]
+  },
+  "transcription": {
+    "model": "whisper-small",
+    "file": "transcript.json",
+    "sha256": "22d329f4a05ec09417c23346f699dc1a6256b85c798cff144a2c81583d6e2630",
+    "bytes": 5685,
+    "duration": 9.248,
+    "warnings": [
+      "CPU int8, four threads, beam size five, VAD, word timestamps. Times and confidence are model estimates, not forced alignment or proof of pronunciation. Review the transcript before publishing."
+    ],
+    "transcript": {
+      "language": "uk",
+      "text": "Вітаю! Ти українська майстерня відео. Вочатку оберіть матеріали, потім додайте титри і перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+      "cues": [
+        {
+          "start": 0,
+          "end": 2.58,
+          "text": "Вітаю! Ти українська майстерня відео.",
+          "words": [
+            {
+              "text": "Вітаю!",
+              "start": 0,
+              "end": 0.52
+            },
+            {
+              "text": "Ти",
+              "start": 0.68,
+              "end": 0.82
+            },
+            {
+              "text": "українська",
+              "start": 0.82,
+              "end": 1.48
+            },
+            {
+              "text": "майстерня",
+              "start": 1.48,
+              "end": 2.08
+            },
+            {
+              "text": "відео.",
+              "start": 2.08,
+              "end": 2.58
+            }
+          ]
+        },
+        {
+          "start": 2.6,
+          "end": 6.16,
+          "text": "Вочатку оберіть матеріали, потім додайте титри і перевірте звук.",
+          "words": [
+            {
+              "text": "Вочатку",
+              "start": 2.6,
+              "end": 3.02
+            },
+            {
+              "text": "оберіть",
+              "start": 3.02,
+              "end": 3.34
+            },
+            {
+              "text": "матеріали,",
+              "start": 3.34,
+              "end": 3.98
+            },
+            {
+              "text": "потім",
+              "start": 4.06,
+              "end": 4.32
+            },
+            {
+              "text": "додайте",
+              "start": 4.32,
+              "end": 4.7
+            },
+            {
+              "text": "титри",
+              "start": 4.7,
+              "end": 5.14
+            },
+            {
+              "text": "і",
+              "start": 5.14,
+              "end": 5.24
+            },
+            {
+              "text": "перевірте",
+              "start": 5.24,
+              "end": 5.76
+            },
+            {
+              "text": "звук.",
+              "start": 5.76,
+              "end": 6.16
+            }
+          ]
+        },
+        {
+          "start": 6.24,
+          "end": 9.06,
+          "text": "Готовий проєкт можна редагувати разом з агентом.",
+          "words": [
+            {
+              "text": "Готовий",
+              "start": 6.24,
+              "end": 6.72
+            },
+            {
+              "text": "проєкт",
+              "start": 6.72,
+              "end": 7.06
+            },
+            {
+              "text": "можна",
+              "start": 7.06,
+              "end": 7.48
+            },
+            {
+              "text": "редагувати",
+              "start": 7.48,
+              "end": 8.06
+            },
+            {
+              "text": "разом",
+              "start": 8.06,
+              "end": 8.42
+            },
+            {
+              "text": "з",
+              "start": 8.42,
+              "end": 8.54
+            },
+            {
+              "text": "агентом.",
+              "start": 8.54,
+              "end": 9.06
+            }
+          ]
+        }
+      ],
+      "words": [
+        {
+          "text": "Вітаю!",
+          "start": 0,
+          "end": 0.52,
+          "probability": 0.922486941019694
+        },
+        {
+          "text": "Ти",
+          "start": 0.68,
+          "end": 0.82,
+          "probability": 0.9129396975040436
+        },
+        {
+          "text": "українська",
+          "start": 0.82,
+          "end": 1.48,
+          "probability": 0.9688652555147806
+        },
+        {
+          "text": "майстерня",
+          "start": 1.48,
+          "end": 2.08,
+          "probability": 0.9757573306560516
+        },
+        {
+          "text": "відео.",
+          "start": 2.08,
+          "end": 2.58,
+          "probability": 0.9082379788160324
+        },
+        {
+          "text": "Вочатку",
+          "start": 2.6,
+          "end": 3.02,
+          "probability": 0.5006261020898819
+        },
+        {
+          "text": "оберіть",
+          "start": 3.02,
+          "end": 3.34,
+          "probability": 0.9214267333348592
+        },
+        {
+          "text": "матеріали,",
+          "start": 3.34,
+          "end": 3.98,
+          "probability": 0.9435535967350006
+        },
+        {
+          "text": "потім",
+          "start": 4.06,
+          "end": 4.32,
+          "probability": 0.6945188641548157
+        },
+        {
+          "text": "додайте",
+          "start": 4.32,
+          "end": 4.7,
+          "probability": 0.9745280345280966
+        },
+        {
+          "text": "титри",
+          "start": 4.7,
+          "end": 5.14,
+          "probability": 0.753536581993103
+        },
+        {
+          "text": "і",
+          "start": 5.14,
+          "end": 5.24,
+          "probability": 0.7882207632064819
+        },
+        {
+          "text": "перевірте",
+          "start": 5.24,
+          "end": 5.76,
+          "probability": 0.9955970843633016
+        },
+        {
+          "text": "звук.",
+          "start": 5.76,
+          "end": 6.16,
+          "probability": 0.9960014820098877
+        },
+        {
+          "text": "Готовий",
+          "start": 6.24,
+          "end": 6.72,
+          "probability": 0.9912531971931458
+        },
+        {
+          "text": "проєкт",
+          "start": 6.72,
+          "end": 7.06,
+          "probability": 0.7984465758005778
+        },
+        {
+          "text": "можна",
+          "start": 7.06,
+          "end": 7.48,
+          "probability": 0.8802995085716248
+        },
+        {
+          "text": "редагувати",
+          "start": 7.48,
+          "end": 8.06,
+          "probability": 0.9196808536847433
+        },
+        {
+          "text": "разом",
+          "start": 8.06,
+          "end": 8.42,
+          "probability": 0.9697611331939697
+        },
+        {
+          "text": "з",
+          "start": 8.42,
+          "end": 8.54,
+          "probability": 0.4633832275867462
+        },
+        {
+          "text": "агентом.",
+          "start": 8.54,
+          "end": 9.06,
+          "probability": 0.9231355786323547
+        }
+      ],
+      "warnings": [],
+      "inference_seconds": 10.119487691670656
+    },
+    "comparison": {
+      "referenceWords": 21,
+      "errors": 3,
+      "wer": 0.14285714285714285
+    }
+  },
+  "render": {
+    "projectId": "uk-roundtrip",
+    "revision": 6,
+    "snapshotId": "8f333770-9bc4-4ace-b527-1160836830b9",
+    "timelineHash": "8722127c4009952ed3c4ccd13c364ebdcdbbdc941754df379fbaa8fa830e45a6",
+    "engineVersion": "0.1.13",
+    "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+    "browserVersion": "145.0.7632.6",
+    "composition": {
+      "backend": "canvas",
+      "capturedFrames": 278,
+      "reusedFrames": 0
+    },
+    "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+    "format": "mp4",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 278,
+    "duration": 9.267,
+    "hasAudio": true,
+    "loudness": {
+      "integratedLufs": -14.04,
+      "truePeakDbtp": -2.06,
+      "rangeLu": 1.5,
+      "silent": false
+    },
+    "audioProfile": "social--14LUFS",
+    "checks": {
+      "ok": true,
+      "issues": [],
+      "duration": 9.248,
+      "frameCount": 278,
+      "version": 2
+    },
+    "elapsedMs": 10833,
+    "bytes": 502898,
+    "sha256": "ca61b18efb9ea85b143bf6b305dfc7581afdfd388d8527c3b739a0bbfe515a64"
+  },
+  "review": {
+    "frameReview": "Three actual composited frames inspected; heading/caption overlap corrected in revision 6.",
+    "humanListening": false,
+    "nativeSpeechCorpus": false,
+    "audioVideoOffsetMeasured": false,
+    "acceptedForPublication": false,
+    "reason": "3 of 21 normalized words differ; pronunciation and timing need review."
+  }
+}

@@ -21,6 +21,8 @@ export type EditorHost = {
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
   backgroundExportOwnerOnly?: boolean;
+  localSpeech?: { voice: boolean };
+  transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
   portableBundles?: {
     export: (projectId: string, revision: number) => Promise<Blob>;

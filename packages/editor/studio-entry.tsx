@@ -11,13 +11,15 @@ import type { EditorProject } from "../core/schema.js";
 type Job = { export_id: string; project_id: string; status: "queued" | "rendering" | "completed" | "failed" | "cancelled"; progress: number; playbackUrl?: string; assetId?: string; error?: { message: string } };
 const root = createRoot(document.getElementById("root")!);
 async function start() {
-  const config = await editorRequest<{ namespace: string; capabilities: EditorHost["capabilities"]; capture: { available: boolean } }>("/api/kit/config");
+  const config = await editorRequest<{ namespace: string; capabilities: EditorHost["capabilities"]; capture: { available: boolean }; speech: { voice: boolean; transcription: boolean } }>("/api/kit/config");
   await loadEditorFont("inter");
   if (window.location.pathname === "/gallery") { root.render(<CreativeGallery initialId={new URLSearchParams(location.search).get("style") || undefined} assetUrl={file => `/creative-assets/${file}`} onOpenExample={async styleId => { const project = await editorRequest<EditorProject>("/api/kit/style-example", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ styleId }) }); location.assign(`/video-editor?project=${encodeURIComponent(project.id)}`); }} />); return; }
   if (window.location.pathname === "/assets") { root.render(<LibraryPage />); return; }
   if (window.location.pathname === "/mcp") { root.render(<main className="kit-help"><a href="/video-editor">← Back to Studio</a><h1>Work with an agent</h1><p>Your agent and Studio edit the same saved timeline. Read the editor guide, inspect the latest revision, then apply focused changes.</p><p>Start the local MCP server from your checkout:</p><pre>node dist/cli/index.js mcp --root /path/to/your/workspace</pre><p>Useful tools: get_editor_guide, get_editor_project, edit_editor_project, get_creative_library, apply_style, check_editor_project, preview_editor_project and export_editor_project.</p><p>The CLI command <code>v4v --help</code> lists all supported local commands.</p></main>); return; }
   const host: Partial<EditorHost> = {
     draftNamespace: config.namespace, capabilities: config.capabilities,
+    localSpeech: { voice: config.speech.voice },
+    transcriptionDescription: "Recognize speech locally with Whisper. Word timings are estimates; review the words and timing before publishing. No credits are used.",
     portableBundles: httpPortableBundles,
     capture: config.capture.available ? httpCapture : undefined,
     exportVideo: async (projectId, revision, _timeline, _media, options) => {

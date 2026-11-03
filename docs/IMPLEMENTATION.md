@@ -23,6 +23,7 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [ ] Original 30 styles, 150 techniques, 20 transitions, previews, gallery and community validation.
 - [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
 - [ ] Speech adapters and verified language/model/license coverage.
+  - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Language/voice quality and native inference coverage on other operating systems remain open; see [speech evidence](speech.md).
 - [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
 - [ ] Final commits, integration and verification report after remaining workstreams.
 
@@ -97,3 +98,11 @@ The explicit Cloud adapter discovers account models, quotes exact inputs, create
 All 68 tests across 15 files passed locally after this checkpoint. New HTTP fixtures exercise exact recovery, parallel attempts, quote/budget separation, five-second polling, actual PNG/MP4 bytes, short footage, portable source round trip and MCP. V4V separately verifies its actual MongoDB reservation ledger and OAuth scope gates with model providers stubbed. No paid generation or provider-quality acceptance is claimed. Cross-platform CI for 0.1.13 is still pending; the prior 0.1.12 matrix is recorded above. Studio Cloud controls, the remaining technique/speech library and final acceptance work remain open. See [Cloud contract](cloud.md).
 
 The 0.1.13 Cloud checkpoint passed all 68 tests on Ubuntu 24.04, macOS 15 and Windows 2022: [run 41739225432](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41739225432), commit `962f281`. The matrix includes the controlled HTTP/MCP Cloud fixtures with real source bytes and codecs; it does not call paid providers.
+
+## Local speech checkpoint (0.1.14)
+
+Optional pinned Piper/Whisper installation, offline process adapters, bounded durable jobs, actual WAV imports and source-hash-checked captions are available through CLI, MCP and local Studio. Revisions, lost-response recovery, cancellation, changed requests, short/source-time bounds and portable media are covered. No Python runtimes or weights are shipped inside npm. See [contract and license evidence](speech.md).
+
+All 74 tests across 16 files passed locally, including the full browser voice → Library → timeline → captions → reload flow with controlled inference fixtures. Both updated video/reel skills validate. A separate real Linux run synthesized Ukrainian speech, recognized 21 actual word intervals, reported 3 lexical differences, and rendered a measured MP4; [machine-readable pilot report](benchmarks/2026-11-03-speech-linux.json). Real VAD on two seconds of digital silence returned zero words/cues. The explicit pinned Piper download also passed size/hash verification. Native speech inference on macOS/Windows and human pronunciation review remain open; this checkpoint is not full speech-quality acceptance.
+
+The pilot frame review exposed oversized default captions on a 540-pixel canvas. The pilot montage was manually fitted and inspected; resolution-aware caption defaults and a broader text-overflow gate remain part of the unfinished quality matrix. The 150-technique catalogue, Studio Cloud controls, complete agent acceptance and human beta also remain open.

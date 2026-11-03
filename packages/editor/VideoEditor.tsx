@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorHostProvider, useEditorHost, type EditorHost } from "./host.js";
+import { VoicePanel } from "./VoicePanel.js";
 
 import {
   addCaptions,
@@ -119,7 +120,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   const [exported, setExported] = useState<ExportState | null>(null);
   const [srt, setSrt] = useState("");
   const [captionStyle, setCaptionStyle] = useState<TextPresetId>("word-pop");
-  const [language, setLanguage] = useState("auto");
+  const [language, setLanguage] = useState(host.localSpeech ? "uk" : "auto");
   const [transcription, setTranscription] = useState<{
     runId: string;
     clipId: string;
@@ -1521,9 +1522,9 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               </>
             ) : null}
             {panel === "creative" ? <CreativePanel timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} /> : null}
-            {panel === "audio" ? <EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
+            {panel === "audio" ? <>{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
-            }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /> : null}
+            }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
             {panel === "generate" ? (
               <>
                 <div className={s.panelHeading}>
@@ -1633,7 +1634,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                   <h2>Every word, on screen</h2>
                 </div>
                 <p className={s.panelIntro}>
-                  Turn a voiceover or a clip’s speech into editable captions with Gemini 3.5 Transcribe.
+                  {host.transcriptionDescription || "Turn a voiceover or a clip’s speech into editable captions with Gemini 3.5 Transcribe."}
                 </p>
                 <div className={s.captionSource}>
                   <Icon name="voice" />
@@ -1648,13 +1649,13 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                   >
-                    <option value="auto">Detect automatically</option>
+                    {!host.localSpeech ? <option value="auto">Detect automatically</option> : null}
                     <option value="uk">Ukrainian</option>
                     <option value="en">English</option>
-                    <option value="es">Spanish</option>
+                    {!host.localSpeech ? <><option value="es">Spanish</option>
                     <option value="de">German</option>
                     <option value="fr">French</option>
-                    <option value="pl">Polish</option>
+                    <option value="pl">Polish</option></> : null}
                   </select>
                 </label>
                 <button

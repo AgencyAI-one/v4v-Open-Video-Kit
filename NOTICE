@@ -4,3 +4,4 @@ Copyright 2026 V4V / AgencyAI-one contributors.
 The timeline, caption renderer and editing primitives originate from the V4V Video Editor, extracted with project-owner authorization.
 Bundled fonts retain their original license files and source/hash manifest: SIL Open Font License 1.1 for eleven families and Apache License 2.0 for Roboto Slab.
 No code, prompts or media from the purchased AI Video Factory kit are distributed.
+Optional speech runtimes and model weights are installed separately under their upstream licenses; see docs/speech.md and docs/THIRD_PARTY.md. They are not included in this Apache-2.0 package.

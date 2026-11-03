@@ -1,5 +1,6 @@
 import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
 import { registerCloudTools } from "../cloud/mcp.js";
+import { registerSpeechTools } from "../speech/mcp.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -48,6 +49,7 @@ async function result(action: () => Promise<unknown>) {
 }
 export function createLocalMcpServer(store: ProjectStore) {
   const server = new McpServer({ name: "v4v-open-video-kit", version: ENGINE_VERSION }, { maxToolInputElements: 100000, instructions: "Read get_editor_guide before editing. Local edits use revisions and never spend credits." });
+  registerSpeechTools(server, store);
   const factory = new FactoryStore(store), runArgs = { run_id: id }, runRevision = { ...runArgs, revision: z.number().int().positive() };
   server.registerTool("get_factory_guide", { description: "Discover the nine-role workflow, artifact schemas, review and repair gates. Creative artifacts are supplied by the agent; no hidden model calls or credits.", inputSchema: {}, annotations: read }, () => result(async () => getFactoryGuide()));
   server.registerTool("create_factory_run", { description: "Create a resumable nine-role run from the user's request. Does not create script claims or call models.", inputSchema: { request: z.string().min(1).max(10000), run_id: id.optional() }, annotations: edit }, args => result(() => factory.create(args.request, args.run_id)));
