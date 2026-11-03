@@ -86,30 +86,39 @@ describe("original complete style packs", () => {
   }, 30000);
   it("renders every registered style and compares it with its actual reviewed poster", async () => {
     const store = new ProjectStore(path.join(directory, "poster-regression"));
-    const differences: Array<{ id: string; raw: number; reduced: number }> = [];
+    const differences: Array<{ id: string; raw: number; missingTitle: number }> = [];
     for (const style of CREATIVE_STYLES) {
       const project = await createStyleExample(store, style.id), session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
       try {
         const actualPng = await session.frame(1.2);
         const png = (await readFile(path.join(bundledStyleDirectory(style.id), "poster.png"))).toString("base64");
-        const difference = await session.page.evaluate(async png => {
+        const withoutTitle = structuredClone(project.timeline); withoutTitle.clips[0].motion!.props.title = " ";
+        const difference = await session.page.evaluate(async ({ png, withoutTitle }) => {
           const image = new Image(); image.src = `data:image/png;base64,${png}`; await image.decode();
           const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
           const context = canvas.getContext("2d")!; context.drawImage(image, 0, 0); const expected = context.getImageData(0, 0, canvas.width, canvas.height).data;
           const actual = (document.getElementById("canvas") as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
-          let sum = 0; for (let i = 0; i < expected.length; i++) if (i % 4 !== 3) sum += Math.abs(expected[i] - actual[i]);
-          const raw = sum / (expected.length / 4 * 3), small = document.createElement("canvas"); small.width = 135; small.height = 240;
-          const sc = small.getContext("2d")!; sc.drawImage(image, 0, 0, 135, 240); const reducedExpected = sc.getImageData(0, 0, 135, 240).data;
-          sc.clearRect(0, 0, 135, 240); sc.drawImage(document.getElementById("canvas") as HTMLCanvasElement, 0, 0, 135, 240); const reducedActual = sc.getImageData(0, 0, 135, 240).data;
-          let smallSum = 0; for (let i = 0; i < reducedExpected.length; i++) if (i % 4 !== 3) smallSum += Math.abs(reducedExpected[i] - reducedActual[i]);
-          return { raw, reduced: smallSum / (135 * 240 * 3) };
-        }, png);
+          const meanDifference = (pixels: Uint8ClampedArray) => {
+            let sum = 0; for (let i = 0; i < expected.length; i++) if (i % 4 !== 3) sum += Math.abs(expected[i] - pixels[i]);
+            return sum / (expected.length / 4 * 3);
+          };
+          const raw = meanDifference(actual);
+          // A real content regression must still fail despite native font antialiasing.
+          await window.__v4vKit.prepare(withoutTitle, []); await window.__v4vKit.frame(1.2);
+          const broken = (document.getElementById("canvas") as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+          return { raw, missingTitle: meanDifference(broken) };
+        }, { png, withoutTitle });
         differences.push({ id: style.id, ...difference });
-        if (process.env.TEST_STYLE_POSTER_DIAGNOSTIC && difference.raw >= 1) {
+        if (process.env.TEST_STYLE_POSTER_DIAGNOSTIC && difference.raw >= 2.5) {
           const prefix = path.resolve(process.env.TEST_STYLE_POSTER_DIAGNOSTIC); await mkdir(path.dirname(prefix), { recursive: true });
           await writeFile(`${prefix}-${style.id}.png`, actualPng);
         }
-        expect.soft(difference.raw, `${style.id}: mean 8-bit channel difference; reduced=${difference.reduced}`).toBeLessThan(1);
+        // macOS CoreText vs Linux FreeType differs by up to 1.98 / 255 in reviewed
+        // glyph edges. Also require a clear separation from the missing-headline
+        // control; a blank or partially broken renderer cannot pass on global mean alone.
+        expect.soft(difference.raw, `${style.id}: mean 8-bit channel difference`).toBeLessThan(2.5);
+        expect.soft(difference.missingTitle, `${style.id}: headline must contribute visible pixels`).toBeGreaterThan(1);
+        expect.soft(difference.raw, `${style.id}: complete scene must be closer than missing headline`).toBeLessThan(difference.missingTitle * .75);
       } finally { await session.close(); }
     }
     if (process.env.TEST_STYLE_POSTER_DIAGNOSTIC) { const prefix = path.resolve(process.env.TEST_STYLE_POSTER_DIAGNOSTIC); await mkdir(path.dirname(prefix), { recursive: true }); await writeFile(`${prefix}-metrics.json`, JSON.stringify(differences, null, 2)); }
