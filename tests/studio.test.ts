@@ -100,18 +100,16 @@ describe("local Studio", () => {
       await page.getByRole("tab", { name: "Transitions", exact: true }).click(); await page.getByLabel("Transition to next clip").selectOption("wipe-left");
       await expect.poll(async () => (await studio.store.get("ui")).timeline.transitions?.[0].kind, { timeout: 10000 }).toBe("wipe-left");
       await page.getByText("All changes saved", { exact: true }).waitFor();
-      let releaseAcknowledgement = () => {};
-      const acknowledgement = new Promise<void>(resolve => { releaseAcknowledgement = resolve; });
       await page.route("**/api/video-editor/ui", async route => {
         if (route.request().method() !== "PUT") return route.continue();
-        const response = await route.fetch(); await acknowledgement;
-        await route.fulfill({ response }).catch(() => undefined); // old document was intentionally unloaded
+        await route.fetch(); await route.abort("connectionfailed");
       });
       await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Step list/ }).click();
       await expect.poll(async () => (await studio.store.get("ui")).timeline.clips.length, { timeout: 10000 }).toBe(3);
-      // The server saved the edit, but the old document cannot acknowledge it in IndexedDB.
-      try { await page.reload(); } finally { releaseAcknowledgement(); }
+      // The server saved the edit, but its acknowledgement was lost on the network.
+      await page.getByText("Saved locally · sync needed", { exact: true }).waitFor();
       await page.unroute("**/api/video-editor/ui");
+      await page.reload();
       await page.getByRole("button", { name: /^Step list, / }).waitFor().catch(async error => { throw new Error(`${String(error)}\nURL: ${page.url()}\nPage: ${await page.locator("body").innerText()}\nSaved: ${JSON.stringify((await studio.store.get("ui")).timeline)}`); });
       await page.getByText("All changes saved", { exact: true }).waitFor();
       expect((await studio.store.get("ui")).timeline.clips[0].motion?.props.title).toBe("Змінено у Studio");
