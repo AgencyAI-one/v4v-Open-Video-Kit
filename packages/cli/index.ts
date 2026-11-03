@@ -17,6 +17,7 @@ import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "../l
 import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
 import { startStudio } from "../local/studio-server.js";
+import { exportProjectArchive, importProjectArchive } from "../local/bundle.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
@@ -34,8 +35,8 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
   export --project ID --revision N [--format mp4|webm]   background render
   job EXPORT-ID | cancel EXPORT-ID
-  bundle export --project ID --output DIR
-  bundle import DIR [--id ID]
+  bundle export --project ID --output DIR|project.v4v.zip
+  bundle import DIR|project.v4v.zip [--id ID]
   doctor                            check Node, Chromium, FFmpeg and fonts
   studio [--port 4242]              start the local browser editor
   mcp                               start MCP on stdio
@@ -105,8 +106,15 @@ async function main() {
   if (command === "export") return startExport(store, projectId(), revision(), format(), flag("retry-failed"));
   if (command === "job") return getExport(store, positional());
   if (command === "cancel") return cancelExport(store, positional());
-  if (command === "bundle" && first === "export") return store.exportBundle(projectId(), path.resolve(output()));
-  if (command === "bundle" && first === "import" && second) return store.view(await store.importBundle(path.resolve(second), arg("id")));
+  if (command === "bundle" && first === "export") {
+    if (!output().endsWith(".zip")) return store.exportBundle(projectId(), path.resolve(output()));
+    const file = path.resolve(output());
+    // A portable export never silently replaces an existing user file.
+    const { writeFile } = await import("node:fs/promises");
+    const bytes = await exportProjectArchive(store, projectId(), integer("revision"));
+    await writeFile(file, bytes, { flag: flag("overwrite") ? "w" : "wx" }); return { file, bytes: bytes.length };
+  }
+  if (command === "bundle" && first === "import" && second) return store.view(second.endsWith(".zip") ? await importProjectArchive(store, await readFile(path.resolve(second)), arg("id")) : await store.importBundle(path.resolve(second), arg("id")));
   throw new KitError("INVALID_INPUT", `Unknown command: ${positionals.join(" ")}. Run v4v --help.`);
 }
 try { const result = await main(); if (result !== undefined) process.stdout.write(JSON.stringify(result, null, process.argv.includes("--json") ? undefined : 2) + "\n"); }

@@ -188,6 +188,19 @@ export const timelineMediaIds = (timeline: Timeline) => [...new Set([
 ])];
 export const roundTime = (value: number, fps = 30) =>
   Math.round(value * fps) / fps;
+/** Remap every media reference when moving a project between storage providers. */
+export function remapTimelineMedia(timeline: Timeline, ids: ReadonlyMap<string, string>): Timeline {
+  const result = structuredClone(timeline);
+  const replace = (id: string) => { const mapped = ids.get(id); if (!mapped) throw new Error(`Missing imported media: ${id}`); return mapped; };
+  for (const clip of result.clips) {
+    if (clip.assetId) clip.assetId = replace(clip.assetId);
+    if (clip.motion?.mediaAssetId) clip.motion.mediaAssetId = replace(clip.motion.mediaAssetId);
+    if (clip.shot?.resultAssetId) clip.shot.resultAssetId = replace(clip.shot.resultAssetId);
+  }
+  if (result.brand?.logoAssetId) result.brand.logoAssetId = replace(result.brand.logoAssetId);
+  if (result.audioSettings?.coverAssetId) result.audioSettings.coverAssetId = replace(result.audioSettings.coverAssetId);
+  return timelineSchema.parse(result);
+}
 export function clipGain(clip: EditorClip, localTime: number) {
   return Math.max(
     0,

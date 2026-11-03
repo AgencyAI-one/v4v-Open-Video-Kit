@@ -158,7 +158,8 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   const uploads = useRef<Promise<void>>(Promise.resolve());
   const fileInput = useRef<HTMLInputElement>(null),
     srtInput = useRef<HTMLInputElement>(null),
-    projectInput = useRef<HTMLInputElement>(null);
+    projectInput = useRef<HTMLInputElement>(null),
+    bundleInput = useRef<HTMLInputElement>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
   const modal = useRef<HTMLDivElement>(null);
   const transcriptionRequest = useRef<{
@@ -1995,6 +1996,32 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 </p>
               )}
               <div className={s.fieldDivider}>Project file</div>
+              {host.portableBundles && userId ? <>
+                <input ref={bundleInput} type="file" accept=".zip,application/zip" hidden onChange={event => {
+                  const file = event.currentTarget.files?.[0]; event.currentTarget.value = "";
+                  if (!file) return;
+                  void (async () => {
+                    setBusy("Importing project…");
+                    try {
+                      await saveCurrent();
+                      if (dirty.current) throw new Error("Save your current edits before opening another project.");
+                      await applyProject(await host.portableBundles!.import(file)); setOpenProjects(false);
+                    } catch (error) { showError((error as Error).message); } finally { setBusy(""); }
+                  })();
+                }} />
+                <button className={s.secondaryButton} disabled={Boolean(busy) || !projectId || conflict} onClick={() => {
+                  void (async () => {
+                    setBusy("Preparing project ZIP…");
+                    try {
+                      await saveCurrent();
+                      if (dirty.current || !current.current.projectId) throw new Error("Save the project before downloading its media bundle.");
+                      downloadBlob(await host.portableBundles!.export(current.current.projectId, current.current.revision), `${timeline.title.replace(/[/\\]/g, "-")}.v4v.zip`);
+                    } catch (error) { showError((error as Error).message); } finally { setBusy(""); }
+                  })();
+                }}>Download project with media</button>
+                <button className={s.secondaryButton} disabled={Boolean(busy)} onClick={() => bundleInput.current?.click()}>Open project ZIP</button>
+                <p className={s.mutedHint}>Move an editable project and its original media between V4V and local Studio. Up to 100 MiB per ZIP.</p>
+              </> : null}
               <button
                 className={s.secondaryButton}
                 onClick={() =>

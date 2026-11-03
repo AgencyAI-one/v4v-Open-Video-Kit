@@ -3,7 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { editorRequest } from "./client.js";
 import type { MediaResolver } from "../renderer/media-resolver.js";
 import type { EditorExportOptions } from "../renderer/render.js";
-import type { EditorMedia, Timeline } from "../core/schema.js";
+import type { EditorMedia, EditorProject, Timeline } from "../core/schema.js";
 
 export type EditorHost = {
   request: typeof editorRequest;
@@ -19,6 +19,10 @@ export type EditorHost = {
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
   backgroundExportOwnerOnly?: boolean;
+  portableBundles?: {
+    export: (projectId: string, revision: number) => Promise<Blob>;
+    import: (file: File) => Promise<EditorProject>;
+  };
   capabilities: { sharing: boolean; generation: boolean; transcription: boolean; audioExport: boolean; accountLibrary: boolean; creative: boolean };
   exportVideo?: (projectId: string, revision: number, timeline: Timeline, media: EditorMedia[], options: EditorExportOptions) => Promise<Blob | { blob: Blob; assetId?: string; filename?: string }>;
 };
@@ -38,3 +42,16 @@ export function EditorHostProvider({ value, children }: { value?: Partial<Editor
   return <HostContext.Provider value={host}>{children}</HostContext.Provider>;
 }
 export const useEditorHost = () => useContext(HostContext);
+
+/** Both HTTP hosts implement the same authenticated portable-project endpoints. */
+export const httpPortableBundles: NonNullable<EditorHost["portableBundles"]> = {
+  async export(projectId, revision) {
+    const response = await fetch(`/api/video-editor/${encodeURIComponent(projectId)}/bundle?revision=${revision}`);
+    if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error?.message || body.error || "Could not export the project bundle."); }
+    return response.blob();
+  },
+  async import(file) {
+    if (!file.size || file.size > 100 * 1024 ** 2) throw new Error("Project ZIP must be between 1 byte and 100 MiB.");
+    return editorRequest<EditorProject>("/api/video-editor/bundle", { method: "POST", headers: { "Content-Type": "application/zip" }, body: file });
+  },
+};

@@ -8,3 +8,4 @@ export * from "./render.js";
 export * from "./doctor.js";
 export * from "./jobs.js";
 export * from "./studio-server.js";
+export * from "./bundle.js";

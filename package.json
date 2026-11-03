@@ -1,6 +1,6 @@
 {
   "name": "@v4v/open-video-kit",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "An editable timeline for people and agents. Local video studio, renderer, CLI and MCP.",
   "license": "Apache-2.0",
   "type": "module",
@@ -66,6 +66,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "fflate": "0.8.3",
     "mediabunny": "1.28.0",
     "playwright": "1.58.2",
     "react": "18.3.1",

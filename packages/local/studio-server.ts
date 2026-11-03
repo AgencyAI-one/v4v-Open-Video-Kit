@@ -13,6 +13,7 @@ import { inside, hashBytes } from "./files.js";
 import { errorResult, KitError } from "./errors.js";
 import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
 import { localLibrary, importLibraryMedia } from "./library-store.js";
+import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./bundle.js";
 
 const json = (res: ServerResponse, data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); };
 async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
@@ -49,6 +50,9 @@ export async function startStudio(root: string, options: { port?: number } = {})
       }
       if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: ENGINE_VERSION, capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/video-editor/bundle" && method === "POST") {
+        json(res, projectView(await importProjectArchive(store, await body(req, MAX_BUNDLE_BYTES))), 201); return;
+      }
       if (route === "/api/video-editor" && method === "GET") {
         const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0), list = url.searchParams.get("scope") === "shared" ? [] : await store.list();
         json(res, { projects: list.slice(offset, offset + 40).map(p => ({ id: p.id, title: p.timeline.title, revision: p.revision, updatedAt: p.updatedAt, access: "owner", openUrl: `/video-editor?project=${p.id}` })), nextOffset: list.length > offset + 40 ? offset + 40 : null }); return;
@@ -82,6 +86,12 @@ export async function startStudio(root: string, options: { port?: number } = {})
       }
       let match = route.match(/^\/api\/assets\/([a-f0-9]{64})$/);
       if (match && ["GET", "HEAD"].includes(method)) { const item = await resolveAsset(`sha:${match[1]}`); await serveFile(req, res, item.file, item.asset.mimeType); return; }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/bundle$/);
+      if (match && method === "GET") {
+        const revision = z.coerce.number().int().positive().parse(url.searchParams.get("revision"));
+        const bytes = await exportProjectArchive(store, match[1], revision);
+        res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": bytes.length, "Content-Disposition": `attachment; filename="${match[1]}.v4v.zip"`, "Cache-Control": "no-store" }); res.end(bytes); return;
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)$/);
       if (match && method === "GET") { json(res, projectView(await store.get(match[1]))); return; }
       if (match && method === "PUT") {

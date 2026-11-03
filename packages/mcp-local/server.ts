@@ -2,7 +2,7 @@ import { ENGINE_VERSION } from "../core/version.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { readFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { appendAudioClips, emptyTimeline, timelineSchema } from "../core/schema.js";
@@ -18,6 +18,7 @@ import { errorResult, KitError } from "../local/errors.js";
 import { inside } from "../local/files.js";
 import { snapshotProject } from "../local/render.js";
 import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
+import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "../local/bundle.js";
 
 export const LOCAL_EDITOR_GUIDE = `Open Video Kit is a local video editor sharing V4V's timeline and operations. No account, network or API key is needed for local editing and rendering. Read get_editor_project before edits. Every write requires the revision you read; on CONFLICT reload and reapply only intended edits. Do not overwrite unrelated changes. Local IDs are portable strings, not necessarily MongoDB IDs.
 Use get_creative_library and search_creative_library to discover actual installed styles, transitions, effects, blocks and text presets. v1 remains supported; creative operations require/promote v2. Times are seconds; trimStart is source seconds, duration is timeline seconds and speed maps between them. Dimensions x/y/width/height are relative to canvas. Layers render bottom to top. Hidden layers also mute audio. Locked layers reject edits. Explicit transitions join adjacent visual clips on one layer with held frame handles; they preserve total duration. Use set_effects and set_animations for bounded effects and keyframes.
@@ -58,8 +59,17 @@ export function createLocalMcpServer(store: ProjectStore) {
   server.registerTool("export_editor_project", { description: "Start/recover a persistent snapshot export. Poll get_editor_export every ≥5 seconds. No credits.", inputSchema: { ...revisionArgs, format: z.enum(LOCAL_EXPORT_FORMATS).default("mp4"), retry_failed: z.boolean().default(false) }, annotations: { ...edit, idempotentHint: true } }, args => result(() => startExport(store, args.project_id, args.revision, args.format, args.retry_failed)));
   server.registerTool("get_editor_export", { description: "Get job progress or completed output/report. Does not start or buy another render.", inputSchema: { export_id: id }, annotations: read }, args => result(() => getExport(store, args.export_id)));
   server.registerTool("cancel_editor_export", { description: "Cancel a queued or running local render when requested.", inputSchema: { export_id: id }, annotations: { ...edit, idempotentHint: true } }, args => result(() => cancelExport(store, args.export_id)));
-  server.registerTool("export_editor_bundle", { description: "Export a project and its hashed media to a new portable directory within the configured root.", inputSchema: { ...projectArgs, directory: z.string() }, annotations: edit }, args => result(async () => store.exportBundle(args.project_id, await inside(store.root, args.directory))));
-  server.registerTool("import_editor_bundle", { description: "Verify and import a portable bundle within the configured root into a new project.", inputSchema: { directory: z.string() }, annotations: edit }, args => result(async () => store.view(await store.importBundle(await inside(store.root, args.directory)))));
+  server.registerTool("export_editor_bundle", { description: "Export a project and hashed media to a new directory or .v4v.zip file within the configured root. ZIPs transfer to V4V and support up to 100 MiB.", inputSchema: { ...projectArgs, directory: z.string(), revision: z.number().int().positive().optional() }, annotations: edit }, args => result(async () => {
+    const destination = await inside(store.root, args.directory);
+    if (!destination.endsWith(".zip")) return store.exportBundle(args.project_id, destination);
+    const bytes = await exportProjectArchive(store, args.project_id, args.revision); await writeFile(destination, bytes, { flag: "wx" }); return { file: destination, bytes: bytes.length };
+  }));
+  server.registerTool("import_editor_bundle", { description: "Verify and import a portable directory or .v4v.zip within the configured root into a new project. Original media is probed before import.", inputSchema: { directory: z.string() }, annotations: edit }, args => result(async () => {
+    const source = await inside(store.root, args.directory);
+    if (!source.endsWith(".zip")) return store.view(await store.importBundle(source));
+    if ((await stat(source)).size > MAX_BUNDLE_BYTES) throw new KitError("INVALID_INPUT", "ZIP exceeds 100 MiB.", 413);
+    return store.view(await importProjectArchive(store, await readFile(source)));
+  }));
   server.registerResource("editor-guide", "v4v://video-editor", { title: "Local Video Editor guide", mimeType: "text/plain" }, async uri => ({ contents: [{ uri: uri.href, mimeType: "text/plain", text: LOCAL_EDITOR_GUIDE }] }));
   server.registerResource("creative-library", "v4v://creative-library", { title: "Installed creative library", mimeType: "application/json" }, async uri => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(creativeLibrary()) }] }));
   return server;

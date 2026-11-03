@@ -58,6 +58,18 @@ describe("local Studio", () => {
         throw new Error(`${String(error)}\nDialog: ${await page.locator('[role="dialog"]').innerText()}\nJobs: ${logs.join("\n")}`);
       }
       const preview = page.locator("video").last(); expect(await preview.getAttribute("src")).toMatch(/^blob:/);
+      await page.getByRole("button", { name: "Close export", exact: true }).click();
+      await page.getByRole("button", { name: "Projects", exact: true }).click();
+      const downloaded = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download project with media", exact: true }).click();
+      const stream = await (await downloaded).createReadStream(), chunks: Buffer[] = [];
+      for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+      const chooser = page.waitForEvent("filechooser");
+      await page.getByRole("button", { name: "Open project ZIP", exact: true }).click();
+      await (await chooser).setFiles({ name: "round-trip.v4v.zip", mimeType: "application/zip", buffer: Buffer.concat(chunks) });
+      await expect.poll(() => new URL(page.url()).searchParams.get("project"), { timeout: 10000 }).not.toBe("ui");
+      const importedId = new URL(page.url()).searchParams.get("project")!;
+      expect((await studio.store.get(importedId)).timeline).toEqual((await studio.store.get("ui")).timeline);
       expect(errors).toEqual([]);
     } finally { await page.close(); }
   }, 90000);
