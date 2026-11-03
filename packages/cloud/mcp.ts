@@ -1,0 +1,27 @@
+import { z } from "zod";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ProjectStore } from "../local/project-store.js";
+import { errorResult } from "../local/errors.js";
+import { V4VCloudClient } from "./client.js";
+import { CloudAttempts } from "./attempts.js";
+import { cloudBudgetId, cloudCredits, cloudOperationId, generationRequestSchema, getCloudGuide, shotSubmissionSchema } from "./schema.js";
+
+export function registerCloudTools(server: McpServer, store: ProjectStore, client = () => V4VCloudClient.fromEnvironment()) {
+  const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+  const edit = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+  const result = async (action: () => Promise<unknown>) => {
+    try { const data = await action() as Record<string, unknown>; return { content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data }; }
+    catch (error) { const data = errorResult(error); return { isError: true, content: [{ type: "text" as const, text: JSON.stringify(data) }], structuredContent: data }; }
+  };
+  server.registerTool("get_cloud_guide", { description: "Read optional Cloud configuration, payment ceilings, exact retries, shot resolution and offline fallback. No network request.", inputSchema: {}, annotations: { ...read, openWorldHint: false } }, () => result(async () => getCloudGuide()));
+  server.registerTool("list_cloud_models", { description: "Discover current V4V model schemas using the configured account. No generation. Supply model for details; never invent model parameters.", inputSchema: { model: z.string().min(1).max(200).optional() }, annotations: read }, args => result(() => client().models(args.model)));
+  server.registerTool("get_cloud_balance", { description: "Read the configured V4V account's available balance; no generation.", inputSchema: {}, annotations: read }, () => result(() => client().balance()));
+  server.registerTool("estimate_generation", { description: "Quote exact discovered LAB/Studio inputs without generating. Public source URLs may be imported for validation. A budget-supported quote lasts five minutes; the key alone never authorizes payment.", inputSchema: generationRequestSchema.shape, annotations: { ...edit, idempotentHint: false } }, args => result(() => client().quote(args)));
+  server.registerTool("create_generation_budget", { description: "Record the user's approved cumulative credit ceiling on V4V. Does not start tasks or debit balance. Reuse operation_id on network retries; creating a new budget is not an automatic way around an exhausted one.", inputSchema: { name: z.string().min(1).max(200), max_credits: cloudCredits, operation_id: cloudOperationId }, annotations: edit }, args => result(() => client().createBudget(args.name, args.max_credits, args.operation_id)));
+  server.registerTool("get_generation_budget", { description: "Read actual spend, outstanding reservations and remaining shared ceiling; no credits spent.", inputSchema: { budget_id: cloudBudgetId }, annotations: read }, args => result(() => client().budget(args.budget_id)));
+  server.registerTool("close_generation_budget", { description: "Permanently close the owned budget to new admissions. Already reserved tasks may finish; no automatic refund of completed work.", inputSchema: { budget_id: cloudBudgetId }, annotations: edit }, args => result(() => client().closeBudget(args.budget_id)));
+  server.registerTool("generate_shot", { description: "PAID: generate an explicitly requested saved shot through V4V with a fresh exact quote and approved budget. input.prompt must equal the shot's saved prompt. Persists intent before the request; retry the identical operation after an uncertain response. Never retry with a new operation or switch models automatically. Returns a task receipt even if concurrent local edits prevent its timeline update.", inputSchema: shotSubmissionSchema.shape, annotations: { ...edit, destructiveHint: true } }, args => result(() => new CloudAttempts(store, client()).submit(args)));
+  server.registerTool("get_shot_generation", { description: "Read/refresh a recorded shot attempt. Throttled to one remote poll per five seconds; mirrors confirmed failure to the matching unlocked local shot. Terminal failure never starts a replacement. No generation credits.", inputSchema: { operation_id: cloudOperationId, refresh: z.boolean().default(true) }, annotations: edit }, args => result(() => new CloudAttempts(store, client()).get(args.operation_id, args.refresh)));
+  server.registerTool("resolve_shot_generation", { description: "Download/probe an actual completed image/video and atomically attach it to the intended shot at the current revision. Select file_id when there are multiple results. Preserves timing, trim and other edits; refuses short footage or changed shot intent. Never generates again.", inputSchema: { operation_id: cloudOperationId, revision: z.number().int().positive(), file_id: z.string().regex(/^[a-f\d]{24}$/).optional() }, annotations: edit }, args => result(() => new CloudAttempts(store, client()).resolve(args.operation_id, args.revision, args.file_id)));
+  server.registerResource("cloud-guide", "v4v://cloud", { title: "Cloud and local interoperability", mimeType: "application/json" }, async uri => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(getCloudGuide()) }] }));
+}

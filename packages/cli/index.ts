@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { V4VCloudClient, CloudAttempts, getCloudGuide, generationRequestSchema, shotSubmissionSchema } from "../cloud/index.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
@@ -57,6 +58,12 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   factory release --run RUN --revision N [--format mp4|webm]
   bundle export --project ID --output DIR|project.v4v.zip
   bundle import DIR|project.v4v.zip [--id ID]
+  cloud guide | models [MODEL] | balance
+  cloud quote --file request.json    validate inputs and quote; no generation
+  cloud budget --title NAME --credits N --operation ID
+  cloud budget-get BUDGET | budget-close BUDGET
+  cloud submit --file shot.json      PAID; explicit quote, budget and stable operation
+  cloud get OPERATION | resolve OPERATION --revision N [--file-id ID]
   doctor                            check Node, Chromium, FFmpeg and fonts
   studio [--port 4242]              start the local browser editor
   mcp                               start MCP on stdio
@@ -65,9 +72,10 @@ Global: --root DIR (default ./.v4v or V4V_KIT_ROOT), --json, --help, --version.
 Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
       --size WIDTHxHEIGHT, --style STYLE.
 Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
-Writes require the current revision. No account, key or credits required.
+Local writes require the current revision; local edit/render need no account or credits.
+Cloud is optional: set V4V_API_KEY in the environment; a key is not payment approval.
 `;
-const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage"];
+const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id"];
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -91,6 +99,21 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "cloud") {
+    if (first === "guide") return getCloudGuide();
+    const client = V4VCloudClient.fromEnvironment();
+    if (first === "models") return client.models(second);
+    if (first === "balance") return client.balance();
+    if (first === "quote") return client.quote(generationRequestSchema.parse(await readJson(path.resolve(arg("file", true)!))));
+    if (first === "budget") return client.createBudget(arg("title", true)!, Number(arg("credits", true)), arg("operation", true)!);
+    if (first === "budget-get" && second) return client.budget(second);
+    if (first === "budget-close" && second) return client.closeBudget(second);
+    const attempts = new CloudAttempts(store, client);
+    if (first === "submit") return attempts.submit(shotSubmissionSchema.parse(await readJson(path.resolve(arg("file", true)!))));
+    if (first === "get" && second) return attempts.get(second);
+    if (first === "resolve" && second) return attempts.resolve(second, revision(), arg("file-id"));
+    throw new KitError("INVALID_INPUT", "Read cloud guide for the quote, budget, submit and resolve workflow.");
+  }
   if (command === "factory") {
     const factory = new FactoryStore(store), run = () => arg("run", true)!;
     if (first === "guide") return getFactoryGuide();

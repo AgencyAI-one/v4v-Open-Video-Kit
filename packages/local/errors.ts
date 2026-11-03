@@ -1,6 +1,6 @@
 import { ZodError } from "zod";
 
-export type ErrorCode = "INVALID_INPUT" | "CONFLICT" | "NOT_FOUND" | "MISSING_ASSET" | "UNSUPPORTED_CAPABILITY" | "RENDER_FAILED" | "RENDER_TIMEOUT" | "CANCELLED" | "IO_ERROR";
+export type ErrorCode = "INVALID_INPUT" | "CONFLICT" | "NOT_FOUND" | "MISSING_ASSET" | "UNSUPPORTED_CAPABILITY" | "RENDER_FAILED" | "RENDER_TIMEOUT" | "CANCELLED" | "IO_ERROR" | "CLOUD_ERROR";
 export class KitError extends Error {
   constructor(public code: ErrorCode, message: string, public status = 422, public details?: unknown) { super(message); this.name = "KitError"; }
 }
