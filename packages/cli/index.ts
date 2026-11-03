@@ -18,6 +18,9 @@ import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
 import { startStudio } from "../local/studio-server.js";
 import { exportProjectArchive, importProjectArchive } from "../local/bundle.js";
+import { capturePageForHost } from "../local/capture-host.js";
+import { captureProjectSources } from "../local/capture-project.js";
+import { randomUUID } from "node:crypto";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
@@ -30,6 +33,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   apply-style STYLE --project ID --revision N
   add STYLE                         install a bundled style and example locally
   library [query]                   discover built-in creative capabilities
+  capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
   check --project ID
   snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
@@ -47,7 +51,7 @@ Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
 Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
 Writes require the current revision. No account, key or credits required.
 `;
-const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port"];
+const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms"];
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -92,6 +96,13 @@ async function main() {
     return { installed: style.id, version: style.version, directory, license: style.license };
   }
   if (command === "library") return { items: first ? searchCreativeLibrary(positionals.slice(1).join(" "), undefined, 100) : creativeLibrary() };
+  if (command === "capture") {
+    if (Boolean(arg("project")) !== Boolean(arg("revision"))) throw new KitError("INVALID_INPUT", "Capture import requires both --project and --revision.");
+    const match = arg("viewport")?.match(/^(\d+)x(\d+)$/); if (arg("viewport") && !match) throw new KitError("INVALID_INPUT", "Viewport must be WIDTHxHEIGHT.");
+    const captureOptions = { viewport: match ? { width: Number(match[1]), height: Number(match[2]) } : undefined, selector: arg("selector"), maxImages: integer("max-images"), settleMs: integer("settle-ms") };
+    const directory = path.resolve(arg("output") || path.join(root, "captures", randomUUID()));
+    return arg("project") ? captureProjectSources(store, projectId(), revision(), positional(), directory, captureOptions) : capturePageForHost(positional(), directory, captureOptions);
+  }
   if (command === "check") {
     const project = await store.get(projectId()), report = checkTimeline(project.timeline, project.assets.map(a => a.id));
     for (const asset of project.assets) try { await store.assetPath(project, asset.id, true); } catch (error) { report.ok = false; report.issues.push({ severity: "P0", code: "MISSING_ASSET", message: String(error), path: asset.id }); }

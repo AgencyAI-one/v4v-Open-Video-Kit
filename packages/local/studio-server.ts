@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { emptyTimeline, timelineMediaIds, timelineSchema } from "../core/schema.js";
 import { creativeLibrary } from "../core/library.js";
@@ -14,6 +14,9 @@ import { errorResult, KitError } from "./errors.js";
 import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
 import { localLibrary, importLibraryMedia } from "./library-store.js";
 import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./bundle.js";
+import { captureOptionsSchema, type CapturePorts } from "./capture.js";
+import { captureCapability } from "./capture-host.js";
+import { captureProjectSources } from "./capture-project.js";
 
 const json = (res: ServerResponse, data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); };
 async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
@@ -23,7 +26,7 @@ async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
   return Buffer.concat(chunks);
 }
 const inputJson = async (req: IncomingMessage): Promise<unknown> => JSON.parse((await body(req)).toString("utf8"));
-export async function startStudio(root: string, options: { port?: number } = {}) {
+export async function startStudio(root: string, options: { port?: number; capturePorts?: CapturePorts } = {}) {
   const store = await new ProjectStore(root).init(), library = await localLibrary(store.root);
   const secret = randomBytes(32).toString("hex"), namespace = hashBytes(store.root).slice(0, 16);
   let port = 0;
@@ -48,7 +51,18 @@ export async function startStudio(root: string, options: { port?: number } = {})
         if (!(req.headers.cookie || "").split(";").some(cookie => cookie.trim() === `v4v_kit_${namespace}=${secret}`)) throw new KitError("INVALID_INPUT", "Open Studio in your browser to establish a local session.", 403);
         if (!["GET", "HEAD"].includes(method) && req.headers.origin !== url.origin) throw new KitError("INVALID_INPUT", "Local mutations require the Studio origin.", 403);
       }
-      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: ENGINE_VERSION, capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: ENGINE_VERSION, capture: { ...captureCapability(), ...(options.capturePorts ? { available: true } : {}) }, capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/video-editor/capture" && method === "POST") {
+        const input = captureOptionsSchema.extend({ url: z.string().url().max(8192) }).parse(await inputJson(req));
+        const abort = new AbortController(), cancel = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", cancel);
+        try {
+          const { url, ...captureOptions } = input, project = await library.get("media");
+          const result = await captureProjectSources(library, "media", project.revision, url, path.join(store.root, "captures", randomUUID()), captureOptions, options.capturePorts, abort.signal);
+          const imported = await library.get("media"), ids = [result.screen.assetId, ...result.images.map(item => item.assetId)];
+          const { directory: _directory, ...capture } = result.capture;
+          json(res, { capture, screen: result.screen, media: imported.assets.filter(asset => ids.includes(asset.id)).map(asset => mediaView({ asset, file: "" })) }, 201); return;
+        } finally { res.off("close", cancel); }
+      }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
       if (route === "/api/video-editor/bundle" && method === "POST") {
         json(res, projectView(await importProjectArchive(store, await body(req, MAX_BUNDLE_BYTES))), 201); return;

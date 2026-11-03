@@ -6,19 +6,40 @@ import path from "node:path";
 import { get } from "node:http";
 import { startStudio } from "../packages/local/studio-server.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+import { CAPTURE_BROWSER_ARGS } from "../packages/local/capture.js";
 
 let directory: string, alias: string | undefined, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
 beforeAll(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "v4v-studio-test-"));
   // macOS /var resolves to /private/var. Exercise a root alias on Linux as well.
   if (process.platform !== "win32") { alias = `${directory}-alias`; await symlink(directory, alias); }
-  studio = await startStudio(alias || directory, { port: 0 });
+  studio = await startStudio(alias || directory, { port: 0, capturePorts: {
+    browser: () => chromium.launch({ headless: true, args: [...CAPTURE_BROWSER_ARGS, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] }),
+    request: async url => ({ url, status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: Buffer.from('<html lang="uk"><title>Місто Нотатки</title><body style="background:#f4eedf;color:#27221e;font:32px Arial;padding:40px"><h1>Ідеї завжди поруч</h1><p>Оригінальна сторінка для перевірки capture.</p></body></html>') }),
+  } });
   await studio.store.create({ ...emptyTimeline(), version: 2, width: 320, height: 320, clips: ["Intro", "Outro"].map((name, i) => clipSchema.parse({ id: `scene-${i}`, trackId: "visual", kind: "motion", name, start: i, duration: 1, motion: { blockId: "title", props: { title: name } } })) }, "ui");
   browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
 });
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("captures a public product URL through the shared UI and persists the source with an editable clip", async () => {
+    await studio.store.create({ ...emptyTimeline(), width: 640, height: 360 }, "capture-ui");
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/video-editor?project=capture-ui`);
+      await page.getByText("Capture a product page", { exact: true }).click();
+      await page.getByLabel("Public page URL").fill("https://product.example.test/");
+      await page.getByRole("button", { name: "Capture and add screen", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get("capture-ui")).timeline.clips.length, { timeout: 15000 }).toBe(1);
+      const saved = await studio.store.get("capture-ui");
+      expect(saved.timeline.clips[0]).toMatchObject({ kind: "capture", capture: { url: "https://product.example.test/", viewport: { width: 1280, height: 800 } } });
+      expect(saved.assets[0].provenance).toMatchObject({ source: "https://product.example.test/", license: "unknown" });
+      await page.getByRole("button", { name: "Download source report" }).waitFor();
+      await page.reload(); await page.getByRole("button", { name: /Місто Нотатки — screen,/ }).waitFor();
+      expect((await studio.store.get("capture-ui")).timeline).toEqual(saved.timeline);
+    } finally { await page.close(); }
+  }, 40000);
   it("rejects cross-origin mutations, missing sessions and foreign Host headers", async () => {
     expect((await fetch(`${studio.url}/api/video-editor`)).status).toBe(403);
     const home = await fetch(studio.url), cookie = home.headers.get("set-cookie")!.split(";")[0];

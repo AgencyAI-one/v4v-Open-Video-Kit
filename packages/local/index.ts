@@ -9,3 +9,6 @@ export * from "./doctor.js";
 export * from "./jobs.js";
 export * from "./studio-server.js";
 export * from "./bundle.js";
+export * from "./capture.js";
+export * from "./capture-project.js";
+export * from "./capture-host.js";

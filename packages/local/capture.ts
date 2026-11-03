@@ -1,0 +1,147 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { randomUUID } from "node:crypto";
+import { chromium, type Browser } from "playwright";
+import { z } from "zod";
+import { CREATIVE_STYLES } from "../core/library.js";
+import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
+import { KitError } from "./errors.js";
+import { probeMedia } from "./probe.js";
+import { parsePublicUrl, requestPublicResource, type PublicResponse, type PublicRequestOptions } from "./public-network.js";
+
+export const captureOptionsSchema = z.object({
+  viewport: z.object({ width: z.number().int().min(320).max(1920), height: z.number().int().min(320).max(1920) }).strict().default({ width: 1280, height: 800 }),
+  selector: z.string().min(1).max(300).optional(),
+  settleMs: z.number().int().min(0).max(3000).default(750),
+  maxImages: z.number().int().min(0).max(8).default(4),
+}).strict();
+export type CaptureOptions = z.input<typeof captureOptionsSchema>;
+/** Host ports are trusted application code, never accepted from CLI/MCP/HTTP input. */
+export type CapturePorts = {
+  request?: (url: string, options: PublicRequestOptions) => Promise<PublicResponse>;
+  browser?: () => Promise<Browser>;
+};
+export const CAPTURE_BROWSER_ARGS = ["--disable-dev-shm-usage", "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"];
+async function sandboxedBrowser() {
+  if (process.getuid?.() === 0) throw new KitError("UNSUPPORTED_CAPABILITY", "Public-page capture requires sandboxed Chromium under a non-root user. Run local Studio as your regular user, or configure an isolated capture worker. Native rendering remains available.", 503);
+  return chromium.launch({ headless: true, chromiumSandbox: true, executablePath: process.env.V4V_CHROMIUM || undefined, args: CAPTURE_BROWSER_ARGS });
+}
+const colorDistance = (a: string, b: string) => [1, 3, 5].reduce((sum, i) => sum + (parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) ** 2, 0);
+
+/** Read-only public-page capture. No session cookies, form submissions, account login or browser DNS. */
+export async function capturePublicPage(urlValue: string, outputDirectory: string, input: CaptureOptions = {}, ports: CapturePorts = {}, parentSignal?: AbortSignal) {
+  const requestedUrl = parsePublicUrl(urlValue).href, options = captureOptionsSchema.parse(input), directory = path.resolve(outputDirectory);
+  const request = ports.request || requestPublicResource, signal = AbortSignal.any([AbortSignal.timeout(45000), ...(parentSignal ? [parentSignal] : [])]);
+  if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
+  await mkdir(path.dirname(directory), { recursive: true }); await mkdir(directory, { recursive: false });
+  let browser: Browser | undefined, succeeded = false, bytesRead = 0, requests = 0;
+  let resourcesActive = 0, reservedBytes = 0;
+  const waiting: Array<() => void> = [];
+  const blocked: Array<{ url: string; reason: string }> = [], cache = new Map<string, PublicResponse>();
+  const abort = () => { void browser?.close(); }; signal.addEventListener("abort", abort, { once: true });
+  const fetchResource = async (url: string, maxBytes: number) => {
+    parsePublicUrl(url);
+    if (++requests > 120) throw new KitError("INVALID_INPUT", "Capture exceeded 120 resource requests.");
+    while (resourcesActive >= 4) await new Promise<void>(resolve => waiting.push(resolve));
+    if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
+    const limit = Math.min(maxBytes, 60 * 1024 ** 2 - bytesRead - reservedBytes);
+    if (limit < 1) throw new KitError("INVALID_INPUT", "Capture exceeded 60 MiB of page resources.", 413);
+    resourcesActive++; reservedBytes += limit;
+    try {
+      const response = await request(url, { maxBytes: limit, followRedirects: false, signal, timeoutMs: 15000 });
+      if (response.body.length > limit) throw new KitError("INVALID_INPUT", "Capture resource exceeded its reserved budget.", 413);
+      bytesRead += response.body.length;
+      if (response.status >= 200 && response.status < 300 && response.headers["content-type"]?.startsWith("image/")) cache.set(url, response);
+      return response;
+    } finally { resourcesActive--; reservedBytes -= limit; for (const wake of waiting.splice(0)) wake(); }
+  };
+  try {
+    browser = await (ports.browser || sandboxedBrowser)();
+    if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
+    const context = await browser.newContext({ viewport: options.viewport, deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", serviceWorkers: "block", acceptDownloads: false });
+    await context.routeWebSocket("**/*", socket => socket.close());
+    await context.route("**/*", async route => {
+      const req = route.request();
+      try {
+        if (!["GET", "HEAD"].includes(req.method())) throw new KitError("INVALID_INPUT", "Capture blocks requests that can submit data.");
+        let redirects = 0; for (let previous = req.redirectedFrom(); previous; previous = previous.redirectedFrom()) if (++redirects > 5) throw new KitError("INVALID_INPUT", "Too many page redirects.");
+        const response = await fetchResource(req.url(), req.isNavigationRequest() ? 4 * 1024 ** 2 : 8 * 1024 ** 2);
+        await route.fulfill({ status: response.status, headers: response.headers, body: req.method() === "HEAD" ? Buffer.alloc(0) : response.body });
+      } catch (error) {
+        if (blocked.length < 30) blocked.push({ url: req.url().slice(0, 8192), reason: error instanceof Error ? error.message : "Request blocked" });
+        await route.abort("blockedbyclient").catch(() => undefined);
+      }
+    });
+    const page = await context.newPage(); page.setDefaultTimeout(15000);
+    context.on("page", popup => { if (popup !== page) void popup.close(); });
+    page.on("dialog", dialog => { void dialog.dismiss(); });
+    const response = await page.goto(requestedUrl, { waitUntil: "domcontentloaded", timeout: 25000 });
+    if (!response || !response.ok()) throw new KitError("IO_ERROR", `Page did not return a successful response (${response?.status() || "blocked"}).`);
+    const url = parsePublicUrl(page.url()).href;
+    await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 4000))]));
+    if (options.settleMs) await page.waitForTimeout(options.settleMs);
+    const observations = await page.evaluate(() => {
+      const colors = new Map<string, number>(), fonts = new Map<string, number>();
+      const color = (value: string) => {
+        const match = value.match(/^rgba?\(([^)]+)\)$/); if (!match) return;
+        const channels = match[1].split(/[\s,/]+/).map(Number); if (channels.length > 3 && channels[3] < 0.5) return;
+        const hex = `#${channels.slice(0, 3).map(n => Math.min(255, Math.max(0, Math.round(n))).toString(16).padStart(2, "0")).join("")}`;
+        colors.set(hex, (colors.get(hex) || 0) + 1);
+      };
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+      let count = 0, node: Node | null = document.body;
+      while (node && count++ < 3000) {
+        const element = node as HTMLElement, bounds = element.getBoundingClientRect();
+        if (bounds.width > 0 && bounds.height > 0) {
+          const style = getComputedStyle(element); color(style.color); color(style.backgroundColor); color(style.borderColor);
+          if (element.textContent?.trim()) { const key = `${style.fontFamily} / ${style.fontWeight}`.slice(0, 300); fonts.set(key, (fonts.get(key) || 0) + 1); }
+        }
+        node = walker.nextNode();
+      }
+      const facts = [...document.querySelectorAll("h1,h2,h3,p,main li")].filter(element => {
+        const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0;
+      }).map(element => ({ text: ((element as HTMLElement).innerText || "").replace(/\s+/g, " ").trim().slice(0, 600), element: element.tagName.toLowerCase() })).filter(item => item.text.length >= 12).slice(0, 80);
+      const images = [...document.images].filter(img => img.naturalWidth >= 24 && img.naturalHeight >= 24 && /^https?:/.test(img.currentSrc)).slice(0, 60).map(img => ({ url: img.currentSrc, alt: img.alt.slice(0, 500), width: img.naturalWidth, height: img.naturalHeight, logoCandidate: /logo|brand/i.test(`${img.alt} ${img.className} ${img.src}`) }));
+      return { title: document.title.slice(0, 500), description: document.querySelector('meta[name="description"]')?.getAttribute("content")?.slice(0, 2000) || "", language: document.documentElement.lang.slice(0, 50),
+        colors: [...colors].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, occurrences]) => ({ value, occurrences })),
+        fonts: [...fonts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, occurrences]) => ({ value, occurrences })), facts, images };
+    });
+    let screenshot: Buffer;
+    if (options.selector) {
+      const element = page.locator(options.selector).first(); await element.scrollIntoViewIfNeeded(); const bounds = await element.boundingBox();
+      if (!bounds || bounds.width * bounds.height > 1920 ** 2 || bounds.width > 1920 || bounds.height > 3840) throw new KitError("INVALID_INPUT", "Selected capture region exceeds the screenshot size limit.");
+      screenshot = await element.screenshot({ type: "png", animations: "disabled", timeout: 10000 });
+    } else screenshot = await page.screenshot({ type: "png", fullPage: false, animations: "disabled", caret: "hide", timeout: 10000 });
+    await atomicWrite(path.join(directory, "screen.png"), screenshot);
+    const id = randomUUID(), capturedAt = new Date().toISOString(), assets: Array<{ sourceUrl: string; alt: string; file: string; sha256: string; bytes: number; width?: number; height?: number; logoCandidate: boolean; license: "unknown" }> = [];
+    await mkdir(path.join(directory, "images"));
+    const candidates = [...new Map(observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate)).map(image => [image.url, image])).values()].slice(0, options.maxImages);
+    for (const candidate of candidates) {
+      const temp = await mkdtemp(path.join(tmpdir(), "v4v-capture-image-"));
+      try {
+        const result = cache.get(candidate.url) || await fetchResource(candidate.url, 8 * 1024 ** 2);
+        if (result.status < 200 || result.status >= 300) throw new Error("Image was not available.");
+        const file = path.join(temp, "image"); await writeFile(file, result.body); const probe = await probeMedia(file);
+        const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/bmp": "bmp" } as Record<string, string>)[probe.mimeType];
+        if (probe.kind !== "image" || !extension) throw new Error("Image format is not supported by the editor.");
+        const sha256 = hashBytes(result.body), relative = `images/${sha256}.${extension}`; await atomicWrite(path.join(directory, relative), await readFile(file));
+        assets.push({ sourceUrl: candidate.url, alt: candidate.alt, file: relative, sha256, bytes: result.body.length, width: probe.width, height: probe.height, logoCandidate: candidate.logoCandidate, license: "unknown" });
+      } catch (error) { if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499); if (blocked.length < 30) blocked.push({ url: candidate.url, reason: error instanceof Error ? error.message : "Image not imported" }); }
+      finally { await rm(temp, { recursive: true, force: true }); }
+    }
+    const facts = observations.facts.map((fact, index) => ({ id: `${id}-${index + 1}`, claim: fact.text, source: { url, capturedAt, element: fact.element, screenshot: "screen.png" }, verification: "unverified" as const }));
+    const palette = observations.colors.map(c => c.value);
+    const matches = CREATIVE_STYLES.map(style => ({ id: style.id, score: palette.length ? Math.min(...palette.map(color => colorDistance(color, style.tokens.background))) + Math.min(...palette.map(color => colorDistance(color, style.tokens.accent))) : 0 })).sort((a, b) => a.score - b.score).slice(0, 3);
+    const styleAnalysis = { format: "v4v-style-observations", version: 1, source: { url, capturedAt }, colors: observations.colors, fonts: observations.fonts, inferredStyleCandidates: matches, inference: "Nearest installed palettes only; layout, motion and brand equivalence require visual review. Font names are observations, not bundled or licensed font files." };
+    const manifest = { format: "v4v-capture", version: 1, id, requestedUrl, url, capturedAt, viewport: options.viewport, selector: options.selector, title: observations.title, description: observations.description, language: observations.language,
+      screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead };
+    if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled or timed out.", 499);
+    await atomicWrite(path.join(directory, "facts.json"), jsonBytes({ format: "v4v-facts", version: 1, facts }));
+    await atomicWrite(path.join(directory, "style-analysis.json"), jsonBytes(styleAnalysis));
+    await atomicWrite(path.join(directory, "capture.json"), jsonBytes(manifest));
+    succeeded = true; return { ...manifest, directory };
+  } finally {
+    signal.removeEventListener("abort", abort); await browser?.close(); if (!succeeded) await rm(directory, { recursive: true, force: true });
+  }
+}

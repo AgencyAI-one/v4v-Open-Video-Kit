@@ -4,6 +4,7 @@ import { editorRequest } from "./client.js";
 import type { MediaResolver } from "../renderer/media-resolver.js";
 import type { EditorExportOptions } from "../renderer/render.js";
 import type { EditorMedia, EditorProject, Timeline } from "../core/schema.js";
+import type { EditorCaptureResult } from "./capture.js";
 
 export type EditorHost = {
   request: typeof editorRequest;
@@ -19,6 +20,7 @@ export type EditorHost = {
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
   backgroundExportOwnerOnly?: boolean;
+  capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
   portableBundles?: {
     export: (projectId: string, revision: number) => Promise<Blob>;
     import: (file: File) => Promise<EditorProject>;
@@ -55,3 +57,4 @@ export const httpPortableBundles: NonNullable<EditorHost["portableBundles"]> = {
     return editorRequest<EditorProject>("/api/video-editor/bundle", { method: "POST", headers: { "Content-Type": "application/zip" }, body: file });
   },
 };
+export const httpCapture: NonNullable<EditorHost["capture"]> = (url, viewport, signal) => editorRequest<EditorCaptureResult>("/api/video-editor/capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, viewport }), signal });

@@ -45,6 +45,7 @@ import { EditorLibrary } from "./EditorLibrary.js";
 import { EditorAudioPanel } from "./EditorAudioPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
 import { CreativePanel } from "./CreativePanel.js";
+import { CapturePanel } from "./CapturePanel.js";
 import { audioSettingsSchema } from "../core/audio-settings.js";
 import s from "./editor.module.css";
 
@@ -1492,6 +1493,18 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 <label className={s.checkField}><input type="checkbox" checked={appendAudio} onChange={event => setAppendAudio(event.target.checked)} />Append audio in sequence</label>
                 <p className={s.mutedHint}>{appendAudio ? "Files are added in selection order at the end of this layer." : "Audio is inserted at the playhead. Drag clips to overlap voices."}</p>
               </div> : null}
+              {host.capture && userId && timeline.mode !== "audiobook" ? <CapturePanel key={projectId || "draft"} onCapture={result => {
+                if (current.current.access === "read") throw new Error("This project is read-only. Captured files remain in Library.");
+                const screen = result.media.find(item => item.id === result.screen.assetId);
+                if (!screen) throw new Error("Captured screen was not returned.");
+                const base = current.current.timeline, track = base.tracks.find(t => t.kind === "visual" && !t.locked);
+                if (!track) throw new Error("Add an unlocked visual layer. Captured files remain in Library.");
+                const next = addMediaClip(base, screen, current.current.time, track.id), clip = next.clips[next.clips.length - 1];
+                next.version = 2; clip.kind = "capture"; clip.capture = result.screen.capture;
+                const media = [...current.current.media.filter(item => !result.media.some(value => value.id === item.id)), ...result.media];
+                current.current.media = media; setMedia(media);
+                if (commit(next)) { setSelectedId(clip.id); setReplaceId(null); current.current.replaceId = null; setMobileView("preview"); }
+              }} /> : null}
               <EditorLibrary
                 authenticated={Boolean(userId)}
                 media={media}

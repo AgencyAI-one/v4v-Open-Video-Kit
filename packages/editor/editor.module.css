@@ -1921,3 +1921,7 @@
 .audioPlayer { width: 100%; margin: 12px 0; }
 .audioExport { display: grid; gap: 12px; }
 .audioExport .primaryButton { justify-content: center; text-decoration: none; }
+.capturePanel { margin: 0 0 20px; padding: 14px 0; border-bottom: 1px solid var(--editor-border, #34343c); }
+.capturePanel summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.capturePanel form { display: grid; gap: 10px; }
+.capturePanel input { min-width: 0; }
