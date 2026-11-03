@@ -112,7 +112,7 @@ describe("local Studio", () => {
       // The server saved the edit, but the old document cannot acknowledge it in IndexedDB.
       try { await page.reload(); } finally { releaseAcknowledgement(); }
       await page.unroute("**/api/video-editor/ui");
-      await page.getByRole("button", { name: /^Step list, / }).waitFor();
+      await page.getByRole("button", { name: /^Step list, / }).waitFor().catch(async error => { throw new Error(`${String(error)}\nURL: ${page.url()}\nPage: ${await page.locator("body").innerText()}\nSaved: ${JSON.stringify((await studio.store.get("ui")).timeline)}`); });
       await page.getByText("All changes saved", { exact: true }).waitFor();
       expect((await studio.store.get("ui")).timeline.clips[0].motion?.props.title).toBe("Змінено у Studio");
       await page.getByRole("button", { name: "Export video", exact: true }).click();

@@ -34,7 +34,15 @@ it("rasterizes all reviewed HTML packs with bundled Ukrainian fonts, preserves s
           const raster = await window.__htmlRaster.draw(timeline, media, 1.2);
           const pixels = async (data: string) => { const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const c = canvas.getContext("2d")!; c.drawImage(image, 0, 0); return c.getImageData(0, 0, canvas.width, canvas.height).data; };
           const [a, b] = await Promise.all([pixels(dom), pixels(raster)]); return a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
-        }, { timeline, media, dom });
+        }, { timeline, media, dom }).catch(async error => {
+          if (process.env.TEST_RASTER_DIAGNOSTIC) {
+            await mkdir(path.dirname(process.env.TEST_RASTER_DIAGNOSTIC), { recursive: true });
+            const probes = await session.page.evaluate(() => Reflect.get(window, "__rasterProbes") as string[] || []);
+            for (const [i, probe] of probes.entries()) await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}-probe-${i}.png`, Buffer.from(probe, "base64"));
+            await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}.xml`, await session.page.evaluate(() => Reflect.get(window, "__rasterXml") as string || ""));
+          }
+          throw error;
+        });
         if (difference >= 1 && process.env.TEST_RASTER_DIAGNOSTIC) {
           await mkdir(path.dirname(process.env.TEST_RASTER_DIAGNOSTIC), { recursive: true });
           await writeFile(`${process.env.TEST_RASTER_DIAGNOSTIC}-dom.png`, Buffer.from(dom, "base64"));
