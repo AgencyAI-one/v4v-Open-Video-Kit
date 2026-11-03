@@ -1256,11 +1256,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               .text()
               .then(async (text) => {
                 const next = timelineSchema.parse(JSON.parse(text));
-                const ids = [
-                  ...new Set(
-                    next.clips.flatMap((c) => (c.assetId ? [c.assetId] : [])),
-                  ),
-                ];
+                const ids = timelineMediaIds(next);
                 const resolved = await Promise.all(
                   ids.map(async (id) => {
                     const existing = current.current.media.find(
