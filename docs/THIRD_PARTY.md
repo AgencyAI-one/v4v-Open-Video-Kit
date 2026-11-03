@@ -12,6 +12,6 @@ Direct runtime dependencies retain their upstream licenses. Exact versions and t
 | MCP TypeScript SDK | Local agent protocol | MIT |
 | Playwright | Deterministic Chromium orchestration | Apache-2.0 |
 
-Bundled Inter, Montserrat, Manrope, Oswald, Rubik, Roboto Condensed, Unbounded, Nunito, Playfair Display, Roboto Slab, JetBrains Mono and Comfortaa fonts retain SIL Open Font License 1.1. Their license text is adjacent to the files in `public/fonts/editor`; `packages/core/font-manifest.ts` records source URLs, script coverage and individual SHA-256 hashes. The font family names used internally are aliases, not a claim of authorship.
+Bundled Inter, Montserrat, Manrope, Oswald, Rubik, Roboto Condensed, Unbounded, Nunito, Playfair Display, JetBrains Mono and Comfortaa fonts retain SIL Open Font License 1.1. Roboto Slab retains Apache License 2.0. Their license text is adjacent to the files in `public/fonts/editor`; `packages/core/font-manifest.ts` records source URLs, script coverage and individual SHA-256 hashes. The font family names used internally are aliases, not a claim of authorship.
 
 FFmpeg/FFprobe and Chromium executables are external prerequisites. FFmpeg license obligations depend on the selected build and enabled components; a build containing libx264 is commonly GPL-enabled. Check the installed distribution before redistributing executables. The npm/source package contains neither FFmpeg nor Chromium binaries. No Remotion or GSAP dependency is required.

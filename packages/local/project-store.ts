@@ -17,6 +17,7 @@ export const assetSchema = z.object({
 }).strict();
 export const diskProjectSchema = z.object({ format: z.literal("v4v-project"), formatVersion: z.literal(1), id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/), revision: z.number().int().min(1), updatedAt: z.string().datetime(), timeline: timelineSchema, assets: z.array(assetSchema).max(2000) }).strict().refine(p => new Set(p.assets.map(a => a.id)).size === p.assets.length, "Duplicate asset IDs in the manifest.");
 export type Asset = z.infer<typeof assetSchema>;
+export type ResolvedAsset = { asset: Asset; file: string };
 export type DiskProject = z.infer<typeof diskProjectSchema>;
 export const renderSnapshotSchema = z.object({ id: z.string().uuid(), projectId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/), revision: z.number().int().positive(), createdAt: z.string().datetime(), engineVersion: z.string(), timelineHash: z.string().regex(/^[a-f0-9]{64}$/), timeline: timelineSchema, assets: z.array(assetSchema).max(2000) }).strict().refine(p => p.timelineHash === hashBytes(jsonBytes(p.timeline)), "Snapshot timeline hash does not match its contents.");
 export type RenderSnapshot = z.infer<typeof renderSnapshotSchema>;
@@ -44,21 +45,23 @@ export class ProjectStore {
   private async reconcile(id: string) {
     const project = await this.raw(id), dir = await this.directory(id);
     try {
+      const revisions = (await readdir(await inside(dir, "revisions"))).map(f => Number(f.replace(/\.json$/, ""))).filter(Number.isFinite);
+      const latest = Math.max(project.revision, ...revisions);
       const saved = await readJson(await inside(dir, `revisions/${project.revision}.json`));
-      if (hashBytes(jsonBytes(project)) !== hashBytes(jsonBytes(saved))) {
-        const revisions = (await readdir(path.join(dir, "revisions"))).map(f => Number(f.replace(/\.json$/, ""))).filter(Number.isFinite);
-        project.revision = Math.max(project.revision, ...revisions) + 1; project.updatedAt = new Date().toISOString(); await this.write(project);
+      if (project.revision < latest || hashBytes(jsonBytes(project)) !== hashBytes(jsonBytes(saved))) {
+        project.revision = latest + 1; project.updatedAt = new Date().toISOString(); await this.write(project);
       }
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; await this.write(project); }
     if (project.id !== id) throw new KitError("INVALID_INPUT", "Project ID must match its directory.");
     return project;
   }
   async get(id: string) { const dir = await this.directory(id); return fileLock(path.join(dir, ".lock"), () => this.reconcile(id)); }
-  async create(raw: unknown = emptyTimeline(), id: string = randomUUID()) {
+  async create(raw: unknown = emptyTimeline(), id: string = randomUUID(), resolved: ResolvedAsset[] = []) {
     safeId(id); const timeline = timelineSchema.parse(raw), dir = await this.directory(id);
     return fileLock(path.join(dir, ".lock"), async () => {
       try { await stat(path.join(dir, "project.json")); throw new KitError("CONFLICT", "Project already exists.", 409); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
       const project: DiskProject = { format: "v4v-project", formatVersion: 1, id, revision: 1, updatedAt: new Date().toISOString(), timeline, assets: [] };
+      await this.attach(project, resolved);
       await this.write(project); return project;
     });
   }
@@ -77,6 +80,20 @@ export class ProjectStore {
     });
   }
   async update(id: string, revision: number, raw: unknown) { const timeline = timelineSchema.parse(raw); return this.mutate(id, revision, project => { project.timeline = timeline; }); }
+  private async attach(project: DiskProject, resolved: ResolvedAsset[]) {
+    const dir = await this.directory(project.id);
+    for (const item of resolved) {
+      const asset = assetSchema.parse(item.asset), existing = project.assets.find(a => a.id === asset.id);
+      if (existing) { if (existing.sha256 !== asset.sha256) throw new KitError("CONFLICT", `Asset ID ${asset.id} already refers to different media.`, 409); continue; }
+      const bytes = await readFile(item.file);
+      if (bytes.length !== asset.bytes || hashBytes(bytes) !== asset.sha256) throw new KitError("MISSING_ASSET", `Asset ${asset.name} failed integrity verification.`);
+      await atomicWrite(await inside(dir, `assets/${asset.sha256}`), bytes); project.assets.push(asset);
+    }
+  }
+  async updateResolved(id: string, revision: number, raw: unknown, resolved: ResolvedAsset[]) {
+    const timeline = timelineSchema.parse(raw);
+    return this.mutate(id, revision, async project => { await this.attach(project, resolved); project.timeline = timeline; });
+  }
   async edit(id: string, revision: number, operations: unknown) { return this.mutate(id, revision, project => {
     try { project.timeline = applyEditorOperations(project.timeline, operations); }
     catch (error) { if (error instanceof z.ZodError) throw error; throw new KitError("INVALID_INPUT", error instanceof Error ? error.message : String(error)); }

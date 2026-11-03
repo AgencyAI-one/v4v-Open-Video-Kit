@@ -1,0 +1,14 @@
+:root { font-family: "V4V Inter", Arial, sans-serif; --font-provid: "V4V Inter", Arial, sans-serif; color: #24212d; background: #faf9fc; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+.kit-help { max-width: 760px; margin: 80px auto; padding: 24px; line-height: 1.7; }
+.kit-help h1 { font-size: 42px; letter-spacing: -.04em; line-height: 1.1; }
+.kit-help a { color: #6c3bed; }
+.kit-help pre { overflow: auto; padding: 20px; background: #f0eef4; font-size: 13px; }
+.kit-library { max-width: 1180px; margin: 60px auto; padding: 24px; }
+.kit-library h1 { font-size: 38px; letter-spacing: -.04em; }
+.kit-library a { color: #6c3bed; }
+.kit-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 24px; margin: 40px 0; }
+.kit-library-grid img, .kit-library-grid video { width: 100%; height: 230px; object-fit: contain; background: #edeaf1; }
+.kit-library-grid audio { width: 100%; margin-top: 60px; }
+.kit-library-grid h2 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }

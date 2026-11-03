@@ -1,0 +1,36 @@
+"use client";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { editorRequest } from "./client.js";
+import type { MediaResolver } from "../renderer/media-resolver.js";
+import type { EditorExportOptions } from "../renderer/render.js";
+import type { EditorMedia, Timeline } from "../core/schema.js";
+
+export type EditorHost = {
+  request: typeof editorRequest;
+  mediaResolver?: MediaResolver;
+  initialProjectId?: string | null;
+  projectUrl: (id?: string) => string;
+  brand: ReactNode;
+  draftNamespace: string;
+  agentUrl: string;
+  generationHref: (module: string) => string;
+  defaultGenerationModule: string;
+  capabilities: { sharing: boolean; generation: boolean; transcription: boolean; audioExport: boolean; accountLibrary: boolean };
+  exportVideo?: (projectId: string, revision: number, timeline: Timeline, media: EditorMedia[], options: EditorExportOptions) => Promise<Blob>;
+};
+const defaultHost: EditorHost = {
+  request: editorRequest,
+  projectUrl: id => id ? `/video-editor?${new URLSearchParams({ project: id })}` : "/video-editor",
+  brand: <a href="/" aria-label="Open Video Kit home" style={{ color: "inherit", fontWeight: 650, textDecoration: "none", whiteSpace: "nowrap", letterSpacing: "-.03em" }}>Open Video Kit</a>,
+  draftNamespace: "local",
+  agentUrl: "/mcp",
+  generationHref: () => { throw new Error("Connect a generation provider first."); },
+  defaultGenerationModule: "",
+  capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true },
+};
+const HostContext = createContext(defaultHost);
+export function EditorHostProvider({ value, children }: { value?: Partial<EditorHost>; children: ReactNode }) {
+  const host = useMemo(() => ({ ...defaultHost, ...value, capabilities: { ...defaultHost.capabilities, ...value?.capabilities } }), [value]);
+  return <HostContext.Provider value={host}>{children}</HostContext.Provider>;
+}
+export const useEditorHost = () => useContext(HostContext);

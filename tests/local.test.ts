@@ -22,6 +22,8 @@ describe("disk project transactions", () => {
     expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
     expect(results.filter(r => r.status === "rejected")).toHaveLength(1);
     expect((await store.get(project.id)).revision).toBe(2);
+    await writeFile(path.join(await store.directory(project.id), "project.json"), JSON.stringify(project));
+    const restored = await store.get(project.id); expect(restored.revision).toBe(3); expect(restored.timeline.title).toBe(project.timeline.title);
     await expect(store.update(project.id, 1, project.timeline)).rejects.toMatchObject({ code: "CONFLICT" });
   });
   it("detects direct JSON edits and rejects stale clients", async () => {
@@ -52,7 +54,7 @@ describe("disk project transactions", () => {
     const file = path.join(await store.directory(project.id), "project.json");
     await writeFile(file, JSON.stringify({ ...project, id: "conflicts" }));
     await expect(store.get(project.id)).rejects.toMatchObject({ code: "INVALID_INPUT" });
-    expect((await store.get("conflicts")).revision).toBe(2);
+    expect((await store.get("conflicts")).revision).toBe(3);
     if (process.platform !== "win32") {
       await symlink(directory, path.join(store.root, "escaped"));
       await expect(inside(store.root, "escaped/tone.wav")).rejects.toMatchObject({ code: "INVALID_INPUT" });

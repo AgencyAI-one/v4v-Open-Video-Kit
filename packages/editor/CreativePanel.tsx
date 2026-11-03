@@ -1,0 +1,92 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { CREATIVE_STYLES, type CreativeStyle } from "../core/library.js";
+import { applyEditorOperations } from "../core/operations.js";
+import { clipSchema, emptyTimeline, newId, timelineDuration, timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
+import { ANIMATION_PROPERTIES, EASING_IDS, EFFECT_IDS, TRANSITION_IDS, type ClipEffect, type ClipAnimation } from "../core/creative-schema.js";
+import { MOTION_BLOCK_DEFINITIONS, motionBlockDefaults } from "../core/motion-blocks.js";
+import { EDITOR_FONT_CATALOG } from "../core/fonts.js";
+import { clipAtTime } from "../core/animation.js";
+import { checkTimeline } from "../core/check.js";
+import { drawEditorFrame, EditorResources } from "../renderer/render.js";
+import s from "./editor.module.css";
+import c from "./creative.module.css";
+
+function StylePreview({ style }: { style: CreativeStyle }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let alive = true; const resources = new EditorResources([]);
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      observer.disconnect();
+      const timeline = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 320, height: 180, clips: [clipSchema.parse({ id: "preview", trackId: "visual", kind: "motion", start: 0, duration: 3, motion: { blockId: "title", styleId: style.id, props: { title: style.name, subtitle: "Aa · Бб · 0123" } } })] });
+      if (alive && ref.current) void drawEditorFrame(ref.current, timeline, 1.2, resources).catch(() => { if (alive && ref.current) ref.current.setAttribute("aria-label", "Preview unavailable"); });
+    });
+    if (ref.current) observer.observe(ref.current);
+    return () => { alive = false; observer.disconnect(); resources.dispose(); };
+  }, [style.id]);
+  return <canvas ref={ref} width={320} height={180} className={c.stylePreview} aria-hidden="true" />;
+}
+const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1] };
+const labels = { x: "Horizontal position", y: "Vertical position", width: "Width", height: "Height", rotation: "Rotation", opacity: "Opacity", scale: "Scale" };
+export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError }: { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
+  const [tab, setTab] = useState<"styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
+  const [scope, setScope] = useState<"project" | "selection">("project"), [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all"), [property, setProperty] = useState<typeof ANIMATION_PROPERTIES[number]>("opacity");
+  const clip = selectedIds.length === 1 ? timeline.clips.find(c => c.id === selectedIds[0]) : undefined;
+  const locked = clip && timeline.tracks.find(t => t.id === clip.trackId)?.locked, visual = clip && clip.kind !== "audio";
+  const apply = (operations: unknown) => { try { onTimeline(applyEditorOperations(timeline, operations)); } catch (error) { onError(error instanceof Error ? error.message : String(error)); } };
+  const animation = clip?.animations?.find(a => a.property === property), localTime = clip ? Math.max(0, Math.min(clip.duration, time - clip.start)) : 0;
+  const updateAnimation = (next: ClipAnimation | undefined) => { if (!clip) return; apply([{ type: "set_animations", clipId: clip.id, animations: [...(clip.animations || []).filter(a => a.property !== property), ...(next ? [next] : [])] }]); };
+  const setKey = () => {
+    if (!clip) return;
+    const keyTime = Math.round((localTime + (animation?.timeOffset || 0)) * timeline.fps) / timeline.fps;
+    const value = clipAtTime(clip, localTime)[property];
+    updateAnimation({ ...animation, property, keyframes: [...(animation?.keyframes || []).filter(k => Math.abs(k.time - keyTime) > 0.001), { time: keyTime, value, easing: "ease-in-out" as const }].sort((a, b) => a.time - b.time) });
+  };
+  const nextClip = clip && timeline.clips.find(candidate => candidate.trackId === clip.trackId && candidate.id !== clip.id && Math.abs(candidate.start - clip.start - clip.duration) < 0.001);
+  const transition = clip && timeline.transitions?.find(t => t.fromClipId === clip.id);
+  const report = tab === "check" ? checkTimeline(timeline, media.map(m => m.id)) : undefined;
+  return <div className={c.panel}>
+    <div className={s.panelHeading}><h2>Design your film</h2></div>
+    <div className={c.tabs} role="tablist" aria-label="Creative tools">{(["styles", "scenes", "effects", "animate", "transitions", "check"] as const).map(item => <button key={item} role="tab" aria-selected={tab === item} className={tab === item ? c.active : ""} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+    {tab === "styles" ? <>
+      <label className={s.field}><span>Apply to</span><select value={scope} onChange={e => setScope(e.target.value as typeof scope)}><option value="project">Entire project</option><option value="selection" disabled={!selectedIds.length}>Selected clips ({selectedIds.length})</option></select></label>
+      <p className={s.mutedHint}>Style changes preserve your words, media and edit timing.</p>
+      <label className={s.field}><span>Find a style</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Product, paper, cinematic…" /></label>
+      <div className={c.filters}>{["all", "motion", "product", "era"].map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+      <div className={c.styles}>{CREATIVE_STYLES.filter(style => (category === "all" || style.category === category) && `${style.name} ${style.nameUk} ${style.description}`.toLowerCase().includes(query.toLowerCase())).map(style => <button key={style.id} className={c.style} aria-label={`Apply ${style.name}`} aria-pressed={timeline.style?.id === style.id} disabled={scope === "selection" && !selectedIds.length} title={style.description} onClick={() => apply([{ type: "apply_style", styleId: style.id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }])}><StylePreview style={style} /><span>{style.name}</span><small>{style.category}</small></button>)}</div>
+      <details className={c.section}><summary>Brand colors & font</summary><p className={s.mutedHint}>Brand settings take precedence over a style’s palette.</p>
+        {(["background", "foreground", "accent"] as const).map(key => <label key={key} className={s.field}><span>{key[0].toUpperCase() + key.slice(1)}</span><input type="color" value={timeline.brand?.[key] || (key === "background" ? timeline.background : key === "foreground" ? "#ffffff" : "#6c3bed")} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, [key]: e.target.value } }])} /></label>)}
+        <label className={s.field}><span>Font</span><select value={timeline.brand?.font || ""} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, font: e.target.value || undefined } }])}><option value="">Style font</option>{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>
+      </details>
+    </> : null}
+    {tab === "scenes" ? <><p className={s.panelIntro}>Add an editable scene at the end of your film. Select it to change its content.</p><div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.map(block => <button key={block.id} className={c.scene} onClick={() => {
+      const track = timeline.tracks.find(t => t.kind === "visual" && !t.locked); if (!track) { onError("Add an unlocked visual layer first."); return; }
+      const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: block.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: block.id, styleId: timeline.style?.id, props: motionBlockDefaults(block.id) } }) }]); onSelect(id);
+    }}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">＋</span></button>)}</div></> : null}
+    {["effects", "animate", "transitions"].includes(tab) && (!visual || locked) ? <p className={s.panelMessage}>{locked ? "Unlock this layer to edit its visual treatment." : "Select one visual or text clip on the timeline."}</p> : null}
+    {tab === "effects" && visual && !locked ? <><p className={s.panelIntro}>{clip.name}</p>{EFFECT_IDS.map(id => {
+      const effect = clip.effects?.find(e => e.id === id), [min, max, step, initial] = effectRanges[id];
+      const set = (changes: Partial<ClipEffect>) => apply([{ type: "set_effects", clipId: clip.id, effects: [...(clip.effects || []).filter(e => e.id !== id), { id, enabled: true, amount: initial, ...effect, ...changes }] }]);
+      return <div className={c.effect} key={id}><label><input type="checkbox" checked={Boolean(effect?.enabled)} onChange={e => set({ enabled: e.target.checked })} />{id[0].toUpperCase() + id.slice(1)}</label><output>{effect?.amount ?? initial}</output><input aria-label={`${id} amount`} type="range" min={min} max={max} step={step} value={effect?.amount ?? initial} disabled={!effect?.enabled} onChange={e => set({ amount: Number(e.target.value) })} /></div>;
+    })}<button className={s.secondaryButton} onClick={() => apply([{ type: "set_effects", clipId: clip.id, effects: [] }])}>Clear effects</button></> : null}
+    {tab === "animate" && visual && !locked ? <>
+      <label className={s.field}><span>Animate</span><select value={property} onChange={e => setProperty(e.target.value as typeof property)}>{ANIMATION_PROPERTIES.map(p => <option key={p} value={p}>{labels[p]}</option>)}</select></label>
+      <p className={s.mutedHint}>Move the playhead, add a keyframe, then change its value. Times are in {animation?.timeOffset ? `source seconds (clip offset ${animation.timeOffset.toFixed(2)}s)` : "seconds within the clip"}.</p>
+      <button className={s.primaryButton} onClick={setKey}>Add keyframe at {(localTime + (animation?.timeOffset || 0)).toFixed(2)}s</button>
+      <div className={c.keys}>{animation?.keyframes.map((key, index) => <div className={c.keyframe} key={`${clip.id}-${property}-${index}-${key.time}-${key.value}-${key.easing}`}>
+        <label>Time<input aria-label={`Keyframe ${index + 1} time`} type="number" min={0} max={animation.sourceDuration || clip.duration} step={1 / timeline.fps} defaultValue={key.time} onBlur={e => updateAnimation({ ...animation, keyframes: animation.keyframes.map((k, i) => i === index ? { ...k, time: Number(e.target.value) } : k).sort((a, b) => a.time - b.time) })} /></label>
+        <label>Value<input aria-label={`Keyframe ${index + 1} value`} type="number" step="0.01" defaultValue={key.value} onBlur={e => updateAnimation({ ...animation, keyframes: animation.keyframes.map((k, i) => i === index ? { ...k, value: Number(e.target.value) } : k) })} /></label>
+        <select aria-label={`Keyframe ${index + 1} easing`} value={key.easing} onChange={e => updateAnimation({ ...animation, keyframes: animation.keyframes.map((k, i) => i === index ? { ...k, easing: e.target.value as typeof key.easing } : k) })}>{EASING_IDS.map(ease => <option key={ease} value={ease}>{ease}</option>)}</select>
+        <button aria-label={`Remove keyframe ${index + 1}`} onClick={() => updateAnimation(animation.keyframes.length > 1 ? { ...animation, keyframes: animation.keyframes.filter((_, i) => i !== index) } : undefined)}>×</button>
+      </div>)}</div>
+      {animation ? <button className={s.secondaryButton} onClick={() => updateAnimation(undefined)}>Remove this animation</button> : <p className={s.mutedHint}>Two or more keyframes create motion between values.</p>}
+    </> : null}
+    {tab === "transitions" && visual && !locked ? <>
+      <p className={s.panelIntro}>{nextClip ? `${clip.name} → ${nextClip.name}` : "Place another visual clip immediately after this one, on the same layer."}</p>
+      {nextClip ? <><label className={s.field}><span>Transition to next clip</span><select value={transition?.kind || "none"} onChange={e => e.target.value === "none" ? transition && apply([{ type: "remove_transition", transitionId: transition.id }]) : apply([{ type: "set_transition", transition: { id: transition?.id || newId(), fromClipId: clip.id, toClipId: nextClip.id, kind: e.target.value, duration: transition?.duration || Math.min(0.5, clip.duration, nextClip.duration) } }])}><option value="none">Cut (no transition)</option>{TRANSITION_IDS.map(id => <option key={id} value={id}>{id.replaceAll("-", " ")}</option>)}</select></label>{transition ? <label className={s.field}><span>Duration, seconds</span><input key={transition.duration} type="number" min="0.04" max={Math.min(3, clip.duration * 2, nextClip.duration * 2)} step="0.05" defaultValue={transition.duration} onBlur={e => apply([{ type: "set_transition", transition: { ...transition, duration: Number(e.target.value) } }])} /></label> : null}<p className={s.mutedHint}>Held frame handles preserve clip positions and the film’s duration.</p></> : null}
+    </> : null}
+    {tab === "check" && report ? <><p className={c.checkState}>{report.ok ? "Ready for a render review" : "Resolve these issues before rendering"}</p><p className={s.mutedHint}>{report.duration.toFixed(1)} seconds · {report.frameCount} frames. Review the actual motion and sound after export.</p>{report.issues.length ? <ul className={c.issues}>{report.issues.map((issue, i) => <li key={i}><strong>{issue.severity}</strong><span>{issue.message}</span>{issue.clipId ? <button onClick={() => onSelect(issue.clipId!)}>Select clip</button> : null}</li>)}</ul> : <p className={s.mutedHint}>No structural issues found.</p>}</> : null}
+  </div>;
+}

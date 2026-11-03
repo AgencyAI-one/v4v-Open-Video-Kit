@@ -8,7 +8,9 @@ import { atomicWrite, fileLock, inside, jsonBytes, readJson, safeId } from "./fi
 import { packageRoot } from "./render-host.js";
 import { KitError } from "./errors.js";
 
-export const jobSchema = z.object({ export_id: z.string(), project_id: z.string(), revision: z.number().int(), format: z.enum(["mp4", "webm"]), status: z.enum(["queued", "rendering", "completed", "failed", "cancelled"]), stage: z.string(), progress: z.number(), createdAt: z.string(), updatedAt: z.string(), snapshotId: z.string(), output: z.string(), pid: z.number().optional(), cancelRequested: z.boolean().optional(), error: z.object({ code: z.string(), message: z.string() }).optional(), report: z.record(z.unknown()).optional() }).strict();
+export const LOCAL_EXPORT_FORMATS = ["mp4", "webm", "mp3", "mp4-cover"] as const;
+export type LocalExportFormat = typeof LOCAL_EXPORT_FORMATS[number];
+export const jobSchema = z.object({ export_id: z.string(), project_id: z.string(), revision: z.number().int(), format: z.enum(LOCAL_EXPORT_FORMATS), status: z.enum(["queued", "rendering", "completed", "failed", "cancelled"]), stage: z.string(), progress: z.number(), createdAt: z.string(), updatedAt: z.string(), snapshotId: z.string(), output: z.string(), assetId: z.string().optional(), warning: z.string().optional(), pid: z.number().optional(), cancelRequested: z.boolean().optional(), error: z.object({ code: z.string(), message: z.string() }).optional(), report: z.record(z.string(), z.unknown()).optional() }).strict();
 export type ExportJob = z.infer<typeof jobSchema>;
 export async function jobFile(store: ProjectStore, id: string) { await store.init(); return inside(store.root, `jobs/${safeId(id)}.json`); }
 export async function writeJob(store: ProjectStore, job: ExportJob) { await atomicWrite(await jobFile(store, job.export_id), jsonBytes(jobSchema.parse(job))); }
@@ -22,7 +24,7 @@ export async function getExport(store: ProjectStore, id: string) {
   }
   return job;
 }
-export async function startExport(store: ProjectStore, projectId: string, revision: number, format: "mp4" | "webm" = "mp4", retryFailed = false) {
+export async function startExport(store: ProjectStore, projectId: string, revision: number, format: LocalExportFormat = "mp4", retryFailed = false) {
   await store.init(); const jobsDir = await inside(store.root, "jobs"); await mkdir(jobsDir, { recursive: true });
   return fileLock(path.join(jobsDir, ".queue.lock"), async () => {
     for (const name of (await readdir(jobsDir)).filter(name => name.endsWith(".json"))) {
@@ -30,7 +32,7 @@ export async function startExport(store: ProjectStore, projectId: string, revisi
       if (job.project_id === projectId && job.revision === revision && job.format === format && (!retryFailed || !["failed", "cancelled"].includes(job.status))) return job;
     }
     const snapshot = await store.snapshot(projectId, revision), id = randomUUID();
-    const output = await inside(await store.directory(projectId), `exports/${id}.${format}`);
+    const output = await inside(await store.directory(projectId), `exports/${id}.${format === "mp4-cover" ? "mp4" : format}`);
     const job: ExportJob = { export_id: id, project_id: projectId, revision, format, status: "queued", stage: "queued", progress: 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), snapshotId: snapshot.id, output };
     await writeJob(store, job);
     const worker = spawn(process.execPath, [path.join(packageRoot, "dist/local/render-worker.js"), store.root, id], { detached: true, stdio: "ignore", windowsHide: true });

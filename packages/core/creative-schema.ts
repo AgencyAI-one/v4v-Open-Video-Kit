@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { EDITOR_FONT_IDS } from "./fonts.js";
+import { MOTION_BLOCK_IDS, motionPropsSchemas } from "./motion-blocks.js";
+export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
 export const STYLE_VERSION = "1.0.0";
 export const TRANSITION_IDS = ["dissolve", "dip-black", "dip-white", "wipe-left", "wipe-right", "wipe-up", "wipe-down", "slide-left", "slide-right", "slide-up", "slide-down", "iris-open", "iris-close", "zoom-in", "zoom-out", "blur", "pixelate", "diagonal", "clock", "split"] as const;
 export const EASING_IDS = ["linear", "ease-in", "ease-out", "ease-in-out", "back-out", "step"] as const;
 export const EFFECT_IDS = ["brightness", "contrast", "saturation", "grayscale", "sepia", "hue", "blur", "vignette", "grain", "pixelate"] as const;
 export const ANIMATION_PROPERTIES = ["x", "y", "width", "height", "rotation", "opacity", "scale"] as const;
-export const MOTION_BLOCK_IDS = ["title", "list", "counter", "comparison", "chart", "browser", "callout", "end-card", "background", "quote", "product", "code", "timeline", "device", "technique"] as const;
 const identifier = z.string().min(1).max(100).regex(/^[a-zA-Z0-9:_-]+$/);
 const hex = z.string().regex(/^#[\da-f]{6}$/i);
 const value = z.union([z.string().max(4000), z.number().finite(), z.boolean(), z.array(z.string().max(500)).max(30), z.array(z.number().finite()).max(100)]);
@@ -58,7 +59,10 @@ export const motionSchema = z.object({
   mediaAssetId: identifier.optional(),
   /** Installed, trusted HTML package, resolved by the host; never inline remote code. */
   htmlPackageId: identifier.optional(),
-}).strict();
+}).strict().superRefine((motion, ctx) => {
+  const result = motionPropsSchemas[motion.blockId].safeParse(motion.props);
+  if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: "custom", message: `${motion.blockId}: ${issue.message}`, path: ["props", ...issue.path] });
+});
 export const shotSchema = z.object({
   prompt: z.string().trim().min(1).max(10000),
   techniqueId: identifier.optional(),

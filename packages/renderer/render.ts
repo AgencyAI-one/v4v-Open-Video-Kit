@@ -245,6 +245,7 @@ export async function mixEditorAudio(
   return context.startRendering();
 }
 export type EditorExportOptions = {
+  resolver?: MediaResolver;
   format?: "mp4" | "webm";
   onProgress?: (value: number) => void;
   signal?: AbortSignal;
@@ -270,7 +271,7 @@ export async function exportEditorVideo(
     throw new Error(
       `This browser cannot encode ${format.toUpperCase()}. Try ${format === "mp4" ? "WebM" : "MP4"} or a browser with WebCodecs support.`,
     );
-  const resources = new EditorResources(media);
+  const resources = new EditorResources(media, options.resolver);
   let output: Output | undefined;
   const check = () => {
     if (options.signal?.aborted)

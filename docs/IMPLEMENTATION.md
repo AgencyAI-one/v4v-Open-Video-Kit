@@ -36,6 +36,14 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - `doctor --json`: Node, FFmpeg/FFprobe/codecs, Chromium, 12 bundled font families and renderer bundle all pass.
 - Original 35-second Ukrainian product demonstration: 540×960, 30 fps, 1,050 frames, 465,543-byte MP4, 21,704 ms render time. No audio in this demonstration; audio is exercised separately in the integration test. Artifacts under `.cache/first-product.*` are local evidence, not a published demo.
 
-Implemented foundations: versioned core, native compositor, motion blocks, styles/effects/keyframes, transitions, disk project/asset store, bundle directories, CLI, 25 local MCP tools, persistent snapshot export jobs. The checklist remains open where a workstream includes unfinished integration or capabilities. In particular HTML compositions, shared editor/V4V integration, capture, full library packs and agent workflows are still in progress.
+Additional 2026-11-03 evidence:
+
+- `npm test`: 27 tests across 7 files pass after the shared Studio integration. Browser tests edit style, Ukrainian scene content, an effect amount, keyframes and transitions, reload saved state, and complete a local MP4 export. Local API session/origin/Host checks are exercised.
+- Native effects now filter a composited clip once; this fixes a browser-discovered slowdown from filtering every paper-texture primitive separately.
+- Long audio test crosses a 30-second mixing boundary and measures fade continuity; real MP3 exports retain Ukrainian ID3 metadata and attached cover, and static-cover MP4 retains the intended duration and dimensions.
+- Updated SDK 1.32.2, Zod 4.6.7 and Vitest 4.1.12 after reading upstream advisories/migration guidance. `npm audit` and runtime-only audit return zero known vulnerabilities. Native Zod JSON Schema generation replaces the converter dependency.
+- Extracted the existing React editor behind a per-instance host adapter. Added creative panels and editable block fields; local Studio and its asset API run on loopback with browser sessions, content-addressed media and background render recovery.
+
+Implemented foundations: versioned core, native compositor, motion blocks, styles/effects/keyframes, transitions, disk project/asset store, bundle directories, CLI, 23 local MCP tools, persistent snapshot export jobs. The checklist remains open where a workstream includes unfinished integration or capabilities. In particular HTML compositions, V4V integration, capture, full library packs and agent workflows are still in progress.
 
 Do not mark goals complete based on file counts or generated documentation alone. macOS/Windows runs and human beta testing require actual evidence; Linux automation cannot stand in for them.

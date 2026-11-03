@@ -3,9 +3,11 @@ import { open, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { ProjectStore, renderSnapshotSchema } from "./project-store.js";
 import { getExport, jobFile, writeJob } from "./jobs.js";
+import { renderAudioProject } from "./audio-export.js";
 import { renderProject } from "./render.js";
 import { errorResult } from "./errors.js";
 import { fileLock, inside, readJson } from "./files.js";
+import { importLibraryMedia } from "./library-store.js";
 
 const [root, id] = process.argv.slice(2);
 if (!root || !id) throw new Error("Render worker requires a store root and export ID.");
@@ -25,8 +27,15 @@ const run = async () => {
   })();
   try {
     const snapshot = renderSnapshotSchema.parse(await readJson(await inside(await store.directory(job.project_id), `snapshots/${job.snapshotId}.json`)));
-    const report = await renderProject(store, job.project_id, job.revision, job.output, { format: job.format, signal: controller.signal, snapshot, onProgress: event => { stage = event.stage; progress = event.progress; } });
+    const renderOptions = { signal: controller.signal, snapshot, onProgress: (event: { stage: string; progress: number }) => { stage = event.stage; progress = event.progress; } };
+    const report = job.format === "mp3" || job.format === "mp4-cover"
+      ? await renderAudioProject(store, job.project_id, job.revision, job.output, job.format, renderOptions)
+      : await renderProject(store, job.project_id, job.revision, job.output, { ...renderOptions, format: job.format });
+    let warning: string | undefined;
+    const added = await importLibraryMedia(store.root, job.output, { name: `${snapshot.timeline.title}.${job.format === "mp3" ? "mp3" : job.format === "webm" ? "webm" : "mp4"}`, provenance: { source: `Open Video Kit project ${job.project_id}, revision ${job.revision}, snapshot ${snapshot.id}` } }).catch(error => { warning = `Media rendered, but saving to Library failed: ${error instanceof Error ? error.message : String(error)}`; return undefined; });
     finished = true; await monitor;
+    if (added) job.assetId = added.asset.id;
+    if (warning) job.warning = warning;
     job.status = "completed"; job.stage = "completed"; job.progress = 1; job.report = report;
   } catch (error) {
     finished = true; await monitor.catch(() => undefined); job.status = controller.signal.aborted ? "cancelled" : "failed"; job.stage = job.status; job.error = errorResult(error).error;

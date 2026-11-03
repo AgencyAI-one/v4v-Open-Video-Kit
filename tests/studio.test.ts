@@ -1,0 +1,62 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chromium, type Browser } from "playwright";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { get } from "node:http";
+import { startStudio } from "../packages/local/studio-server.js";
+import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+
+let directory: string, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
+beforeAll(async () => {
+  directory = await mkdtemp(path.join(tmpdir(), "v4v-studio-test-"));
+  studio = await startStudio(directory, { port: 0 });
+  await studio.store.create({ ...emptyTimeline(), version: 2, width: 320, height: 320, clips: ["Intro", "Outro"].map((name, i) => clipSchema.parse({ id: `scene-${i}`, trackId: "visual", kind: "motion", name, start: i, duration: 1, motion: { blockId: "title", props: { title: name } } })) }, "ui");
+  browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+});
+afterAll(async () => { await browser?.close(); await studio?.close(); await rm(directory, { recursive: true, force: true }); });
+
+describe("local Studio", () => {
+  it("rejects cross-origin mutations, missing sessions and foreign Host headers", async () => {
+    expect((await fetch(`${studio.url}/api/video-editor`)).status).toBe(403);
+    const home = await fetch(studio.url), cookie = home.headers.get("set-cookie")!.split(";")[0];
+    expect((await fetch(`${studio.url}/api/video-editor`, { method: "POST", headers: { Cookie: cookie, Origin: "https://unrelated.example", "Content-Type": "application/json" }, body: JSON.stringify({ timeline: emptyTimeline() }) })).status).toBe(403);
+    const foreignHostStatus = await new Promise<number | undefined>((resolve, reject) => { const request = get(studio.url, { headers: { Host: "unrelated.example" } }, response => { response.resume(); resolve(response.statusCode); }); request.on("error", reject); });
+    expect(foreignHostStatus).toBe(403);
+    expect((await fetch(`${studio.url}/api/video-editor/ui`, { headers: { Cookie: cookie } })).status).toBe(200);
+  });
+  it("edits styles, motion content, effects, keys and transitions in the shared browser UI", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      await page.goto(`${studio.url}/video-editor?project=ui`);
+      await page.getByRole("button", { name: "Design", exact: true }).click();
+      await page.getByRole("button", { name: "Apply Paper Notes", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.style?.id, { timeout: 10000 }).toBe("paper-notes");
+      await page.getByRole("button", { name: /^Intro, / }).press("Enter");
+      await page.getByLabel("Heading", { exact: true }).fill("Змінено у Studio"); await page.getByLabel("Heading", { exact: true }).press("Tab");
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.clips[0].motion?.props.title, { timeout: 10000 }).toBe("Змінено у Studio");
+      await page.getByRole("tab", { name: "Effects", exact: true }).click(); await page.getByLabel("Grayscale", { exact: true }).check();
+      await page.getByLabel("grayscale amount").press("ArrowRight");
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.clips[0].effects?.find(e => e.id === "grayscale")?.amount, { timeout: 10000 }).toBe(0.05);
+      await page.getByRole("tab", { name: "Animate", exact: true }).click(); await page.getByRole("button", { name: /^Add keyframe/ }).click();
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.clips[0].animations?.[0].keyframes.length, { timeout: 10000 }).toBe(1);
+      await page.getByRole("tab", { name: "Transitions", exact: true }).click(); await page.getByLabel("Transition to next clip").selectOption("wipe-left");
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.transitions?.[0].kind, { timeout: 10000 }).toBe("wipe-left");
+      await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Step list/ }).click();
+      await expect.poll(async () => (await studio.store.get("ui")).timeline.clips.length, { timeout: 10000 }).toBe(3);
+      await page.reload(); await page.getByRole("button", { name: /^Step list, / }).waitFor();
+      expect((await studio.store.get("ui")).timeline.clips[0].motion?.props.title).toBe("Змінено у Studio");
+      await page.getByRole("button", { name: "Export video", exact: true }).click();
+      await page.getByRole("button", { name: "Export MP4", exact: true }).click();
+      try { await page.getByRole("button", { name: "Download video", exact: true }).waitFor({ timeout: 25000 }); }
+      catch (error) {
+        const jobs = await readdir(path.join(directory, "jobs")).catch(() => []);
+        const logs = await Promise.all(jobs.filter(f => f.endsWith(".json")).map(f => readFile(path.join(directory, "jobs", f), "utf8")));
+        throw new Error(`${String(error)}\nDialog: ${await page.locator('[role="dialog"]').innerText()}\nJobs: ${logs.join("\n")}`);
+      }
+      const preview = page.locator("video").last(); expect(await preview.getAttribute("src")).toMatch(/^blob:/);
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }, 90000);
+});

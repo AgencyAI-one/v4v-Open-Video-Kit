@@ -15,7 +15,7 @@ export async function doctor() {
   }
   try {
     const result = await runProcess(process.env.V4V_FFMPEG || "ffmpeg", ["-hide_banner", "-encoders"], { timeout: 10000 });
-    const missing = ["libx264", "libvpx-vp9", "aac", "libopus", "flac"].filter(name => !new RegExp(`\\s${name}\\s`).test(result.stdout));
+    const missing = ["libx264", "libvpx-vp9", "aac", "libopus", "libmp3lame", "mjpeg", "flac"].filter(name => !new RegExp(`\\s${name}\\s`).test(result.stdout));
     checks.push({ name: "Export codecs", ok: !missing.length, detail: missing.length ? `Missing: ${missing.join(", ")}` : "MP4/H.264/AAC, WebM/VP9/Opus, FLAC", fix: "Install an FFmpeg build containing these encoders." });
   } catch (error) { checks.push({ name: "Export codecs", ok: false, detail: String(error) }); }
   let browser;
@@ -26,7 +26,7 @@ export async function doctor() {
   finally { await browser?.close(); }
   try {
     for (const font of fontManifest) for (const face of font.faces) { const bytes = await readFile(path.join(packageRoot, "public", face.path)); if (hashBytes(bytes) !== face.sha256) throw new Error(`${face.path} failed SHA-256 verification.`); }
-    checks.push({ name: "Bundled fonts", ok: true, detail: `${fontManifest.length} bundled OFL font families; Latin and Cyrillic files verified.` });
+    checks.push({ name: "Bundled fonts", ok: true, detail: `${fontManifest.length} bundled licensed font families; Latin and Cyrillic files verified.` });
   } catch (error) { checks.push({ name: "Bundled fonts", ok: false, detail: String(error), fix: "Reinstall the package to restore font files." }); }
   try { await access(path.join(packageRoot, "dist/browser/renderer.js")); checks.push({ name: "Renderer bundle", ok: true, detail: "Installed" }); }
   catch { checks.push({ name: "Renderer bundle", ok: false, detail: "Missing", fix: "Run npm run build in the source checkout." }); }

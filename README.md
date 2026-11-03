@@ -2,7 +2,7 @@
 
 An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
 
-**Development status:** core, native renderer, disk projects, CLI and local MCP are implemented and tested on Linux. Shared Studio/V4V UI integration, the complete creative library, capture, HTML compositions and the agent production workflows are being implemented. This is a development checkout, not the public v0.1 launch.
+**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP are implemented and tested on Linux. V4V integration, the complete creative library, capture, HTML compositions and the agent production workflows are being implemented. This is a development checkout, not the public v0.1 launch.
 
 ## Run from source
 
@@ -16,6 +16,8 @@ node dist/cli/index.js doctor
 ```
 
 On Linux, missing browser system libraries can be installed using `npx playwright install-deps chromium`. `V4V_CHROMIUM`, `V4V_FFMPEG` and `V4V_FFPROBE` can select existing executables.
+
+Open the local editor with `node dist/cli/index.js studio --root .v4v`, then visit the printed localhost address. The Design panel provides styles, scenes, effects, keyframes, transitions and checks. Uploaded files and rendered exports are available in the workspace Library.
 
 Create an original Ukrainian demonstration and render it:
 
@@ -57,7 +59,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
 - Portable bundles: `bundle.json` plus `assets/`, verified on import. No absolute paths or expiring cloud URLs.
 
-The browser Canvas renderer uses explicit frame time, seeded motion, bundled fonts and blocked external network requests. Local FFmpeg streams frames to MP4 or WebM and mixes source audio in sample-bounded windows. Audio defaults to -14 LUFS ±1 and ≤-1 dBTP; use `--source-levels` when preserving source levels is intended. No fixed timestamp offset is used.
+The browser Canvas renderer uses explicit frame time, seeded motion, bundled fonts and blocked external network requests. Local FFmpeg streams frames to MP4 or WebM and mixes source audio in sample-bounded windows. Audio-only MP3 (ID3 tags and cover) and static-cover MP4 support audiobook timelines up to two hours. Audio defaults to -14 LUFS ±1 and ≤-1 dBTP; use `--source-levels` when preserving source levels is intended. No fixed timestamp offset is used.
 
 Deterministic frame comparisons apply within a fixed Chromium/font/engine environment. System font aliases remain device-dependent. Cross-platform codec output is not promised to be byte-identical. A root Linux process disables Chromium's sandbox only for the trusted native renderer; arbitrary code packages are not accepted by this implementation.
 
@@ -69,4 +71,4 @@ npm test
 
 Tests exercise real Chromium and FFmpeg, v1 visual regression, transitions, deterministic seeks, 60 fps WebM, mixed media/audio MP4, revision conflicts, asset integrity, portable round trips, stdio MCP and detached export workers. See [the implementation ledger](docs/IMPLEMENTATION.md) for remaining work and actual verification evidence.
 
-Apache-2.0 for this repository's original code. Bundled fonts retain their SIL OFL licenses. See [NOTICE](NOTICE) and [third-party notices](docs/THIRD_PARTY.md). FFmpeg and Chromium are installed separately; this repository does not relicense their binaries.
+Apache-2.0 for this repository's original code. Bundled fonts retain their SIL OFL or Apache-2.0 licenses. See [NOTICE](NOTICE) and [third-party notices](docs/THIRD_PARTY.md). FFmpeg and Chromium are installed separately; this repository does not relicense their binaries.

@@ -26,16 +26,20 @@ async function mediaFrame(resources: EditorResources, id: string, time: number) 
   return resource.image || (await resource.sink?.getCanvas(Math.max(0, Math.min(time, resource.duration - 0.001))))?.canvas;
 }
 export async function drawClipFrame(canvas: HTMLCanvasElement, raw: EditorClip, timeline: Timeline, time: number, resources: EditorResources) {
+  const names: Record<string, string> = { brightness: "brightness", contrast: "contrast", saturation: "saturate", grayscale: "grayscale", sepia: "sepia", hue: "hue-rotate", blur: "blur" };
+  const filter = (raw.effects || []).filter(e => e.enabled && names[e.id]).map(effect => `${names[effect.id]}(${effect.amount}${effect.id === "hue" ? "deg" : effect.id === "blur" ? "px" : ""})`).join(" ");
+  if (!filter) { await drawClipContent(canvas, raw, timeline, time, resources); return; }
+  // Apply a filter once to the composited clip, not thousands of times to each text/motif primitive.
+  const layer = surface(canvas.width, canvas.height); await drawClipContent(layer, raw, timeline, time, resources);
+  const context = canvas.getContext("2d")!; context.save(); context.filter = filter; context.drawImage(layer, 0, 0); context.restore();
+}
+async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timeline: Timeline, time: number, resources: EditorResources) {
   const local = Math.max(0, time - raw.start), clip = clipAtTime(raw, local);
   const c = canvas.getContext("2d")!;
   const x = clip.x * canvas.width, y = clip.y * canvas.height, w = clip.width * canvas.width, h = clip.height * canvas.height;
   const effects = (clip.effects || []).filter(e => e.enabled);
   c.save(); c.globalAlpha = clip.opacity * clipGain(clip, local);
   c.translate(x + w / 2, y + h / 2); c.rotate(clip.rotation * Math.PI / 180); c.scale(clip.scale, clip.scale);
-  c.filter = effects.flatMap(effect => {
-    const names: Record<string, string> = { brightness: "brightness", contrast: "contrast", saturation: "saturate", grayscale: "grayscale", sepia: "sepia", hue: "hue-rotate", blur: "blur" };
-    return names[effect.id] ? [`${names[effect.id]}(${effect.amount}${effect.id === "hue" ? "deg" : effect.id === "blur" ? "px" : ""})`] : [];
-  }).join(" ") || "none";
   if (clip.kind === "text") {
     drawEditorText(c, clip, local, w, canvas.width / timeline.width, clip.audioReactive ? await audioLevel(timeline, time, resources, clip.audioSourceClipId) : 0);
   } else if (clip.kind === "motion") {

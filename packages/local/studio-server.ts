@@ -1,0 +1,122 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
+import { emptyTimeline, timelineMediaIds, timelineSchema } from "../core/schema.js";
+import { creativeLibrary } from "../core/library.js";
+import { ProjectStore, type DiskProject, type ResolvedAsset } from "./project-store.js";
+import { packageRoot, serveFile } from "./render-host.js";
+import { inside, hashBytes } from "./files.js";
+import { errorResult, KitError } from "./errors.js";
+import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
+import { localLibrary, importLibraryMedia } from "./library-store.js";
+
+const json = (res: ServerResponse, data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); };
+async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
+  if (Number(req.headers["content-length"] || 0) > limit) throw new KitError("INVALID_INPUT", "Request exceeds its size limit.", 413);
+  const chunks: Buffer[] = []; let size = 0;
+  for await (const part of req) { const chunk = Buffer.from(part); size += chunk.length; if (size > limit) throw new KitError("INVALID_INPUT", "Request exceeds its size limit.", 413); chunks.push(chunk); }
+  return Buffer.concat(chunks);
+}
+const inputJson = async (req: IncomingMessage): Promise<unknown> => JSON.parse((await body(req)).toString("utf8"));
+export async function startStudio(root: string, options: { port?: number } = {}) {
+  const store = await new ProjectStore(root).init(), library = await localLibrary(store.root);
+  const secret = randomBytes(32).toString("hex"), namespace = hashBytes(store.root).slice(0, 16);
+  let port = 0;
+  const allProjects = async () => [{ project: await library.get("media"), store: library }, ...(await store.list()).map(project => ({ project, store }))];
+  async function resolveAsset(id: string, project?: DiskProject): Promise<ResolvedAsset> {
+    if (project?.assets.some(a => a.id === id)) return { asset: project.assets.find(a => a.id === id)!, file: await store.assetPath(project, id) };
+    const matches = (await allProjects()).flatMap(({ project, store }) => project.assets.filter(a => id.startsWith("sha:") ? a.sha256 === id.slice(4) : a.id === id).map(asset => ({ project, store, asset })));
+    if (!matches.length) throw new KitError("MISSING_ASSET", `Asset ${id} was not found.`, 404);
+    if (new Set(matches.map(m => m.asset.sha256)).size !== 1) throw new KitError("INVALID_INPUT", "Ambiguous asset ID. Use the content ID from Library.");
+    const match = matches[0]; return { asset: { ...match.asset, id }, file: await match.store.assetPath(match.project, match.asset.id) };
+  }
+  const mediaView = (item: ResolvedAsset) => ({ id: item.asset.id, name: item.asset.name, kind: item.asset.kind, duration: item.asset.duration, width: item.asset.width, height: item.asset.height, url: `/api/assets/${item.asset.sha256}` });
+  const projectView = (project: DiskProject) => ({ ...store.view(project), media: project.assets.map(asset => mediaView({ asset, file: "" })) });
+  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { assetId: job.assetId || job.export_id, savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
+  const server = createServer(async (req, res) => {
+    try {
+      const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
+      if (!allowedHosts.includes(req.headers.host || "")) throw new KitError("INVALID_INPUT", "Invalid local Host header.", 403);
+      const url = new URL(req.url || "/", `http://${req.headers.host}`), route = decodeURIComponent(url.pathname), method = req.method || "GET";
+      const isApi = route.startsWith("/api/");
+      if (isApi) {
+        if (!(req.headers.cookie || "").split(";").some(cookie => cookie.trim() === `v4v_kit_${namespace}=${secret}`)) throw new KitError("INVALID_INPUT", "Open Studio in your browser to establish a local session.", 403);
+        if (!["GET", "HEAD"].includes(method) && req.headers.origin !== url.origin) throw new KitError("INVALID_INPUT", "Local mutations require the Studio origin.", 403);
+      }
+      if (route === "/api/kit/config" && method === "GET") { json(res, { namespace, engineVersion: "0.1.0", capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/video-editor" && method === "GET") {
+        const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0), list = url.searchParams.get("scope") === "shared" ? [] : await store.list();
+        json(res, { projects: list.slice(offset, offset + 40).map(p => ({ id: p.id, title: p.timeline.title, revision: p.revision, updatedAt: p.updatedAt, access: "owner", openUrl: `/video-editor?project=${p.id}` })), nextOffset: list.length > offset + 40 ? offset + 40 : null }); return;
+      }
+      if (route === "/api/video-editor" && method === "POST") {
+        const input = z.object({ timeline: timelineSchema }).strict().parse(await inputJson(req));
+        const resolved = await Promise.all(timelineMediaIds(input.timeline).map(id => resolveAsset(id)));
+        json(res, projectView(await store.create(input.timeline, undefined, resolved)), 201); return;
+      }
+      if (route === "/api/video-editor/media" && method === "GET") {
+        const projectId = url.searchParams.get("project"), item = await resolveAsset(url.searchParams.get("id") || "", projectId ? await store.get(projectId) : undefined);
+        json(res, { media: mediaView(item) }); return;
+      }
+      if (route === "/api/video-editor/media" && method === "POST") {
+        const bytes = await body(req, 101 * 1024 ** 2), form = await new Request(url, { method: "POST", headers: { "Content-Type": req.headers["content-type"] || "" }, body: new Uint8Array(bytes) }).formData();
+        const file = form.get("file"); if (!(file instanceof File) || !file.size || file.size > 100 * 1024 ** 2) throw new KitError("INVALID_INPUT", "Upload one media file up to 100 MiB.");
+        const temporary = await mkdtemp(path.join(tmpdir(), "v4v-upload-"));
+        try {
+          const filePath = path.join(temporary, "media"); await writeFile(filePath, new Uint8Array(await file.arrayBuffer()));
+          for (let attempt = 0; attempt < 5; attempt++) {
+            try { const added = await library.addAsset("media", (await library.get("media")).revision, filePath, { name: file.name, provenance: { source: "User upload" } }); json(res, { media: mediaView({ asset: added.asset, file: filePath }) }, 201); return; }
+            catch (error) { if (!(error instanceof KitError && error.code === "CONFLICT") || attempt === 4) throw error; }
+          }
+        } finally { await rm(temporary, { recursive: true, force: true }); }
+      }
+      if (route === "/api/workspace/assets" && method === "GET") {
+        const kind = url.searchParams.get("kind"), q = (url.searchParams.get("q") || "").toLowerCase(), cursor = Math.max(0, Number(url.searchParams.get("cursor")) || 0);
+        const unique = new Map<string, ReturnType<typeof mediaView>>();
+        for (const { project } of await allProjects()) for (const asset of project.assets) if ((!kind || kind === "all" || kind === asset.kind) && asset.name.toLowerCase().includes(q)) unique.set(asset.sha256, mediaView({ asset: { ...asset, id: `sha:${asset.sha256}` }, file: "" }));
+        const items = [...unique.values()]; json(res, { items: items.slice(cursor, cursor + 30).map(m => ({ id: m.id, assetKind: m.kind, displayName: m.name, url: m.url, playbackUrl: m.url, thumbnailUrl: m.kind === "image" ? m.url : undefined })), nextCursor: items.length > cursor + 30 ? String(cursor + 30) : "" }); return;
+      }
+      let match = route.match(/^\/api\/assets\/([a-f0-9]{64})$/);
+      if (match && ["GET", "HEAD"].includes(method)) { const item = await resolveAsset(`sha:${match[1]}`); await serveFile(req, res, item.file, item.asset.mimeType); return; }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)$/);
+      if (match && method === "GET") { json(res, projectView(await store.get(match[1]))); return; }
+      if (match && method === "PUT") {
+        const input = z.object({ timeline: timelineSchema, revision: z.number().int().nonnegative() }).strict().parse(await inputJson(req)), project = await store.get(match[1]);
+        const resolved = await Promise.all(timelineMediaIds(input.timeline).map(id => resolveAsset(id, project)));
+        json(res, projectView(await store.updateResolved(project.id, input.revision, input.timeline, resolved))); return;
+      }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/render$/);
+      if (match && method === "POST") { const input = z.object({ revision: z.number().int(), format: z.enum(LOCAL_EXPORT_FORMATS).default("mp4"), retryFailed: z.boolean().default(false) }).strict().parse(await inputJson(req)); json(res, exportView(await startExport(store, match[1], input.revision, input.format, input.retryFailed)), 202); return; }
+      if (match && method === "GET") { const job = await getExport(store, url.searchParams.get("exportId") || ""); if (job.project_id !== match[1]) throw new KitError("NOT_FOUND", "Export is not part of this project.", 404); json(res, exportView(job)); return; }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/export$/);
+      if (match && method === "POST") {
+        const bytes = await body(req, 301 * 1024 ** 2), form = await new Request(url, { method: "POST", headers: { "Content-Type": req.headers["content-type"] || "" }, body: new Uint8Array(bytes) }).formData();
+        const project = await store.get(match[1]); if (project.revision !== Number(form.get("revision"))) throw new KitError("CONFLICT", "Project changed. Export its current revision before saving.", 409);
+        const file = form.get("file"); if (!(file instanceof File) || !file.size || file.size > 300 * 1024 ** 2) throw new KitError("INVALID_INPUT", "Upload an export up to 300 MiB.");
+        const temporary = await mkdtemp(path.join(tmpdir(), "v4v-save-export-"));
+        try { const destination = path.join(temporary, "media"); await writeFile(destination, new Uint8Array(await file.arrayBuffer())); const added = await importLibraryMedia(store.root, destination, { name: file.name, provenance: { source: `Project ${project.id}, revision ${project.revision}` } }); json(res, { assetId: added.asset.id }); return; }
+        finally { await rm(temporary, { recursive: true, force: true }); }
+      }
+      match = route.match(/^\/api\/exports\/([a-zA-Z0-9_-]+)$/);
+      if (match && method === "DELETE") { json(res, await cancelExport(store, match[1])); return; }
+      if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); const file = await inside(store.root, path.relative(store.root, job.output)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
+      if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
+      if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
+      if (["/studio.js", "/studio.css"].includes(route)) { await serveFile(req, res, path.join(packageRoot, "dist/browser", route.slice(1)), route.endsWith(".css") ? "text/css" : "text/javascript"); return; }
+      if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(route)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), route.slice(1)), "font/woff2"); return; }
+      if (["/", "/video-editor", "/mcp", "/assets"].includes(route)) {
+        res.setHeader("Set-Cookie", `v4v_kit_${namespace}=${secret}; HttpOnly; SameSite=Strict; Path=/`);
+        res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+        res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Video Kit Studio</title><link rel="stylesheet" href="/studio.css"></head><body><div id="root"></div><script type="module" src="/studio.js"></script></body></html>'); return;
+      }
+      throw new KitError("NOT_FOUND", "Page not found.", 404);
+    } catch (error) { if (!res.headersSent) json(res, errorResult(error), error instanceof KitError ? error.status : error instanceof z.ZodError || error instanceof SyntaxError ? 422 : 500); else res.destroy(); }
+  });
+  server.requestTimeout = 120000; server.headersTimeout = 15000;
+  await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(options.port ?? 4242, "127.0.0.1", resolve); });
+  const address = server.address(); if (!address || typeof address === "string") throw new KitError("IO_ERROR", "Cannot determine the Studio address."); port = address.port;
+  return { url: `http://127.0.0.1:${port}`, store, close: async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); } };
+}

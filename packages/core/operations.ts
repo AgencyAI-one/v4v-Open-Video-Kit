@@ -106,8 +106,13 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
       case "set_brand":
         timeline = freezeLockedMotionStyles(timeline);
         timeline.version = 2; timeline.brand = op.brand;
+        if (timeline.style) timeline.style = { ...timeline.style, overrides: undefined };
         timeline.background = op.brand.background || (timeline.style ? creativeStyle(timeline.style.id).tokens.background : timeline.background);
-        timeline.clips = timeline.clips.map(c => c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked ? c : { ...c, ...(op.brand.font ? { fontFamily: op.brand.font } : {}), ...(op.brand.foreground ? { color: op.brand.foreground } : {}), ...(op.brand.accent ? { accentColor: op.brand.accent } : {}) });
+        timeline.clips = timeline.clips.map(c => {
+          if (c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked) return c;
+          const tokens = timeline.style ? creativeStyle(timeline.style.id).tokens : undefined;
+          return { ...c, fontFamily: op.brand.font || tokens?.font || c.fontFamily, color: op.brand.foreground || tokens?.foreground || c.color, accentColor: op.brand.accent || tokens?.accent || c.accentColor };
+        });
         break;
       case "set_effects":
         timeline.version = 2; timeline.clips = timeline.clips.map(c => c.id === op.clipId ? { ...c, effects: op.effects } : c);

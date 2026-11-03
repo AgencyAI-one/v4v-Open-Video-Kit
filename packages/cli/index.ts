@@ -10,10 +10,12 @@ import { checkTimeline } from "../core/check.js";
 import { ProjectStore } from "../local/project-store.js";
 import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
+import { renderAudioProject } from "../local/audio-export.js";
 import { renderProject, snapshotProject } from "../local/render.js";
-import { cancelExport, getExport, startExport } from "../local/jobs.js";
+import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
 import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
+import { startStudio } from "../local/studio-server.js";
 
 const HELP = `v4v — Open Video Kit 0.1.0
 
@@ -34,6 +36,7 @@ const HELP = `v4v — Open Video Kit 0.1.0
   bundle export --project ID --output DIR
   bundle import DIR [--id ID]
   doctor                            check Node, Chromium, FFmpeg and fonts
+  studio [--port 4242]              start the local browser editor
   mcp                               start MCP on stdio
 
 Global: --root DIR (default ./.v4v or V4V_KIT_ROOT), --json, --help, --version.
@@ -42,7 +45,7 @@ Init: --file timeline.json, --aspect 9:16|16:9|1:1|4:5, --fps 24|25|30|60,
 Render: --overwrite, --source-levels (default normalizes audio to -14 LUFS), --timeout SECONDS.
 Writes require the current revision. No account, key or credits required.
 `;
-const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout"];
+const stringOptions = ["root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port"];
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -54,11 +57,17 @@ async function main() {
   if (!command || flag("help")) { if (flag("json")) return { help: HELP }; process.stdout.write(HELP); return; }
   const root = path.resolve(arg("root") || process.env.V4V_KIT_ROOT || ".v4v"), store = new ProjectStore(root);
   if (command === "mcp") { await serveMcp(root); return; }
+  if (command === "studio") {
+    const studio = await startStudio(root, { port: integer("port") });
+    const close = () => { void studio.close().then(() => process.exit()); };
+    process.once("SIGINT", close); process.once("SIGTERM", close);
+    return { url: studio.url, root, message: "Open this address in your browser. Ctrl+C stops Studio; background exports keep running." };
+  }
   const projectId = () => arg("project", true)!;
   const revision = () => integer("revision", true)!;
   const output = () => arg("output", true)!;
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
-  const format = () => z.enum(["mp4", "webm"]).parse(arg("format") || "mp4");
+  const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
   if (command === "init") {
     const template = arg("template"), aspect = z.enum(["9:16", "16:9", "1:1", "4:5"]).parse(arg("aspect") || "9:16");
@@ -87,7 +96,11 @@ async function main() {
     if (!report.ok) process.exitCode = 1; return report;
   }
   if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });
-  if (command === "render") return renderProject(store, projectId(), revision(), path.resolve(output()), { ...(arg("format") ? { format: format() } : {}), overwrite: flag("overwrite"), normalizeAudio: !flag("source-levels"), timeoutMs: integer("timeout") ? integer("timeout")! * 1000 : undefined, onProgress: flag("json") ? undefined : event => { process.stderr.write(`\r${event.stage} ${Math.round(event.progress * 100)}%${event.stage === "completed" ? "\n" : "   "}`); } });
+  if (command === "render") {
+    const selected = format();
+    const renderOptions = { overwrite: flag("overwrite"), normalizeAudio: !flag("source-levels"), timeoutMs: integer("timeout") ? integer("timeout")! * 1000 : undefined, onProgress: flag("json") ? undefined : (event: { stage: string; progress: number }) => { process.stderr.write(`\r${event.stage} ${Math.round(event.progress * 100)}%${event.stage === "completed" ? "\n" : "   "}`); } };
+    return selected === "mp3" || selected === "mp4-cover" ? renderAudioProject(store, projectId(), revision(), path.resolve(output()), selected, renderOptions) : renderProject(store, projectId(), revision(), path.resolve(output()), { ...renderOptions, format: selected });
+  }
   if (command === "export") return startExport(store, projectId(), revision(), format(), flag("retry-failed"));
   if (command === "job") return getExport(store, positional());
   if (command === "cancel") return cancelExport(store, positional());
