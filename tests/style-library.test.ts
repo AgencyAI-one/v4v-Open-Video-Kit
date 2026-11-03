@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CREATIVE_STYLES, creativeLibrary } from "../packages/core/library.js";
@@ -86,10 +86,11 @@ describe("original complete style packs", () => {
   }, 30000);
   it("renders every registered style and compares it with its actual reviewed poster", async () => {
     const store = new ProjectStore(path.join(directory, "poster-regression"));
+    const differences: Array<{ id: string; raw: number; reduced: number }> = [];
     for (const style of CREATIVE_STYLES) {
       const project = await createStyleExample(store, style.id), session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
       try {
-        await session.frame(1.2);
+        const actualPng = await session.frame(1.2);
         const png = (await readFile(path.join(bundledStyleDirectory(style.id), "poster.png"))).toString("base64");
         const difference = await session.page.evaluate(async png => {
           const image = new Image(); image.src = `data:image/png;base64,${png}`; await image.decode();
@@ -97,10 +98,20 @@ describe("original complete style packs", () => {
           const context = canvas.getContext("2d")!; context.drawImage(image, 0, 0); const expected = context.getImageData(0, 0, canvas.width, canvas.height).data;
           const actual = (document.getElementById("canvas") as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
           let sum = 0; for (let i = 0; i < expected.length; i++) if (i % 4 !== 3) sum += Math.abs(expected[i] - actual[i]);
-          return sum / (expected.length / 4 * 3);
+          const raw = sum / (expected.length / 4 * 3), small = document.createElement("canvas"); small.width = 135; small.height = 240;
+          const sc = small.getContext("2d")!; sc.drawImage(image, 0, 0, 135, 240); const reducedExpected = sc.getImageData(0, 0, 135, 240).data;
+          sc.clearRect(0, 0, 135, 240); sc.drawImage(document.getElementById("canvas") as HTMLCanvasElement, 0, 0, 135, 240); const reducedActual = sc.getImageData(0, 0, 135, 240).data;
+          let smallSum = 0; for (let i = 0; i < reducedExpected.length; i++) if (i % 4 !== 3) smallSum += Math.abs(reducedExpected[i] - reducedActual[i]);
+          return { raw, reduced: smallSum / (135 * 240 * 3) };
         }, png);
-        expect(difference, `${style.id}: mean 8-bit channel difference`).toBeLessThan(1);
+        differences.push({ id: style.id, ...difference });
+        if (process.env.TEST_STYLE_POSTER_DIAGNOSTIC && difference.raw >= 1) {
+          const prefix = path.resolve(process.env.TEST_STYLE_POSTER_DIAGNOSTIC); await mkdir(path.dirname(prefix), { recursive: true });
+          await writeFile(`${prefix}-${style.id}.png`, actualPng);
+        }
+        expect.soft(difference.raw, `${style.id}: mean 8-bit channel difference; reduced=${difference.reduced}`).toBeLessThan(1);
       } finally { await session.close(); }
     }
+    if (process.env.TEST_STYLE_POSTER_DIAGNOSTIC) { const prefix = path.resolve(process.env.TEST_STYLE_POSTER_DIAGNOSTIC); await mkdir(path.dirname(prefix), { recursive: true }); await writeFile(`${prefix}-metrics.json`, JSON.stringify(differences, null, 2)); }
   }, 120000);
 });
