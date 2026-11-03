@@ -47,6 +47,9 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
   if (!clips.length) return undefined;
   const ffmpeg = (args: string[]) => runProcess(ffmpegPath(), ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-threads", "2", ...args], { signal: options.signal, timeout: 600000 });
   const chunks: string[] = [];
+  // FFmpeg 7+ reads option arguments with -/name; newer releases removed the old
+  // filter_complex_script alias. Keep file input to avoid Windows command limits.
+  let filterOption = "-/filter_complex";
   for (let from = 0; from < duration; from += 30) {
     const length = Math.min(30, duration - from), active = clips.filter(c => c.start < from + length && c.start + c.duration > from);
     if (active.length > 64) throw new KitError("INVALID_INPUT", "Audio supports up to 64 simultaneous sources per 30-second window.");
@@ -60,7 +63,12 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
       });
       const filter = active.map((clip, i) => segmentFilter(clip, i, from, length)).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,apad=whole_dur=${length},atrim=end_sample=${Math.round(length * 48000)}[mix]`;
       const script = path.join(directory, "mix.txt"); await writeFile(script, filter);
-      await ffmpeg([...inputs, "-filter_complex_threads", "1", "-filter_complex_script", script, "-map", "[mix]", "-c:a", "flac", "-sample_fmt", "s32", "-ar", "48000", destination]);
+      const encode = () => ffmpeg([...inputs, "-filter_complex_threads", "1", filterOption, script, "-map", "[mix]", "-c:a", "flac", "-sample_fmt", "s32", "-ar", "48000", destination]);
+      try { await encode(); }
+      catch (error) {
+        if (filterOption !== "-/filter_complex" || !(error instanceof KitError) || !/Unrecognized option ['"]\/filter_complex['"]/.test(error.message)) throw error;
+        filterOption = "-filter_complex_script"; await encode();
+      }
     }
     chunks.push(name);
   }
