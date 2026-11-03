@@ -8,6 +8,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { type EditorMedia } from "../core/schema.js";
 import { ProjectStore, type RenderSnapshot } from "./project-store.js";
 import { inside } from "./files.js";
+import { hasHtmlMotion } from "../renderer/composition-host.js";
 import { KitError } from "./errors.js";
 
 export const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -20,7 +21,7 @@ export async function serveFile(req: IncomingMessage, res: ServerResponse, file:
   if (req.method === "HEAD") { res.end(); return; }
   const stream = createReadStream(file, { start, ...(size ? { end } : {}) }); stream.on("error", () => res.destroy()); res.on("close", () => stream.destroy()); stream.pipe(res);
 }
-export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; close: () => Promise<void> };
+export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; metrics: () => { backend: "dom" | "canvas"; capturedFrames: number; reusedFrames: number }; close: () => Promise<void> };
 /** A private, short-lived asset origin. The browser cannot request external URLs. */
 export async function openFrameSession(store: ProjectStore, snapshot: RenderSnapshot, signal?: AbortSignal): Promise<FrameSession> {
   const token = randomBytes(24).toString("hex"), assets = new Map<string, { path: string; mime: string }>();
@@ -29,7 +30,7 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
     try {
       if (!req.url || !["GET", "HEAD"].includes(req.method || "")) { res.writeHead(405).end(); return; }
       const url = new URL(req.url, "http://localhost"), pathname = decodeURIComponent(url.pathname);
-      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><script src="/${token}/renderer.js"></script></body></html>`); return; }
+      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><div id="composition"></div><script src="/${token}/renderer.js"></script></body></html>`); return; }
       if (pathname === `/${token}/renderer.js`) { await serveFile(req, res, path.join(packageRoot, "dist/browser/renderer.js"), "text/javascript"); return; }
       if (pathname.startsWith(`/${token}/assets/`)) { const asset = assets.get(pathname.slice(`/${token}/assets/`.length)); if (asset) { await serveFile(req, res, asset.path, asset.mime); return; } }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(pathname)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), pathname.slice(1)), "font/woff2"); return; }
@@ -53,11 +54,21 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
     await page.goto(`${origin}/${token}/`, { waitUntil: "load" });
     const media: EditorMedia[] = snapshot.assets.map(a => ({ id: a.id, kind: a.kind, name: a.name, duration: a.duration, width: a.width, height: a.height, url: `${origin}/${token}/assets/${encodeURIComponent(a.id)}` }));
     await page.evaluate(async ({ timeline, media }) => { await window.__v4vKit.prepare(timeline, media); await document.fonts.ready; }, { timeline: snapshot.timeline, media });
+    const htmlCapture = hasHtmlMotion(snapshot.timeline) ? await context.newCDPSession(page) : undefined;
+    let previousKey: string | undefined, previousFrame: Buffer | undefined, capturedFrames = 0, reusedFrames = 0;
     const frame = async (time: number) => {
       if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
+      if (htmlCapture) {
+        const key = await page.evaluate(async t => { await window.__v4vKit.frame(t); return window.__v4vKit.frameSignature(); }, time);
+        if (key && previousKey === key && previousFrame) { reusedFrames++; return Buffer.from(previousFrame); }
+        // The composition has a fixed viewport and no browser-clock animation. Capture it
+        // directly instead of spending two stability frames locating the same rectangle.
+        const result = await htmlCapture.send("Page.captureScreenshot", { format: "png", fromSurface: true, captureBeyondViewport: false, optimizeForSpeed: true, clip: { x: 0, y: 0, width: snapshot.timeline.width, height: snapshot.timeline.height, scale: 1 } });
+        capturedFrames++; previousKey = key; previousFrame = Buffer.from(result.data, "base64"); return Buffer.from(previousFrame);
+      }
       const data = await page.evaluate(async t => { await window.__v4vKit.frame(t); return (document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]; }, time);
-      return Buffer.from(data, "base64");
+      capturedFrames++; return Buffer.from(data, "base64");
     };
-    return { page, browserVersion: browser.version(), frame, close };
+    return { page, browserVersion: browser.version(), frame, metrics: () => ({ backend: htmlCapture ? "dom" : "canvas", capturedFrames, reusedFrames }), close };
   } catch (error) { await close(); throw error; }
 }

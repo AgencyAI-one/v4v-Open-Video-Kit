@@ -257,6 +257,7 @@ export async function exportEditorVideo(
   options: EditorExportOptions = {},
 ) {
   const timeline = timelineSchema.parse(raw);
+  if (timeline.clips.some(clip => clip.motion?.htmlPackageId && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden)) throw new Error("HTML scenes export through the local Studio or V4V background worker. Browser-only export supports native scenes.");
   await loadEditorFonts(timeline.clips.filter(clip => clip.kind === "text" && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden).map(clip => clip.fontFamily));
   const duration = timelineDuration(timeline);
   if (!duration) throw new Error("Add a clip before exporting.");

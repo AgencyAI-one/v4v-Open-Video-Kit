@@ -1,20 +1,28 @@
 import { timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
 import { EditorResources, drawEditorFrame } from "./render.js";
+import { CompositionHost, hasHtmlMotion } from "./composition-host.js";
 
 let resources: EditorResources | undefined;
 let timeline: Timeline;
+let composition: CompositionHost | undefined;
 const canvas = document.querySelector<HTMLCanvasElement>("#canvas")!;
 const api = {
   async prepare(raw: unknown, media: EditorMedia[]) {
-    timeline = timelineSchema.parse(raw); resources?.dispose(); resources = new EditorResources(media);
+    timeline = timelineSchema.parse(raw); composition?.dispose(); composition = undefined; resources?.dispose(); resources = new EditorResources(media);
     canvas.width = timeline.width; canvas.height = timeline.height;
+    const mount = document.getElementById("composition")!;
+    if (hasHtmlMotion(timeline)) {
+      canvas.style.display = "none"; Object.assign(mount.style, { display: "block", width: `${timeline.width}px`, height: `${timeline.height}px`, position: "relative", overflow: "hidden" });
+      composition = new CompositionHost(mount, timeline, resources, timeline.width, timeline.height); await composition.prepare();
+    } else { canvas.style.display = "block"; mount.style.display = "none"; }
     await this.frame(0);
   },
   async frame(time: number) {
     if (!resources) throw new Error("Prepare a project first.");
-    await drawEditorFrame(canvas, timeline, time, resources);
+    if (composition) await composition.renderAt(time); else await drawEditorFrame(canvas, timeline, time, resources);
   },
-  dispose() { resources?.dispose(); resources = undefined; },
+  async frameSignature() { return composition?.frameSignature(); },
+  dispose() { composition?.dispose(); composition = undefined; resources?.dispose(); resources = undefined; },
 };
 declare global { interface Window { __v4vKit: typeof api } }
 window.__v4vKit = api;

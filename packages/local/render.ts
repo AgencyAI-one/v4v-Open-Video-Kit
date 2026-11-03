@@ -65,7 +65,7 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
       if (frame % Math.max(1, Math.floor(timeline.fps / 2)) === 0 || frame === totalFrames - 1) options.onProgress?.({ stage: "rendering", progress: (frame + 1) / totalFrames, frame: frame + 1, totalFrames });
     }
     await encoding.finish(); encoding = undefined;
-    const browserVersion = session.browserVersion; await session.close(); session = undefined;
+    const browserVersion = session.browserVersion, composition = session.metrics(); await session.close(); session = undefined;
     const final = path.join(temporary, `result.${format}`);
     if (audio) {
       options.onProgress?.({ stage: "muxing", progress: 0 });
@@ -76,7 +76,7 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
     const loudnessPass = !loudness || loudness.silent || loudness.integratedLufs !== null && Math.abs(loudness.integratedLufs + 14) <= 1 && loudness.truePeakDbtp !== null && loudness.truePeakDbtp <= -1;
     if (options.normalizeAudio !== false && !loudnessPass) throw new KitError("RENDER_FAILED", "Encoded audio did not meet the -14 LUFS ±1 / ≤-1 dBTP profile.", 422, loudness);
     const version = await runProcess(ffmpegPath(), ["-version"], { timeout: 10000 });
-    const report = { projectId: id, revision, snapshotId: snapshot.id, timelineHash: snapshot.timelineHash, engineVersion: snapshot.engineVersion, rendererSha256: hashBytes(await readFile(path.join(packageRoot, "dist/browser/renderer.js"))), browserVersion, ffmpegVersion: version.stdout.split("\n")[0], output, format, width: probe.width, height: probe.height, fps: timeline.fps, frames: totalFrames, duration: probe.duration, hasAudio: probe.hasAudio, loudness, audioProfile: options.normalizeAudio === false ? "source-levels" : "social--14LUFS", checks: checkTimeline(timeline, snapshot.assets.map(a => a.id)), elapsedMs: Date.now() - startedAt, bytes: (await stat(final)).size, sha256: hashBytes(await readFile(final)) };
+    const report = { projectId: id, revision, snapshotId: snapshot.id, timelineHash: snapshot.timelineHash, engineVersion: snapshot.engineVersion, rendererSha256: hashBytes(await readFile(path.join(packageRoot, "dist/browser/renderer.js"))), browserVersion, composition, ffmpegVersion: version.stdout.split("\n")[0], output, format, width: probe.width, height: probe.height, fps: timeline.fps, frames: totalFrames, duration: probe.duration, hasAudio: probe.hasAudio, loudness, audioProfile: options.normalizeAudio === false ? "source-levels" : "social--14LUFS", checks: checkTimeline(timeline, snapshot.assets.map(a => a.id)), elapsedMs: Date.now() - startedAt, bytes: (await stat(final)).size, sha256: hashBytes(await readFile(final)) };
     await copyFile(final, output, options.overwrite ? 0 : constants.COPYFILE_EXCL);
     await atomicWrite(`${output}.snapshot.json`, jsonBytes(snapshot)); await atomicWrite(`${output}.report.json`, jsonBytes(report));
     options.onProgress?.({ stage: "completed", progress: 1 }); return report;

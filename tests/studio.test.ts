@@ -7,6 +7,7 @@ import { get } from "node:http";
 import { startStudio } from "../packages/local/studio-server.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 import { CAPTURE_BROWSER_ARGS } from "../packages/local/capture.js";
+import { openFrameSession } from "../packages/local/render-host.js";
 
 let directory: string, alias: string | undefined, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
 beforeAll(async () => {
@@ -23,6 +24,38 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("edits HTML scenes, matches preview pixels to the export host and completes a background MP4", async () => {
+    await studio.store.create({ ...emptyTimeline(), width: 480, height: 320 }, "html-ui");
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/video-editor?project=html-ui`);
+      await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+      await page.getByRole("button", { name: /^Type poster/ }).click();
+      await page.getByLabel("Heading", { exact: true }).fill("Від ідеї до кадру"); await page.getByLabel("Heading", { exact: true }).press("Tab");
+      await page.getByText("Timing & audio", { exact: true }).click();
+      await page.getByLabel("Duration (s)", { exact: true }).fill("1"); await page.getByLabel("Duration (s)", { exact: true }).press("Tab");
+      await expect.poll(async () => (await studio.store.get("html-ui")).timeline.clips[0]?.duration, { timeout: 10000 }).toBe(1);
+      await page.reload();
+      const preview = page.getByRole("img", { name: "Video composition preview", exact: true }); await preview.waitFor();
+      await preview.evaluate(element => { element.parentElement!.style.width = "480px"; element.parentElement!.style.height = "320px"; });
+      const seek = page.getByRole("slider", { name: "Seek video", exact: true }); await seek.press("End"); await seek.press("ArrowLeft");
+      await page.getByText("Preparing preview…", { exact: true }).waitFor({ state: "hidden" });
+      const time = Number(await seek.inputValue()), pixels = await preview.screenshot({ animations: "disabled" });
+      const project = await studio.store.get("html-ui"); expect(project.timeline.clips[0].motion).toMatchObject({ htmlPackageId: "type-poster", props: { title: "Від ідеї до кадру" } });
+      const session = await openFrameSession(studio.store, await studio.store.snapshot(project.id, project.revision));
+      try {
+        const exported = await session.frame(time);
+        const difference = await session.page.evaluate(async sources => {
+          const pixels = await Promise.all(sources.map(async source => { const image = new Image(); image.src = `data:image/png;base64,${source}`; await image.decode(); const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const c = canvas.getContext("2d")!; c.drawImage(image, 0, 0); return { width: image.width, height: image.height, data: c.getImageData(0, 0, image.width, image.height).data }; }));
+          if (pixels[0].width !== pixels[1].width || pixels[0].height !== pixels[1].height) return 255;
+          let difference = 0; for (let i = 0; i < pixels[0].data.length; i++) difference += Math.abs(pixels[0].data[i] - pixels[1].data[i]); return difference / pixels[0].data.length;
+        }, [pixels.toString("base64"), exported.toString("base64")]);
+        expect(difference).toBeLessThan(.1);
+      } finally { await session.close(); }
+      await page.getByRole("button", { name: "Export video", exact: true }).click(); await page.getByRole("button", { name: "Export MP4", exact: true }).click();
+      await page.getByRole("button", { name: "Download video", exact: true }).waitFor({ timeout: 45000 });
+    } finally { await page.close(); }
+  }, 90000);
   it("captures a public product URL through the shared UI and persists the source with an editable clip", async () => {
     await studio.store.create({ ...emptyTimeline(), width: 640, height: 360 }, "capture-ui");
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });

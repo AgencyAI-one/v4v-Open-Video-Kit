@@ -15,6 +15,7 @@ import { Icon } from "./EditorIcon.js";
 import { streamEditorAudio } from "../renderer/audio-preview.js";
 import s from "./editor.module.css";
 import { useEditorHost } from "./host.js";
+import { CompositionHost, hasHtmlMotion } from "../renderer/composition-host.js";
 
 export function EditorPreview({
   timeline,
@@ -40,6 +41,7 @@ export function EditorPreview({
   onTransform: (changes: Partial<EditorClip>) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const compositionMount = useRef<HTMLDivElement>(null), html = hasHtmlMotion(timeline);
   const host = useEditorHost();
   const resources = useMemo(() => new EditorResources(media, host.mediaResolver), [media, host.mediaResolver]);
   const currentTime = useRef(time);
@@ -62,10 +64,15 @@ export function EditorPreview({
     let frame = 0;
     let audio: AudioContext | null = null;
     const audioAbort = new AbortController();
+    let composition: CompositionHost | undefined;
     setLoading(true);
     const run = async () => {
       try {
         if (!canvas.current) return;
+        if (html && compositionMount.current) {
+          composition = new CompositionHost(compositionMount.current, timeline, resources, canvas.current.width, canvas.current.height);
+          await composition.prepare(); if (cancelled) return;
+        }
         let started = performance.now();
         let audioBase: number | undefined;
         const origin = currentTime.current;
@@ -101,7 +108,7 @@ export function EditorPreview({
               )
             : currentTime.current;
           if (lastDrawn !== nextTime) {
-            await drawEditorFrame(
+            if (composition) await composition.renderAt(nextTime); else await drawEditorFrame(
               canvas.current,
               timeline,
               nextTime,
@@ -139,6 +146,7 @@ export function EditorPreview({
     void run();
     return () => {
       cancelled = true;
+      composition?.dispose();
       audioAbort.abort();
       cancelAnimationFrame(frame);
       if (audio) void audio.close().catch(() => undefined);
@@ -169,7 +177,9 @@ export function EditorPreview({
             timeline.height * Math.min(1, 960 / timeline.width),
           )}
           aria-label="Video preview"
+          style={html ? { visibility: "hidden" } : undefined}
         />
+        {html ? <div ref={compositionMount} role="img" aria-label="Video composition preview" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }} /> : null}
         {!timeline.clips.length ? (
           <div className={s.emptyCanvas}>
             <Icon name="video" size={38} />

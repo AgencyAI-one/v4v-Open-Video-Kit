@@ -8,6 +8,7 @@ import { MOTION_BLOCK_DEFINITIONS, motionBlockDefaults } from "../core/motion-bl
 import { EDITOR_FONT_CATALOG } from "../core/fonts.js";
 import { clipAtTime } from "../core/animation.js";
 import { checkTimeline } from "../core/check.js";
+import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
 import { drawEditorFrame, EditorResources } from "../renderer/render.js";
 import s from "./editor.module.css";
 import c from "./creative.module.css";
@@ -64,12 +65,17 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
     {tab === "scenes" ? <><p className={s.panelIntro}>Add an editable scene at the end of your film. Select it to change its content.</p><div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.map(block => <button key={block.id} className={c.scene} onClick={() => {
       const track = timeline.tracks.find(t => t.kind === "visual" && !t.locked); if (!track) { onError("Add an unlocked visual layer first."); return; }
       const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: block.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: block.id, styleId: timeline.style?.id, props: motionBlockDefaults(block.id) } }) }]); onSelect(id);
-    }}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">＋</span></button>)}</div></> : null}
+    }}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">＋</span></button>)}</div>
+    <p className={s.panelIntro}>HTML scenes · preview here, export with the local Studio or V4V background worker.</p>
+    <div className={c.sceneList}>{HTML_MOTION_PACKAGES.map(pack => <button key={pack.id} className={c.scene} onClick={() => {
+      const track = timeline.tracks.find(t => t.kind === "visual" && !t.locked); if (!track) { onError("Add an unlocked visual layer first."); return; }
+      const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: pack.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: pack.blockId, htmlPackageId: pack.id, styleId: timeline.style?.id, props: motionBlockDefaults(pack.blockId) } }) }]); onSelect(id);
+    }}><strong>{pack.name}</strong><span>{pack.description}</span><span aria-hidden="true">＋</span></button>)}</div></> : null}
     {["effects", "animate", "transitions"].includes(tab) && (!visual || locked) ? <p className={s.panelMessage}>{locked ? "Unlock this layer to edit its visual treatment." : "Select one visual or text clip on the timeline."}</p> : null}
     {tab === "effects" && visual && !locked ? <><p className={s.panelIntro}>{clip.name}</p>{EFFECT_IDS.map(id => {
       const effect = clip.effects?.find(e => e.id === id), [min, max, step, initial] = effectRanges[id];
       const set = (changes: Partial<ClipEffect>) => apply([{ type: "set_effects", clipId: clip.id, effects: [...(clip.effects || []).filter(e => e.id !== id), { id, enabled: true, amount: initial, ...effect, ...changes }] }]);
-      return <div className={c.effect} key={id}><label><input type="checkbox" checked={Boolean(effect?.enabled)} onChange={e => set({ enabled: e.target.checked })} />{id[0].toUpperCase() + id.slice(1)}</label><output>{effect?.amount ?? initial}</output><input aria-label={`${id} amount`} type="range" min={min} max={max} step={step} value={effect?.amount ?? initial} disabled={!effect?.enabled} onChange={e => set({ amount: Number(e.target.value) })} /></div>;
+      return <div className={c.effect} key={id}><label><input type="checkbox" checked={Boolean(effect?.enabled)} disabled={id === "pixelate" && Boolean(clip.motion?.htmlPackageId) && !effect?.enabled} onChange={e => set({ enabled: e.target.checked })} />{id[0].toUpperCase() + id.slice(1)}</label><output>{effect?.amount ?? initial}</output><input aria-label={`${id} amount`} type="range" min={min} max={max} step={step} value={effect?.amount ?? initial} disabled={!effect?.enabled} onChange={e => set({ amount: Number(e.target.value) })} /></div>;
     })}<button className={s.secondaryButton} onClick={() => apply([{ type: "set_effects", clipId: clip.id, effects: [] }])}>Clear effects</button></> : null}
     {tab === "animate" && visual && !locked ? <>
       <label className={s.field}><span>Animate</span><select value={property} onChange={e => setProperty(e.target.value as typeof property)}>{ANIMATION_PROPERTIES.map(p => <option key={p} value={p}>{labels[p]}</option>)}</select></label>

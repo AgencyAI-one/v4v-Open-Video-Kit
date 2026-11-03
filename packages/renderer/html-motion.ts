@@ -1,0 +1,76 @@
+import { editorFontCss, loadEditorFont } from "../core/fonts.js";
+import { creativeStyle } from "../core/library.js";
+import { ease, seededRandom } from "../core/animation.js";
+import { htmlMotionPackage } from "../core/html-motion.js";
+import type { EditorClip, Timeline } from "../core/schema.js";
+import type { EditorResources } from "./render.js";
+
+export type HtmlMotionInstance = { prepare: () => Promise<void>; renderAt: (time: number, width: number, height: number) => Promise<void>; dispose: () => void };
+const element = (tag: "div" | "span", parent: HTMLElement, text = "", style: Partial<CSSStyleDeclaration> = {}) => {
+  const node = document.createElement(tag); node.textContent = text; Object.assign(node.style, { boxSizing: "border-box", margin: "0", padding: "0", ...style }); parent.append(node); return node;
+};
+
+/** Original reviewed DOM compositions. All content is textContent; no clocks, eval, remote code or automatic CSS animation. */
+export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: EditorResources): HtmlMotionInstance {
+  const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
+  if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
+  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type"), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
+  const background = brand.background || style.tokens.background, foreground = brand.foreground || style.tokens.foreground, accent = brand.accent || style.tokens.accent, font = brand.font || style.tokens.font;
+  const text = (key: string) => typeof motion.props[key] === "string" ? motion.props[key] as string : "";
+  const items = Array.isArray(motion.props.items) ? motion.props.items.slice(0, 6).map(String) : [];
+  const content = element("div", mount, "", { position: "absolute", inset: "0", overflow: "hidden", color: foreground, background: pack.id === "feature-columns" ? "transparent" : background });
+  const label = element("div", content, text("label"), { position: "absolute", textTransform: "uppercase", letterSpacing: ".15em", color: accent });
+  const heading = element("div", content, text("title"), { position: "absolute", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: "1.05", letterSpacing: "-.035em", fontWeight: "700" });
+  const subtitle = element("div", content, text("subtitle"), { position: "absolute", lineHeight: "1.4", whiteSpace: "pre-wrap", overflowWrap: "anywhere" });
+  const line = element("div", content, "", { position: "absolute", background: accent, transformOrigin: "left center" });
+  const cards = items.map((item, index) => {
+    const card = element("div", content, "", { position: "absolute", background, border: `1px solid ${accent}`, overflow: "hidden" });
+    const number = element("div", card, String(index + 1).padStart(2, "0"), { color: accent, opacity: ".8" });
+    const copy = element("div", card, item, { whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: "1.22" });
+    return { card, number, copy };
+  });
+  const browser = pack.id === "browser-stage" ? element("div", content, "", { position: "absolute", background, border: `1px solid ${foreground}40`, overflow: "hidden", boxShadow: `0 14px 40px ${foreground}20` }) : undefined;
+  const address = browser ? element("div", browser, text("url") || "Product screen", { position: "absolute", left: "0", right: "0", top: "0", color: foreground, background: `${foreground}10`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }) : undefined;
+  const mediaCanvas = browser ? document.createElement("canvas") : undefined;
+  if (mediaCanvas && browser) { Object.assign(mediaCanvas.style, { position: "absolute", display: "block" }); browser.append(mediaCanvas); }
+  let disposed = false;
+  const fit = (node: HTMLElement, size: number, maxHeight: number) => {
+    node.style.fontSize = `${size}px`;
+    for (let i = 0; i < 24 && (node.scrollHeight > maxHeight + 1 || node.scrollWidth > node.clientWidth + 1); i++) { size *= .92; node.style.fontSize = `${size}px`; }
+  };
+  return {
+    async prepare() { await loadEditorFont(font); if (disposed) return; content.style.font = editorFontCss(font, 400, 24); },
+    async renderAt(time, w, h) {
+      if (disposed) throw new Error("HTML motion instance was disposed.");
+      const u = Math.min(w, h), local = Math.max(0, time + (motion.timeOffset || 0)), enter = ease(local / .65, "ease-out");
+      Object.assign(label.style, { left: `${w * .075}px`, top: `${h * .08}px`, fontSize: `${u * .025}px`, opacity: String(enter) });
+      const titleHeight = h * (pack.id === "type-poster" ? .56 : .16);
+      Object.assign(heading.style, { left: `${w * .075}px`, top: `${h * .16}px`, width: `${w * .85}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .1}px)` });
+      if (pack.id === "feature-columns") Object.assign(heading.style, { background, padding: `${u * .012}px ${u * .025}px`, borderRadius: `${u * .012}px` });
+      fit(heading, u * (pack.id === "type-poster" ? .125 : .072), titleHeight);
+      Object.assign(subtitle.style, { left: `${w * .08}px`, top: `${h * (pack.id === "type-poster" ? .79 : .34)}px`, width: `${w * .78}px`, opacity: String(ease((local - .2) / .65, "ease-out")) }); fit(subtitle, u * .033, h * (pack.id === "type-poster" ? .16 : .07));
+      Object.assign(line.style, { left: `${w * .075}px`, top: `${h * .73}px`, width: `${w * .2}px`, height: `${Math.max(2, u * .009)}px`, transform: `scaleX(${enter})`, display: pack.id === "type-poster" ? "block" : "none" });
+      const columns = w / h > 1.2 ? Math.min(3, cards.length || 1) : Math.min(2, cards.length || 1), rows = Math.ceil(cards.length / columns);
+      cards.forEach(({ card, number, copy }, index) => {
+        const cw = w * .85 / columns - u * .015, ch = h * .49 / Math.max(1, rows) - u * .015, progress = ease((local - index * .13) / .6, "ease-out");
+        Object.assign(card.style, { left: `${w * .075 + index % columns * w * .85 / columns}px`, top: `${h * .43 + Math.floor(index / columns) * h * .49 / rows}px`, width: `${cw}px`, height: `${ch}px`, padding: `${u * .025}px`, borderRadius: `${u * .016}px`, opacity: String(progress), transform: `translateY(${(1 - progress) * u * .08}px) rotate(${(1 - progress) * (seededRandom(motion.seed, index) - .5) * 6}deg)`, display: pack.id === "feature-columns" ? "block" : "none" });
+        number.style.fontSize = `${u * .024}px`; number.style.marginBottom = `${u * .02}px`; fit(copy, u * .042, ch - u * .1);
+      });
+      if (browser && address && mediaCanvas) {
+        const bw = w * .85, bh = h * .49, bar = u * .055;
+        Object.assign(browser.style, { left: `${w * .075}px`, top: `${h * .43}px`, width: `${bw}px`, height: `${bh}px`, borderRadius: `${u * .018}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .08}px)` });
+        Object.assign(address.style, { height: `${bar}px`, padding: `${bar * .2}px ${u * .025}px`, fontSize: `${u * .024}px` });
+        const mw = Math.max(1, Math.round(bw)), mh = Math.max(1, Math.round(bh - bar));
+        if (mediaCanvas.width !== mw || mediaCanvas.height !== mh) { mediaCanvas.width = mw; mediaCanvas.height = mh; }
+        Object.assign(mediaCanvas.style, { top: `${bar}px`, width: `${bw}px`, height: `${bh - bar}px` });
+        const c = mediaCanvas.getContext("2d")!; c.clearRect(0, 0, mw, mh);
+        if (motion.mediaAssetId) {
+          const media = await resources.get(motion.mediaAssetId), source = media.image || (await media.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), media.duration - .001)))?.canvas;
+          if (!source) throw new Error("HTML browser source could not be decoded.");
+          const scale = Math.min(mw / source.width, mh / source.height); c.drawImage(source, (mw - source.width * scale) / 2, (mh - source.height * scale) / 2, source.width * scale, source.height * scale);
+        } else { c.fillStyle = foreground; c.font = editorFontCss(font, 400, u * .025); c.textAlign = "center"; c.fillText("Add your product screen", mw / 2, mh / 2); }
+      }
+    },
+    dispose() { disposed = true; content.remove(); },
+  };
+}

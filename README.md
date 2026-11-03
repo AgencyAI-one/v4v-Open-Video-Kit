@@ -2,7 +2,7 @@
 
 An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
 
-**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. The complete creative library, HTML compositions, speech/cloud adapters and executable agent production workflows are still being implemented. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
+**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. The complete creative library, HTML raster proxies, speech/cloud adapters and executable agent production workflows are still being implemented. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
 
 ## Run from source
 
@@ -57,6 +57,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `assets/<sha256>`: local, content-addressed media with provenance.
 - `revisions/`: revision journal; direct JSON edits are detected on the next read.
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
+- [HTML motion](docs/html-motion.md): editable DOM scenes mixed with native layers, deterministic seek and local/server exports.
 - [Product capture](docs/capture.md): real screenshots, source images, palette/font observations and unverified facts, available through Studio/CLI/MCP.
 - [Portable bundles](docs/portable-projects.md): `.v4v.zip` or a directory containing `bundle.json` plus hashed `assets/`, verified on import. No host filesystem paths or expiring cloud URLs.
 
