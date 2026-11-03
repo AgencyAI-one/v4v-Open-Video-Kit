@@ -114,7 +114,7 @@ export const timelineSchema = z
       if (clip.fadeIn + clip.fadeOut > clip.duration + 0.001)
         fail(`Fades exceed clip ${clip.id}'s duration.`);
       if (
-        (clip.kind === "video" || clip.kind === "audio") &&
+        (["video", "audio", "shot"].includes(clip.kind) || Boolean(clip.motion?.mediaAssetId)) &&
         clip.sourceDuration &&
         clip.trimStart + clip.duration * clip.speed > clip.sourceDuration + 0.05
       )
@@ -235,7 +235,7 @@ export function splitClip(
     ...(clip.animations ? { animations: sliceAnimations(clip.animations, leftDuration, clip.duration) } : {}),
     trimStart:
       clip.trimStart +
-      (clip.kind === "video" || clip.kind === "audio"
+      (["video", "audio", "shot"].includes(clip.kind) || clip.motion?.mediaAssetId
         ? leftDuration * clip.speed
         : 0),
     fadeIn: 0,

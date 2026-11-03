@@ -14,6 +14,16 @@ import {
   type Timeline,
 } from "./schema.js";
 
+type WithoutDefault<T extends z.ZodType> = T extends z.ZodDefault<infer Inner> ? Inner : T;
+function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObject<Shape>) {
+  // Zod 4 applies defaults inside optional fields. A partial edit must never reset
+  // unspecified speed, gain, styling or track locks to their creation defaults.
+  const shape = Object.fromEntries(Object.entries(schema.shape).map(([key, field]) => [key,
+    z.optional(field instanceof z.ZodDefault ? field.removeDefault() : field),
+  ])) as { [Key in keyof Shape]: z.ZodOptional<WithoutDefault<Shape[Key]>> };
+  return z.object(shape).strict();
+}
+
 export const editorOperationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandSchema.optional() }).strict(),
   z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
@@ -29,7 +39,7 @@ export const editorOperationSchema = z.discriminatedUnion("type", [
     .object({
       type: z.literal("update_clip"),
       clipId: z.string(),
-      changes: clipSchema.omit({ id: true }).partial(),
+      changes: patchSchema(clipSchema.omit({ id: true })),
     })
     .strict(),
   z.object({ type: z.literal("remove_clip"), clipId: z.string() }).strict(),
@@ -46,7 +56,7 @@ export const editorOperationSchema = z.discriminatedUnion("type", [
     .object({
       type: z.literal("update_track"),
       trackId: z.string(),
-      changes: trackSchema.omit({ id: true }).partial(),
+      changes: patchSchema(trackSchema.omit({ id: true })),
     })
     .strict(),
   z.object({ type: z.literal("remove_track"), trackId: z.string() }).strict(),

@@ -158,16 +158,17 @@ export async function scheduleEditorAudio(
   try {
     for (const clip of timeline.clips) {
       const track = timeline.tracks.find((t) => t.id === clip.trackId);
+      const assetId = clip.assetId || clip.shot?.resultAssetId;
       if (
-        !clip.assetId ||
-        !["video", "audio"].includes(clip.kind) ||
+        !assetId ||
+        !["video", "audio", "shot"].includes(clip.kind) ||
         track?.muted ||
         track?.hidden ||
         clip.volume === 0 ||
         clip.start + clip.duration <= playhead || clip.start >= until
       )
         continue;
-      const resource = await resources.get(clip.assetId);
+      const resource = await resources.get(assetId);
       if (
         clip.trimStart + clip.duration * clip.speed >
         resource.duration + 0.06
@@ -178,7 +179,7 @@ export async function scheduleEditorAudio(
       const local = Math.max(0, playhead - clip.start);
       const length = Math.min(clip.duration, until - clip.start) - local;
       const sourceStart = clip.trimStart + local * clip.speed;
-      const buffer = await resources.audio(clip.assetId, ranged ? { start: sourceStart, end: sourceStart + length * clip.speed } : undefined);
+      const buffer = await resources.audio(assetId, ranged ? { start: sourceStart, end: sourceStart + length * clip.speed } : undefined);
       if (!buffer) {
         if (clip.kind === "audio")
           throw new Error(`No decodable audio in ${clip.name}.`);

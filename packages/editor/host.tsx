@@ -12,10 +12,12 @@ export type EditorHost = {
   projectUrl: (id?: string) => string;
   brand: ReactNode;
   draftNamespace: string;
+  /** A host can recover its pre-package drafts without changing the shared storage format. */
+  legacyDraftKey?: (userId: string | null) => string;
   agentUrl: string;
   generationHref: (module: string) => string;
   defaultGenerationModule: string;
-  capabilities: { sharing: boolean; generation: boolean; transcription: boolean; audioExport: boolean; accountLibrary: boolean };
+  capabilities: { sharing: boolean; generation: boolean; transcription: boolean; audioExport: boolean; accountLibrary: boolean; creative: boolean };
   exportVideo?: (projectId: string, revision: number, timeline: Timeline, media: EditorMedia[], options: EditorExportOptions) => Promise<Blob>;
 };
 const defaultHost: EditorHost = {
@@ -26,7 +28,7 @@ const defaultHost: EditorHost = {
   agentUrl: "/mcp",
   generationHref: () => { throw new Error("Connect a generation provider first."); },
   defaultGenerationModule: "",
-  capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true },
+  capabilities: { sharing: false, generation: false, transcription: false, audioExport: true, accountLibrary: true, creative: true },
 };
 const HostContext = createContext(defaultHost);
 export function EditorHostProvider({ value, children }: { value?: Partial<EditorHost>; children: ReactNode }) {

@@ -17,7 +17,7 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
     const at = { clipId: clip.id, time: clip.start };
     if (clip.motion && ["product", "callout"].includes(clip.motion.blockId) && !clip.motion.mediaAssetId) issues.push({ ...at, severity: "P1", code: "MOTION_MISSING_MEDIA", message: "This block needs a product image or capture. Its media area is currently empty." });
     if (clip.motion?.blockId === "chart" && !(Array.isArray(clip.motion.props.values) && clip.motion.props.values.length)) issues.push({ ...at, severity: "P1", code: "CHART_MISSING_DATA", message: "Add verified chart values and their source; default statistics are not invented." });
-    if (clip.kind === "shot" && !clip.shot?.resultAssetId) issues.push({ ...at, severity: "P1", code: "SHOT_PLACEHOLDER", message: "This shot is a labelled placeholder. Generate it or replace it with your own video." });
+    if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) issues.push({ ...at, severity: "P1", code: "SHOT_PLACEHOLDER", message: "This shot is a labelled placeholder. Generate it or replace it with your own video." });
     if (clip.kind === "text") {
       if (!clip.text.trim()) issues.push({ ...at, severity: "P1", code: "EMPTY_TEXT", message: "This text clip has no visible text." });
       if (clip.fontSize / timeline.height * 1920 < 28) issues.push({ ...at, severity: "P1", code: "SMALL_TEXT", message: "Text is smaller than 28 px at the equivalent 1920 px canvas height." });

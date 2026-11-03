@@ -15,8 +15,9 @@ async function audioLevel(timeline: Timeline, time: number, resources: EditorRes
   let energy = 0;
   for (const source of timeline.clips) {
     const track = timeline.tracks.find(t => t.id === source.trackId);
-    if (!source.assetId || !["audio", "video"].includes(source.kind) || track?.muted || track?.hidden || source.volume === 0 || time < source.start || time >= source.start + source.duration || sourceClipId && source.id !== sourceClipId) continue;
-    const buffer = await resources.audio(source.assetId);
+    const assetId = source.assetId || source.shot?.resultAssetId;
+    if (!assetId || !["audio", "video", "shot"].includes(source.kind) || track?.muted || track?.hidden || source.volume === 0 || time < source.start || time >= source.start + source.duration || sourceClipId && source.id !== sourceClipId) continue;
+    const buffer = await resources.audio(assetId);
     if (buffer) energy += (audioEnvelopeLevel(buffer, source.trimStart + (time - source.start) * source.speed) * source.volume * clipGain(source, time - source.start)) ** 2;
   }
   return Math.min(1, Math.sqrt(energy) * 3.5);
@@ -46,7 +47,7 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
     if (clip.motion?.htmlPackageId) throw new Error("HTML motion requires the composition host. Use the local/server renderer.");
     const media = clip.motion?.mediaAssetId ? await mediaFrame(resources, clip.motion.mediaAssetId, clip.trimStart + local * clip.speed) : undefined;
     drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
-  } else if (clip.kind === "shot" && !clip.shot?.resultAssetId) {
+  } else if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) {
     c.fillStyle = "#1e293b"; c.fillRect(-w / 2, -h / 2, w, h);
     const placeholder = { ...clip, kind: "text" as const, text: `AI SHOT · PLACEHOLDER\n${clip.shot?.prompt || "Add a prompt"}`, fontFamily: "inter" as const, fontSize: Math.min(timeline.width, timeline.height) * 0.04, textBackground: false, color: "#e2e8f0", textShadow: false };
     drawEditorText(c, placeholder, local, w * 0.85, canvas.width / timeline.width, 0);

@@ -1376,7 +1376,6 @@
               ]
             },
             "name": {
-              "default": "Clip",
               "type": "string",
               "maxLength": 160
             },
@@ -1397,7 +1396,6 @@
               "maximum": 7200
             },
             "trimStart": {
-              "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 86400
@@ -1408,67 +1406,56 @@
               "maximum": 86400
             },
             "speed": {
-              "default": 1,
               "type": "number",
               "minimum": 0.25,
               "maximum": 4
             },
             "volume": {
-              "default": 1,
               "type": "number",
               "minimum": 0,
               "maximum": 2
             },
             "fadeIn": {
-              "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 7200
             },
             "fadeOut": {
-              "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 7200
             },
             "opacity": {
-              "default": 1,
               "type": "number",
               "minimum": 0,
               "maximum": 1
             },
             "x": {
-              "default": 0,
               "type": "number",
               "minimum": -1,
               "maximum": 2
             },
             "y": {
-              "default": 0,
               "type": "number",
               "minimum": -1,
               "maximum": 2
             },
             "width": {
-              "default": 1,
               "type": "number",
               "minimum": 0.01,
               "maximum": 3
             },
             "height": {
-              "default": 1,
               "type": "number",
               "minimum": 0.01,
               "maximum": 3
             },
             "rotation": {
-              "default": 0,
               "type": "number",
               "minimum": -360,
               "maximum": 360
             },
             "fit": {
-              "default": "contain",
               "type": "string",
               "enum": [
                 "contain",
@@ -1476,34 +1463,28 @@
               ]
             },
             "text": {
-              "default": "",
               "type": "string",
               "maxLength": 4000
             },
             "fontSize": {
-              "default": 56,
               "type": "number",
               "minimum": 8,
               "maximum": 240
             },
             "color": {
-              "default": "#ffffff",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "strokeColor": {
-              "default": "#000000",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "strokeWidth": {
-              "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 24
             },
             "fontFamily": {
-              "default": "sans",
               "type": "string",
               "enum": [
                 "sans",
@@ -1525,7 +1506,6 @@
               ]
             },
             "fontWeight": {
-              "default": 700,
               "anyOf": [
                 {
                   "type": "number",
@@ -1554,40 +1534,33 @@
               ]
             },
             "letterSpacing": {
-              "default": 0,
               "type": "number",
               "minimum": -0.06,
               "maximum": 0.2
             },
             "lineHeight": {
-              "default": 1.25,
               "type": "number",
               "minimum": 0.9,
               "maximum": 1.8
             },
             "textShadow": {
-              "default": false,
               "type": "boolean"
             },
             "shadowColor": {
-              "default": "#000000",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "shadowBlur": {
-              "default": 12,
               "type": "number",
               "minimum": 0,
               "maximum": 40
             },
             "shadowOffsetY": {
-              "default": 3,
               "type": "number",
               "minimum": 0,
               "maximum": 20
             },
             "backgroundFit": {
-              "default": "box",
               "type": "string",
               "enum": [
                 "box",
@@ -1595,38 +1568,31 @@
               ]
             },
             "backgroundRadius": {
-              "default": 0,
               "type": "number",
               "minimum": 0,
               "maximum": 80
             },
             "activeWordColor": {
-              "default": "#101014",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "textBackground": {
-              "default": true,
               "type": "boolean"
             },
             "backgroundColor": {
-              "default": "#000000",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "backgroundOpacity": {
-              "default": 0.65,
               "type": "number",
               "minimum": 0,
               "maximum": 1
             },
             "accentColor": {
-              "default": "#fde047",
               "type": "string",
               "pattern": "^#[\\da-f]{6}$"
             },
             "textAnimation": {
-              "default": "none",
               "type": "string",
               "enum": [
                 "none",
@@ -1641,7 +1607,6 @@
               ]
             },
             "activeWordEffect": {
-              "default": "none",
               "type": "string",
               "enum": [
                 "none",
@@ -1656,7 +1621,6 @@
               ]
             },
             "textTransform": {
-              "default": "none",
               "type": "string",
               "enum": [
                 "none",
@@ -1664,13 +1628,11 @@
               ]
             },
             "animationIntensity": {
-              "default": 0.5,
               "type": "number",
               "minimum": 0,
               "maximum": 1
             },
             "audioReactive": {
-              "default": false,
               "type": "boolean"
             },
             "audioSourceClipId": {
@@ -2041,7 +2003,6 @@
               "type": "boolean"
             },
             "wordTimings": {
-              "default": [],
               "maxItems": 500,
               "type": "array",
               "items": {
@@ -2076,7 +2037,6 @@
               }
             },
             "review": {
-              "default": "unreviewed",
               "type": "string",
               "enum": [
                 "unreviewed",
@@ -2085,7 +2045,6 @@
               ]
             },
             "note": {
-              "default": "",
               "type": "string",
               "maxLength": 2000
             }
@@ -2224,15 +2183,12 @@
               ]
             },
             "muted": {
-              "default": false,
               "type": "boolean"
             },
             "hidden": {
-              "default": false,
               "type": "boolean"
             },
             "locked": {
-              "default": false,
               "type": "boolean"
             }
           },

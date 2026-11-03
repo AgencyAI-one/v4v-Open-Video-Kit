@@ -9,6 +9,26 @@ const movie = () => timelineSchema.parse({ ...emptyTimeline(), clips: [clipSchem
 const motionFilm = () => timelineSchema.parse({ ...emptyTimeline(), version: 2, clips: [clipSchema.parse({ id: "a", kind: "motion", trackId: "visual", start: 0, duration: 4, motion: { blockId: "title", props: { title: "Привіт, світе" } } }), clipSchema.parse({ id: "b", kind: "motion", trackId: "visual", start: 4, duration: 4, motion: { blockId: "counter" } })] });
 
 describe("shared timeline contract", () => {
+  it("partial edits preserve timing, source speed, appearance and track locks", () => {
+    const original = movie(); original.clips[0].opacity = 0.4; original.clips[0].volume = 0.7;
+    const renamed = applyEditorOperations(original, [{ type: "update_clip", clipId: "a", changes: { name: "New name" } }]);
+    expect(renamed.clips[0]).toEqual({ ...original.clips[0], name: "New name" });
+    expect(() => applyEditorOperations(original, [{ type: "update_clip", clipId: "a", changes: { trimStart: 15 } }])).toThrow(/beyond its source/);
+    original.tracks[0].muted = true; original.tracks[0].locked = true;
+    const track = applyEditorOperations(original, [{ type: "update_track", trackId: "visual", changes: { name: "Renamed layer" } }]);
+    expect(track.tracks[0]).toEqual({ ...original.tracks[0], name: "Renamed layer" });
+  });
+  it("splits generated shot media using real source time and accepts either result reference", () => {
+    for (const field of ["assetId", "resultAssetId"]) {
+      const source = movie(); source.version = 2;
+      source.clips[0].kind = "shot"; source.clips[0].shot = { prompt: "Original test shot", status: "completed", ...(field === "resultAssetId" ? { resultAssetId: "asset" } : {}) };
+      if (field === "resultAssetId") delete source.clips[0].assetId;
+      const split = splitClip(timelineSchema.parse(source), "a", 2, "b");
+      expect(split.clips[1].trimStart).toBe(5);
+      expect(checkTimeline(split, ["asset"]).issues.some(issue => issue.code === "SHOT_PLACEHOLDER")).toBe(false);
+      expect(() => timelineSchema.parse({ ...source, clips: [{ ...source.clips[0], trimStart: 19 }] })).toThrow(/beyond its source/);
+    }
+  });
   it("retains v1 fields and defaults without injecting new metadata", () => {
     const original = movie();
     expect(timelineSchema.parse(JSON.parse(JSON.stringify(original)))).toEqual(original);

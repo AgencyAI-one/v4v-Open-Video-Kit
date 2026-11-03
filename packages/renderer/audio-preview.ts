@@ -1,5 +1,5 @@
 import { mixEditorAudio, type EditorResources } from "./render.js";
-import { timelineDuration, type Timeline } from "../core/schema.js";
+import { timelineDuration, timelineMediaIds, type Timeline } from "../core/schema.js";
 
 /** Decode only the upcoming audio window, keeping hour-long narration out of PCM memory. */
 export async function streamEditorAudio(context: AudioContext, timeline: Timeline, resources: EditorResources, from: number, signal: AbortSignal, onError: (error: Error) => void) {
@@ -21,10 +21,7 @@ export async function streamEditorAudio(context: AudioContext, timeline: Timelin
     try {
       const end = Math.min(duration, cursor + 30);
       const keepFrom = first ? from : from + Math.max(0, context.currentTime - base);
-      resources.releaseExcept(new Set([
-        ...timeline.clips.filter(clip => clip.start < end && clip.start + clip.duration > keepFrom).flatMap(clip => clip.assetId ? [clip.assetId] : []),
-        ...(timeline.audioSettings?.coverAssetId ? [timeline.audioSettings.coverAssetId] : []),
-      ]));
+      resources.releaseExcept(new Set(timelineMediaIds({ ...timeline, clips: timeline.clips.filter(clip => clip.start < end && clip.start + clip.duration > keepFrom) })));
       const buffer = await mixEditorAudio(timeline, resources, { start: cursor, end });
       if (signal.aborted) return;
       if (first) base = context.currentTime + 0.05;

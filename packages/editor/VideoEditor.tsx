@@ -644,7 +644,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     let cancelled = false;
     void (async () => {
       try {
-        const draft = await loadDraft(draftKey);
+        const draft = await loadDraft(draftKey) ?? (host.legacyDraftKey ? await loadDraft(host.legacyDraftKey(userId)) : undefined);
         if (cancelled) return;
         const savedProject =
           userId && (initialProjectId.current || draft?.projectId)
@@ -1443,7 +1443,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               { id: "captions", icon: "captions", name: "Captions" },
               { id: "audio", icon: "music", name: "Audio" },
             ] as const
-          ).filter(tool => tool.id !== "generate" || host.capabilities.generation).map((tool) => (
+          ).filter(tool => (tool.id !== "generate" || host.capabilities.generation) && (tool.id !== "creative" || host.capabilities.creative)).map((tool) => (
             <button
               key={tool.id}
               disabled={readOnly}
