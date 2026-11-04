@@ -1,0 +1,1905 @@
+{
+  "date": "2026-11-04",
+  "engineVersion": "0.1.27",
+  "commit": "649bb4933382adb14e9d1d5dab122e95095c8337",
+  "canvas": {
+    "width": 540,
+    "height": 960
+  },
+  "method": "Actual sampled glyph measurements; no visual/human acceptance inferred",
+  "rawReportSha256": "5003cbdd16c9c61f1b3e334b3e6a9bc783bab221e974c4fb9cbc87bb884d2243",
+  "rawReportLocalPath": ".cache/safe-area-027/catalog-audit.json",
+  "conclusion": "All 30 examples need a readability/safe-area revision. Prior frame review is not acceptance against these measured guides. Contrast review is a measurement limitation, not a measured low-contrast failure.",
+  "results": [
+    {
+      "styleId": "signal-type",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "blueprint-lines",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "paper-notes",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "pixel-workshop",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "night-current",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "orbital-study",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "cut-paper",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "metric-grid",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "soft-spectrum",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "broadcast-pulse",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "comic-proof",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "glass-index",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "dot-process",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "terminal-story",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "frame-studies",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "product-focus",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "interface-tour",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "offer-sequence",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "honest-review",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "unbox-details",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "before-after",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "founder-note",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "catalog-pages",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "creator-demo",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "price-window",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "amber-film",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "tape-diary",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "silver-shadow",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "street-journal",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    },
+    {
+      "styleId": "balanced-world",
+      "profiles": {
+        "legacy": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5,
+            "TEXT_SAFE_AREA": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        },
+        "spec-portrait-1080": {
+          "coverage": {
+            "sampledFrames": 85,
+            "candidateFrames": 85,
+            "clipMeasurements": 85,
+            "limited": false,
+            "unmeasuredClipIds": []
+          },
+          "issueCounts": {
+            "TEXT_SAFE_AREA": 5,
+            "TEXT_TOO_SMALL": 5,
+            "TEXT_CONTRAST_REVIEW": 5
+          },
+          "minFontSizePer1080ShortEdge": 23.76,
+          "unsafeClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ],
+          "smallTextClipIds": [
+            "scene-1",
+            "scene-2",
+            "scene-3",
+            "scene-4",
+            "scene-5"
+          ]
+        }
+      }
+    }
+  ]
+}
