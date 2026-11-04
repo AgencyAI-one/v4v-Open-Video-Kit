@@ -2,7 +2,7 @@
 
 An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
 
-**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian TTS and uk/en transcription have process adapters and actual native-model runs on all three operating systems; speech quality/language coverage, the separate 150-technique library and full acceptance matrix remain in progress. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
+**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian TTS and uk/en transcription have process adapters and actual native-model runs on all three operating systems. The original 150-technique teaching catalogue is implemented; speech quality/language coverage and the full acceptance matrix remain in progress. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
 
 ## Run from source
 
@@ -49,7 +49,7 @@ Configure a stdio server with an absolute checkout path and a root directory tha
 
 Read `get_editor_guide` or the resource `v4v://video-editor`. Existing editor tool names use the same timeline and operation contracts: create/get/update/edit projects, discover media and text styles, preview, export and poll. Creative discovery, `apply_style`, checks and bundle tools extend the workflow. Local import/export paths stay inside the configured root. The CLI may import an explicitly supplied file elsewhere on disk.
 
-Writes require the revision just read. Conflicts never silently overwrite another edit. A background export freezes the requested timeline and asset hashes; its detached worker survives client disconnects. Poll `get_editor_export` every five seconds and report success only after `completed`. Local MCP never spends generation credits or publishes a video.
+Writes require the revision just read. Conflicts never silently overwrite another edit. A background export freezes the requested timeline and asset hashes; its detached worker survives client disconnects. Poll `get_editor_export` every five seconds and report success only after `completed`. Local editing, previews and exports spend no generation credits. Optional Cloud generation tools require an explicit paid intent and an approved server-enforced budget; this MCP does not publish videos.
 
 ## Project format and rendering
 
@@ -77,7 +77,9 @@ Apache-2.0 for this repository's original code. Bundled fonts retain their SIL O
 
 The [nine-role factory](docs/factory.md) records source-backed scripts, storyboards, editable assembly, actual frame/audio evidence and at most two repair passes. It works through CLI and local MCP, with resumable revisions and verified release files. Creative decisions come from the connected agent or person; there are no hidden model calls.
 
-Original [style packs and gallery](docs/style-library.md): 30 parameterized native packs, each with its own 12-second film, source illustration, prompt, rubric and hash manifest. Use `v4v style-example paper-notes` or open `/gallery` in local Studio. The 150-technique library remains a separate workstream.
+Original [style packs and gallery](docs/style-library.md): 30 parameterized native packs, each with its own 12-second film, source illustration, prompt, rubric and hash manifest. Use `v4v style-example paper-notes` or open `/gallery` in local Studio.
+
+The [150-technique catalogue](docs/technique-library.md) adds camera, framing, composition, lighting, optics, time, atmosphere, effects and transitions. Each entry has an original four-second geometric teaching study, editable timeline, UA/EN names, a parameterized prompt and review files. Use `v4v technique-example rack-focus`, `v4v technique-prompt rack-focus --file variables.json`, or **Design → Browse 150 techniques**. Studies illustrate principles; they are not AI-provider results or effects automatically applied to imported footage.
 
 Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-enforced shared budgets and durable shot generation/resolution through Studio, CLI and MCP. Configure credentials only in the process environment. A key never triggers generation; paid attempts require an explicit request and approved ceiling.
 

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "truck-right",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1563,
+      "sha256": "3d00f02e1cdd9b5a0da3032f6c19ef7590b2e0064d2d9773ff321291a4625e41"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 44577,
+      "sha256": "a345cedb63c7b510fdf3281a55c5a3175c542f64e35c3a558e45a8b2927845d2"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2605,
+      "sha256": "e85e9fe93960cddeb6d47c090072b544a1dacc8b0527ece915a4250bc17e685a"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39059,
+      "sha256": "5d15f41965d95702082433d403addae9efd34bde77e7cbaca04cc632dd3a70f4"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 111576,
+      "sha256": "8389061209197ee2edb6e9432fef1947622cc4356673a9468b7c7ea2ae873afe"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1206,
+      "sha256": "27eb6306c497df07869b0cfd34644607feec7bd0244d86948a633566367ba423"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "7b732b2cdc68177dd28b55b4211fe4d65354a278928bb2a9c9a718ecbe54f96b"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 995,
+      "sha256": "5edd5e27085731e3426aeda8af0c5cbdb6e3eadcb9aa929e5c338fba241376e3"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 553,
+      "sha256": "e2ead01e40c9902dd4d3c6d506c9ed8295006036a4586c9ab4de0ca498fdfb5c"
+    }
+  ]
+}

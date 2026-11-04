@@ -1,0 +1,13 @@
+{
+  "id": "underwater",
+  "name": "Underwater",
+  "nameUk": "Під водою",
+  "category": "atmosphere",
+  "definitionUk": "Плавні частинки, синьо-зелене поглинання і світлові плями змінюють вигляд.",
+  "useUk": "Позначити занурене середовище.",
+  "direction": "Show gentle suspended particles and moving light caustics in water.",
+  "avoidUk": "Звичайний синій фільтр не пояснює середовище.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

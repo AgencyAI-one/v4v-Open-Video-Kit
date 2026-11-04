@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "iris-transition",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1501,
+      "sha256": "b797dca5681f2a80ee39d9ed8a2ab33b69b41d2cb61aaa23c282f38272fc992d"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 11461,
+      "sha256": "0346eae7a2a5808fd87ff86aab57d6fc2306ab6141fae9a1e363604d51e41407"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2546,
+      "sha256": "4e4c74613288a8559c1937dfd77e3a6819eec9f09102a4ac182fa4a1b41d93d6"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 15215,
+      "sha256": "c48207a182456cf2103cd7935c63bf1a5f17e11efb0d9446e670987985404161"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 17866,
+      "sha256": "29060466bd0c22bc35a5adc000d5eef9e2062dd2b160803e57c338c947b4c94a"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1177,
+      "sha256": "b5e819c054a05a71be93ef7edc3eda84f797f940f40b76c3b0d4f5eb79c07ec9"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "9b3ca3ebbaf9974eb0ec474c851b736fb76a79e8670a491a2c2009be930ba3af"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 944,
+      "sha256": "208c23a8d792a9bb7a4d6450708bc92c44472aa4220d3eb44a100ed25159a036"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 500,
+      "sha256": "463fee4ffd9f088d64a31ef3982ff74d9eac2bdd7b752d8a1b0edff375f0d9ff"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "scanlines",
+  "name": "Scan lines",
+  "nameUk": "Рядки екрана",
+  "category": "effects",
+  "definitionUk": "Тонкі горизонтальні смуги нагадують растровий екран.",
+  "useUk": "Стилізувати архівний або екранний образ.",
+  "direction": "Overlay subtle evenly spaced horizontal scan lines.",
+  "avoidUk": "Густі контрастні смуги дають муар після зменшення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

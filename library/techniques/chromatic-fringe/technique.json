@@ -1,0 +1,13 @@
+{
+  "id": "chromatic-fringe",
+  "name": "Chromatic fringe",
+  "nameUk": "Кольорова облямівка",
+  "category": "optics",
+  "definitionUk": "На контрастних краях з'являється мале розділення кольорів.",
+  "useUk": "Стримана оптична стилізація.",
+  "direction": "Add subtle color fringing only near high-contrast outer edges.",
+  "avoidUk": "Надмірне розділення виглядає цифровим збоєм.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

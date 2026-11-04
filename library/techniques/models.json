@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-11-04",
+  "source": "Official model guides plus clearly labelled author recommendations; no provider adherence claim.",
+  "guidance": {
+    "generic": {
+      "source": null,
+      "noteUk": "Одна головна дія й одна камера. Перевірте підтримані параметри через актуальний каталог; результат потребує перегляду.",
+      "instruction": "Describe the intended visible result clearly. Use only controls supported by the selected model."
+    },
+    "veo": {
+      "source": "https://deepmind.google/models/veo/prompt-guide/",
+      "noteUk": "Окремо опишіть крупність, рух, стиль і світло. Аудіо задавайте лише коли воно потрібне та підтримане обраною моделлю.",
+      "instruction": "Separate framing and camera motion from subject action and lighting. State any requested sound separately."
+    },
+    "kling": {
+      "source": "https://kling.ai/quickstart/klingai-video-3-model-user-guide",
+      "noteUk": "Для одного прийому потрібен один керований план. Якщо режим підтримує multi-shot, не вмикайте його без задуманої послідовності; дозволені референси допомагають задати предмет.",
+      "instruction": "For a single-shot study keep one continuous composition. Use explicit shot boundaries only for a planned transition; bind authorized subject references when supported."
+    },
+    "seedance": {
+      "source": "https://docs.volcengine.com/docs/ark/seedance-2-0-prompt-guide?lang=en",
+      "noteUk": "Кожному дозволеному референсу призначте роль: вигляд, рух або звук. Позначення медіа й можливості залежать від актуального адаптера.",
+      "instruction": "Assign a clear role to each supplied reference: subject appearance, camera movement or sound. Use the selected adapter's actual reference syntax."
+    }
+  }
+}

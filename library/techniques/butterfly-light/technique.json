@@ -1,0 +1,13 @@
+{
+  "id": "butterfly-light",
+  "name": "Butterfly light",
+  "nameUk": "Метелик",
+  "category": "lighting",
+  "definitionUk": "Високе фронтальне світло дає малу тінь під носом.",
+  "useUk": "Підкреслити симетрію портрета.",
+  "direction": "Use a frontal elevated light with a small centered shadow beneath the nose.",
+  "avoidUk": "Надто високе джерело затемнює очі.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

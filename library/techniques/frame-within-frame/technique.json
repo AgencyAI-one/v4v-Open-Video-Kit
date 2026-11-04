@@ -1,0 +1,13 @@
+{
+  "id": "frame-within-frame",
+  "name": "Frame within frame",
+  "nameUk": "Рамка в кадрі",
+  "category": "composition",
+  "definitionUk": "Передній отвір або контур обрамлює предмет.",
+  "useUk": "Зосередити увагу й показати глибину.",
+  "direction": "Frame the subject through a doorway or window opening.",
+  "avoidUk": "Рамка не повинна перерізати важливі деталі.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

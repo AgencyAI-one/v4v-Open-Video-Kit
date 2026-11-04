@@ -1,0 +1,13 @@
+{
+  "id": "backlight",
+  "name": "Backlight",
+  "nameUk": "Контрове світло",
+  "category": "lighting",
+  "definitionUk": "Джерело за предметом відділяє його від тла.",
+  "useUk": "Показати контур або прозорий матеріал.",
+  "direction": "Place the main light behind the subject, retaining a readable front if needed.",
+  "avoidUk": "Засвіт не має знищувати контур.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

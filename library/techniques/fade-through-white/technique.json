@@ -1,0 +1,13 @@
+{
+  "id": "fade-through-white",
+  "name": "Fade through white",
+  "nameUk": "Через біле",
+  "category": "transitions",
+  "definitionUk": "Світла заливка коротко розділяє два кадри.",
+  "useUk": "Мотивований світловий акцент.",
+  "direction": "Fade through a brief white field into the next shot.",
+  "avoidUk": "Не повторюйте яскраві спалахи часто.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

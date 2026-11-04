@@ -1,0 +1,13 @@
+{
+  "id": "color-gels",
+  "name": "Color gels",
+  "nameUk": "Кольорові джерела",
+  "category": "lighting",
+  "definitionUk": "Різні джерела дають різні кольори на поверхнях.",
+  "useUk": "Створити виразне розділення площин.",
+  "direction": "Use distinct warm and cool lights from opposite sides.",
+  "avoidUk": "Колір має залежати від джерел, а не випадкових плям.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

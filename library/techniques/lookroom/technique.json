@@ -1,0 +1,13 @@
+{
+  "id": "lookroom",
+  "name": "Lookroom",
+  "nameUk": "Простір погляду",
+  "category": "composition",
+  "definitionUk": "Перед обличчям у напрямку погляду є вільне місце.",
+  "useUk": "Підказати, куди спрямована увага.",
+  "direction": "Leave more space in front of the subject's gaze than behind it.",
+  "avoidUk": "Погляд у найближчий край виглядає затиснутим.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

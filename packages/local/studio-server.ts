@@ -1,3 +1,5 @@
+import { techniqueExampleTimeline } from "../core/technique-example.js";
+import { TECHNIQUES, techniqueIdSchema } from "../core/techniques.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -93,6 +95,7 @@ export async function startStudio(root: string, options: { port?: number; captur
         } finally { res.off("close", cancel); }
       }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/kit/technique-example" && method === "POST") { const input = z.object({ techniqueId: techniqueIdSchema }).strict().parse(await inputJson(req)); json(res, store.view(await store.create(techniqueExampleTimeline(input.techniqueId))), 201); return; }
       if (route === "/api/kit/style-example" && method === "POST") { const input = z.object({ styleId: z.string().max(100) }).strict().parse(await inputJson(req)); json(res, store.view(await createStyleExample(store, input.styleId)), 201); return; }
       if (route === "/api/video-editor/bundle" && method === "POST") {
         json(res, projectView(await importProjectArchive(store, await body(req, MAX_BUNDLE_BYTES))), 201); return;
@@ -160,6 +163,9 @@ export async function startStudio(root: string, options: { port?: number; captur
       if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); const file = await inside(store.root, path.relative(store.root, job.output)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
+      if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }
+      const study = route.match(/^\/creative-assets\/techniques\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|technique\.json|example\.json|review\.json|TECHNIQUE\.md|prompt\.md|rubric\.md)$/);
+      if (study && TECHNIQUES.some(item => item.id === study[1])) { const file = await inside(path.join(packageRoot, "library/techniques"), `${study[1]}/${study[2]}`); await serveFile(req, res, file, study[2].endsWith(".mp4") ? "video/mp4" : study[2].endsWith(".png") ? "image/png" : study[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       const creative = route.match(/^\/creative-assets\/styles\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|style\.json|example\.json|props\.schema\.json|review\.json|STYLE\.md|prompt\.md|rubric\.md|assets\/illustration\.png|blocks\/(?:title|list|counter|browser|end-card|transition)\.json)$/);
       if (creative && CREATIVE_STYLES.some(s => s.id === creative[1])) { const file = await inside(path.join(packageRoot, "library/styles"), `${creative[1]}/${creative[2]}`); await serveFile(req, res, file, creative[2].endsWith(".mp4") ? "video/mp4" : creative[2].endsWith(".png") ? "image/png" : creative[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       if (["/studio.js", "/studio.css"].includes(route)) { await serveFile(req, res, path.join(packageRoot, "dist/browser", route.slice(1)), route.endsWith(".css") ? "text/css" : "text/javascript"); return; }

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "birds-eye",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1534,
+      "sha256": "8c39d2b73cac48a6db59758ba5fe820e0ad2920ddd3abaea63a2cf4ae26eade1"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 15311,
+      "sha256": "3d08b789bd9b0187d50682e96ced984c7bfd86620438d7d1696969941846c58a"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2567,
+      "sha256": "5635cc7ecffb6187a90af9b30379c20d0e5759fbf59f266bbd15a190b53a046a"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 23773,
+      "sha256": "e040c6650ebbe8308b9a6720ff1fe79869ee94dc2ccadb5d8170750482e1a496"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 17271,
+      "sha256": "ba2c8daf783bb614c6bf3f52feb05ea37030a849b8e7ac695a396b062ea60551"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1173,
+      "sha256": "2e3f3b94fcbcd19d52168458d890d04a790f28f6b5c4559a9647ef7560fed9dd"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "15830f4b9163de485b501f5a93318312eaeb350d3751f5a7a16545561f12683a"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 962,
+      "sha256": "abc446a4ce44b61785977e6495635d9838131d8b0c94270977b21fdcc662cea5"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 521,
+      "sha256": "f7df22027d27dec9ce45a3acd26e585536d22a53f6d6f382043c9b4a788c9a2f"
+    }
+  ]
+}

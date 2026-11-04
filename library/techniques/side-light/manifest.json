@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "side-light",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1537,
+      "sha256": "9f767e872baf866e044047fcabd7523a58f51f6c0b8529c6022f046794754e7f"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 18705,
+      "sha256": "c72d219edd7dd3b84b4eb808a192b618d3f2b641a54b402c4d31a5ac4589bd77"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2586,
+      "sha256": "6edf08e14f0ba19faf94d00f90898936803f8d7f84746038ed9bf7093ae004e5"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 35165,
+      "sha256": "7eb5dec4e28ae647d66c6db51da0b9149f539d911f7ec4044d16c7a8677efc55"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 9679,
+      "sha256": "51fd727ee7a94624e96a8fff6f5bf9aa664f7872b97ccea4fda9e279b72340e2"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1191,
+      "sha256": "12a201b430ca73f643d5107a93d4e643c17f0f561beced38d0941ee1c1f5b675"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "7116a2934260e67d391a89474db7e6f36eb32d9fd8629c6590f99f20270effff"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 983,
+      "sha256": "fa468511298d289296dcffa4fabdd996fdcfcb751ef073f8a062eef153b7de30"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 528,
+      "sha256": "41b11bda9d03c8e2ab22e00b821a050e392facded0cbd8c253475dfc98e38f32"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "underwater",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1612,
+      "sha256": "06c80bd39d78380335f8090ef8c313ee65d8cf5332708f79b80fbf8e9f3f7c3f"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 79390,
+      "sha256": "46f75b9a1784d46e93a76586727a24392cb551022abd2f7365f92569f30b4dd0"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2568,
+      "sha256": "29f0116cd6efe58510d85b7ff20e42241c407b376cd77d4116a1b102afb37971"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 85891,
+      "sha256": "f8f981fe8b0b3e4ef9386d930dad8634aebcc582b00d168327b0af44418cd80e"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 126591,
+      "sha256": "ad5624c18fa99b262e5fce0a95e4e38011a5f13124f8d977955826e1d745e969"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1194,
+      "sha256": "732f3f5244660aa890b8dd17c70901db4f71a2e6260a30219df1349be28f6149"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1512,
+      "sha256": "42a3d2403febb3257a09ad6904ede96bc150f3cfaeb960ea180be70dae8e7082"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1044,
+      "sha256": "d9d3551718a2741a2afbea81bac7d34a7740627a2de733e236bd6e9162f86595"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 605,
+      "sha256": "822439796f625fdf18008819fb037221d0671530ec4c7860a98364621e2eaca6"
+    }
+  ]
+}

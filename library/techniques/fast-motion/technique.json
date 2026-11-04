@@ -1,0 +1,13 @@
+{
+  "id": "fast-motion",
+  "name": "Fast motion",
+  "nameUk": "Прискорення",
+  "category": "time",
+  "definitionUk": "Дія стискається в коротший екранний час.",
+  "useUk": "Показати тривалий простий процес.",
+  "direction": "Show the action at a visibly accelerated pace.",
+  "avoidUk": "Важлива інструкція має лишатися зрозумілою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

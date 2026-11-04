@@ -1,0 +1,13 @@
+{
+  "id": "truck-right",
+  "name": "Truck right",
+  "nameUk": "Проїзд праворуч",
+  "category": "camera",
+  "definitionUk": "Камера зміщується праворуч паралельно сцені.",
+  "useUk": "Провести огляд ряду предметів.",
+  "direction": "Translate the camera right with foreground and background parallax.",
+  "avoidUk": "Не рухайте всі шари з однаковою швидкістю.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

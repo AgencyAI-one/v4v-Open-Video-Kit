@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "tilt-down",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1535,
+      "sha256": "2803e9f306d2de88612ce22b257cdfa28eb01f63cd6c94636a125f6128d66a22"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 37145,
+      "sha256": "e498e9e3ff1a9c6bc2f65568a8b7d1e1fee2cd75fcf07b667a33aca6e6040770"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2573,
+      "sha256": "da9de0b7707408e4e689fddef7ac6eb866fbf60867baf56b3e1501e48a0aec9a"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 38107,
+      "sha256": "aa1a37f200c8d3967185116cdb87111487927749d387eb9a6d0a7cd396783d7a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 75942,
+      "sha256": "5d3876af996d27df8197d1173e4b715cf37161e8fa4e9769975df98f9b57c773"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1180,
+      "sha256": "bb783ab56bb5bd32d0e3a030d1de04e8f044b5989fb28223ed8978e59e247427"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "72e935fc64e810414694e2cefde8ce1e5ee93c858822b7e80b941a4f4c84de99"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 964,
+      "sha256": "1c764c15f2fa52e720293b7d0e008a1f2af94c9381d8391bd7e90b055e4505cf"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 523,
+      "sha256": "a57b207e80ed5d589026bce0decb2fe185189e7d0b73ed0f474aad5b3650618f"
+    }
+  ]
+}

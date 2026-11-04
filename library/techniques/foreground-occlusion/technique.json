@@ -1,0 +1,13 @@
+{
+  "id": "foreground-occlusion",
+  "name": "Foreground occlusion",
+  "nameUk": "Передній план",
+  "category": "composition",
+  "definitionUk": "Частина близького предмета перекриває край сцени.",
+  "useUk": "Створити відчуття присутності в просторі.",
+  "direction": "Include a soft foreground edge that partially overlaps the scene.",
+  "avoidUk": "Не закривайте ключову дію.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

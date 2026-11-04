@@ -1,0 +1,13 @@
+{
+  "id": "shallow-focus",
+  "name": "Shallow focus",
+  "nameUk": "Мала глибина різкості",
+  "category": "optics",
+  "definitionUk": "Лише вузька зона глибини залишається різкою.",
+  "useUk": "Відділити головний предмет.",
+  "direction": "Keep the subject sharp while nearer and farther planes fall out of focus.",
+  "avoidUk": "Розмиття має залежати від глибини.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

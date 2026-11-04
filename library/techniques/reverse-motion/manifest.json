@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "reverse-motion",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1623,
+      "sha256": "629825177617693e206658450c5eacc0df6a8e93e22fd1a2b11ab1afb235a53e"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 29112,
+      "sha256": "31967e0af1ad7cb324ae6eec33b86a68eeb62393e54e3f66cc31d74cf3c0fa9e"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2596,
+      "sha256": "4ee9941216c58fe27bc944ecdaa143fbec7710e6b9c4873d281bc3da56a8bdeb"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39303,
+      "sha256": "495a8457d88b0c9b766c75cbb0ef86351f3225453911eed9f98067ba98392439"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 26901,
+      "sha256": "e77ebfce7e46001b3cd2fb262f89197c5df0d2fc09f4639843cbc87784f7aa62"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1200,
+      "sha256": "ccbaba510614c8b3a69b9db5301b21ec7baea93dd54ea70818ce6f129579a5cf"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "2f14112b0790761910b2a4b97088760c69da4a1d05f69d02cfa6ff02faf4b2df"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1031,
+      "sha256": "2f2d2795beaf94285e4261271d039c7857d365dd2e6b3ef581a80ff295667202"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 614,
+      "sha256": "7cdee131f4394b57bb8a3511a01ca3019b86e72c594f6dba3daef8f23de5e541"
+    }
+  ]
+}

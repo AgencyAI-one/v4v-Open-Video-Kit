@@ -1,0 +1,13 @@
+{
+  "id": "pixelation",
+  "name": "Pixelation",
+  "nameUk": "Пікселізація",
+  "category": "effects",
+  "definitionUk": "Зображення зведене до помітних блоків.",
+  "useUk": "Стилізація або явне приховування деталі.",
+  "direction": "Reduce the scene into visible square color blocks.",
+  "avoidUk": "Пікселізація не гарантує надійної анонімізації.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "split-diopter",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1636,
+      "sha256": "f614b60a05819231294ed0cce0b12b178cf9b3168ab379b2238d0f2fa53edb5d"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 49877,
+      "sha256": "f3fd5dc772880574953d5f771777e85bf5dc794d32de94e4e49cd54a74a0fea0"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2604,
+      "sha256": "962e489fdb8bc9d7d665921d25cddb8af3767563685c9c50141847d977d04dcc"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 86480,
+      "sha256": "149b77463dd0b3f5a68bf4e5519b0c1574c6728cba8203cb0e1e5b7852d20b9a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 23155,
+      "sha256": "78e2e6151c096eb09e8fcb91fbb136f72775a9d06f2b2fe5239df0320e03d072"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1212,
+      "sha256": "fde3dc4b2ec9b31388d4e6506002725ce7d330758e871d2163cf8eb6f2a038af"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "4313d5e05b8897a22aa8b93ffe6fa8d42bf06758f6a0388e70d639cca0cbeea7"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1057,
+      "sha256": "80ea5e9825273ab96fffeb794bbde2706541c85e6c74b9805a09653535d62d23"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 628,
+      "sha256": "9f75e5613997bd3b3b88b12376ab1e8a6e67831c74919cd1b94f26ceea278f5e"
+    }
+  ]
+}

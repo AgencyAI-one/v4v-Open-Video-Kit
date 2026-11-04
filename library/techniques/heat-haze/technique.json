@@ -1,0 +1,13 @@
+{
+  "id": "heat-haze",
+  "name": "Heat haze",
+  "nameUk": "Марево",
+  "category": "atmosphere",
+  "definitionUk": "Нагріте повітря локально викривляє віддалені контури.",
+  "useUk": "Показати спеку над поверхнею.",
+  "direction": "Add restrained wavering distortion above the hot ground.",
+  "avoidUk": "Весь кадр не повинен хитатися як желе.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "rembrandt-light",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1641,
+      "sha256": "19ec2dad39d99c4ada0737e508211ea1f43c79eee089f8f4c2fee60644f3ec56"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 22293,
+      "sha256": "05c19e06c6a12c886ab63c70ef475d12fd02489b5357a33e29e91b65de2ce8e4"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2618,
+      "sha256": "80f6ca9547da6c82ab329e8ca8ec9005ee2db1a27ad2554a7a4928d22297c54d"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 38687,
+      "sha256": "84060f386b6c7f3e7719f28b55f5082c3385e1704dfc10c854224d3b45e76997"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 10929,
+      "sha256": "02493d3b93b6700c421e21feb88687a81307b0815596cf4b64bff8101878b117"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1215,
+      "sha256": "4b71de2ae57789516e23e4aa80fb1780a39fd4008ff1b82b46a2a43497d43e9a"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "4f2f75682ae3322df0a16015360d820348aa353387d4af73023e3322e147ef34"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1071,
+      "sha256": "840c499fa0272a9649b0875a425d17b81bf6f9b607c3f028109fc1cacabdb4bc"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 637,
+      "sha256": "b941a2edd268ed4f4781fe3fea8f23262807e696e17cb0c18509c40dfb729af2"
+    }
+  ]
+}

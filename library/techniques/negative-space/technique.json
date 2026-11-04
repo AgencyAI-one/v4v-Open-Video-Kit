@@ -1,0 +1,13 @@
+{
+  "id": "negative-space",
+  "name": "Negative space",
+  "nameUk": "Вільний простір",
+  "category": "composition",
+  "definitionUk": "Велика спокійна ділянка оточує менший предмет.",
+  "useUk": "Дати місце думці або типографіці.",
+  "direction": "Keep a broad uncluttered area beside the small subject.",
+  "avoidUk": "Порожня зона має бути навмисною й чистою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

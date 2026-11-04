@@ -1,0 +1,13 @@
+{
+  "id": "locked-off",
+  "name": "Locked-off",
+  "nameUk": "Нерухома камера",
+  "category": "camera",
+  "definitionUk": "Камера зберігає положення й напрямок.",
+  "useUk": "Порівняння змін у тому самому просторі.",
+  "direction": "Keep the camera fixed while the subject moves.",
+  "avoidUk": "Не підміняйте рух об'єкта рухом камери.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

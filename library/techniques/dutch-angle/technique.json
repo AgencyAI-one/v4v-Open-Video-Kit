@@ -1,0 +1,13 @@
+{
+  "id": "dutch-angle",
+  "name": "Dutch angle",
+  "nameUk": "Похилий горизонт",
+  "category": "angle",
+  "definitionUk": "Камера повернута навколо оптичної осі.",
+  "useUk": "Підкреслити нестійкість або напруження.",
+  "direction": "Roll the camera so the horizon stays deliberately diagonal.",
+  "avoidUk": "Випадковий малий нахил виглядає помилкою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

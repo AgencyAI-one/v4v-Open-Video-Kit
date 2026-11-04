@@ -1,0 +1,13 @@
+{
+  "id": "seamless-loop",
+  "name": "Seamless loop",
+  "nameUk": "Безшовний цикл",
+  "category": "time",
+  "definitionUk": "Кінцевий стан узгоджений із початковим.",
+  "useUk": "Створити повторювану коротку демонстрацію.",
+  "direction": "Make the end pose and motion join smoothly to the beginning.",
+  "avoidUk": "Перевірте саме шов, а не лише середину.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

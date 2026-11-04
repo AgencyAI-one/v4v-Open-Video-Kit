@@ -1,0 +1,13 @@
+{
+  "id": "practical-light",
+  "name": "Practical light",
+  "nameUk": "Світло в кадрі",
+  "category": "lighting",
+  "definitionUk": "Видима лампа мотивує освітлення сцени.",
+  "useUk": "Зробити інтер'єр переконливим.",
+  "direction": "Let a visible lamp motivate the nearby light and shadow.",
+  "avoidUk": "Напрямок тіней має відповідати лампі.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

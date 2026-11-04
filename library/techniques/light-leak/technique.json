@@ -1,0 +1,13 @@
+{
+  "id": "light-leak",
+  "name": "Light leak",
+  "nameUk": "Світлова засвітка",
+  "category": "transitions",
+  "definitionUk": "М'яка кольорова засвітка перекриває момент склейки.",
+  "useUk": "Стриманий плівковий акцент.",
+  "direction": "Let a soft warm light leak cross the frame during the cut.",
+  "avoidUk": "Засвітка має залишатися короткою й не приховувати доказ.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

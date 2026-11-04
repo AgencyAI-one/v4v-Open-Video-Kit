@@ -1,12 +1,19 @@
 "use client";
-import { useMemo, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
 import { CREATIVE_STYLES } from "../core/library.js";
 import { styleGuidance } from "../core/style-guidance.js";
 import { styleExampleTimeline } from "../core/style-pack.js";
+import { TechniqueGallery } from "./TechniqueGallery.js";
 import s from "./gallery.module.css";
 
+type GalleryProps = ComponentProps<typeof StyleGallery> & { initialTechniqueId?: string; onOpenTechnique?: (id: string) => Promise<void>; onAddStudy?: (id: string) => void; onUseForShot?: (id: string) => void };
+export function CreativeGallery(props: GalleryProps) {
+  const [section, setSection] = useState(props.initialTechniqueId ? "techniques" : "styles");
+  return <div className={s.gallery}><nav className={s.sections} aria-label="Creative collection"><button aria-pressed={section === "styles"} onClick={() => setSection("styles")}>30 стилів</button><button aria-pressed={section === "techniques"} onClick={() => setSection("techniques")}>150 прийомів</button></nav>{section === "styles" ? <StyleGallery {...props} /> : <TechniqueGallery initialId={props.initialTechniqueId} assetUrl={props.assetUrl} onOpenExample={props.onOpenTechnique} onAddStudy={props.onAddStudy} onUseForShot={props.onUseForShot} onClose={props.onClose} studioHref={props.studioHref} />}</div>;
+}
+
 /** One selected film, original source and a clear path into the editable timeline. */
-export function CreativeGallery({ initialId = "signal-type", assetUrl, onOpenExample, onApply, applySummary, onClose, studioHref = "/video-editor" }: {
+function StyleGallery({ initialId = "signal-type", assetUrl, onOpenExample, onApply, applySummary, onClose, studioHref = "/video-editor" }: {
   initialId?: string; assetUrl: (file: string) => string; onOpenExample?: (id: string) => Promise<void>;
   onApply?: (id: string) => void; applySummary?: (id: string) => string; onClose?: () => void; studioHref?: string;
 }) {

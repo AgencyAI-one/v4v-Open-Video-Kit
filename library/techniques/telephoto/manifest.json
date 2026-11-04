@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "telephoto",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1628,
+      "sha256": "27709bd2a936bfbcd99f150e96676cf08a8a229cad74cfd86b59227d208ecadd"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 22240,
+      "sha256": "0409e99fdcca1a590c4998a1791992005dfccbf744bb39b7307461ceae6f439d"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2585,
+      "sha256": "f326e5cd773217e388d9b305625c98e3c538ab06b9e1d3716ff0729a4ba09bbf"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 27361,
+      "sha256": "744d5ac35669c19f96d6d926db26e61a472bb3b8476da4068ba5c2c75bfe27e5"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 23907,
+      "sha256": "efdebcdf5409db1f1150676ed72f6dc4f066c4e28fcc8bf14ca26c143692ae0a"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1210,
+      "sha256": "31b41c5be9e9ea4563807e7f5d2b44cdab49da34bcbe955da82d29ab84168236"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "6550a9b39b91b909750b068de4b57e246a52b77b7d46fdd3287ef47f52afbd9c"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1039,
+      "sha256": "2303b933ffa70df8dd136b0f4a644cd9db783a45d6f2f1f8e376068b2667a59c"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 616,
+      "sha256": "e9ba5d46e1aab50ed181302213d790cc224a5530f59154b285dca25bd0d8955a"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "status": "verified",
+  "reviewer": "Codex coding agent, 2026-11-04; sampled-frame inspection, not human beta",
+  "kind": "original-schematic-study",
+  "frames": [
+    {
+      "time": 0.5,
+      "sha256": "aeb0b3fdd83251ae3bd12bd1806df16ad08cea5e8abc04ff3962b3342b61bf7b"
+    },
+    {
+      "time": 2,
+      "sha256": "3835e8ff6991ed0000f359deb02cdf8e384345fc5f4756720ff43a9b3ffdfb86"
+    },
+    {
+      "time": 3.5,
+      "sha256": "1e952786a42fec8e921cee80627c5eae5ad8da85d18f2649506649ea87e9b996"
+    }
+  ],
+  "probe": {
+    "kind": "video",
+    "duration": 4,
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "hasAudio": false,
+    "codec": "h264",
+    "mimeType": "video/mp4"
+  },
+  "visual": "Inspected actual rendered contact frames at 0.5, 2.0 and 3.5 seconds in category sheets; reviewed headline legibility, scene identity, framing and the illustrated principle. Camera/split behavior is also tested on actual pixels. This is sampled visual review, not continuous human playback or AI-provider acceptance.",
+  "audio": "Intentionally silent.",
+  "p0": [],
+  "acceptedP1": [
+    "Original geometric teaching study; no AI-provider output, real product facts or photometric calibration.",
+    "Three visual samples do not prove every in-between motion frame or human creative acceptance.",
+    "Intentionally silent; voice, music and speech synchronization are not part of this example.",
+    "A short animated principle study, not a speed-ramp effect on an imported video or a full-length long take."
+  ]
+}

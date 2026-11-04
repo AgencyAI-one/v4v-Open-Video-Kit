@@ -1,0 +1,13 @@
+{
+  "id": "cross-light",
+  "name": "Cross light",
+  "nameUk": "Перехресне світло",
+  "category": "lighting",
+  "definitionUk": "Два бічні джерела перетинаються на предметі.",
+  "useUk": "Показати об'єм і відокремити краї.",
+  "direction": "Light the subject from two opposing side directions.",
+  "avoidUk": "Узгодьте обидві тіні та інтенсивності.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

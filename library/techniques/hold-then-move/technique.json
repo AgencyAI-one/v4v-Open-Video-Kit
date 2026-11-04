@@ -1,0 +1,13 @@
+{
+  "id": "hold-then-move",
+  "name": "Hold then move",
+  "nameUk": "Пауза перед рухом",
+  "category": "time",
+  "definitionUk": "Спочатку кадр утримується, потім починається рух.",
+  "useUk": "Дати прочитати предмет до зміни.",
+  "direction": "Hold the opening composition briefly, then begin one smooth move.",
+  "avoidUk": "Не починайте рух раніше, ніж з'явиться сенс паузи.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "full-shot",
+  "name": "Full shot",
+  "nameUk": "Повний план",
+  "category": "framing",
+  "definitionUk": "Людина показана від голови до стоп.",
+  "useUk": "Показати позу чи рух тіла.",
+  "direction": "Frame the complete figure from head to feet with a small margin.",
+  "avoidUk": "Не обрізайте стопи випадковим рухом.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

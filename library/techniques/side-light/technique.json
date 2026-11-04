@@ -1,0 +1,13 @@
+{
+  "id": "side-light",
+  "name": "Side light",
+  "nameUk": "Бічне світло",
+  "category": "lighting",
+  "definitionUk": "Основне джерело освітлює предмет збоку.",
+  "useUk": "Виявити фактуру й об'єм.",
+  "direction": "Light the subject from one side to reveal surface texture.",
+  "avoidUk": "Фронтальне заповнення не повинно знищити рельєф.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

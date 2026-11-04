@@ -1,0 +1,13 @@
+{
+  "id": "telephoto",
+  "name": "Telephoto",
+  "nameUk": "Довгий фокус",
+  "category": "optics",
+  "definitionUk": "Вузьке поле з дальньої точки зближує видимі плани.",
+  "useUk": "Виділити предмет у віддаленому середовищі.",
+  "direction": "Use a narrow field of view from farther away, with visually compressed depth.",
+  "avoidUk": "Для того самого масштабу предмета потрібна інша дистанція.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

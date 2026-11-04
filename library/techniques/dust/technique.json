@@ -1,0 +1,13 @@
+{
+  "id": "dust",
+  "name": "Dust",
+  "nameUk": "Пил",
+  "category": "atmosphere",
+  "definitionUk": "Дрібні частинки видно переважно в освітлених ділянках.",
+  "useUk": "Підкреслити промінь або рух у сухому просторі.",
+  "direction": "Show sparse dust particles where light crosses the air.",
+  "avoidUk": "Надмірні частинки відволікають від предмета.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

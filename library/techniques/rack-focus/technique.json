@@ -1,0 +1,13 @@
+{
+  "id": "rack-focus",
+  "name": "Rack focus",
+  "nameUk": "Переведення різкості",
+  "category": "optics",
+  "definitionUk": "Площина різкості переходить між предметами на різних дистанціях.",
+  "useUk": "Передати увагу без монтажної склейки.",
+  "direction": "Shift focus smoothly from the near subject to the far subject while the camera stays fixed.",
+  "avoidUk": "Не міняйте масштаб чи положення замість фокуса.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

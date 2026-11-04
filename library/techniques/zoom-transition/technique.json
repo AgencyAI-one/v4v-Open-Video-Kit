@@ -1,0 +1,13 @@
+{
+  "id": "zoom-transition",
+  "name": "Zoom transition",
+  "nameUk": "Зум-перехід",
+  "category": "transitions",
+  "definitionUk": "Збільшення кадру маскує зміну сцени.",
+  "useUk": "Перейти від цілого до деталі.",
+  "direction": "Zoom toward a clear feature and reveal the next shot at that position.",
+  "avoidUk": "Сильний зум без орієнтира дезорієнтує.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

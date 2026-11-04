@@ -1,0 +1,13 @@
+{
+  "id": "match-on-action",
+  "name": "Match on action",
+  "nameUk": "Склейка по дії",
+  "category": "time",
+  "definitionUk": "Та сама дія продовжується після зміни плану.",
+  "useUk": "З'єднати два ракурси непомітно.",
+  "direction": "Cut during the action and continue the same movement from the next angle.",
+  "avoidUk": "Фаза жесту й напрямок мають збігатися.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

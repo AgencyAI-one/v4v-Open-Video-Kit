@@ -1,0 +1,13 @@
+{
+  "id": "eye-level",
+  "name": "Eye level",
+  "nameUk": "Рівень очей",
+  "category": "angle",
+  "definitionUk": "Камера розташована на висоті очей предмета.",
+  "useUk": "Створити нейтральне спостереження.",
+  "direction": "Place the camera at the subject's eye level.",
+  "avoidUk": "Не нахиляйте вісь без потреби.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "time-lapse",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1603,
+      "sha256": "b78aaf5adf0db31725ec37ff3039a2a6b4771ecb18898b0a278ef61af51a346e"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 42658,
+      "sha256": "066684287060c22e347f122ed14662412465a6722b0e859912c3c1f1af2ae22c"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2565,
+      "sha256": "896daf867827923c4c7d1e7faa6021f71d44aef229a5a236c9842fb0e6c6f9d6"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 38674,
+      "sha256": "6b9265f572ca666bc349b1586957c0d4d6d0596fc8ff44ec31cef224ac45690a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 96487,
+      "sha256": "3e3f09ef984a258b11c690faf62160afc0b49421a67ccc1fcc50976c7d1f348d"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1201,
+      "sha256": "8dfd75d57e8004e67d87a8c56d28cf3c0daaaea92f1abc0ea582228bc7aba861"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "509a94f8e62c5c5c9e33e21960d32a7832386ef14352c495cb702c6ea55ebfd8"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1024,
+      "sha256": "00a1730b4aec90cce2ecd91b2be89f860b58a80ec7391dbf5bbd30054683aa72"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 590,
+      "sha256": "2553939738b49f92e77b69890c6de66ac265e701ad1bde6753afac9fd2398495"
+    }
+  ]
+}

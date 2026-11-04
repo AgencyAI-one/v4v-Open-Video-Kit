@@ -18,3 +18,6 @@ export * from "./factory-guide.js";
 export * from "./style-pack.js";
 export * from "./style-guidance.js";
 export * from "./creative-item.js";
+
+export * from "./techniques.js";
+export * from "./technique-example.js";

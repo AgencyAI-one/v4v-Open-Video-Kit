@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "lens-breathing",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1619,
+      "sha256": "a958004ba2ee233f12b92e4ca4caebddf5c872b7e26cc6379960b7970a12f20f"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 102796,
+      "sha256": "0c9159ed4c86cadd0b543f1b391ec913b6324bd226f416eb977d82b5016d6831"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2602,
+      "sha256": "23a11e1468052cfe50536feabe77a4f28b31be2c93d0f0fbab819d26cb210fbc"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 112475,
+      "sha256": "c75ff1327afaabccf392748a6fa01707097aadaa437d153402a55075d9004a2a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 70350,
+      "sha256": "8c10e3719f9a467d83b73caa22db1b7989870899714413c8bb73dd6f68feab87"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1200,
+      "sha256": "b169e4effbd4d1ec86dc4fcff187939b3bdba3d4efb19524917251891ff29d31"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "a8e46b7f0c89ec41e696a7999f05baa4c3c67ecacb8e8f88f5b280154c78f5d8"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1013,
+      "sha256": "1ce4ad5842d0f332fc37d63838d415da1bd65f11ef59af32bbb6ad9c39775ba8"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 612,
+      "sha256": "328a7c32be02a88e3e52748ed44e9978833797ca6183aebb35fa93e1b488cafd"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "solarization",
+  "name": "Solarization",
+  "nameUk": "Соляризація",
+  "category": "effects",
+  "definitionUk": "Частина тонального діапазону змінює напрямок яскравості.",
+  "useUk": "Створити виразну експериментальну вставку.",
+  "direction": "Partially invert the brightest tonal range while retaining recognizable shapes.",
+  "avoidUk": "Ефект спотворює колір товару; не використовуйте як доказ його вигляду.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "over-shoulder",
+  "name": "Over the shoulder",
+  "nameUk": "Через плече",
+  "category": "framing",
+  "definitionUk": "Плече переднього учасника обрамлює співрозмовника.",
+  "useUk": "Прив'язати репліку до простору розмови.",
+  "direction": "Frame the main subject beyond another person's shoulder in the foreground.",
+  "avoidUk": "Плече не має перекривати основне обличчя.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

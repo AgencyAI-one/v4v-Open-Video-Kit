@@ -1,0 +1,13 @@
+{
+  "id": "insert-detail",
+  "name": "Insert",
+  "nameUk": "Деталь-вставка",
+  "category": "framing",
+  "definitionUk": "Окремий кадр показує предмет, важливий для основної дії.",
+  "useUk": "Пояснити кнопку, інструмент або доказ.",
+  "direction": "Cut to a clear detail of the object used in the action.",
+  "avoidUk": "Вставка повинна відповідати предмету основної сцени.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

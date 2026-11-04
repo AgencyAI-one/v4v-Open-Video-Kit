@@ -1,0 +1,13 @@
+{
+  "id": "long-take",
+  "name": "Long take",
+  "nameUk": "Довгий план",
+  "category": "time",
+  "definitionUk": "Дія розвивається без внутрішніх склейок.",
+  "useUk": "Дати спостерігати причинну послідовність.",
+  "direction": "Show one continuous evolving action without internal cuts.",
+  "avoidUk": "Не додавайте приховані зміни місця чи персонажа.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

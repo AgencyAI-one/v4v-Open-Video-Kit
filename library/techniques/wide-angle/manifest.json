@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "wide-angle",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1641,
+      "sha256": "97f7225e8358ba60e65e748811d347076507b4fd5e6bce0aa3b224bf99711216"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 36238,
+      "sha256": "3cd90a8f67a80d06d0f25ad33496042a67cfe2813a328ebe916ea08691a1a2be"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2580,
+      "sha256": "eb003bf0a7057b8da426bc08fa754acecd33ec1057c1bb210d9e2d566791cde1"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 56228,
+      "sha256": "cf1a7b7d310a199df0a952b46f4a6f9d32aa579ad6f58f1fe0995aa26eb8c870"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 33692,
+      "sha256": "28605fc8e80bd4c1b1eb0dd49275d62f2d6ffea2a7839b098a9b2ddff6438bf0"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1188,
+      "sha256": "f0ab9b59a6e3d7295158523b81074d19353f6579439b5fd17211d98636ca7724"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "1121b6d5cf3478b4a9eea29e4885a1c1bbb295f72a1b15bd93db89c7cc2162ce"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1046,
+      "sha256": "7799d7717ed0148e8807468882503108ee0ece53b837e2597e4787b494a4f819"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 630,
+      "sha256": "aad997487b1be247fb444896a8bcd72643d6c65a9dcf8427dbf2c3128cab69b0"
+    }
+  ]
+}

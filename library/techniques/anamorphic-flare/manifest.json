@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "anamorphic-flare",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1616,
+      "sha256": "b327fd1f0652b76f5bfcb7dbf01777f9a51c95c54a8fdbcf8f044c05918848fb"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 31153,
+      "sha256": "dd289f3d45efb942887c07f1e011932217864f4e1cf372709f6324a5a74994d7"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2658,
+      "sha256": "3890052cb40e05ea94ec25ecb774d73bf19020a893db5726c865cf7ccf8daac3"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 43948,
+      "sha256": "988706845dfbfe9b8c3f1bd9e9062903c93f535b25b2f3b39ce5c4c835dcebe2"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 28067,
+      "sha256": "2b78d9b36b34d5bfe7fb4a6800d80f6a75071646e569d2a8b9a756569eead768"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1231,
+      "sha256": "78d3240d87c151066b0ef1dd837de76aa7e97407b35133044fe3af384a743950"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "41610d72b703a65750230a4ba41d8737af33dc5a6cd49384b060f430bf47b93c"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1036,
+      "sha256": "23f05327941dba6b0b04e3b325a48ea6efa7edd8d0daabdc91e126668d948fa8"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 611,
+      "sha256": "d9c57257deaf674e252cd04a97862b32bb41ea31033224e56b69744d1d294038"
+    }
+  ]
+}

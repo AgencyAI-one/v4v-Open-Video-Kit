@@ -1,0 +1,13 @@
+{
+  "id": "fade-through-black",
+  "name": "Fade through black",
+  "nameUk": "Через чорне",
+  "category": "transitions",
+  "definitionUk": "Перший кадр згасає до чорного перед появою другого.",
+  "useUk": "Розділити завершені частини.",
+  "direction": "Fade the first shot to black, then reveal the next shot.",
+  "avoidUk": "Пауза не має виглядати збоєм відтворення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "duotone",
+  "name": "Duotone",
+  "nameUk": "Два тони",
+  "category": "effects",
+  "definitionUk": "Тіні та світлі ділянки відображені двома базовими кольорами.",
+  "useUk": "Узгодити зображення з простою палітрою.",
+  "direction": "Map shadows and highlights to two deliberate colors.",
+  "avoidUk": "Збережіть тональну ієрархію предмета.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

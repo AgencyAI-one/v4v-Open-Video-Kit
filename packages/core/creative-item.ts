@@ -1,3 +1,5 @@
+import { technique, techniquePrompt, techniquePromptSchema, getTechniqueGuide } from "./techniques.js";
+import { techniqueExampleTimeline } from "./technique-example.js";
 import { z } from "zod";
 import { creativeLibrary, creativeStyle, type LibraryKind } from "./library.js";
 import { styleGuidance } from "./style-guidance.js";
@@ -12,6 +14,9 @@ export function getCreativeItem(kind: LibraryKind, id: string) {
   if (!item) throw new Error(`Unknown ${kind}: ${id}. Search the installed library first.`);
   const common = { ...item, source: "V4V original", license: "Apache-2.0", attribution: "V4V Open Video Kit contributors", formats: ["9:16", "16:9", "1:1", "4:5"], fps: [24, 25, 30, 60], execution: "Reviewed bundled code only; timeline props never execute scripts." };
   const schema = (value: z.ZodType) => z.toJSONSchema(value, { io: "input", target: "draft-7" });
+  if (kind === "technique") return { ...common, technique: technique(id), prompt: techniquePrompt(id), schema: schema(techniquePromptSchema), guide: getTechniqueGuide(),
+    example: techniqueExampleTimeline(id), preview: `techniques/${id}/preview.mp4`, poster: `techniques/${id}/poster.png`, manifest: `techniques/${id}/manifest.json`,
+    limits: ["An original geometric teaching study, not an AI model result or measured lens simulation.", "A motion study does not apply this effect to user footage. Use supported edit operations or a separately authorized generated shot.", "Factual product appearance, motion continuity and provider adherence need review."] };
   if (kind === "style") {
     const style = creativeStyle(id), guide = styleGuidance(id);
     return { ...common, style, guide, schema: schema(styleDefinitionSchema), manifestSchema: schema(stylePackManifestSchema),

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "focus-bridge",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1587,
+      "sha256": "15dbbc8882b9defbfcfd902f3bf85a359274f6d46e3536955a46453b8dd26e9b"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 26836,
+      "sha256": "f2ca9bf4d01049cfc3d7f0a0f3f3c6756fbfc07b6615450b04784bc530aaf12f"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2612,
+      "sha256": "578077cbb576f12f46ca6f5be7f6ba40ebc2ad78e2bc3d7f2de181e861bc8ada"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 56415,
+      "sha256": "fea507ddf377f262dbad028fbc345bdc6c0375e6f6c8b91b320dce05c4bb0501"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 23589,
+      "sha256": "cbc016aa1e19f65cff08ea82aeabb4863ef1c0fb467a06a8e259ef832f94a8cc"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1213,
+      "sha256": "c86f5a841d36ca32496e9480bba689979970fa7bfe86d369ec4425159efb1a82"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "904f07ae37ce248b24a536743b8380e1b2f420f835697e6af53ca53203358815"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1036,
+      "sha256": "0afb27b6559afb344977fe248c34497dd8a5562e08dc02f09f6582b6ac0e3791"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 583,
+      "sha256": "5e3b6ecfca47ce5e8ae0f26da606e29f050e5b8a6ddbd0a438d1e6a20092ad55"
+    }
+  ]
+}

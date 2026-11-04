@@ -1,0 +1,13 @@
+{
+  "id": "bokeh",
+  "name": "Bokeh",
+  "nameUk": "Боке",
+  "category": "optics",
+  "definitionUk": "Нерізкі світлі точки утворюють помітні плями.",
+  "useUk": "Створити м'яке нічне тло.",
+  "direction": "Keep the subject sharp against distant soft out-of-focus light discs.",
+  "avoidUk": "Світлові диски не повинні закривати різкий предмет.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

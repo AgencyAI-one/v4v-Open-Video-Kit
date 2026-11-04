@@ -1,0 +1,13 @@
+{
+  "id": "object-wipe",
+  "name": "Object wipe",
+  "nameUk": "Через предмет",
+  "category": "transitions",
+  "definitionUk": "Близький предмет закриває кадр у момент склейки.",
+  "useUk": "Замаскувати перехід мотивованим рухом.",
+  "direction": "Let a foreground object fill the frame, cut behind it, then reveal the new scene.",
+  "avoidUk": "Предмет має достатньо закрити обидві сторони склейки.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

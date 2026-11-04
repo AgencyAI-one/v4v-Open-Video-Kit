@@ -1,0 +1,13 @@
+{
+  "id": "focus-bridge",
+  "name": "Focus bridge",
+  "nameUk": "Через нерізкість",
+  "category": "transitions",
+  "definitionUk": "Перший кадр розмивається перед появою різкого другого.",
+  "useUk": "М'яко передати увагу.",
+  "direction": "Defocus the first shot, change scenes while blurred, then restore focus.",
+  "avoidUk": "Розмиття не повинно затягуватися до втрати змісту.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

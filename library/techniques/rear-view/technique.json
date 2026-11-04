@@ -1,0 +1,13 @@
+{
+  "id": "rear-view",
+  "name": "Rear view",
+  "nameUk": "Зі спини",
+  "category": "angle",
+  "definitionUk": "Камера дивиться в той самий бік, що й учасник.",
+  "useUk": "Показати шлях або невідоме попереду.",
+  "direction": "Frame the subject from behind, looking into the scene ahead.",
+  "avoidUk": "Не підміняйте спину обличчям під час руху.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

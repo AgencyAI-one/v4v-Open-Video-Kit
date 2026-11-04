@@ -1,0 +1,13 @@
+{
+  "id": "tilt-shift",
+  "name": "Tilt-shift miniature",
+  "nameUk": "Ефект мініатюри",
+  "category": "optics",
+  "definitionUk": "Вузька різка смуга серед розмиття нагадує малу модель.",
+  "useUk": "Стилізувати загальний вид згори.",
+  "direction": "Show an elevated scene with a narrow sharp band and soft upper and lower regions.",
+  "avoidUk": "Це стилізація; не називайте її фізичною моделлю сцени.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

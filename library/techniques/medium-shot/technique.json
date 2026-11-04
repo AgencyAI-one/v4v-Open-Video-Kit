@@ -1,0 +1,13 @@
+{
+  "id": "medium-shot",
+  "name": "Medium shot",
+  "nameUk": "Середній план",
+  "category": "framing",
+  "definitionUk": "У кадрі голова й верхня частина тіла приблизно до пояса.",
+  "useUk": "Показати людину в розмові чи роботі.",
+  "direction": "Frame the subject from the waist upward.",
+  "avoidUk": "Не перетворюйте рух рук на випадкове обрізання.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

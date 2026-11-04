@@ -1,0 +1,13 @@
+{
+  "id": "asymmetric-balance",
+  "name": "Asymmetric balance",
+  "nameUk": "Асиметрична рівновага",
+  "category": "composition",
+  "definitionUk": "Велика маса врівноважена кількома меншими.",
+  "useUk": "Зробити кадр живим і стійким.",
+  "direction": "Balance one large subject against a smaller group on the other side.",
+  "avoidUk": "Не плутайте рівновагу з однаковими розмірами.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rim-light",
+  "name": "Rim light",
+  "nameUk": "Світлова облямівка",
+  "category": "lighting",
+  "definitionUk": "Вузька освітлена крайка відділяє предмет.",
+  "useUk": "Показати темний товар на темному тлі.",
+  "direction": "Create a narrow bright rim along the subject's edge.",
+  "avoidUk": "Світло має відповідати геометрії краю.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

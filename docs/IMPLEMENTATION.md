@@ -16,11 +16,12 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 
 - [x] Shared core extraction, v1 regression, v2 schema, operations, JSON Schema, validators.
 - [x] Deterministic native + motion rendering, HTML host/proxies, local MP4/WebM, audio, snapshots.
-- [x] Local project/asset store, atomic revisions, portable bundles, capture and reference analysis.
+- [x] Local project/asset store, atomic revisions, portable bundles and product capture. Reference-video style analysis remains open.
 - [x] Shared React editor, local Studio, V4V integration and creative panels.
 - [x] CLI and local MCP parity, editor capability/library discovery, resumable nine-role factory.
-- [ ] Cloud adapter, generation/quotes/polling and enforced cumulative budgets.
-- [ ] Original 30 styles, 150 techniques, 20 transitions, previews, gallery and community validation.
+- [ ] Complete the V4V shot-generation convenience wrapper. Local Cloud discovery, exact quotes, cumulative budgets, durable submission/resolution and Studio controls pass three-OS tests; the V4V server enforces budgets.
+- [x] Original 30 style packs, 150 technique teaching studies, 20 transitions, previews, gallery and data-pack validation.
+- [ ] Separate AI-provider example quality, editorial/human acceptance and reference-video style analysis. Teaching studies do not substitute for paid model evidence.
 - [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
 - [ ] Speech adapters and verified language/model/license coverage.
   - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Actual native inference passes on all three operating systems. Language/voice quality remains open; see [speech evidence](speech.md).
@@ -147,3 +148,16 @@ Local Studio now discovers enabled image/video models and their actual input sch
 All nine focused Cloud tests pass locally, including real Chromium, a lost paid acknowledgement followed by page reload, exact recovery with one fixture charge, malformed structured inputs, actual PNG import/hash and closing the budget. Browser output was visually inspected. These tests use a controlled HTTP provider and do not spend real credits. Full cross-platform verification for this checkpoint is recorded separately; the previous 0.1.17 matrix passed 76 tests on all three platforms. The V4V Cloud-shot convenience wrapper and other final acceptance work remain open.
 
 The complete local 0.1.18 suite subsequently passed **78 tests across 17 files** in 108 seconds. Three-OS CI is still pending for this exact checkpoint.
+
+The exact 0.1.18 commit `47cabaf` passed all **78 tests** on Ubuntu 24.04, macOS 15 and Windows 2022 in [CI 41751781915](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41751781915). Controlled Cloud tests and the real browser/media path passed; no paid provider was called.
+
+
+## Technique catalogue checkpoint (0.1.19)
+
+The separate **150-technique** collection now has original Ukrainian/English names, definitions, use cases, visual direction, constraints, bounded prompt variables and model-guide citations. Its ten categories cover camera, framing, angle, composition, lighting, optics, time, atmosphere, effects and transitions. Registered IDs are validated in shot, motion and factory storyboard data. CLI/local MCP expose discovery, prompts, editable examples and the canonical `v4v://techniques` resource.
+
+Each pack contains a four-second silent 640×360/24 fps MP4, editable timeline, three sampled frames, poster, prompt, rubric, review and hash manifest. The native teaching renderer uses authored geometry, projection, seeded particles and time-driven composition; it is not a provider-generated clip, a physical lens simulator, or a generic effect on imported footage. Three actual frames per entry (450 total) were inspected by the coding agent. Review records explicitly distinguish this from continuous human playback, beta testing and AI-provider quality acceptance. All 150 MP4s decoded successfully: **14,400 frames and 600 seconds**; hashes and scope are recorded in [the Linux evidence](benchmarks/2026-11-04-techniques-linux.json).
+
+Local validation passed **84 tests across 18 files** in 136.90 seconds: all installed packs and real probes, altered files/symlinks/unlisted code, every poster against the actual renderer, exact seek/split phase, measured camera behavior, four-aspect rendering, real stdio MCP/CLI parity, and the Studio gallery-to-editable-project path. The first focused browser test used a one-second poll shorter than the editor's existing 1.4-second autosave debounce; its bounded wait now matches the other Studio tests. Full library validation and static gallery build pass. A separately served `/kit/` gallery played its real video, built a custom prompt and fit 390-pixel width without JavaScript errors; screenshots were inspected. Video/style skills validate.
+
+The exact new three-OS matrix and V4V package/route/MCP integration are tracked next. No paid model, external publishing or human beta is claimed by this checkpoint.

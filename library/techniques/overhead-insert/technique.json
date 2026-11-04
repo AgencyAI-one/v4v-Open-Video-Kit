@@ -1,0 +1,13 @@
+{
+  "id": "overhead-insert",
+  "name": "Overhead insert",
+  "nameUk": "Деталь згори",
+  "category": "framing",
+  "definitionUk": "Невелика дія на поверхні показана вертикально згори.",
+  "useUk": "Пояснити розкладання або збирання.",
+  "direction": "Show the small tabletop action directly from above.",
+  "avoidUk": "Стежте, щоб руки не закрили ключовий крок.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

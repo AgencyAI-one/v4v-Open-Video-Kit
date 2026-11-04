@@ -1,0 +1,13 @@
+{
+  "id": "cross-dissolve",
+  "name": "Cross dissolve",
+  "nameUk": "Наплив",
+  "category": "transitions",
+  "definitionUk": "Прозорість першого кадру спадає, другого зростає.",
+  "useUk": "М'яко показати плин часу.",
+  "direction": "Dissolve gradually between two clearly distinct compositions.",
+  "avoidUk": "Тривале подвійне зображення знижує читабельність.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

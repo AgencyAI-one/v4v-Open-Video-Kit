@@ -1,0 +1,13 @@
+{
+  "id": "motion-trails",
+  "name": "Motion trails",
+  "nameUk": "Шлейф руху",
+  "category": "effects",
+  "definitionUk": "Попередні пози рухомого предмета слабко лишаються видимими.",
+  "useUk": "Пояснити траєкторію або швидкість.",
+  "direction": "Leave faint fading traces behind the moving subject.",
+  "avoidUk": "Шлейф не повинен виглядати кількома новими предметами.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

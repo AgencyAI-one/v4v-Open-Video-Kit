@@ -1,0 +1,13 @@
+{
+  "id": "golden-hour",
+  "name": "Golden hour",
+  "nameUk": "Тепле низьке сонце",
+  "category": "lighting",
+  "definitionUk": "Низьке тепле світло утворює довгі тіні.",
+  "useUk": "Спокійний зовнішній план.",
+  "direction": "Use low warm sunlight with long directional shadows.",
+  "avoidUk": "Жовтий фільтр без напрямку світла не відтворює сцену.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

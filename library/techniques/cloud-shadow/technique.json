@@ -1,0 +1,13 @@
+{
+  "id": "cloud-shadow",
+  "name": "Cloud shadow",
+  "nameUk": "Тінь хмари",
+  "category": "atmosphere",
+  "definitionUk": "Широка м'яка тінь проходить поверхнями.",
+  "useUk": "Показати зміну світла над сценою.",
+  "direction": "Move a broad soft cloud shadow across the ground and subject.",
+  "avoidUk": "Це зміна освітлення, а не непрозора пляма поверх кадру.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

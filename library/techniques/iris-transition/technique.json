@@ -1,0 +1,13 @@
+{
+  "id": "iris-transition",
+  "name": "Iris",
+  "nameUk": "Коло",
+  "category": "transitions",
+  "definitionUk": "Кругла маска відкриває новий кадр.",
+  "useUk": "Зосередити перехід на точці.",
+  "direction": "Expand a circular opening centered on the intended subject.",
+  "avoidUk": "Центр маски має збігатися з точкою уваги.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

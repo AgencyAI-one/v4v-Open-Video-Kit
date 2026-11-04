@@ -1,0 +1,13 @@
+{
+  "id": "time-lapse",
+  "name": "Time-lapse",
+  "nameUk": "Таймлапс",
+  "category": "time",
+  "definitionUk": "Рідкі спостереження тривалого процесу зібрані послідовно.",
+  "useUk": "Показати поступову зміну середовища.",
+  "direction": "Show a long environmental change as evenly spaced accelerated observations.",
+  "avoidUk": "Випадкові зміни форми руйнують сталість сцени.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

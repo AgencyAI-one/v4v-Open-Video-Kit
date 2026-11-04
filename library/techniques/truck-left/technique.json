@@ -1,0 +1,13 @@
+{
+  "id": "truck-left",
+  "name": "Truck left",
+  "nameUk": "Проїзд ліворуч",
+  "category": "camera",
+  "definitionUk": "Камера зміщується ліворуч, зберігаючи напрямок.",
+  "useUk": "Показати просторові шари.",
+  "direction": "Translate the camera left while keeping its view direction fixed.",
+  "avoidUk": "Обертання замість переміщення прибирає паралакс.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

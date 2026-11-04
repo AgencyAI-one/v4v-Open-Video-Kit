@@ -1,0 +1,13 @@
+{
+  "id": "depth-layers",
+  "name": "Depth layers",
+  "nameUk": "Плани в глибині",
+  "category": "composition",
+  "definitionUk": "Передній, середній і задній плани читаються окремо.",
+  "useUk": "Зробити простір зрозумілим.",
+  "direction": "Separate foreground, subject and background into distinct depth layers.",
+  "avoidUk": "Однаковий масштаб і контраст зливають плани.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

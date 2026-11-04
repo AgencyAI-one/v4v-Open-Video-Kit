@@ -1,0 +1,13 @@
+{
+  "id": "vignette",
+  "name": "Vignette",
+  "nameUk": "Віньєтка",
+  "category": "effects",
+  "definitionUk": "Краї кадру поступово темніші за центр.",
+  "useUk": "М'яко зосередити увагу.",
+  "direction": "Darken the outer frame gradually while keeping the subject clear.",
+  "avoidUk": "Темні кути не мають приховувати потрібний текст.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

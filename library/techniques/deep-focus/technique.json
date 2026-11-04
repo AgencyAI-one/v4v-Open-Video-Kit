@@ -1,0 +1,13 @@
+{
+  "id": "deep-focus",
+  "name": "Deep focus",
+  "nameUk": "Глибока різкість",
+  "category": "optics",
+  "definitionUk": "Предмети на кількох планах читаються різко.",
+  "useUk": "Показати одночасні просторові зв'язки.",
+  "direction": "Keep foreground, middle subject and background clearly focused.",
+  "avoidUk": "Уникайте суперечливої вимоги сильного боке.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

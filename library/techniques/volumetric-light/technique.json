@@ -1,0 +1,13 @@
+{
+  "id": "volumetric-light",
+  "name": "Volumetric light",
+  "nameUk": "Промені в повітрі",
+  "category": "lighting",
+  "definitionUk": "Розсіювання в повітрі робить пучок світла видимим.",
+  "useUk": "Показати глибину темного простору.",
+  "direction": "Show restrained light shafts through a lightly hazy environment.",
+  "avoidUk": "Чисте повітря не створює щільних суцільних променів.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

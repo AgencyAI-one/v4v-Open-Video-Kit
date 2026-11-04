@@ -1,0 +1,13 @@
+{
+  "id": "monochrome",
+  "name": "Monochrome",
+  "nameUk": "Монохром",
+  "category": "effects",
+  "definitionUk": "Колір замінено градаціями світлоти.",
+  "useUk": "Підкреслити форму й тональний контраст.",
+  "direction": "Render the scene in grayscale with separated light and dark surfaces.",
+  "avoidUk": "Різні кольори можуть злитися в одну світлоту.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

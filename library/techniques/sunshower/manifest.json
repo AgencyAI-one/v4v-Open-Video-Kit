@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "sunshower",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1550,
+      "sha256": "db82864af43171206dc3cfff5ba030ea621aee8f55a275774d5dd7ce87b9a292"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 36576,
+      "sha256": "ea418a6de2bee1f3898d80d42c5c8add21a5c836247853ba2047375200a4f004"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2582,
+      "sha256": "06d1794580a8f0964c5996bd1b5562ff5b89430c404933b12b5ade42c9fb28eb"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 44814,
+      "sha256": "a653e6e98956db419abede78a7fe213e739f9c5aa2cda45401212ff43c61f297"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 58969,
+      "sha256": "5033644fa2eedb13805f0e05634c394f1f80338f8448e1be8ddb333ac339191f"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1181,
+      "sha256": "3a16d40d79b4462f03003973a0f1cf5fdcf6dae35acdaa3b9c04424c4899f5fb"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1512,
+      "sha256": "273a130107a41270f6a6e0969afc8addbb56501a73699ae328509c7750ad9148"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 970,
+      "sha256": "dc37872feb1fb65517105fb706f7cadee1d4289a208235fc284c538b280269ed"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 542,
+      "sha256": "5b26048e8bd38a4671fb8dd5a22f8c34eda04425ea2c36b23a01dd2cccef0ab4"
+    }
+  ]
+}

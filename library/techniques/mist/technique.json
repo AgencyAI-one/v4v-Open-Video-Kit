@@ -1,0 +1,13 @@
+{
+  "id": "mist",
+  "name": "Mist",
+  "nameUk": "Серпанок",
+  "category": "atmosphere",
+  "definitionUk": "Легка завис зменшує контраст без повного приховування.",
+  "useUk": "Пом'якшити ранкове середовище.",
+  "direction": "Use a light translucent mist that preserves nearby detail.",
+  "avoidUk": "Не перетворюйте легку завис на густий туман.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

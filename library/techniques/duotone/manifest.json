@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "duotone",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1569,
+      "sha256": "29440de4c19731133a559f0b10a77df5e95aafb7e4ee15a3278dc23d1ce228c1"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 26725,
+      "sha256": "0fe74844171c044b05719ed4e32ef84fb4792db17590c0d42a05e1703579415f"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2559,
+      "sha256": "a9a4b71b3dcd4a78987d1fc758a2314fb73681d97db6aecf95633122adb1e4e9"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 34428,
+      "sha256": "4b29df3ac85af73e24448c44270f63388d9d822f099192ad8bea93d598a2e307"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 21954,
+      "sha256": "7802dd84548614901916d00599d7112d17660fd752815cf44d361ae87c548924"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1177,
+      "sha256": "3697e1cbe3b9f58262b4feac8ea113f9d90110f025b983a5ed99210fb9e37d1d"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "de1e9a7427a23b656ced960a503a5bf38206ab838b3e558c19499324dd0612ac"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 988,
+      "sha256": "def6fdb1af6090a1db2b3ad58afbd32d1be26faded5196252c74ea28cea6a3f7"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 556,
+      "sha256": "72e4b17a9aa3d039ebd3b535d59fa4f44ddc11366bd3a3fce3abffc013e6f4c3"
+    }
+  ]
+}

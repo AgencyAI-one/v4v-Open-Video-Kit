@@ -1,0 +1,13 @@
+{
+  "id": "high-key",
+  "name": "High key",
+  "nameUk": "Світла тональність",
+  "category": "lighting",
+  "definitionUk": "Світле заповнення зменшує глибину тіней.",
+  "useUk": "Дати відкритий і легкий настрій.",
+  "direction": "Use bright soft fill with gentle shadows and retained highlight detail.",
+  "avoidUk": "Не перетворюйте світле на пересвічене біле.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

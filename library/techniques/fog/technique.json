@@ -1,0 +1,13 @@
+{
+  "id": "fog",
+  "name": "Fog",
+  "nameUk": "Туман",
+  "category": "atmosphere",
+  "definitionUk": "Віддалені плани втрачають контраст сильніше за близькі.",
+  "useUk": "Передати глибину й обмежену видимість.",
+  "direction": "Let dense fog progressively obscure distant objects.",
+  "avoidUk": "Суцільний білий шар не пояснює глибину.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

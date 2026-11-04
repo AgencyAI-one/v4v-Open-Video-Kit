@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "snow",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1572,
+      "sha256": "ca5eaabdf3f89e0bd369b7c70c9f056760479cd85cac5fa28a7d7dcafa79b728"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 33644,
+      "sha256": "4b647cc1efc406bcca6366388cd5906c41b5dddf86d8abc8afc436dabe37f62b"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2535,
+      "sha256": "f78f231261f852e8992cbdf7a58d93fb99d11574a45182ca6a3cc20fb64675be"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 40334,
+      "sha256": "feb7be91508912e0fb008876507dca46b546203a07d0b263519c49e2c35fc6cf"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 46127,
+      "sha256": "a6636bd24419b38bf809b1e39e67dfcda0302330c42a98b0e2dd9023101d725b"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1190,
+      "sha256": "2dd7d84e6a544fc9b48c34ab995876ce928f0c4311aa409a9d4fb5bc4341b055"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1512,
+      "sha256": "7510af652268336dba9bc143fdda73aea2b6caf8aec91bc562ead4076d8f8a07"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1007,
+      "sha256": "7398e130aa5f00f686e01957d58527f6838e1a99f8132c5ea55199bdbb1cd2cf"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 559,
+      "sha256": "28d6822d376a65f023dd907e2f14a75d17674eeced93d7f5e25b13d52c30937a"
+    }
+  ]
+}

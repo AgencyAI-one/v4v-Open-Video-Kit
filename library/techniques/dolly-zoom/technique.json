@@ -1,0 +1,13 @@
+{
+  "id": "dolly-zoom",
+  "name": "Dolly zoom",
+  "nameUk": "Доллі-зум",
+  "category": "camera",
+  "definitionUk": "Переміщення камери компенсується зміною фокусної відстані.",
+  "useUk": "Підкреслити зміну сприйняття простору.",
+  "direction": "Dolly backward while increasing focal length to keep the subject size constant.",
+  "avoidUk": "Розмір головного предмета має лишатися майже сталим.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

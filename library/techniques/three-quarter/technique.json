@@ -1,0 +1,13 @@
+{
+  "id": "three-quarter",
+  "name": "Three-quarter view",
+  "nameUk": "Три чверті",
+  "category": "angle",
+  "definitionUk": "Видно передню й одну бічну площину предмета.",
+  "useUk": "Розкрити об'єм товару.",
+  "direction": "View the subject at an oblique three-quarter angle.",
+  "avoidUk": "Не робіть приховану сторону прозорою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "tilt-down",
+  "name": "Tilt down",
+  "nameUk": "Нахил униз",
+  "category": "camera",
+  "definitionUk": "Оптична вісь повертається згори вниз.",
+  "useUk": "Перейти від середовища до деталі.",
+  "direction": "Tilt downward from the surroundings to the subject.",
+  "avoidUk": "Задайте кінцеву точку, щоб не втратити предмет.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

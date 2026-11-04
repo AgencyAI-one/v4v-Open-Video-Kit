@@ -1,0 +1,13 @@
+{
+  "id": "glitch",
+  "name": "Glitch",
+  "nameUk": "Цифровий збій",
+  "category": "effects",
+  "definitionUk": "Короткі зміщення смуг порушують цілісність кадру.",
+  "useUk": "Одноразовий акцент у технологічній історії.",
+  "direction": "Briefly offset a few image bands, then return to a stable image.",
+  "avoidUk": "Постійний збій заважає сприймати зміст.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

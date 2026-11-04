@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "asymmetric-balance",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1583,
+      "sha256": "ee24aa05133a69fdc36ee229270836b3a7ecffa0910f6d97ddf9db244006f5a6"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 33528,
+      "sha256": "5374aac1f9aa08814645d56c300130edc44c0ba12f1f4f1d23acad584bb472b3"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2648,
+      "sha256": "038a0ecbd939efe737f8eda64d7e36811364808e423fa7a885f44222274810ca"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 50085,
+      "sha256": "f1fa213540a462339c3d3c1ecbcb40432fba9016b091f942350555afb9ab5def"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 29460,
+      "sha256": "cd49b476b7414a144044c216a8a60f6b25eb975ced909cd684f9935ff788284f"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1219,
+      "sha256": "dfa12daa6b1f0acf9bf2944b4d03c24343133ef80d7c8ef18777031b184d5985"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "eb3ff9af3a7bfed335d701f8f2ce3799b83eb68b7fa93f3b0bc9da690f18007c"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1011,
+      "sha256": "d3bca2d730e59b4b2df6190c763e994d30d260d07c27898bd82f098320f8ab2c"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 585,
+      "sha256": "e3e3016dda12e1d98655506509063ee1756a6ba4727b3a9fae48137f45ec0c83"
+    }
+  ]
+}

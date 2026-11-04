@@ -1,0 +1,13 @@
+{
+  "id": "dolly-in",
+  "name": "Dolly in",
+  "nameUk": "Наїзд",
+  "category": "camera",
+  "definitionUk": "Камера фізично наближається до предмета.",
+  "useUk": "Підсилити увагу до відкриття.",
+  "direction": "Move the camera forward toward the subject with visible depth parallax.",
+  "avoidUk": "Зум сам по собі не створює паралаксу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

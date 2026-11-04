@@ -1,0 +1,13 @@
+{
+  "id": "steam",
+  "name": "Steam",
+  "nameUk": "Пара",
+  "category": "atmosphere",
+  "definitionUk": "Світлі завихрення підіймаються від теплого предмета.",
+  "useUk": "Показати тепло напою чи процесу.",
+  "direction": "Let thin steam rise and dissipate above the warm object.",
+  "avoidUk": "Не використовуйте важкий темний дим замість пари.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

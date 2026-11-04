@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "volumetric-light",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1606,
+      "sha256": "3b6671513cde935b0029fc91117140e46b244beac7d43746877f558686d506c3"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 25334,
+      "sha256": "a7d33be586d5ade7912fcaa5ee68bc854c421ea22b95dc52a6af7e985d6536b8"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2619,
+      "sha256": "5c954f5de316adb8d079c22e9278a81e770560798fcd9cc02d644c14eef383ed"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 43413,
+      "sha256": "11d66f0f731c8fcca17142bc229deaeaeb1979a54f3c16d1978e38a3a2a9fa16"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 11328,
+      "sha256": "1562941417793ab84c8ae582b5d8520568c8679924376c875ac92cdc3c9327a1"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1206,
+      "sha256": "aa5a3043e957769e5a05f67faebac6b97e11a4fa9e51507c5e5c1b09b4835bfc"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "e1c3b5dd4108ebfd162658f5f17a154bd260bc0dee2fc45dca1b973b84c71c95"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1025,
+      "sha256": "82e0cb1846c4b284d61225fd2d9aa87551888e0c6c545b8ddc4f4f636173651a"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 603,
+      "sha256": "2384128e297447ba0cda84f3dc960afcc761100fc7aec802c2a658edf94f29c4"
+    }
+  ]
+}

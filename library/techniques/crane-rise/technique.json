@@ -1,0 +1,13 @@
+{
+  "id": "crane-rise",
+  "name": "Crane rise",
+  "nameUk": "Крановий підйом",
+  "category": "camera",
+  "definitionUk": "Камера піднімається й віддаляється, відкриваючи сцену.",
+  "useUk": "Завершити сцену широким контекстом.",
+  "direction": "Rise and pull back on a smooth crane path, revealing the scene.",
+  "avoidUk": "Не допускайте раптового стрибка горизонту.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

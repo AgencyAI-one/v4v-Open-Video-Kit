@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "slide-transition",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1550,
+      "sha256": "f5eccd6eefec97c6eed0a2e4fb564388a9cfd2d92a754c1028da1b52b404b437"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 9698,
+      "sha256": "b914f86e229a2b41c30da5149357485d6ef18f4494286480071f1119bf47449f"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2547,
+      "sha256": "b024aeac57e1c698eb60dea04b298a590684fbf568542fcbd69b4df32914ef23"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 13690,
+      "sha256": "0f91910799a9bb72abb61e0688910d9ef256cfa1abb7a320253416b3ea937866"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 15420,
+      "sha256": "8b9a2b2e53910b6a974b1994372bf4ae06d23331f84d49f8dad1c1af0361fa29"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1173,
+      "sha256": "ff97e60927bf5b730fff5b39ff27a8793ab8786936622f6b1682003a5d0fe81a"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "962d3ec612f4c71b874ab31a1cc6d38ea24eca535c901b43c65505dfcf41ca7c"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 975,
+      "sha256": "9ce0e51bc4949840a014595fc01145ff7048eb2e3ff89f3d81cd9efdc7dfb004"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 550,
+      "sha256": "e9b091e85031726fa82277784c224f56661469ef0e49bdcd42bf12ec24e265cb"
+    }
+  ]
+}

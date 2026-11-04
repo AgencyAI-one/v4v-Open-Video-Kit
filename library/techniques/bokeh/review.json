@@ -1,0 +1,38 @@
+{
+  "status": "verified",
+  "reviewer": "Codex coding agent, 2026-11-04; sampled-frame inspection, not human beta",
+  "kind": "original-schematic-study",
+  "frames": [
+    {
+      "time": 0.5,
+      "sha256": "dbac2878023ead9b826c9803a967449a1a671bfe2d47567f14cd3170528633e0"
+    },
+    {
+      "time": 2,
+      "sha256": "abb7f4fb5d4f3731c1f46fc5a991d41959a0dc707ba66ba3b966f79a52c20b9e"
+    },
+    {
+      "time": 3.5,
+      "sha256": "d8be36fe44cdb1c5c3ea24b0f911c1da87240b35f8fe05e492199bfe43ce8293"
+    }
+  ],
+  "probe": {
+    "kind": "video",
+    "duration": 4,
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "hasAudio": false,
+    "codec": "h264",
+    "mimeType": "video/mp4"
+  },
+  "visual": "Inspected actual rendered contact frames at 0.5, 2.0 and 3.5 seconds in category sheets; reviewed headline legibility, scene identity, framing and the illustrated principle. Camera/split behavior is also tested on actual pixels. This is sampled visual review, not continuous human playback or AI-provider acceptance.",
+  "audio": "Intentionally silent.",
+  "p0": [],
+  "acceptedP1": [
+    "Original geometric teaching study; no AI-provider output, real product facts or photometric calibration.",
+    "Three visual samples do not prove every in-between motion frame or human creative acceptance.",
+    "Intentionally silent; voice, music and speech synchronization are not part of this example.",
+    "Depth blur, flare and projection are schematic approximations; tilt-shift has an explicit sharp-band boundary."
+  ]
+}

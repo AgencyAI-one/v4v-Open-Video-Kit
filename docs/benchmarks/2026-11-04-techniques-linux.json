@@ -1,0 +1,931 @@
+{
+  "date": "2026-11-04",
+  "platform": "Linux-5.4.0-216-generic-x86_64-with-glibc2.35",
+  "kind": "original-schematic-studies",
+  "clips": 150,
+  "decodedFrames": 14400,
+  "durationSeconds": 600.0,
+  "format": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "audio": false
+  },
+  "visualReview": {
+    "reviewer": "Codex coding agent",
+    "framesPerClip": [
+      0.5,
+      2,
+      3.5
+    ],
+    "totalSampledFrames": 450,
+    "scope": "Actual rendered contact sheets and selected full-size frames; not continuous human playback or model quality acceptance."
+  },
+  "limits": [
+    "No paid provider calls or AI-generated examples.",
+    "No human beta or audio/pronunciation acceptance.",
+    "Schematic geometric projection and lighting, not calibrated physical simulation."
+  ],
+  "items": [
+    {
+      "id": "anamorphic-flare",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2b78d9b36b34d5bfe7fb4a6800d80f6a75071646e569d2a8b9a756569eead768"
+    },
+    {
+      "id": "asymmetric-balance",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "cd49b476b7414a144044c216a8a60f6b25eb975ced909cd684f9935ff788284f"
+    },
+    {
+      "id": "backlight",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "79ef0bc8b71120f816a4ee044af996516f13c32eb6a0f8bda1d45de7d23cc9b8"
+    },
+    {
+      "id": "bilateral-symmetry",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "54e8638e5f71ad22b07a1dea5a1028c04df543333816791f844d4af77815cf1e"
+    },
+    {
+      "id": "birds-eye",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ba2c8daf783bb614c6bf3f52feb05ea37030a849b8e7ac695a396b062ea60551"
+    },
+    {
+      "id": "blue-hour",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "5fb8a8a3000366cad366ea43dd7f959f9746bbc65a74bba3502235bbb14c64b9"
+    },
+    {
+      "id": "bokeh",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "af444a9fcbea7a4a80a09b46a8bf0ba82b53e8fee18c5d56f152ef897b3f59c5"
+    },
+    {
+      "id": "butterfly-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "142a0d2ee38c57c7be60ce994cbef059a60b8deb12f5f2d0fbf75a8fe37562b3"
+    },
+    {
+      "id": "centered",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "259849f06c9ced14a6304650c4b22330cf62b107c1feec6985e6b2222e5f30c4"
+    },
+    {
+      "id": "chromatic-fringe",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "3a4a8046383eecb4be710f26606c7cb3397e64a3c3a7b6833e62c4421e3c2f1b"
+    },
+    {
+      "id": "close-up",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0110314b2152957b4fc5814a9ca5447d43566122598f904c00d0693109fc0b96"
+    },
+    {
+      "id": "cloud-shadow",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "f64c1bb649d0048559147e55efae09b7f8f4a2e413c0574d1a30138457a72cdb"
+    },
+    {
+      "id": "color-gels",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "99b135c660ee2ef126d110ab245797e82067a85565a8272dd4ba623405f1d0de"
+    },
+    {
+      "id": "color-match",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "b07648041c200bee9cb25cdc867f3ea7e75e0c90deee81f98665cf05ca19a85f"
+    },
+    {
+      "id": "crane-rise",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0c8409927bad296e300b98fb7d1a3b88bd713193f23481b2a79381bc79e03ef9"
+    },
+    {
+      "id": "cross-dissolve",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0ecf188c04047b63df6cca0931f6f48ec14462d8dbd544f7aee5908fe659cd7a"
+    },
+    {
+      "id": "cross-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "bd9eb30b42ec0ec45f42004047019e12c4f7d2359e8f591b3fc651faf7ace2cd"
+    },
+    {
+      "id": "deep-focus",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "1fe0124738f0f50778c2a730a7f9ac073b4cc8cac06a073fe905bfd5bbd3f748"
+    },
+    {
+      "id": "depth-layers",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "fd143fd945c16d526f624037b42ec6537287fa9a6259fb4481927d2b0a106b12"
+    },
+    {
+      "id": "diagonal-composition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "85140d3730b341596ad4279d9a9bc3d682ed962e4eb1fcd3a99fe4fccef0bf97"
+    },
+    {
+      "id": "directional-wipe",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "9a5ee7b8bf9fa7aa2c7fe19b6bbf3fd3f70dff35723873a8f84cd9538a4a84a9"
+    },
+    {
+      "id": "dolly-in",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2c3f929b592db6b0c4261c51162b7dc270398c7845aed5d643809b358d1e964b"
+    },
+    {
+      "id": "dolly-out",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a0e9f58d80ccbd6f47eb01b67cf715f8a465bb85a270107d2c4f9a761cae0451"
+    },
+    {
+      "id": "dolly-zoom",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "27f44dc2ef792c911d7fa4fd4a1f245cda234c95e5f64e50662432b9ce9ef842"
+    },
+    {
+      "id": "drizzle",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2f4f94e76c8c04bb68a99c86e6dbc46952818c1ecc31207138f58b9e0004d37d"
+    },
+    {
+      "id": "duotone",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "7802dd84548614901916d00599d7112d17660fd752815cf44d361ae87c548924"
+    },
+    {
+      "id": "dust",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "c9e40c542298de89a996de99845b9d9839671d0d5f4df5aa0893e7ad071229ad"
+    },
+    {
+      "id": "dutch-angle",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0025a1cf2b26de3cc0b79212229c76f51742764b9344efde6006794fb00deeff"
+    },
+    {
+      "id": "embers",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "bf5558da0975d7e45c0e051df5736966f4d5d3a404921253cf9c72a0736e3a68"
+    },
+    {
+      "id": "establishing-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "afb8e648e27d3c060790a38d03e70aa997219ad05bce6d339abfcddc5393f6a8"
+    },
+    {
+      "id": "extreme-close",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "de7139024101f972fedad107ab57581191dee5b87eabc520aa24c6d0a549c4a9"
+    },
+    {
+      "id": "extreme-wide",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "9fed1e99f785f51d8bd031d9e720988d4d70313f6d1b496a2466a611dd6becf6"
+    },
+    {
+      "id": "eye-level",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "aa058be0d31012e9bb122d937f7305e822a89516a62c8cd486aa2c35464f0aab"
+    },
+    {
+      "id": "fade-through-black",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "e06354444ebc7ca901fc88979e2938e5720be74f366682f558533a9bbabaf45f"
+    },
+    {
+      "id": "fade-through-white",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "e2b3cc5b5d34e4c2e40b2f5a609e4187f37bcf70c2a21289d1e53566faaef07a"
+    },
+    {
+      "id": "fast-motion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "027b95395fb19451a96737921a0a498b2572ba001fd5a17fb731adb91ed8319a"
+    },
+    {
+      "id": "film-grain",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a5451905a42ea9fc3ed0e8f51cef29285dd9123cba98d24e6c75afb3f95dedd9"
+    },
+    {
+      "id": "fisheye",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "d32d8106d5438e8b478d4762772ecb33d60e6e97c3ea6d585825de824772d5cf"
+    },
+    {
+      "id": "focus-bridge",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "cbc016aa1e19f65cff08ea82aeabb4863ef1c0fb467a06a8e259ef832f94a8cc"
+    },
+    {
+      "id": "fog",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ecb7d7fd6d1c298f7c05f387fce4ffd958c4d0534379217eb1226d0ecd494988"
+    },
+    {
+      "id": "foreground-occlusion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "98f8d014ad0d8dfce19546e6a057872b48016f0b6ec3be798334ad37d116b29b"
+    },
+    {
+      "id": "frame-within-frame",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8c8b34b00290c654af0b95b627d3267e9d1a95c7e376cc1b96bfcff9df00baf2"
+    },
+    {
+      "id": "freeze-frame",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "52c7510547989a998d94d5815b8fd40baa5d8ea706714fef93760c14a1eae57e"
+    },
+    {
+      "id": "frontal-view",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "13da2b62a1ba663b948bef6c6c3888c8140d193d9320cd15d51daac5e26a6781"
+    },
+    {
+      "id": "full-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "10dcd21e1b2e51d404b5abdd857dd76f665c5e909c4fcb23d8db2a7fc3c3145f"
+    },
+    {
+      "id": "glitch",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8579f59a2b41d3181a10a36163c0b6767d06f98f073ed9ef1caaa56d58153f94"
+    },
+    {
+      "id": "golden-hour",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ef9c8d2d7c8bd9cac85791461ce02ccbba48441f622973b53264e08461d5a5e0"
+    },
+    {
+      "id": "handheld",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "26f9c5b5eac11a4902d635c37d7de964fc7da690ff4e7e75aa58c33a1e418fb5"
+    },
+    {
+      "id": "hard-cut",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "fded9030306271a93ff257d4c0f2e7fb62bc0302c9e31ec5f25a9df4413558f9"
+    },
+    {
+      "id": "hard-noon",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "56b37e76ab74a48b5e148ee020fa1d7b708fa9f3363ae4f98879e7ef2d84cea9"
+    },
+    {
+      "id": "headroom",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "596e6e63806ada9cca7ab1d2e101e3876c80034b3be640b7608af99151d5205a"
+    },
+    {
+      "id": "heat-haze",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a5e25ca6b8423b911e0b53c6fa7058bd8406cd3484bcf83aa506f79f07d71918"
+    },
+    {
+      "id": "high-angle",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "acc2e7960cd3d32f53dcb777b923ba4998128e2eaf03d341df7de103b4d09bde"
+    },
+    {
+      "id": "high-key",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "702141ef6a9e9c125bf305974b0f90ea6bac26942105dbc02eecc078eaa309fd"
+    },
+    {
+      "id": "hold-then-move",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "c0be953e48f7de9fe33b97fdb71f2f00601acb93fbf9ed2395a9e6345eb0c899"
+    },
+    {
+      "id": "hyperlapse",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "b5c1dadb502422453725452e1fec6ea5c53961c453d8847219f8aa1cccaee5d0"
+    },
+    {
+      "id": "insert-detail",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "43f5302319957db1cd9bec5ed95a10a8757a2e80fbf827f3e9ae8d07234f2014"
+    },
+    {
+      "id": "iris-transition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "29060466bd0c22bc35a5adc000d5eef9e2062dd2b160803e57c338c947b4c94a"
+    },
+    {
+      "id": "isolation",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "7e44848325d935c32c646fcd9db03ceb62f338ba1ccdcf78b1a99834c9757367"
+    },
+    {
+      "id": "jump-cut",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "510c91120501311b8c83e9f43ec3d84bded89e5a880dfd1256005341aa0f7fe5"
+    },
+    {
+      "id": "knee-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2d10b1d1dccdad347d09d01e9b27db0e92005f77431b8aad0e19dd23db688ff0"
+    },
+    {
+      "id": "leading-lines",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "dd061e9328fce42081061a6a15ec392cd0825b42740236df17f9349a093dacdf"
+    },
+    {
+      "id": "lens-breathing",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8c10e3719f9a467d83b73caa22db1b7989870899714413c8bb73dd6f68feab87"
+    },
+    {
+      "id": "light-leak",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "168044e5790a6fddc4f22e0496bc3d3eb11e6f585b98348126165faa3f8dd671"
+    },
+    {
+      "id": "locked-off",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "60fc8a84b92a4385e6d7061cf35bf0c8d98d3cf767667cf5838d22f5acbd3437"
+    },
+    {
+      "id": "long-take",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "3bed1b2f7c2b8bafcd8b20cad9c2f2000c0ea2107efc1c6f487281c4e6b40d62"
+    },
+    {
+      "id": "lookroom",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "81d5d90f33bb68405740dda23d6097437ffd9f84b62922c2ea78a37bdc7cf0e3"
+    },
+    {
+      "id": "loop-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "56e9c35230c8624d8cdd0ceb62a8380ba83aba05d6d9bc0026f89b719fd09b5e"
+    },
+    {
+      "id": "low-angle",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "706801503e7b0d66154d7229a4b1ff6d8c851c961b19b4e3f158dd8802ccc3fd"
+    },
+    {
+      "id": "low-key",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "44991662dfbb1d9c30d89c871291257f70c5bab2abb72f92072fc7c5153d4e9d"
+    },
+    {
+      "id": "macro",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8502d593022fd369ec52a2786f611405c4a61416cd60c857e4728d1b1a700ab5"
+    },
+    {
+      "id": "match-on-action",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "9d4bc94bd6a879bcdcab8a9b04855e2c851f4d8cc86d8212fa80808b649ee218"
+    },
+    {
+      "id": "medium-close",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "323431c802a4534e8449ffc68451bcfa1d52b1c7b6e5210a4516df6b38be5f8d"
+    },
+    {
+      "id": "medium-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0cbd02e967fd6e2ed017126f6a139ac43f1a612815568e80787a4d4486bac0dd"
+    },
+    {
+      "id": "mist",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "d3ac072c41b0b6b25bff6cfdf9b0cfc4e961eee0eb7386d5fb62f8d486b46e64"
+    },
+    {
+      "id": "monochrome",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "febb911d426b9d2978328df08dd6b9317769bc98db42cd6e82fa4543e8edb5e4"
+    },
+    {
+      "id": "motion-trails",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "559bef48a0c6fa00f85ed9e7417ea561636bb6ac689bbf53a45ac19640a32c3b"
+    },
+    {
+      "id": "negative-space",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0896cd1aab541595a2bcd73cc27310c37840e45d8273849bcd34a931d822eda1"
+    },
+    {
+      "id": "normal-lens",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "e6d728d74f877d3677ef34e454b78ea5b25ed47cb3c403650c808f63ab3bb950"
+    },
+    {
+      "id": "object-wipe",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "eed864d9736fa4616d4e94e25715991be796f75f6aa4e8a1e7e869928efe91e0"
+    },
+    {
+      "id": "orbit-clockwise",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "26deeabd5d021f9d376d04a1af1c53b22cfa57a4c21a664c116b519564333300"
+    },
+    {
+      "id": "orbit-counterclockwise",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "c47aef0bcbd66c4676238eff25c19c0753a9db2715e25cbec940a39230e7c4a8"
+    },
+    {
+      "id": "over-shoulder",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "e3342554d8cef34001f069d41f00c764f92a836680ad9ca9de65066e331cf442"
+    },
+    {
+      "id": "overhead-insert",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "7f582cdde70d5b8094a6ab8f0d426785e4576664eb50ffe63fdad47842b863f7"
+    },
+    {
+      "id": "pan-left",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2f1daab8f4f164ca08ae9466e0d7f7bd4d250459b28b8f3430a24d67ce346204"
+    },
+    {
+      "id": "pan-right",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "30564d2da72159d22e0f667f95659b1d6c930a7988a263c221d8b80d485e70c9"
+    },
+    {
+      "id": "pedestal-down",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ec1f915013ebdd91642b101a43f20ef31d9dbac1b78ebd6c1a96287782351331"
+    },
+    {
+      "id": "pedestal-up",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "fae9d3919bd66ae146b0054418b907678ed580a3a1fb348f2aaed31cce29d17c"
+    },
+    {
+      "id": "pixelation",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ef35f956ee9f9e700b6b4abe44163c5a4b35c9bd4e675f4ac84419735da819e8"
+    },
+    {
+      "id": "point-of-view",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "6adc4cd9c959d7be191fcf9aaa8ea997d88d10c8e0ceebac096b676aaf69683d"
+    },
+    {
+      "id": "posterization",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "36d31e49e9fdd660cd75f836849a3b6c7b6df16055685ac1485e62dd3fb91334"
+    },
+    {
+      "id": "practical-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "af09600da42445d1cde8ba944f4e046163aa4c6cccb05ec72c09383c88972cdc"
+    },
+    {
+      "id": "profile-view",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "d1dca097763c1241e3040c25e3803cc8a7ff343c2965ae542dc68fa0f11a3496"
+    },
+    {
+      "id": "push-through",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "663a659cc8664f5898e401777364323b5c7a4bd4b4709110b877f98cfc006144"
+    },
+    {
+      "id": "rack-focus",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "26289192a48fb94b4ec88834a1886b48d524ed5b85b16176648459152725d1b1"
+    },
+    {
+      "id": "rain",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "b355a01e7c41c40d35e0db4b35f414480e3990e6c3efc9980aea4c6448e88a54"
+    },
+    {
+      "id": "rear-view",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "6e0298c8fec89d648bc248709decac9e31767d50adeff260cbbec9f7f8c3a293"
+    },
+    {
+      "id": "rembrandt-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "02493d3b93b6700c421e21feb88687a81307b0815596cf4b64bff8101878b117"
+    },
+    {
+      "id": "repetition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "b8927fb7246b37229a436be7a5ed6da7f106006873ffd5a470d9ce64f0cb7823"
+    },
+    {
+      "id": "reveal-behind",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ba0c310a053ecb498794bde5c10b951161c6370e12d8071ddac023fbf6a18520"
+    },
+    {
+      "id": "reverse-motion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "e77ebfce7e46001b3cd2fb262f89197c5df0d2fc09f4639843cbc87784f7aa62"
+    },
+    {
+      "id": "rhythmic-cuts",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a9cf8d49571dd00958536a5b667d143ff586688632ac2c1a3f7e59c9e2e5c0e9"
+    },
+    {
+      "id": "rim-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "4ac20db612445ce6c736e99c1a084dc8cdda409b3883c8bff41b5d60e9af4d10"
+    },
+    {
+      "id": "scanlines",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "f50c683774f4bb7e15693bf73053de189a46ae6755e9301698a3d6091b4a69aa"
+    },
+    {
+      "id": "seamless-loop",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "85da81bda2ae64d333254dd7040f7a8149917a37f307dadd52a7d4a4449c580d"
+    },
+    {
+      "id": "shallow-focus",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "50244b65159950ec1459267321e6c1e69bc673f02d271734cf5fdb7b62e0bf6d"
+    },
+    {
+      "id": "shape-match",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "744665a1c0c5e069f6c658d3da1e80aeae6be6fc5958e856be6e49f197dd3b63"
+    },
+    {
+      "id": "side-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "51fd727ee7a94624e96a8fff6f5bf9aa664f7872b97ccea4fda9e279b72340e2"
+    },
+    {
+      "id": "silhouette",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "867897588be287db7d7876891f3b9c173af8b9d8ec436423a707f4a6c62e46a8"
+    },
+    {
+      "id": "slide-transition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8b9a2b2e53910b6a974b1994372bf4ae06d23331f84d49f8dad1c1af0361fa29"
+    },
+    {
+      "id": "slow-motion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "4285d7dcb4594b4b52af916e546f076d1ecb56bbb561c52c4cd5a1cc68c5c835"
+    },
+    {
+      "id": "smoke",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "f36d5c138296fa0f9c5ce2951f92f40028ee12ea88f915cfc79f6e23008b2b4d"
+    },
+    {
+      "id": "snow",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a6636bd24419b38bf809b1e39e67dfcda0302330c42a98b0e2dd9023101d725b"
+    },
+    {
+      "id": "soft-diffusion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "59745d2cc85fc91b2ebd7757868a9374b3782f8f157b56399f8be5b3ae357852"
+    },
+    {
+      "id": "soft-window",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "16cbf6b219566a19ae1e0973ec5712b8ce49780ab0f68af560446e170d3d7f14"
+    },
+    {
+      "id": "solarization",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "bb48e196e022cf384ecbcb956dc7963c90c64a15ee7163a224ed5fe27b1cb3a0"
+    },
+    {
+      "id": "speed-ramp",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "6e241848d7578e2fffe9721a94131f820d9f99f7fe38afdd8eaf3e5b79a7b99c"
+    },
+    {
+      "id": "split-diopter",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "78e2e6151c096eb09e8fcb91fbb136f72775a9d06f2b2fe5239df0320e03d072"
+    },
+    {
+      "id": "split-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "82bb1f0d9991fe1322369c8e739e32377069c4d8b3c155510a46a1823d4d5929"
+    },
+    {
+      "id": "split-reveal",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "134b92459335fd3442b43f74db5a43dadbde6f07dd8182f056df3edda5b4062b"
+    },
+    {
+      "id": "steam",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "196d68d18018dfd966d5bb14712427e1226c6e81084f7664ddf660466609d3fb"
+    },
+    {
+      "id": "stop-motion",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "4a79bc47ab215ee8eeda5ea4436e9d6081e789c76ca4d0ad9549ae7b22a1e89e"
+    },
+    {
+      "id": "storm",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "806ad87006d1142d0eadacbe2e06744eec58cca067e02bea693e589eb233ffc4"
+    },
+    {
+      "id": "stutter-time",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "9e7e47d73c8c42640771626cb6ea0c2b988fc3636fc91126d945ec1115e313fe"
+    },
+    {
+      "id": "sunshower",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "5033644fa2eedb13805f0e05634c394f1f80338f8448e1be8ddb333ac339191f"
+    },
+    {
+      "id": "telephoto",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "efdebcdf5409db1f1150676ed72f6dc4f066c4e28fcc8bf14ca26c143692ae0a"
+    },
+    {
+      "id": "thirds-left",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "831009ac275b854c816f199d0b100efd4fc85ef5472a58072b3d46b137b110ab"
+    },
+    {
+      "id": "thirds-right",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "94521a87165b9ca6a9912f86d1e4ea5e0532f19807a1079ee7eab5345bdf60ad"
+    },
+    {
+      "id": "three-quarter",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "faab08f58aac684495a33be3c40c1ffc9f74c0f64d41c8cec0f294e8c9ca1da2"
+    },
+    {
+      "id": "three-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "4b42778d96e3f49cc8d3e70cfbae55988a371e26906806fe139a575f38a6c00f"
+    },
+    {
+      "id": "tilt-down",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "5d3876af996d27df8197d1173e4b715cf37161e8fa4e9769975df98f9b57c773"
+    },
+    {
+      "id": "tilt-shift",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "011fc1293cb0d70b744d5a49b6917a6334add951dd14f7d428aca3f1f276ef49"
+    },
+    {
+      "id": "tilt-up",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "f4c4e4c0c493adc4487952978a52766a60431cedcdb8d324f98de74190cb49c0"
+    },
+    {
+      "id": "time-lapse",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "3e3f09ef984a258b11c690faf62160afc0b49421a67ccc1fcc50976c7d1f348d"
+    },
+    {
+      "id": "top-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "dc1f0cb052a60b35d51660df30b0974369234a5033466d815ef099ad9e3c20ee"
+    },
+    {
+      "id": "tracking-follow",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "490d05691a9a6b8e0e84021a965016b359d1cd0017b91e1cef3da5eb5b5b3708"
+    },
+    {
+      "id": "truck-left",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "869d87246b4ee971ab4dbd3d316ac8f0871c7822989b7eb1a876008beacc0bb8"
+    },
+    {
+      "id": "truck-right",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "8389061209197ee2edb6e9432fef1947622cc4356673a9468b7c7ea2ae873afe"
+    },
+    {
+      "id": "two-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "7198f284a4dfd5c7607d071556124299756805299eb9bd6a0f9d825d6b52a881"
+    },
+    {
+      "id": "under-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "0626bd05e90e9bd92b2c83bb49b8e1e55cc33e324770add70ab29793d131b5d8"
+    },
+    {
+      "id": "underwater",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "ad5624c18fa99b262e5fce0a95e4e38011a5f13124f8d977955826e1d745e969"
+    },
+    {
+      "id": "vignette",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "a0c4fa288c42bf533a174b210fcb943159a04969dae8908b4f83b9bb4768ca65"
+    },
+    {
+      "id": "volumetric-light",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "1562941417793ab84c8ae582b5d8520568c8679924376c875ac92cdc3c9327a1"
+    },
+    {
+      "id": "whip-pan",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "f3f18e137d0f4989d046104d86decd91605984cf62e89e18d03e62ee96eab451"
+    },
+    {
+      "id": "whip-transition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "b46452c7b02b0ba40ec7df9f2dc1461c84fa15dddfa363bec40a25c49ad62efc"
+    },
+    {
+      "id": "wide-angle",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "28605fc8e80bd4c1b1eb0dd49275d62f2d6ffea2a7839b098a9b2ddff6438bf0"
+    },
+    {
+      "id": "wide-shot",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "36bb7517c8c91da76224564f1bab6a2321137784d4a49f1c4c4e988fcfc5b6ef"
+    },
+    {
+      "id": "wind",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "2d5d0794c437f21213bf3f300c9eadcb4b679a953f45b1f77775d1592d0f3409"
+    },
+    {
+      "id": "worms-eye",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "741fc86c35efa3db5b9989f9c506556c10c2c7c4072f491ea158516713b347ff"
+    },
+    {
+      "id": "zoom-transition",
+      "frames": 96,
+      "duration": 4.0,
+      "sha256": "17d4286ff422dfcf446f90b22d71c4ef146ce26a553bd6d17cd0765f5a4b81e3"
+    }
+  ]
+}

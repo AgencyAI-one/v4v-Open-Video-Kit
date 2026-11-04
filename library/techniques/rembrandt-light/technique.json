@@ -1,0 +1,13 @@
+{
+  "id": "rembrandt-light",
+  "name": "Rembrandt light",
+  "nameUk": "Трикутник на щоці",
+  "category": "lighting",
+  "definitionUk": "Бічне верхнє світло лишає малий світлий трикутник на тіньовій щоці.",
+  "useUk": "Об'ємний драматичний портрет.",
+  "direction": "Place a small triangle of light on the shadow-side cheek beneath the eye.",
+  "avoidUk": "Намальована пляма без узгоджених тіней виглядає штучно.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

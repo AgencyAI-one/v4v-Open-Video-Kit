@@ -1,0 +1,13 @@
+{
+  "id": "diagonal-composition",
+  "name": "Diagonal",
+  "nameUk": "Діагональ",
+  "category": "composition",
+  "definitionUk": "Основні маси утворюють помітний діагональний напрямок.",
+  "useUk": "Додати відчуття руху.",
+  "direction": "Arrange the main subjects along a clear diagonal.",
+  "avoidUk": "Похилий горизонт не є обов'язковим.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

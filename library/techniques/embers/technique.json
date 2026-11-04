@@ -1,0 +1,13 @@
+{
+  "id": "embers",
+  "name": "Embers",
+  "nameUk": "Жаринки",
+  "category": "atmosphere",
+  "definitionUk": "Нечисленні світлі частинки підіймаються від джерела тепла.",
+  "useUk": "Додати деталь до мотивованого вогню.",
+  "direction": "Let sparse glowing embers rise near the heat source.",
+  "avoidUk": "Не розміщуйте жаринки без відповідного джерела.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

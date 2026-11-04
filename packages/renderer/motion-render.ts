@@ -1,3 +1,4 @@
+import { drawTechniqueStudy } from "./technique-render.js";
 import { creativeStyle } from "../core/library.js";
 import { editorFontCss } from "../core/fonts.js";
 import { ease, seededRandom } from "../core/animation.js";
@@ -80,6 +81,10 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   c.save(); c.translate(-w / 2, -h / 2);
   c.beginPath(); c.rect(0, 0, w, h); c.clip();
   c.fillStyle = brand.background || tokens.background; c.fillRect(0, 0, w, h);
+  if (motion.blockId === "technique") {
+    drawTechniqueStudy(c, str("techniqueId", "dolly-in"), local, motion.sourceDuration || clip.duration, w, h, motion.seed, num("strength", 1), title, subtitle);
+    c.restore(); return;
+  }
   drawMotif(c, tokens.motif, w, h, local, motion.seed, accent);
   c.globalAlpha *= reveal;
   c.translate(0, (1 - enter) * unit * 0.06);
@@ -160,7 +165,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
       image(margin, h * 0.2, inner, h * 0.55); c.strokeStyle = accent; c.lineWidth = unit * 0.006; c.beginPath(); c.moveTo(w * 0.72, h * 0.5); c.lineTo(w * 0.55, h * 0.71); c.stroke(); c.fillStyle = foreground; write(title, margin, h * 0.78, inner, h * 0.14, unit * 0.06); break;
     case "end-card":
       write(title, margin, h * 0.3, inner, h * 0.25, unit * 0.11); c.fillStyle = accent; box(c, w * 0.18, h * 0.65, w * 0.64, unit * 0.12, tokens.radius); c.fillStyle = contrastRatio(accent, background) > contrastRatio(accent, foreground) ? background : foreground; write(str("cta", "Learn more"), w * 0.21, h * 0.65 + unit * 0.03, w * 0.58, unit * 0.07, unit * 0.045, "center"); break;
-    case "technique": case "title": default: {
+    case "title": default: {
       const visible = tokens.motion === "type" ? title.slice(0, Math.floor(local * 24)) : title;
       write(visible, margin, h * (tokens.layout === "editorial" ? 0.24 : 0.32), inner, h * 0.31, unit * (tokens.layout === "poster" ? 0.14 : 0.1));
       c.fillStyle = accent; box(c, center ? w * 0.4 : margin, h * 0.67, center ? w * 0.2 : unit * 0.16, unit * 0.008, 0);

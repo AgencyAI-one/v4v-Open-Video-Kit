@@ -1,0 +1,13 @@
+{
+  "id": "establishing-shot",
+  "name": "Establishing shot",
+  "nameUk": "Адресний план",
+  "category": "framing",
+  "definitionUk": "Кадр встановлює місце й просторові зв'язки перед дією.",
+  "useUk": "Почати нову сцену зрозуміло.",
+  "direction": "Establish the setting and the subject's position before the closer action.",
+  "avoidUk": "Загальний красивий вид без зв'язку з дією не допомагає.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

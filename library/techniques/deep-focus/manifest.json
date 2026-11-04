@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "deep-focus",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1576,
+      "sha256": "b81abdbdc471d5cfe563c7872905845afe665c40030a7a0a7159e84dabf31794"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 31929,
+      "sha256": "ab3111a432f72c4f84dfb4e0557a9cb5d9cc06922e02ceeb19b36f6b15f88f38"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2610,
+      "sha256": "26d4485c5dfb8562ff81f352ac01ac09d69ca1ace4bbddae1c19d202d8bbcc60"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 48580,
+      "sha256": "cfcf2bcc3bc2efb246ca5a2c91e2dc424cde517e6633f46679f4d06e2209a46c"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 27602,
+      "sha256": "1fe0124738f0f50778c2a730a7f9ac073b4cc8cac06a073fe905bfd5bbd3f748"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1204,
+      "sha256": "728568e110b224311202b44e1c26b0ddfc15a78c17a369269a70ac3fa8e024e0"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1530,
+      "sha256": "f6615e5963a6c7879267871736d471e4d40edcf950697049d8cfe66dd6c5b89f"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 994,
+      "sha256": "4e9cddb77b2fe76575d9803966cf2570c7bcfb209c33b6abba911bf2dc6e177a"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 565,
+      "sha256": "683a64112ce3d501913fe47b84af18f1463c02e1e5b0c9daf6725ce8be87b094"
+    }
+  ]
+}

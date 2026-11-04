@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "low-angle",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1546,
+      "sha256": "719b7588ee0781941cd41e4e60655a862b7a20d72dadd90612bd5d39248c8e15"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 27050,
+      "sha256": "73e305fa01103a7d7f3b792f1412065964981626d3ac0daa010e0b86ea36660a"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2591,
+      "sha256": "41f7aa496bac9c7cb2405b896fe6bcc1e73361d865e163607e508cca505bccf5"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 37398,
+      "sha256": "949764990a2b96dba58da2378b56dfcfb9a0916f4e91c5004c3d7a3587fa47b7"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 30792,
+      "sha256": "706801503e7b0d66154d7229a4b1ff6d8c851c961b19b4e3f158dd8802ccc3fd"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1183,
+      "sha256": "082a1eb85c3a585e2d1511b28440a2662328cbf7622c9604b6018f53bf58dc3e"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "1cfcfdab4f4a83bc3da9276593b832a3db38a886158c806b0adead4e8c3d3da3"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 970,
+      "sha256": "c356e99dc0b7bee46e76405e518e5bc752c7b4106778cad2e9b01199f1d83ac9"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 533,
+      "sha256": "4ad0c5e6492b60a610f079c04458300f142bb22dce5d71faa54111bc659d5d7e"
+    }
+  ]
+}

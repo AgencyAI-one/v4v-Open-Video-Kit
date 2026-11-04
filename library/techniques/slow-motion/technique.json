@@ -1,0 +1,13 @@
+{
+  "id": "slow-motion",
+  "name": "Slow motion",
+  "nameUk": "Уповільнення",
+  "category": "time",
+  "definitionUk": "Дія займає більше екранного часу.",
+  "useUk": "Роздивитися короткий жест чи подію.",
+  "direction": "Show the action unfolding slowly with continuous movement.",
+  "avoidUk": "Не видавайте дублікати кадрів за нові деталі руху.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

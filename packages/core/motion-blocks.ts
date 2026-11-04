@@ -1,3 +1,4 @@
+import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 
 export type MotionField = { key: string; label: string; type: "text" | "paragraph" | "items" | "number" | "values"; placeholder?: string };
@@ -17,7 +18,7 @@ export const MOTION_BLOCK_DEFINITIONS = [
   { id: "code", name: "Code excerpt", description: "A short, editable code excerpt.", fields: [title, { key: "code", label: "Code", type: "paragraph" }] },
   { id: "timeline", name: "Milestones", description: "Reveal an ordered sequence of milestones.", fields: [title, items] },
   { id: "device", name: "Phone frame", description: "Present a capture in a portrait device frame.", media: true, fields: [title, { key: "url", label: "Displayed address", type: "text" }, items, subtitle] },
-  { id: "technique", name: "Technique study", description: "An editable composition for a library technique.", media: true, fields: [title, subtitle] },
+  { id: "technique", name: "Technique study", description: "An editable composition for a library technique.", fields: [title, subtitle, { key: "techniqueId", label: "Registered technique ID", type: "text" }, { key: "strength", label: "Motion range (0–1)", type: "number" }] },
 ] as const satisfies ReadonlyArray<{ id: string; name: string; description: string; media?: boolean; fields: ReadonlyArray<MotionField> }>;
 export const MOTION_BLOCK_IDS = ["title", "list", "counter", "comparison", "chart", "browser", "callout", "end-card", "background", "quote", "product", "code", "timeline", "device", "technique"] as const;
 const text = z.string().max(4000).optional();
@@ -25,12 +26,13 @@ const common = { title: text, subtitle: text, label: z.string().max(200).optiona
 export const motionPropsSchemas = Object.fromEntries(MOTION_BLOCK_DEFINITIONS.map(block => {
   const shape: Record<string, z.ZodType> = { ...common };
   for (const field of block.fields) shape[field.key] = field.type === "number" ? z.number().finite().min(-1e9).max(1e9).optional() : field.type === "values" ? z.array(z.number().finite().nonnegative().max(1e9)).max(12).optional() : field.type === "items" ? z.array(z.string().max(500)).max(12).optional() : text;
-  if (block.id === "technique") { shape.techniqueId = z.string().max(100).optional(); shape.strength = z.number().min(0).max(1).optional(); }
+  if (block.id === "technique") { shape.techniqueId = techniqueIdSchema.optional(); shape.strength = z.number().min(0).max(1).optional(); }
   return [block.id, z.object(shape).strict()];
 })) as Record<typeof MOTION_BLOCK_IDS[number], z.ZodObject<Record<string, z.ZodType>>>;
 export function motionBlockDefaults(id: typeof MOTION_BLOCK_IDS[number]) {
   const base: Record<string, string | number | string[] | number[]> = { title: "Your next idea" };
   if (["list", "timeline", "browser", "device"].includes(id)) base.items = ["First step", "Make it clear", "Share your story"];
+  if (id === "technique") { base.techniqueId = "dolly-in"; base.title = "Наїзд"; base.subtitle = "Навчальна схема · не результат AI-моделі"; base.strength = 1; }
   if (id === "title") base.subtitle = "Tell a story that matters.";
   if (id === "counter") { base.value = 3; base.subtitle = "Replace with your verified number"; }
   if (id === "comparison") { base.left = "Before"; base.right = "After"; }

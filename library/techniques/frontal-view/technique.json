@@ -1,0 +1,13 @@
+{
+  "id": "frontal-view",
+  "name": "Frontal",
+  "nameUk": "Фронтальний ракурс",
+  "category": "angle",
+  "definitionUk": "Камера стоїть перед основною площиною предмета.",
+  "useUk": "Показати форму без бічного скорочення.",
+  "direction": "View the subject straight on from the front.",
+  "avoidUk": "Небажаний поворот порушує симетрію.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

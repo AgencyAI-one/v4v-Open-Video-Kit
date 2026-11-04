@@ -1,0 +1,13 @@
+{
+  "id": "orbit-clockwise",
+  "name": "Clockwise orbit",
+  "nameUk": "Обхід за годинниковою",
+  "category": "camera",
+  "definitionUk": "Камера обходить нерухомий предмет, дивлячись на нього.",
+  "useUk": "Розкрити форму предмета.",
+  "direction": "Orbit clockwise around the stationary subject, keeping it framed.",
+  "avoidUk": "Не обертайте сам предмет замість камери.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

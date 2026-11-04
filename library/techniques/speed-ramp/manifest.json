@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "speed-ramp",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "a00c9c85ef127104c343be37f1bcd4014ec3d7654917c02596cbc5658ce5cc13",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1600,
+      "sha256": "9e87a5be78fc1dc2410f6840dd7c0536f5b11c4606cf766b7fa5be6a9061c377"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 29106,
+      "sha256": "d978090d78dd74f25f481241f750bc86b40347145f274b23d089c4eba4fe8f21"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2604,
+      "sha256": "d6efcf631cffff93d65c4d45f1a71f22783fd4c63e8fe5b726eddcf1da066aa5"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39415,
+      "sha256": "1af6c550efd12e91bce0903ce667db083b589f0b1aa1929421325d96ea5a1502"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 25830,
+      "sha256": "6e241848d7578e2fffe9721a94131f820d9f99f7fe38afdd8eaf3e5b79a7b99c"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1210,
+      "sha256": "7da0b189aca2bbd3743d4ebe523fa83dab30bd808df62f14395b8fd9f90f225a"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "e26cdc8177a2235b4f50b02c939eb10ea08f6e75bc105145bad1db47fc859f70"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1036,
+      "sha256": "8b0f087e6bfe085013acb8f53197f49010186c92c79b1cce32acb8163547c58c"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 587,
+      "sha256": "6f0c686b14d1c01a5882c461a04d3fb781add0242721a9de225e145487a75cdd"
+    }
+  ]
+}

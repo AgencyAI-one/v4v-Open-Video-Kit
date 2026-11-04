@@ -1,0 +1,13 @@
+{
+  "id": "soft-diffusion",
+  "name": "Soft diffusion",
+  "nameUk": "М'яка дифузія",
+  "category": "optics",
+  "definitionUk": "Світлі ділянки м'яко розсіюються, контури лишаються читабельними.",
+  "useUk": "Пом'якшити портрет або світло.",
+  "direction": "Add gentle highlight bloom while preserving recognizable edges.",
+  "avoidUk": "Загальне розфокусування знищує більше деталей.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

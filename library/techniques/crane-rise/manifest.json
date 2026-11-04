@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "crane-rise",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1588,
+      "sha256": "c3b70a3f914533e0a3251f644f266fa12263a3821a4899d74c05532cd67773c6"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 40820,
+      "sha256": "cad894ef5e0084e2a05fd003658fb669ecea3c90c3ed3aa73c73d641bf8258c7"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2604,
+      "sha256": "3009d817b13ce3dcb413fd36d05699893739f77268aaada7871a6dbe808113fc"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 37300,
+      "sha256": "08d220c6f5dd1adffbe86b823519e97a17d735fa75d7e50b2be3afe6f37c6f5e"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 94726,
+      "sha256": "0c8409927bad296e300b98fb7d1a3b88bd713193f23481b2a79381bc79e03ef9"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1202,
+      "sha256": "1ae5ebcebb1d5a28795e23bd2be1aef61979618ae9ee5e62b86a9966e6fe280b"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "08c97aa19124b213dcaf8bfe648d9f6aea4aa492ccbe357bb85fdfe653cf8ee9"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1011,
+      "sha256": "7ae931539415dfa68370b002144794695b939019e5c054a369d71fae7f1a2a29"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 577,
+      "sha256": "2d014b12d1633f50ed99b90822d4b99e75531a6e616b70f669ff7a79179e1d4e"
+    }
+  ]
+}

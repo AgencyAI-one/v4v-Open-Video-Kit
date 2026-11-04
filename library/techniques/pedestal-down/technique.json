@@ -1,0 +1,13 @@
+{
+  "id": "pedestal-down",
+  "name": "Pedestal down",
+  "nameUk": "Опускання камери",
+  "category": "camera",
+  "definitionUk": "Камера опускається зі сталим напрямком.",
+  "useUk": "Перейти від обличчя до робочої поверхні.",
+  "direction": "Lower the camera vertically while maintaining a level view.",
+  "avoidUk": "Стежте за обрізанням предмета в кінці.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

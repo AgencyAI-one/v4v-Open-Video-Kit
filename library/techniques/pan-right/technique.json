@@ -1,0 +1,13 @@
+{
+  "id": "pan-right",
+  "name": "Pan right",
+  "nameUk": "Панорама праворуч",
+  "category": "camera",
+  "definitionUk": "Камера повертається праворуч із незмінної точки.",
+  "useUk": "Провести погляд уздовж сцени.",
+  "direction": "Rotate the camera slowly right from a fixed position.",
+  "avoidUk": "Не міняйте напрямок посеред одного руху.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

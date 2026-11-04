@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "butterfly-light",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1554,
+      "sha256": "f0e8553a839575e90c12bb2e8f8f005551032c72ea94be251481b55bd95eba78"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 13443,
+      "sha256": "f35998666b664675fd1b9c0f9565326beabb157d260c9a89f5711f2178e34897"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2564,
+      "sha256": "bc0defe1ead7087c6f7925b8bb2ca22a5a547517e81094f175874168f47de9ea"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 22150,
+      "sha256": "f9b923b5572e098c7ac971f70a374fafc923676c194a5b582f386a9c81286b6f"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 9065,
+      "sha256": "142a0d2ee38c57c7be60ce994cbef059a60b8deb12f5f2d0fbf75a8fe37562b3"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1199,
+      "sha256": "33fb7c6a7de367e01a56336f4e2ec17b35e16edb18ac056547df259fb9551a84"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "27d0ad2d7712e7e9d4149f5b71e14f5681f2c2818c8af31e96e10f19cb5183fc"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 981,
+      "sha256": "f5b3c56327ee062aff0e49378f37a58b60e3d9f76e3e8cf5541997447334df4e"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 550,
+      "sha256": "fc0de362b8c92e97064948338ec3fd8610b41cbd84d4e33ee4c8f119bbe66828"
+    }
+  ]
+}

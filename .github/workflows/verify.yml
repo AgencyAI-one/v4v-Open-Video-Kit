@@ -38,6 +38,7 @@ jobs:
         env:
           TEST_RASTER_DIAGNOSTIC: .cache/html-raster-failure
           TEST_STYLE_POSTER_DIAGNOSTIC: .cache/style-poster-failure
+          TEST_TECHNIQUE_DIAGNOSTIC: .cache/technique-poster-failure
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         with:
@@ -45,6 +46,7 @@ jobs:
           path: |
             .cache/html-raster-failure*
             .cache/style-poster-failure*
+            .cache/technique-poster-failure*
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

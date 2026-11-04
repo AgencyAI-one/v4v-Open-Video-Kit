@@ -1,0 +1,13 @@
+{
+  "id": "whip-transition",
+  "name": "Whip transition",
+  "nameUk": "Склейка в панорамі",
+  "category": "transitions",
+  "definitionUk": "Два спрямовані змази приховують момент зміни.",
+  "useUk": "З'єднати енергійні сумісні рухи.",
+  "direction": "Join two fast pans with the same direction and settle clearly afterward.",
+  "avoidUk": "Різні напрямки створюють небажаний удар.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

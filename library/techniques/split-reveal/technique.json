@@ -1,0 +1,13 @@
+{
+  "id": "split-reveal",
+  "name": "Split reveal",
+  "nameUk": "Розкриття від центру",
+  "category": "transitions",
+  "definitionUk": "Дві межі відходять від центра, відкриваючи кадр.",
+  "useUk": "Показати порівняння або новий розділ.",
+  "direction": "Reveal the next shot with two edges moving outward from the center.",
+  "avoidUk": "Не розрізайте важливе обличчя надовго.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

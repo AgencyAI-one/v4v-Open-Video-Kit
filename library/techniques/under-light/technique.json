@@ -1,0 +1,13 @@
+{
+  "id": "under-light",
+  "name": "Underlight",
+  "nameUk": "Світло знизу",
+  "category": "lighting",
+  "definitionUk": "Джерело під предметом змінює звичний напрямок тіней.",
+  "useUk": "Створити незвичний або тривожний образ.",
+  "direction": "Light the subject from below with upward-cast shadows.",
+  "avoidUk": "Не застосовуйте випадково до нейтрального портрета.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "dutch-angle",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1563,
+      "sha256": "26313b3a56cc81452af718bb5d2b1e6e8e089f26a214dcda176466595947ca83"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 34966,
+      "sha256": "8b29b6c2767c8ec7c1a22efb9a84f101f46a7dd0fc25d147cff16166a545f7ed"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2611,
+      "sha256": "566a98e786b97232aa436979341c400d90d5ac501a45a48c0402609d595c53a8"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 55330,
+      "sha256": "7b78606e28c8877e973de5d0fd07294793ca44d478fd9d9611f1f3b0cbdaa979"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 34055,
+      "sha256": "0025a1cf2b26de3cc0b79212229c76f51742764b9344efde6006794fb00deeff"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1200,
+      "sha256": "f9b8ed9afc57e6608d052711ad4b855dcf335d9ad485318468568c30be1b1d90"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "3183cd305000dbfd9f582a819132ef832681711324846f18be4e6cf09f8d7e1b"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 977,
+      "sha256": "a24f4ddef998d9fd739bf6ea60d75f520a7bd9dcd4d2d1baab961df2a42d375a"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 552,
+      "sha256": "00fce907ab43c8c8c96f96860a3e31d2697ec8481a2ab332786a535dca4ea118"
+    }
+  ]
+}

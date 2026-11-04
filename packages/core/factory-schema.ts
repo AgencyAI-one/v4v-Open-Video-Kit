@@ -1,3 +1,4 @@
+import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/), text = z.string().trim().min(1).max(10000);
@@ -18,7 +19,7 @@ export const factoryBriefSchema = z.object({ purpose: text, audience: text, mess
 export const factorySourcesSchema = z.object({ sources: z.array(z.object({ id, location: text, excerpt: text, observedAt: z.string().datetime(), rights: z.enum(["unknown", "owned", "licensed", "user-supplied"]), assetIds: z.array(z.string().max(100)).max(100).default([]) }).strict()).max(100), gaps: z.array(text).max(30).default([]) }).strict();
 export const factoryScriptSchema = z.object({ title: text, scenes: z.array(z.object({ id, purpose: text, onScreen: z.string().max(10000), voiceover: z.string().max(10000), claimIds: ids, sourceIds: ids }).strict()).min(1).max(100) }).strict();
 export const factoryFactsSchema = z.object({ claims: z.array(z.object({ id, statement: text, status: z.enum(["verified", "omitted"]), sourceIds: ids, evidence: text, checkedAt: z.string().datetime() }).strict()).max(200), approvedScript: factoryScriptSchema }).strict();
-export const factoryStoryboardSchema = z.object({ styleId: id, scenes: z.array(z.object({ id, start: z.number().nonnegative(), duration: z.number().positive().max(600), visual: text, sourceIds: ids, techniqueIds: ids, sound: z.string().max(2000) }).strict()).min(1).max(100) }).strict();
+export const factoryStoryboardSchema = z.object({ styleId: id, scenes: z.array(z.object({ id, start: z.number().nonnegative(), duration: z.number().positive().max(600), visual: text, sourceIds: ids, techniqueIds: z.array(techniqueIdSchema).max(10), sound: z.string().max(2000) }).strict()).min(1).max(100) }).strict();
 export const factoryAssemblySchema = z.object({ projectId: id, revision: z.number().int().positive(), sceneClips: z.array(z.object({ sceneId: id, clipIds: z.array(id).min(1).max(100) }).strict()).min(1).max(100) }).strict();
 export const factoryFindingSchema = z.object({ id, severity: z.enum(["P0", "P1"]), code: id, message: text, time: z.number().nonnegative(), clipId: id.optional() }).strict();
 export const factoryFrameReviewSchema = z.object({ reviewer: text, inspectedTimes: z.array(z.number().nonnegative()).min(1).max(12), findings: z.array(factoryFindingSchema).max(100), notes: text }).strict();

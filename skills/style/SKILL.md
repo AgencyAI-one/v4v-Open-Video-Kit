@@ -24,3 +24,5 @@ metadata:
 Збережи власні правила й rubric у `style-analysis.json`. Знайди сумісний встановлений стиль через каталог і застосуй `apply_style`, зберігши текст, медіа та монтаж. Не копіюй чужі назви паків, логотипи, персонажів, код чи покупні матеріали. Не обіцяй складну ілюстративну трансформацію простим фільтром.
 
 Перевір кілька реальних сцен, довгий текст, українські символи, safe areas та читабельність. Пройди дев'ять ролей відповідно до обсягу; максимум два цикли виправлень. Поверни редагований проєкт, прев'ю, правила, походження референсів і звіт. Генерації та виконання невідомого пакета не є автоматично дозволеними наслідками пошуку стилю.
+
+The technique catalogue is separate from style packs. `get_technique_guide` explains 150 original studies of camera, framing, light, optics, time and transitions. Use their vocabulary and rubrics when describing a reference; the schematic previews are not evidence that a particular model reproduced it.

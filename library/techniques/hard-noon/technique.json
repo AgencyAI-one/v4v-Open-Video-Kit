@@ -1,0 +1,13 @@
+{
+  "id": "hard-noon",
+  "name": "Hard noon",
+  "nameUk": "Жорстке денне світло",
+  "category": "lighting",
+  "definitionUk": "Мале високе джерело створює різкі короткі тіні.",
+  "useUk": "Показати спекотний відкритий простір.",
+  "direction": "Use hard overhead daylight with crisp short shadows.",
+  "avoidUk": "Перевірте очі й деталі в глибокій тіні.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "hard-cut",
+  "name": "Hard cut",
+  "nameUk": "Пряма склейка",
+  "category": "transitions",
+  "definitionUk": "Один кадр миттєво замінюється іншим.",
+  "useUk": "Змінити точку уваги без декоративної паузи.",
+  "direction": "Cut directly from the first composition to the second.",
+  "avoidUk": "Перевірте стрибок напрямку та положення предмета.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

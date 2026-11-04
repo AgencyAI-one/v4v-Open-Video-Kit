@@ -1,0 +1,13 @@
+{
+  "id": "blue-hour",
+  "name": "Blue hour",
+  "nameUk": "Сутінкова синява",
+  "category": "lighting",
+  "definitionUk": "Прохолодне розсіяне небо домінує після заходу.",
+  "useUk": "Перехід до вечірньої сцени.",
+  "direction": "Use cool diffuse twilight with restrained warm practical lights.",
+  "avoidUk": "Не фарбуйте всі матеріали однаково синім.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "two-shot",
+  "name": "Two-shot",
+  "nameUk": "Двоє в кадрі",
+  "category": "framing",
+  "definitionUk": "Два учасники читаються в одному плані.",
+  "useUk": "Показати взаємодію.",
+  "direction": "Frame both subjects together with their spatial relationship visible.",
+  "avoidUk": "Не перекривайте одне обличчя іншим.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "fisheye",
+  "name": "Fisheye",
+  "nameUk": "Риб'яче око",
+  "category": "optics",
+  "definitionUk": "Надширока проєкція викривляє прямі біля країв.",
+  "useUk": "Суб'єктивний або ігровий погляд.",
+  "direction": "Use an extreme wide fisheye view with visibly curved edge lines.",
+  "avoidUk": "Центральний предмет має залишитися впізнаваним.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

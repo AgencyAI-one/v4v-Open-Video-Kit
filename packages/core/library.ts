@@ -1,3 +1,4 @@
+import { TECHNIQUES } from "./techniques.js";
 import { HTML_MOTION_PACKAGES } from "./html-motion.js";
 import { STYLE_VERSION, TRANSITION_IDS, EFFECT_IDS, MOTION_BLOCK_IDS } from "./creative-schema.js";
 import { TEXT_STYLE_PRESETS, type TextPresetId } from "./text-style.js";
@@ -64,6 +65,7 @@ export type LibraryKind = "style" | "transition" | "effect" | "animation" | "blo
 export type LibraryItem = { id: string; kind: LibraryKind; name: string; description: string; version: string; tags: string[] };
 export function creativeLibrary(): LibraryItem[] {
   return [
+    ...TECHNIQUES.map(t => ({ id: t.id, kind: "technique" as const, name: t.name, description: `${t.nameUk}. ${t.definitionUk} ${t.useUk} ${t.direction}`, version: t.version, tags: [t.category, "schematic", "original"] })),
     ...HTML_MOTION_PACKAGES.map(pack => ({ id: pack.id, kind: "block" as const, name: pack.name, description: `${pack.description} Use motion.htmlPackageId=${pack.id} and blockId=${pack.blockId}. Supports DOM preview and Canvas raster export.`, version: String(pack.version), tags: ["html", "motion", "editable", pack.blockId] })),
     ...CREATIVE_STYLES.map(s => ({ id: s.id, kind: "style" as const, name: s.name, description: `${s.nameUk}. ${s.descriptionUk} ${s.description}`, version: s.version, tags: s.tags })),
     ...TRANSITION_IDS.map(id => ({ id, kind: "transition" as const, name: id, description: `A ${id} transition between adjacent visual clips; symmetric held handles preserve edit timing.`, version: STYLE_VERSION, tags: ["transition", "native"] })),

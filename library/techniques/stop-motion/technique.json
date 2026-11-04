@@ -1,0 +1,13 @@
+{
+  "id": "stop-motion",
+  "name": "Stop motion",
+  "nameUk": "Покадровий рух",
+  "category": "time",
+  "definitionUk": "Послідовні окремі пози створюють ступінчасту дію.",
+  "useUk": "Тактильна або ілюстративна подача.",
+  "direction": "Move the objects in deliberate discrete pose changes.",
+  "avoidUk": "Не маскуйте випадкові пропуски кадрів під задум.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "leading-lines",
+  "name": "Leading lines",
+  "nameUk": "Напрямні лінії",
+  "category": "composition",
+  "definitionUk": "Лінії середовища ведуть погляд до предмета.",
+  "useUk": "Провести увагу в глибину.",
+  "direction": "Use converging lines that lead toward the main subject.",
+  "avoidUk": "Лінії не повинні виводити погляд за межі сюжету.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

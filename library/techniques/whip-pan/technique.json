@@ -1,0 +1,13 @@
+{
+  "id": "whip-pan",
+  "name": "Whip pan",
+  "nameUk": "Швидка панорама",
+  "category": "camera",
+  "definitionUk": "Швидкий поворот дає короткий спрямований змаз.",
+  "useUk": "З'єднати дві точки уваги.",
+  "direction": "Pan rapidly sideways, then settle on a clear second subject.",
+  "avoidUk": "Залиште читабельні початок і завершення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

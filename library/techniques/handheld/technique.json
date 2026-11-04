@@ -1,0 +1,13 @@
+{
+  "id": "handheld",
+  "name": "Handheld",
+  "nameUk": "Камера з рук",
+  "category": "camera",
+  "definitionUk": "Невеликі нерівномірні зміщення імітують утримання руками.",
+  "useUk": "Додати відчуття присутності.",
+  "direction": "Use restrained irregular handheld movement while keeping the subject readable.",
+  "avoidUk": "Сильне тремтіння заважає читанню й стомлює.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

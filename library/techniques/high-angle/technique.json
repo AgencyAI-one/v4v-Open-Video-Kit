@@ -1,0 +1,13 @@
+{
+  "id": "high-angle",
+  "name": "High angle",
+  "nameUk": "Верхній ракурс",
+  "category": "angle",
+  "definitionUk": "Камера дивиться на предмет згори під кутом.",
+  "useUk": "Показати розташування предметів або вразливість.",
+  "direction": "Look down at the subject from an elevated angle.",
+  "avoidUk": "Не плутайте з вертикальним видом згори.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

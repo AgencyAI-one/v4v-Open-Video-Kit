@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "color-gels",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1584,
+      "sha256": "b52c9683509d6e758329b076894105efce7a2478f72cedcaf29e7fbb43a01af9"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 22214,
+      "sha256": "260174cdd178f6fdbb949ba513fc1c928610ae6f823138825607e6ab222d9edb"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2616,
+      "sha256": "2c391ff04a777faf4ef94331d19e9aa9e152fef878b899437ec9241a361106cb"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39273,
+      "sha256": "ed2f1c5eae1593faa692d500376224d710fd7dfe581f57a4dd58924d72f5feb6"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 13151,
+      "sha256": "99b135c660ee2ef126d110ab245797e82067a85565a8272dd4ba623405f1d0de"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1197,
+      "sha256": "449b8bd03a07d1d66835ac01d5ad5545a7d9bfef206c9f99dadba01886f252ee"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "fe78b5cd76d8064703390af0c2c2f123dff2bd2a3056f183be06cb8da832447b"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1007,
+      "sha256": "31513d33fc6c5c056ef68ad79b322041763c2cedcaddd223a27244a667b70d69"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 575,
+      "sha256": "b6dec059d7f2b8a980bf6c410a47f5aba6fdf8caaecd5b9e75f85bddcc160711"
+    }
+  ]
+}

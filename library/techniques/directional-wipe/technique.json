@@ -1,0 +1,13 @@
+{
+  "id": "directional-wipe",
+  "name": "Directional wipe",
+  "nameUk": "Спрямоване витіснення",
+  "category": "transitions",
+  "definitionUk": "Межа відкриває другий кадр послідовно.",
+  "useUk": "Показати зіставлення або зміну сторінки.",
+  "direction": "Reveal the second shot behind a steadily moving vertical edge.",
+  "avoidUk": "Напрямок має узгоджуватися з рухом історії.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

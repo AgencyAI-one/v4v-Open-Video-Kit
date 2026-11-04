@@ -1,0 +1,13 @@
+{
+  "id": "reverse-motion",
+  "name": "Reverse motion",
+  "nameUk": "Зворотний рух",
+  "category": "time",
+  "definitionUk": "Послідовність дії відтворюється у зворотному порядку.",
+  "useUk": "Показати повернення до початкового стану.",
+  "direction": "Show the action progressing backward through its original states.",
+  "avoidUk": "Не подавайте зворотну дію як реальний причинний процес.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

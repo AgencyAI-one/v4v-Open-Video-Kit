@@ -1,0 +1,13 @@
+{
+  "id": "split-diopter",
+  "name": "Split diopter",
+  "nameUk": "Дві зони фокуса",
+  "category": "optics",
+  "definitionUk": "Близький і дальній предмет різкі в різних частинах кадру.",
+  "useUk": "Показати дві точки уваги одночасно.",
+  "direction": "Keep a near subject and a distant subject sharp in separate image regions.",
+  "avoidUk": "Межа зон може бути помітною; це не звичайна глибока різкість.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "hyperlapse",
+  "name": "Hyperlapse",
+  "nameUk": "Гіперлапс",
+  "category": "time",
+  "definitionUk": "Прискорений перебіг часу поєднаний із переміщенням камери.",
+  "useUk": "Провести коротку подорож.",
+  "direction": "Move the camera through space while time progresses rapidly.",
+  "avoidUk": "Зберігайте стабільний орієнтир між позиціями.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

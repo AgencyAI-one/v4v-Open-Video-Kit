@@ -1,0 +1,13 @@
+{
+  "id": "posterization",
+  "name": "Posterization",
+  "nameUk": "Постеризація",
+  "category": "effects",
+  "definitionUk": "Плавні тони скорочено до кількох ступенів.",
+  "useUk": "Графічна плакатна подача.",
+  "direction": "Quantize tonal gradients into a small number of flat levels.",
+  "avoidUk": "Перевірте читабельність силуету після спрощення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "soft-window",
+  "name": "Soft window",
+  "nameUk": "М'яке віконне світло",
+  "category": "lighting",
+  "definitionUk": "Велике бічне джерело дає плавні тіні.",
+  "useUk": "Природний портрет або спокійний продукт.",
+  "direction": "Use broad soft window light from one side.",
+  "avoidUk": "Не додавайте другу жорстку тінь без джерела.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

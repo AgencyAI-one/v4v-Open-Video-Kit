@@ -1,0 +1,13 @@
+{
+  "id": "rain",
+  "name": "Rain",
+  "nameUk": "Дощ",
+  "category": "atmosphere",
+  "definitionUk": "Спрямовані краплі й мокрі поверхні змінюють середовище.",
+  "useUk": "Показати негоду або відбиття.",
+  "direction": "Show falling rain with consistent direction and wet ground reflections.",
+  "avoidUk": "Краплі не повинні проходити крізь накриття.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

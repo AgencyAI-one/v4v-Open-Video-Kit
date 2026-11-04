@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "diagonal-composition",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1520,
+      "sha256": "8e6c298f8932d0ab74e7e1b1deca54508a5e1be217820dbd367c4c5e8e0cb742"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 32238,
+      "sha256": "9ad8c6ef4df6eeebc8c60986f49eed60cb8dc62ef873c3e888a903df4bead898"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2581,
+      "sha256": "7f6e1b4c56538aed9e2f7e48ec1068c7233e7bf0a7943ccca0fdddf9c12ca25d"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 46930,
+      "sha256": "e7762614eb843497c46d2da77e10e91ce1f80f5e5f60abb9195ccf3f54ee71cd"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 28764,
+      "sha256": "85140d3730b341596ad4279d9a9bc3d682ed962e4eb1fcd3a99fe4fccef0bf97"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1177,
+      "sha256": "e567325b3291165d2023641efe4e6a6a69a6d20a25387108ad9a5ef7a5bd8f33"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "9a2315207c87cc5d1a880160c9e26ad810b5ed618d3b5f416fdb072d417f5f94"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 972,
+      "sha256": "d98622c7952cdcb992ab3b64a5d0a6e8ba242720dfb74b387277c781e4946603"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 524,
+      "sha256": "70cbd3dfb4b8cbdef71099878084ea5b380ac4466399753b22ea189dac0be91e"
+    }
+  ]
+}

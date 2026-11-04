@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "lookroom",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "d39fa931b330923150b9b0cf3bf1bcb2c8fe402e06255ab3ab06e70cd72cdb7e",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1575,
+      "sha256": "e0cac4135ffc03da8e6b200794a1da58e8f3e10a3ef88d6365b8728599e4b7c4"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 22994,
+      "sha256": "4d8b2e980d6edb879bed6f5d78465aed8292516b7a92ae649a592449d9b47f34"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2602,
+      "sha256": "7e7cdea4e8b1e529310bf9ce1acac8ec419b4ad700d4d05cef8615b8c01b20e6"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 32884,
+      "sha256": "3c51c785b8e82009ef889b6756a7857a1e0272a7349972fcd883165444ea697b"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 24790,
+      "sha256": "81d5d90f33bb68405740dda23d6097437ffd9f84b62922c2ea78a37bdc7cf0e3"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1202,
+      "sha256": "3002714a716bc5c62620e2f1d1343c811a293cece1245cf758b0fa9d6a86e199"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "47e51c2b33e168451dd56247ecd6d0c1bf95350c9156fb03bd888697cff45b14"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1005,
+      "sha256": "d0d31f7f6d7406820b76813bda1e1d49d84edf16d36d541f4cecf6bdbcd025f6"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 567,
+      "sha256": "ab393faac7b93208f545155a5c42be0d0b8c21d5762d1643b7ec2ce008b49d43"
+    }
+  ]
+}

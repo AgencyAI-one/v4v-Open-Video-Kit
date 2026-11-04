@@ -1,0 +1,13 @@
+{
+  "id": "headroom",
+  "name": "Headroom",
+  "nameUk": "Простір над головою",
+  "category": "composition",
+  "definitionUk": "Відстань від голови до верхнього краю контрольована.",
+  "useUk": "Зробити портрет природним.",
+  "direction": "Keep a modest clear margin above the head.",
+  "avoidUk": "Надто великий відступ послаблює портрет.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "close-up",
+  "name": "Close-up",
+  "nameUk": "Крупний план",
+  "category": "framing",
+  "definitionUk": "Обличчя або основна частина предмета заповнює кадр.",
+  "useUk": "Показати важливу емоцію чи властивість.",
+  "direction": "Fill the frame with the subject's key feature while retaining its outline.",
+  "avoidUk": "Перевірте різкість саме важливої деталі.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

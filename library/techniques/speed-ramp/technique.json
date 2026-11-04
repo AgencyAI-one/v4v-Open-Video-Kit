@@ -1,0 +1,13 @@
+{
+  "id": "speed-ramp",
+  "name": "Speed ramp",
+  "nameUk": "Зміна швидкості",
+  "category": "time",
+  "definitionUk": "Темп руху плавно переходить від швидкого до повільного або навпаки.",
+  "useUk": "Акцентувати кульмінацію дії.",
+  "direction": "Start fast, smoothly slow around the key action, then accelerate again.",
+  "avoidUk": "Звичайний рівномірний speed не створює ramp.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "rhythmic-cuts",
+  "name": "Rhythmic cuts",
+  "nameUk": "Ритмічні склейки",
+  "category": "time",
+  "definitionUk": "Довжини кадрів утворюють повторюваний часовий малюнок.",
+  "useUk": "Організувати коротку послідовність.",
+  "direction": "Alternate shots in a deliberate short-short-long timing pattern.",
+  "avoidUk": "Ритм потрібно узгодити зі змістом, а не лише музикою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

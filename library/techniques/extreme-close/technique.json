@@ -1,0 +1,13 @@
+{
+  "id": "extreme-close",
+  "name": "Extreme close-up",
+  "nameUk": "Дуже крупний план",
+  "category": "framing",
+  "definitionUk": "Одна мала деталь займає більшість зображення.",
+  "useUk": "Виділити фактуру або точку дії.",
+  "direction": "Show only one small detail at extreme close range.",
+  "avoidUk": "Дайте контекст сусіднім кадром.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

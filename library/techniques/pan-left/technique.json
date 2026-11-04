@@ -1,0 +1,13 @@
+{
+  "id": "pan-left",
+  "name": "Pan left",
+  "nameUk": "Панорама ліворуч",
+  "category": "camera",
+  "definitionUk": "Камера повертається ліворуч без переміщення.",
+  "useUk": "Послідовно відкрити простір.",
+  "direction": "Rotate the camera slowly left from a fixed position.",
+  "avoidUk": "Паралакс означає, що камера ще й переміщується.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

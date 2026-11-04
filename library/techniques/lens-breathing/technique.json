@@ -1,0 +1,13 @@
+{
+  "id": "lens-breathing",
+  "name": "Lens breathing",
+  "nameUk": "Дихання фокуса",
+  "category": "optics",
+  "definitionUk": "Під час фокусування трохи змінюється видимий масштаб.",
+  "useUk": "Пояснити оптичний характер переведення різкості.",
+  "direction": "Shift focus with a subtle accompanying change in field of view.",
+  "avoidUk": "Великий зум уже приховує малий оптичний ефект.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

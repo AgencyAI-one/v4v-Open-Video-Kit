@@ -1,0 +1,13 @@
+{
+  "id": "storm",
+  "name": "Storm",
+  "nameUk": "Гроза",
+  "category": "atmosphere",
+  "definitionUk": "Низьке світло, вітер і короткий спалах змінюють сцену.",
+  "useUk": "Підсилити відчуття негоди.",
+  "direction": "Show a dark windy scene with one brief distant lightning illumination.",
+  "avoidUk": "Уникайте частих мерехтливих спалахів.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

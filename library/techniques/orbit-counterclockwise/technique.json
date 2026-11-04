@@ -1,0 +1,13 @@
+{
+  "id": "orbit-counterclockwise",
+  "name": "Counterclockwise orbit",
+  "nameUk": "Обхід проти годинникової",
+  "category": "camera",
+  "definitionUk": "Камера обходить предмет у протилежному напрямку.",
+  "useUk": "Узгодити рух із сусіднім кадром.",
+  "direction": "Orbit counterclockwise around the stationary subject.",
+  "avoidUk": "Перевірте сталість форми й фону під час обходу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

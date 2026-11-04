@@ -1,0 +1,13 @@
+{
+  "id": "low-key",
+  "name": "Low key",
+  "nameUk": "Темна тональність",
+  "category": "lighting",
+  "definitionUk": "Темні площі домінують, світло вибірково відкриває форму.",
+  "useUk": "Зосередити увагу й створити напругу.",
+  "direction": "Light only the important surfaces against a dark environment.",
+  "avoidUk": "Ключові деталі не повинні зникати в чорному.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

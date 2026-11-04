@@ -1,0 +1,13 @@
+{
+  "id": "medium-close",
+  "name": "Medium close-up",
+  "nameUk": "Середньо-крупний план",
+  "category": "framing",
+  "definitionUk": "У кадрі голова й верх грудей.",
+  "useUk": "Підкреслити пояснення або реакцію.",
+  "direction": "Frame the subject from the upper chest to the top of the head.",
+  "avoidUk": "Залиште помірний простір над головою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

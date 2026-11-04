@@ -1,0 +1,13 @@
+{
+  "id": "stutter-time",
+  "name": "Stutter",
+  "nameUk": "Повтор моменту",
+  "category": "time",
+  "definitionUk": "Короткий уривок кілька разів повертається перед продовженням.",
+  "useUk": "Зробити короткий ритмічний акцент.",
+  "direction": "Repeat a short action fragment twice, then continue forward.",
+  "avoidUk": "Тривале повторення може виглядати поламаним відтворенням.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

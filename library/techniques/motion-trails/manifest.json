@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "motion-trails",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1600,
+      "sha256": "0479bff98ab49fb250e75b5c5f3ebf7ae0026b5bca3a8014c62badc46e930ca3"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 32591,
+      "sha256": "37534f9a6b182f8b1bcb8781de8b1339ab904dc04868c270ca820ccaa6fc18b2"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2577,
+      "sha256": "5e9c097299f3384920caf3c7b6bbe0129457f527a26ecea255579a6668ecdd68"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 42207,
+      "sha256": "d4607cfe0555914cbbf581c5e876f5e00b044a1d2838375a2e85b3e2a4d4028e"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 28622,
+      "sha256": "559bef48a0c6fa00f85ed9e7417ea561636bb6ac689bbf53a45ac19640a32c3b"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1181,
+      "sha256": "fd1640c694d9aadd8c066301be59f2e8ea3e991605e8a891df53cded47680ffd"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "2d456c22b0f4ceedb170b9c0733fc069e42051f2ecc3781c93230a9e3cca843c"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1022,
+      "sha256": "4c720be159547c7512c4052db887f606369906da6bec6f18376b9441bc2cf84a"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 593,
+      "sha256": "d125f11b8448fbe3048809128aa97760dff1fbb1dde60fd4ed992810830215b1"
+    }
+  ]
+}

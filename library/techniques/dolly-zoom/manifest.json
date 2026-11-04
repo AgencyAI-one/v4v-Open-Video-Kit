@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "dolly-zoom",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1625,
+      "sha256": "9ab3ff54e91ff02bd1317e82ecc6001391ac879c5f91d7a96a7aa9e4117930c1"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 25666,
+      "sha256": "ae0336b72a55ae3e60b069d647d41e36e918cd4b647ce8589f4c6034c5fd2afb"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2568,
+      "sha256": "8fbde67e6685eeb12e91850f8cab7db4d132425273bd069d2f374280b16a1699"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 26001,
+      "sha256": "c8e9026716a2f2968c64c046daf4fcada2aebcae1ea37213e0be8488734e4c53"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 91929,
+      "sha256": "27f44dc2ef792c911d7fa4fd4a1f245cda234c95e5f64e50662432b9ce9ef842"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1206,
+      "sha256": "c1c988741f271bf3a6f5f06586203bc178a2af6c095d93453bec49f72786f5b7"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "9c20692717bf85ae6ca38199b4ff452141cec06aa626de1664faa4f2146dafee"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1042,
+      "sha256": "c9d23f02d1c86d8a276ef63f4726cdac93d4731e4b2dbd357c63990c09f4b92b"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 614,
+      "sha256": "dc5832a5e7e1d036ae3e21191ad1d84d2b0b6e9352cb7cca25047a1657a7a858"
+    }
+  ]
+}

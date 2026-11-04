@@ -1,0 +1,13 @@
+{
+  "id": "point-of-view",
+  "name": "Point of view",
+  "nameUk": "Суб'єктивний план",
+  "category": "framing",
+  "definitionUk": "Кадр показує погляд учасника сцени.",
+  "useUk": "Передати досвід використання.",
+  "direction": "Show the scene from the participant's eye position, with hands only when relevant.",
+  "avoidUk": "Не показуйте одночасно обличчя того, чиїми очима дивимося.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

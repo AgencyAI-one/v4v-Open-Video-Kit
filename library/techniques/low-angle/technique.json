@@ -1,0 +1,13 @@
+{
+  "id": "low-angle",
+  "name": "Low angle",
+  "nameUk": "Нижній ракурс",
+  "category": "angle",
+  "definitionUk": "Камера дивиться на предмет знизу.",
+  "useUk": "Підкреслити висоту або присутність.",
+  "direction": "Look upward at the subject from below eye level.",
+  "avoidUk": "Надмірне скорочення спотворює впізнавані пропорції.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

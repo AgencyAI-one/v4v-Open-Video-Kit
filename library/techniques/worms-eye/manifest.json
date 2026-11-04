@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "worms-eye",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1567,
+      "sha256": "35ab9b7917ed8d192cabe981739524944bb0a2fbf6455138d7177db5728bd658"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 18326,
+      "sha256": "b71dff5d311bdd466d4e6bf60a86713572443bafb77186e2f222de9f1cdb9abd"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2588,
+      "sha256": "c4a691e87e38fdfb29b97e7e0b90356d36be6d95a010d4b994b0e25a871714a2"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 30031,
+      "sha256": "ead27ddb91ee1148363a5f6302be1ff0bfc5fc3da5eac4b959725cc30446f01a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 42138,
+      "sha256": "741fc86c35efa3db5b9989f9c506556c10c2c7c4072f491ea158516713b347ff"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1193,
+      "sha256": "6454443aa9aa223abba3a1bf93dce84a2587829c3af00c3b475eb4c83cab0457"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "f0caf1a6b81ee4d0e45dcd8962f6afe4adc6226e9c015d9b4566507d3f377f7b"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 993,
+      "sha256": "fbea678ab734927aa6260bfb7c6f8b90290510b2aa8d8236a9d4e9d2f8cccf1d"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 554,
+      "sha256": "48ca036027d46bc40d966fb3fb405b7ec6aeac6718c7e0ff5076be3baffd557a"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "birds-eye",
+  "name": "Bird's-eye",
+  "nameUk": "Вид згори",
+  "category": "angle",
+  "definitionUk": "Оптична вісь спрямована майже вертикально вниз.",
+  "useUk": "Показати геометрію розташування.",
+  "direction": "Look straight down at the scene from overhead.",
+  "avoidUk": "Зберігайте сталу орієнтацію предметів.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

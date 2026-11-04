@@ -1,0 +1,13 @@
+{
+  "id": "sunshower",
+  "name": "Sunshower",
+  "nameUk": "Дощ на сонці",
+  "category": "atmosphere",
+  "definitionUk": "Дощ і пряме сонячне світло присутні разом.",
+  "useUk": "Створити незвичне поєднання настроїв.",
+  "direction": "Show rain droplets catching warm direct sunlight.",
+  "avoidUk": "Дотримуйтеся одного напрямку сонячних тіней.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

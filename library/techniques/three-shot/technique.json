@@ -1,0 +1,13 @@
+{
+  "id": "three-shot",
+  "name": "Three-shot",
+  "nameUk": "Троє в кадрі",
+  "category": "framing",
+  "definitionUk": "Три учасники мають окремі читабельні позиції.",
+  "useUk": "Показати групове рішення.",
+  "direction": "Frame three distinct subjects without merging their silhouettes.",
+  "avoidUk": "Не додавайте випадкових четвертих персонажів.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "extreme-wide",
+  "name": "Extreme wide",
+  "nameUk": "Дуже загальний план",
+  "category": "framing",
+  "definitionUk": "Середовище домінує, предмет займає малу частку кадру.",
+  "useUk": "Показати масштаб місця.",
+  "direction": "Frame the subject as a small figure within a broad environment.",
+  "avoidUk": "Не втрачайте предмет повністю серед деталей.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

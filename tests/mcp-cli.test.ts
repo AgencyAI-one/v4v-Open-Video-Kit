@@ -21,6 +21,19 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("discovers techniques and creates the same editable study and prompt through actual MCP and CLI", async () => {
+    const item = await tool("get_creative_item", { kind: "technique", id: "dolly-zoom" });
+    expect(await command(["item", "dolly-zoom", "--kind", "technique"])).toEqual(item.data);
+    const built = await tool("build_technique_prompt", { technique_id: "dolly-zoom", variables: { subject: "my own blue cup", family: "veo" } });
+    expect(String(built.data.prompt)).toContain("my own blue cup"); expect(String(built.data.prompt)).toContain("keep the subject size constant");
+    const variables = path.join(directory, "technique-variables.json"); await writeFile(variables, JSON.stringify({ subject: "my own blue cup", family: "veo" }));
+    expect(await command(["technique-prompt", "dolly-zoom", "--file", variables])).toEqual(built.data);
+    const created = await tool("create_technique_example", { technique_id: "dolly-zoom" }), cliCreated = await command(["technique-example", "dolly-zoom"]);
+    expect(created.result.isError).not.toBe(true); expect(cliCreated.timeline).toEqual(created.data.timeline);
+    const guide = await tool("get_technique_guide"), resource = await client.readResource({ uri: "v4v://techniques" });
+    expect(JSON.parse(String(resource.contents[0].text))).toEqual(guide.data);
+    const invalid = await tool("create_technique_example", { technique_id: "not-a-technique" }); expect(invalid.result.isError).toBe(true);
+  });
   it("discovers complete style packs, imports original sources and previews changes without a write", async () => {
     const item = await tool("get_creative_item", { kind: "style", id: "paper-notes" });
     expect(item.data).toMatchObject({ id: "paper-notes", license: "Apache-2.0", preview: "styles/paper-notes/preview.mp4" });

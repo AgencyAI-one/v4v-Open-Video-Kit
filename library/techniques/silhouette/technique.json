@@ -1,0 +1,13 @@
+{
+  "id": "silhouette",
+  "name": "Silhouette",
+  "nameUk": "Силует",
+  "category": "lighting",
+  "definitionUk": "Темний предмет читається на світлому тлі.",
+  "useUk": "Підкреслити жест або впізнавану форму.",
+  "direction": "Keep the subject dark against a bright background with a clear outline.",
+  "avoidUk": "Внутрішні деталі тут навмисно не читаються.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

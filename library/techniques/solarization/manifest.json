@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "solarization",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1668,
+      "sha256": "7669e18cb06dce9961d598a6dd31170bab5ed0386c6a55ff4710db44ada64af4"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 28622,
+      "sha256": "405006d33a4e4664e79e8d9b0beddf912976400f5bbbba8c82149684390d9d1d"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2585,
+      "sha256": "4b107b2d09a219d60a19780eb0c22d16cea82abd9aac3d37932a10fdab62bb32"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39721,
+      "sha256": "40b620e43544f72ccbd7f432beea6588ed652adbb4f7e05e0b0166be782c285c"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 33306,
+      "sha256": "bb48e196e022cf384ecbcb956dc7963c90c64a15ee7163a224ed5fe27b1cb3a0"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1211,
+      "sha256": "3d4381d4643dbe38f68c8d8911eb53159d30d3bfb34f80e01e4c2c18f8f38e58"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "bc704f1bb6d1c4cf496a7f7693e5ba4af6d2649e052662b125b42504fac58a99"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1075,
+      "sha256": "e4ee9478abd12606a51f0b1d48e6053288724b861fc49b524628c589d35b2b9c"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 660,
+      "sha256": "aad0d92e972bba8464cde2ec0d92e8aca8ecb7f4158f9d137be4473da323591a"
+    }
+  ]
+}

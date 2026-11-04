@@ -1,0 +1,13 @@
+{
+  "id": "wide-angle",
+  "name": "Wide angle",
+  "nameUk": "Широкий кут",
+  "category": "optics",
+  "definitionUk": "Широке поле зору з близької точки підсилює різницю планів.",
+  "useUk": "Показати простір із близьким переднім планом.",
+  "direction": "Use a wide field of view close to the foreground subject.",
+  "avoidUk": "Перспектива залежить від точки знімання, а не лише назви об'єктива.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

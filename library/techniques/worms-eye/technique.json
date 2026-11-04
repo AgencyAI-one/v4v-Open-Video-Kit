@@ -1,0 +1,13 @@
+{
+  "id": "worms-eye",
+  "name": "Worm's-eye",
+  "nameUk": "Вид від землі",
+  "category": "angle",
+  "definitionUk": "Камера майже на землі дивиться різко вгору.",
+  "useUk": "Дати відчути масштаб над глядачем.",
+  "direction": "Place the camera near ground level and look steeply upward.",
+  "avoidUk": "Заздалегідь визначте, що залишається впізнаваним.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

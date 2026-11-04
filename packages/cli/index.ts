@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { techniqueExampleTimeline } from "../core/technique-example.js";
+import { techniquePrompt, techniquePromptSchema, getTechniqueGuide } from "../core/techniques.js";
 import { V4VCloudClient, CloudAttempts, getCloudGuide, generationRequestSchema, shotSubmissionSchema } from "../cloud/index.js";
 import { SpeechService, SPEECH_MODELS, setupSpeech, installSpeechModel, getSpeechGuide } from "../speech/index.js";
 import { ENGINE_VERSION } from "../core/version.js";
@@ -39,6 +41,9 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   captions FILE --project ID --revision N [--source-clip ID]
   apply-style STYLE --project ID --revision N [--dry-run]
   add STYLE                         install a bundled style and example locally
+  technique-example ID             create an editable original teaching study
+  technique-prompt ID [--file JSON]  build a prompt without calling a model
+  technique-guide                   technique schema, sources and limitations
   style-example STYLE               create an editable project with original media
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
@@ -168,6 +173,9 @@ async function main() {
     return values["dry-run"] ? { dryRun: true, revision: project.revision, ...plan } : store.view(await store.edit(project.id, project.revision, [{ type: "apply_style", styleId: positional() }]));
   }
   if (command === "add") return installStylePack(root, positional());
+  if (command === "technique-example") return store.view(await store.create(techniqueExampleTimeline(positional())));
+  if (command === "technique-guide") return getTechniqueGuide();
+  if (command === "technique-prompt") return techniquePrompt(positional(), arg("file") ? techniquePromptSchema.parse(await readJson(path.resolve(arg("file")!))) : {});
   if (command === "style-example") return store.view(await createStyleExample(store, positional()));
   if (command === "style-check") return validateStylePack(path.resolve(positional()), { probe: true });
   if (command === "style-guide") return getStyleFormatGuide();

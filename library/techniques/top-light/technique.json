@@ -1,0 +1,13 @@
+{
+  "id": "top-light",
+  "name": "Top light",
+  "nameUk": "Світло згори",
+  "category": "lighting",
+  "definitionUk": "Основний напрямок освітлення йде вертикально вниз.",
+  "useUk": "Виділити предмет на сцені.",
+  "direction": "Illuminate the subject primarily from directly above.",
+  "avoidUk": "Очі й написи можуть потребувати м'якого заповнення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

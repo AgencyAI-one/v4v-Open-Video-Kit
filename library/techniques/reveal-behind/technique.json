@@ -1,0 +1,13 @@
+{
+  "id": "reveal-behind",
+  "name": "Occlusion reveal",
+  "nameUk": "Відкриття з-за перешкоди",
+  "category": "camera",
+  "definitionUk": "Бічний рух відкриває раніше закритий предмет.",
+  "useUk": "Побудувати коротке очікування.",
+  "direction": "Slide sideways past a foreground screen to reveal the subject.",
+  "avoidUk": "Перешкода має реально закривати початковий кадр.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

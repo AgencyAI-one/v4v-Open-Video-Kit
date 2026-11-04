@@ -1,0 +1,13 @@
+{
+  "id": "thirds-left",
+  "name": "Left third",
+  "nameUk": "Ліва третина",
+  "category": "composition",
+  "definitionUk": "Головний предмет стоїть поблизу лівої третини кадру.",
+  "useUk": "Залишити справа місце для змісту.",
+  "direction": "Place the subject near the left third of the frame.",
+  "avoidUk": "Не заповнюйте вільний простір випадковим шумом.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

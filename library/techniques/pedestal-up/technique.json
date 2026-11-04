@@ -1,0 +1,13 @@
+{
+  "id": "pedestal-up",
+  "name": "Pedestal up",
+  "nameUk": "Підйом камери",
+  "category": "camera",
+  "definitionUk": "Камера піднімається без нахилу осі.",
+  "useUk": "Показати предмет над перешкодою.",
+  "direction": "Raise the camera vertically while maintaining a level view.",
+  "avoidUk": "Нахил угору не є вертикальним переміщенням.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

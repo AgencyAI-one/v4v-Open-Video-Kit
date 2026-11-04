@@ -1,0 +1,13 @@
+{
+  "id": "split-light",
+  "name": "Split light",
+  "nameUk": "Половинне світло",
+  "category": "lighting",
+  "definitionUk": "Одна половина обличчя освітлена, друга в тіні.",
+  "useUk": "Виразний строгий портрет.",
+  "direction": "Light one side of the face while leaving the other side in shadow.",
+  "avoidUk": "Межа тіні повинна слідувати об'єму обличчя.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

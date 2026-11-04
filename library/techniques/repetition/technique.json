@@ -1,0 +1,13 @@
+{
+  "id": "repetition",
+  "name": "Repetition",
+  "nameUk": "Ритм повторів",
+  "category": "composition",
+  "definitionUk": "Повторювані форми організовують поле зображення.",
+  "useUk": "Показати серію чи масштаб виробництва.",
+  "direction": "Arrange repeated forms with consistent spacing and one clear focal point.",
+  "avoidUk": "Випадкові дублікати мають бути відрізнені від задуму.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

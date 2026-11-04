@@ -1,0 +1,13 @@
+{
+  "id": "centered",
+  "name": "Centered",
+  "nameUk": "Центральна композиція",
+  "category": "composition",
+  "definitionUk": "Основний предмет вирівняний із центром кадру.",
+  "useUk": "Дати спокійний акцент на одному предметі.",
+  "direction": "Center the subject with balanced space around it.",
+  "avoidUk": "Випадковий зсув помітний у простій композиції.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

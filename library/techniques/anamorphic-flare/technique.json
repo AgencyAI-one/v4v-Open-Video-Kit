@@ -1,0 +1,13 @@
+{
+  "id": "anamorphic-flare",
+  "name": "Anamorphic flare",
+  "nameUk": "Горизонтальний відблиск",
+  "category": "optics",
+  "definitionUk": "Яскраве джерело дає видовжений горизонтальний відблиск.",
+  "useUk": "Підкреслити сильне світло в кадрі.",
+  "direction": "Add a restrained horizontal lens flare aligned with the bright light source.",
+  "avoidUk": "Не малюйте відблиск без джерела світла.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

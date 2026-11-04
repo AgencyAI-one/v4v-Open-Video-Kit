@@ -1,0 +1,13 @@
+{
+  "id": "tilt-up",
+  "name": "Tilt up",
+  "nameUk": "Нахил угору",
+  "category": "camera",
+  "definitionUk": "Оптична вісь повертається від низу до верху.",
+  "useUk": "Відкрити висоту об'єкта.",
+  "direction": "Tilt the camera upward from the base to the top.",
+  "avoidUk": "Вертикальний підйом камери дає іншу перспективу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

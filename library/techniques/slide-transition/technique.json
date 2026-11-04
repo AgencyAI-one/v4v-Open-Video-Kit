@@ -1,0 +1,13 @@
+{
+  "id": "slide-transition",
+  "name": "Slide",
+  "nameUk": "Зсув",
+  "category": "transitions",
+  "definitionUk": "Перший кадр виїжджає, другий займає його місце.",
+  "useUk": "Продовжити просторову послідовність.",
+  "direction": "Slide the first composition aside as the second enters.",
+  "avoidUk": "Не залишайте непередбачений порожній проміжок.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

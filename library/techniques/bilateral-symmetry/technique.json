@@ -1,0 +1,13 @@
+{
+  "id": "bilateral-symmetry",
+  "name": "Bilateral symmetry",
+  "nameUk": "Дзеркальна симетрія",
+  "category": "composition",
+  "definitionUk": "Ліві та праві маси врівноважені навколо осі.",
+  "useUk": "Підкреслити порядок.",
+  "direction": "Arrange the scene symmetrically around a central axis.",
+  "avoidUk": "Не вимагайте дзеркальної копії фактичного асиметричного товару.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

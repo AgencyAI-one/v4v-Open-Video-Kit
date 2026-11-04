@@ -1,0 +1,13 @@
+{
+  "id": "loop-light",
+  "name": "Loop light",
+  "nameUk": "Петельна тінь",
+  "category": "lighting",
+  "definitionUk": "Трохи бічне верхнє джерело дає коротку тінь від носа.",
+  "useUk": "М'який об'ємний портрет.",
+  "direction": "Create a small nose shadow angled toward one cheek without joining the cheek shadow.",
+  "avoidUk": "Не з'єднуйте тіні, якщо потрібна саме петля.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

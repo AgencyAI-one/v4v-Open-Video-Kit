@@ -1,0 +1,13 @@
+{
+  "id": "freeze-frame",
+  "name": "Freeze frame",
+  "nameUk": "Стоп-кадр",
+  "category": "time",
+  "definitionUk": "Один момент утримується нерухомо.",
+  "useUk": "Зупинити увагу на важливій деталі.",
+  "direction": "Pause visibly on one frame of the action, then continue.",
+  "avoidUk": "Аудіо й титри мають бути узгоджені з паузою.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

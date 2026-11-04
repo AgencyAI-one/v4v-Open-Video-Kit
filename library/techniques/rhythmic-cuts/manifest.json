@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "rhythmic-cuts",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1613,
+      "sha256": "b7871823dde1135d83ae391c33aa53302d23f534e557747d816d9e82ebaca974"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 36420,
+      "sha256": "1a12a733227f3389b7e6b458f38dc6240801033ffa72c9430740e6567e0385df"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2613,
+      "sha256": "90783e805d9fc7e1846ba20ba752f26f4c22ee3728edc8f68384d79d17e98982"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 36947,
+      "sha256": "60f0caa2563301a3d327e316a17ea4d61c6521bf73a3efe1792e0f12f6258c7b"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 37607,
+      "sha256": "a9cf8d49571dd00958536a5b667d143ff586688632ac2c1a3f7e59c9e2e5c0e9"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1205,
+      "sha256": "d41231c55527ce34c05ea0780da3cac28267bc92c943b3c25b0b1697b3c57fe3"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "c03f932243388c39b02eb4554d3c0f53e1be2e8b422cde71ef9ccb75f2b84107"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1032,
+      "sha256": "1f59351be551c60fc750e8ed0b75ff3d86467fd00e19d280eeebd00ec87bb5aa"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 603,
+      "sha256": "fdd25ed603c846e9697910fd89e657f859c971824a2bae4ecdee1966b0148e55"
+    }
+  ]
+}

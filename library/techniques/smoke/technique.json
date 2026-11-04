@@ -1,0 +1,13 @@
+{
+  "id": "smoke",
+  "name": "Smoke",
+  "nameUk": "Дим",
+  "category": "atmosphere",
+  "definitionUk": "Нерівномірні об'ємні клуби переносяться потоком повітря.",
+  "useUk": "Створити мотивовану атмосферу.",
+  "direction": "Let smoke curl from a visible source and drift with the airflow.",
+  "avoidUk": "Дим має мати джерело або пояснений контекст.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

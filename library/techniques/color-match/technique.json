@@ -1,0 +1,13 @@
+{
+  "id": "color-match",
+  "name": "Color match",
+  "nameUk": "Збіг кольору",
+  "category": "transitions",
+  "definitionUk": "Домінантна кольорова площа поєднує різні кадри.",
+  "useUk": "Зберегти візуальний зв'язок між темами.",
+  "direction": "Cut between two scenes sharing the same dominant color region.",
+  "avoidUk": "Не спотворюйте фактичні кольори товару заради збігу.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

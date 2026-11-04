@@ -1,0 +1,13 @@
+{
+  "id": "dolly-out",
+  "name": "Dolly out",
+  "nameUk": "Від'їзд",
+  "category": "camera",
+  "definitionUk": "Камера віддаляється й відкриває оточення.",
+  "useUk": "Додати контекст після деталі.",
+  "direction": "Move the camera backward to reveal the surroundings.",
+  "avoidUk": "Збережіть той самий предмет у центрі уваги.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "knee-shot",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1561,
+      "sha256": "607fd97e2ee7302cfe624b5c1d129a120a7a5378cff7f9d362b029f464a1efe8"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 13639,
+      "sha256": "3be85e70158acb8eee8c8a23ca1d39c490667d76aa0bcfb5a78274e185326521"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2588,
+      "sha256": "47a5fca8808f49bb5682212ea161e58e835fb6542c3f2b252503f664e05cdca7"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 22243,
+      "sha256": "13f7ad9a3d61e1cb42634dde329f1c56d29aff9a892e75da337d300494fe700a"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 10173,
+      "sha256": "2d10b1d1dccdad347d09d01e9b27db0e92005f77431b8aad0e19dd23db688ff0"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1185,
+      "sha256": "b53055de3efdfbad584d3484e5cbfa7f103265cada3911d8eda6dd4657d9d115"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "58b9270502107409e9e119a3eabc0284b982c240165244fbe80a18a404aed3e7"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 992,
+      "sha256": "745f6f4587bca9739812131eea0feb9d54bb0a8503955f4e791ddbf4acbdf435"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 550,
+      "sha256": "cac132d12a5ddcca31f7cb589466330d7c2b802c84117685379d58bc7f85f43d"
+    }
+  ]
+}

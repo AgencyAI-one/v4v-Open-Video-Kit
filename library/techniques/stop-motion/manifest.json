@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "stop-motion",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1576,
+      "sha256": "7c272b0234b159d6e2063ecddacc25eef57f1dd174821afaf5000148a40d7b4d"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 29345,
+      "sha256": "eff2daaed28eec5a7ccc261a4ef2f9be69ff65debc04b756fde466ec942b5f98"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2599,
+      "sha256": "4e232beccb0b4b5c1e6f9227074b91870f7c34fce8499d4c99dcd355bf4eec61"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39319,
+      "sha256": "bf288a9e6cc73f8512e4cdb9c3d75f12c8654eeb23295ef9f7696f84723af971"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 18658,
+      "sha256": "4a79bc47ab215ee8eeda5ea4436e9d6081e789c76ca4d0ad9549ae7b22a1e89e"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1190,
+      "sha256": "329ebf607c865e6ff74e6460bae2db7169aabad63f917d6e9cd3455df71bfb79"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "c87509b1e656408acf9b37e3a9efff83faa0f4a427a54e022add7b65cdba4a27"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1000,
+      "sha256": "f589cce507851d09be40bd210e57721773cf5bc9bc9cdafe871dc00181f06cc6"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 564,
+      "sha256": "38cf78342f4da7ab790efe37519c03887f210596e220f515682f5a41b3a261ca"
+    }
+  ]
+}

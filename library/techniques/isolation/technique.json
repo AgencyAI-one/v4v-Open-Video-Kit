@@ -1,0 +1,13 @@
+{
+  "id": "isolation",
+  "name": "Isolation",
+  "nameUk": "Відокремлення",
+  "category": "composition",
+  "definitionUk": "Предмет виділяється контрастом, відстанню або тлом.",
+  "useUk": "Показати один важливий вибір.",
+  "direction": "Isolate one subject from a quiet background and nearby distractions.",
+  "avoidUk": "Силует має залишатися читабельним.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

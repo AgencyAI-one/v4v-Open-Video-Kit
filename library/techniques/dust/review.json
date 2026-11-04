@@ -1,0 +1,38 @@
+{
+  "status": "verified",
+  "reviewer": "Codex coding agent, 2026-11-04; sampled-frame inspection, not human beta",
+  "kind": "original-schematic-study",
+  "frames": [
+    {
+      "time": 0.5,
+      "sha256": "cbc6792f260f41a0de999599c554f778ccf2539d7926c36a5eea2c48f39a2076"
+    },
+    {
+      "time": 2,
+      "sha256": "807964c64d5107cc679bd80a557968419f0991f3f8dbecc0bcc8b21bf2f81af1"
+    },
+    {
+      "time": 3.5,
+      "sha256": "fc8076b4b54c7976377fef3781aa48fcb7882726a9e793d516fefd3f07adc29f"
+    }
+  ],
+  "probe": {
+    "kind": "video",
+    "duration": 4,
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "hasAudio": false,
+    "codec": "h264",
+    "mimeType": "video/mp4"
+  },
+  "visual": "Inspected actual rendered contact frames at 0.5, 2.0 and 3.5 seconds in category sheets; reviewed headline legibility, scene identity, framing and the illustrated principle. Camera/split behavior is also tested on actual pixels. This is sampled visual review, not continuous human playback or AI-provider acceptance.",
+  "audio": "Intentionally silent.",
+  "p0": [],
+  "acceptedP1": [
+    "Original geometric teaching study; no AI-provider output, real product facts or photometric calibration.",
+    "Three visual samples do not prove every in-between motion frame or human creative acceptance.",
+    "Intentionally silent; voice, music and speech synchronization are not part of this example.",
+    "Seeded particle fields and light changes are illustrative, not fluid or weather simulations."
+  ]
+}

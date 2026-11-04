@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "title": "Промені в повітрі — навчальний етюд",
+  "width": 640,
+  "height": 360,
+  "fps": 24,
+  "background": "#101014",
+  "style": {
+    "id": "signal-type",
+    "version": "1.0.0"
+  },
+  "tracks": [
+    {
+      "id": "visual",
+      "name": "Video",
+      "kind": "visual",
+      "muted": false,
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "id": "overlay",
+      "name": "Overlays",
+      "kind": "visual",
+      "muted": false,
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "id": "titles",
+      "name": "Titles & captions",
+      "kind": "text",
+      "muted": false,
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "id": "voice",
+      "name": "Voiceover",
+      "kind": "audio",
+      "muted": false,
+      "hidden": false,
+      "locked": false
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "kind": "audio",
+      "muted": false,
+      "hidden": false,
+      "locked": false
+    }
+  ],
+  "clips": [
+    {
+      "id": "technique-study",
+      "trackId": "visual",
+      "kind": "motion",
+      "name": "Промені в повітрі",
+      "start": 0,
+      "duration": 4,
+      "trimStart": 0,
+      "speed": 1,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1,
+      "rotation": 0,
+      "fit": "contain",
+      "text": "",
+      "fontSize": 56,
+      "color": "#ffffff",
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "fontFamily": "sans",
+      "fontWeight": 700,
+      "letterSpacing": 0,
+      "lineHeight": 1.25,
+      "textShadow": false,
+      "shadowColor": "#000000",
+      "shadowBlur": 12,
+      "shadowOffsetY": 3,
+      "backgroundFit": "box",
+      "backgroundRadius": 0,
+      "activeWordColor": "#101014",
+      "textBackground": true,
+      "backgroundColor": "#000000",
+      "backgroundOpacity": 0.65,
+      "accentColor": "#fde047",
+      "textAnimation": "none",
+      "activeWordEffect": "none",
+      "textTransform": "none",
+      "animationIntensity": 0.5,
+      "audioReactive": false,
+      "motion": {
+        "blockId": "technique",
+        "version": 1,
+        "seed": 41,
+        "props": {
+          "techniqueId": "volumetric-light",
+          "title": "Промені в повітрі",
+          "subtitle": "Навчальна схема · не результат AI-моделі",
+          "strength": 1
+        },
+        "sourceDuration": 4
+      },
+      "wordTimings": [],
+      "review": "unreviewed",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "cross-light",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1551,
+      "sha256": "96dd6f4267326adb51bf871879a88b052446148f85b28bf9f22a4779f8eb3d06"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 21745,
+      "sha256": "0df47c765a57ab57b3817bf62f38cbf6c4838745ebd49c5f3d837acc3dfa35d7"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2617,
+      "sha256": "2a8a37b6ba9d4b39bea4ad108301fa724df258007883bfcfe22963e83f28e120"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 38404,
+      "sha256": "6a5fd2a775645733104c5eba9ba9fe22bfad8e8e55354fc2f54fadfc13e35a61"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 11174,
+      "sha256": "bd9eb30b42ec0ec45f42004047019e12c4f7d2359e8f591b3fc651faf7ace2cd"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1195,
+      "sha256": "f1344f132f17e64f718b45b6f66685b2f2ddad7ebfa4fe8349e3a27880f98616"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "2e461f565544a7f420ce0f64051e8469a1ca5d69f7cbe50f4bb89974a0f9e5fe"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 977,
+      "sha256": "7d1151f91043e145b5d6d6b4a5835132db501570e5f692f118faf2f4a565fe11"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 543,
+      "sha256": "36dd00e1941c74d2616a451c58a0fb0d2201993898cb30c6a717fee622745d58"
+    }
+  ]
+}

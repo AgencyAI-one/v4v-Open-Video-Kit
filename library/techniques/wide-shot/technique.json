@@ -1,0 +1,13 @@
+{
+  "id": "wide-shot",
+  "name": "Wide shot",
+  "nameUk": "Загальний план",
+  "category": "framing",
+  "definitionUk": "Предмет і значна частина оточення видимі разом.",
+  "useUk": "Пояснити місце дії.",
+  "direction": "Show the entire subject with clear surrounding context.",
+  "avoidUk": "Зайвий фон послаблює основну дію.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

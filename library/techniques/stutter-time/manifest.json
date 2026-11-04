@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "stutter-time",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1621,
+      "sha256": "55be30a359000f516bb45688045b021c77d978585ff00d91a50581f17a44c142"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 28656,
+      "sha256": "60029ca39cbce668faea1e9630501ddb78f755caccf192171a6c59a9704eea4e"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2600,
+      "sha256": "9588be55530ac1dcd00fcea4da9b833e13b7fd02c3792eeee43b33bde8161eac"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 38664,
+      "sha256": "5aa757211849bbdd579726d3a7c3c0803b3400bb3bda9eea769dd896bb9d5d2e"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 26882,
+      "sha256": "9e7e47d73c8c42640771626cb6ea0c2b988fc3636fc91126d945ec1115e313fe"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1197,
+      "sha256": "3348caf4af470b61230a0f3476e674e724d867fa34e2b3fa5391ba4fcf61f758"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1526,
+      "sha256": "91b55a6fdabdad0a053f173d4704042697567dbb3de3bf54bfd1f8ef958b519d"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1049,
+      "sha256": "7780ea78641f948a2a5524b71b2715f7a94dd02d5b2678c2f891d91d1e7d7eb6"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 610,
+      "sha256": "b2ff10e444a84fb4eba2260b97b6143d1f22740e5d8120b3b8feb6c14f426864"
+    }
+  ]
+}

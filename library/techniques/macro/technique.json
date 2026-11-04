@@ -1,0 +1,13 @@
+{
+  "id": "macro",
+  "name": "Macro",
+  "nameUk": "Макро",
+  "category": "optics",
+  "definitionUk": "Мала деталь показана з великим масштабом відтворення.",
+  "useUk": "Показати матеріал або механізм.",
+  "direction": "Show a tiny surface detail at macro scale with a narrow focus region.",
+  "avoidUk": "Не вигадуйте фактуру реального товару.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

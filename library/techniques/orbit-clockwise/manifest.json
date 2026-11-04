@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "orbit-clockwise",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1579,
+      "sha256": "b7ffc08f74daca3a9650b7203382eb78d4145f22218fdb21a9c6e4aff6421748"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 46868,
+      "sha256": "0fdffa700efae4b8a1fada2c364c33bf42e28a9724ec603878f0a96c39f2b8af"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2642,
+      "sha256": "aff22f6803a6d8c13e8cff4a0f4d139cca815068ce492ad64911042f196ed71b"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 41034,
+      "sha256": "f79080b24b0da20a57d81e509a745fc1b4a543a9ae5bf2ddab63ca6c10be3153"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 142618,
+      "sha256": "26deeabd5d021f9d376d04a1af1c53b22cfa57a4c21a664c116b519564333300"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1215,
+      "sha256": "237c37bc8d7b406cb4de17eea291e64034b521a8eca968b2dc5f6270cd6f4d12"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1412,
+      "sha256": "baccde5a50f81e2561bb8d8e4c5c13c1c10cb6ad3b8d34cb37dc231511e5ae86"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 1018,
+      "sha256": "8f3523d043efcc0f295d6564519eb94bf65ee762eaeb3168e42cbcfcc848e590"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 573,
+      "sha256": "990b261547e0ffa3bdec4fb592159443bc6344c05fd779393463f62ecc81d491"
+    }
+  ]
+}

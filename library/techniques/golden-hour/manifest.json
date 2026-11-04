@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "kind": "technique",
+  "id": "golden-hour",
+  "version": "1.0.0",
+  "status": "verified",
+  "license": "Apache-2.0",
+  "fontLicense": "OFL-1.1",
+  "source": "Original geometric teaching renderer; no external imagery, model output or purchased source.",
+  "rendererVersion": "0.1.19",
+  "rendererSha256": "69b25898a029ff34d532842c592df47c44dc809885a048b6e2061f0a644835a8",
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "files": [
+    {
+      "path": "TECHNIQUE.md",
+      "bytes": 1554,
+      "sha256": "341f6b985105f735364e68d0f87947ee2fb56515d75fafe99c852c680b497713"
+    },
+    {
+      "path": "contact-sheet.png",
+      "bytes": 23925,
+      "sha256": "f7ee83e1f26be6be727814c6bb8b9b8218c633e77968f89e3282128962029710"
+    },
+    {
+      "path": "example.json",
+      "bytes": 2620,
+      "sha256": "fdbb48d5627bac1ab6665ef7aa075d857e71119bc7165ff2ea0235722c78fbd7"
+    },
+    {
+      "path": "poster.png",
+      "bytes": 39573,
+      "sha256": "f20d785a23c72a55945ed8eab7136a3ef62fa8da071b4f0e5936bfbcc525effb"
+    },
+    {
+      "path": "preview.mp4",
+      "bytes": 11108,
+      "sha256": "ef9c8d2d7c8bd9cac85791461ce02ccbba48441f622973b53264e08461d5a5e0"
+    },
+    {
+      "path": "prompt.md",
+      "bytes": 1196,
+      "sha256": "61315c93ed901fb98f43b7c91d07c1e177b55563649612929830790169f88907"
+    },
+    {
+      "path": "review.json",
+      "bytes": 1521,
+      "sha256": "212467353cfaefa2ccd26460daf44632f378dda57f1023ed1f2601aae031f404"
+    },
+    {
+      "path": "rubric.md",
+      "bytes": 995,
+      "sha256": "5c16eae51220862bab0a75d82c7b8075e2692c703639acfe6c0fec7fcfa2c3a6"
+    },
+    {
+      "path": "technique.json",
+      "bytes": 546,
+      "sha256": "760508f1fe28ada89bf5a53c478ac5ceab93635c416f690583cf596d39a77823"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "jump-cut",
+  "name": "Jump cut",
+  "nameUk": "Стрибок часу",
+  "category": "time",
+  "definitionUk": "Схожий ракурс поєднує різні моменти дії без проміжку.",
+  "useUk": "Стиснути повторюваний процес.",
+  "direction": "Keep the framing while cutting forward to a later state of the action.",
+  "avoidUk": "Випадковий стрибок має відрізнятися від свідомого скорочення.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

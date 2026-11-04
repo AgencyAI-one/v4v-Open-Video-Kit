@@ -1,0 +1,13 @@
+{
+  "id": "push-through",
+  "name": "Push through",
+  "nameUk": "Прохід у глибину",
+  "category": "camera",
+  "definitionUk": "Камера проходить крізь відкритий проміжок переднього плану.",
+  "useUk": "Запросити глядача в простір.",
+  "direction": "Move forward through an open doorway toward the subject beyond it.",
+  "avoidUk": "Камера не повинна проходити крізь тверду стіну.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original"
+}

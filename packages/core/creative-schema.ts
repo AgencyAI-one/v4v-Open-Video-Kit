@@ -1,3 +1,4 @@
+import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 import { EDITOR_FONT_IDS } from "./fonts.js";
 import { MOTION_BLOCK_IDS, motionPropsSchemas } from "./motion-blocks.js";
@@ -67,7 +68,7 @@ export const motionSchema = z.object({
 });
 export const shotSchema = z.object({
   prompt: z.string().trim().min(1).max(10000),
-  techniqueId: identifier.optional(),
+  techniqueId: techniqueIdSchema.optional(),
   model: z.string().max(200).optional(),
   status: z.enum(["planned", "queued", "completed", "failed"]).default("planned"),
   taskId: z.string().max(200).optional(),
