@@ -1,0 +1,5 @@
+# Replace this hostname with the domain in /etc/open-video-kit.json publicUrl.
+# DNS must point to this server; TCP 80/443 must reach Caddy.
+video.example.com {
+	reverse_proxy 127.0.0.1:5173
+}

@@ -40,6 +40,8 @@ Every command supports `--json`. `--help` describes media import, atomic edits, 
 
 For **Claude web**, deploy the optional [remote Studio + MCP gateway](docs/remote-studio-uk.md). It provides an HTTPS-facing Streamable HTTP endpoint with OAuth/PKCE, explicit owner consent, persistent tokens and the same projects as Studio. This is a single-owner test deployment; no local folder is needed in the web client. The configuration below is for local stdio clients.
 
+For a new server, follow the [Ukrainian installation guide](docs/server-install-uk.md), including a systemd unit, Caddy HTTPS template, dependency and credential setup, verification, backups and upgrades. The GitHub repository is currently private; collaborators need repository access to clone it.
+
 Configure a stdio server with an absolute checkout path and a root directory that the agent may access:
 
 ```json

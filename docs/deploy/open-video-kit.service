@@ -1,0 +1,29 @@
+[Unit]
+Description=Open Video Kit Studio and remote MCP
+After=network.target
+
+[Service]
+Type=simple
+User=open-video-kit
+Group=open-video-kit
+StateDirectory=open-video-kit
+StateDirectoryMode=0700
+WorkingDirectory=/opt/open-video-kit
+ExecStart=/opt/open-video-kit/node /opt/open-video-kit/scripts/serve-remote.mjs
+Environment=OVK_REMOTE_CONFIG=/etc/open-video-kit.json
+Environment=HOME=/var/lib/open-video-kit
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/open-video-kit/browsers
+Environment=PATH=/opt/open-video-kit:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+Environment=LANG=C.UTF-8
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
