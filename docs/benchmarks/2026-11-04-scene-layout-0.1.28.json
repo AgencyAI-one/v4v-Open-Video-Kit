@@ -5067,5 +5067,46 @@
     "change": "Explicit authored line breaks, preserving words; no renderer or comparison-threshold changes.",
     "initialCi": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41797018676",
     "reason": "Whole-line widths 422/423 px are near the 422.28 px box; platform font metrics selected different wrapping."
+  },
+  "crossPlatformAudit": {
+    "url": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41800368704",
+    "commit": "ff9523d951dfae7186bc1fbd71a5180d9b223f46",
+    "status": "completed",
+    "conclusion": "success",
+    "testsPerOs": {
+      "passed": 108,
+      "skipped": 1,
+      "files": 22,
+      "skipReason": "Root-only capture refusal case; passed in the local root run."
+    },
+    "platforms": [
+      {
+        "platform": "macos-15",
+        "cases": 392,
+        "passed": 392,
+        "summarySha256": "69f0e107fbd04cbe3df745db014a15124dec5ffbb40228786b487c15f90bae9f",
+        "fullReportSha256": "92587ae2e4390bdf57738a6fbaa0bd0283a2d1b7c247bfca9e537e895d795ae9",
+        "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+        "browserVersion": "145.0.7632.6"
+      },
+      {
+        "platform": "ubuntu-24.04",
+        "cases": 392,
+        "passed": 392,
+        "summarySha256": "c96b4081dc3aedea97d0bd8e95315b8f92a9d1bc85c124d7d398dda79270f244",
+        "fullReportSha256": "e197ee89bbfcb1c6edb165d81f25a5d6654c8700596d64eaa5b8cc1c5f8cd34e",
+        "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+        "browserVersion": "145.0.7632.6"
+      },
+      {
+        "platform": "windows-2022",
+        "cases": 392,
+        "passed": 392,
+        "summarySha256": "12fdd48b9a2caec72f2a0afbfd3e022bf1f38423c96fd8afb74949e0c51a72a3",
+        "fullReportSha256": "3ef6f06b852ecd09a44dd13fe41da9f3981035f52a6f601c9422bab613154002",
+        "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+        "browserVersion": "145.0.7632.6"
+      }
+    ]
   }
 }

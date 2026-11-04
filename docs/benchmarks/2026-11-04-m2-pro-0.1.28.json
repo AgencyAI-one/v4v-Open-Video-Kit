@@ -1,0 +1,111 @@
+{
+  "engineVersion": "0.1.28",
+  "measuredAt": "2026-11-04T08:26:53.343Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M2 Pro (Virtual)",
+  "cpuCount": 5,
+  "memoryGiB": 14,
+  "fixture": "35 s, 9:16, 30 fps, three HTML and four native scenes, original product screen, stereo test tone. No speech-quality claim.",
+  "setupExcluded": "Dependencies, source capture, media probing and project creation are outside render elapsedMs.",
+  "results": [
+    {
+      "projectId": "benchmark-540-affeaa0b-7faf-4d4a-a5a0-eb3e82073eb8",
+      "revision": 4,
+      "snapshotId": "8ab1510d-148e-492b-8340-6c7c7ef7ea16",
+      "timelineHash": "1e0c5df54b0e77340b11b0fdecb294348e016fdcd602f31766195d7dd7d2dbb6",
+      "engineVersion": "0.1.28",
+      "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+      "browserVersion": "145.0.7632.6",
+      "composition": {
+        "backend": "dom",
+        "capturedFrames": 197,
+        "reusedFrames": 853
+      },
+      "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "output": "/Users/runner/work/v4v-Open-Video-Kit/v4v-Open-Video-Kit/.cache/benchmark/mixed-540-affeaa0b-7faf-4d4a-a5a0-eb3e82073eb8.mp4",
+      "format": "mp4",
+      "width": 540,
+      "height": 960,
+      "fps": 30,
+      "frames": 1050,
+      "duration": 35,
+      "hasAudio": true,
+      "loudness": {
+        "integratedLufs": -14.05,
+        "truePeakDbtp": -13.03,
+        "rangeLu": 0,
+        "silent": false
+      },
+      "audioProfile": "social--14LUFS",
+      "checks": {
+        "ok": true,
+        "issues": [],
+        "duration": 35,
+        "frameCount": 1050,
+        "version": 2
+      },
+      "elapsedMs": 17001,
+      "bytes": 1218818,
+      "sha256": "d83259599273804ed7b112b1c699fbc58a843c4da16206b458f0e916f78968b1",
+      "targetMs": 20000,
+      "meetsTimeTarget": true,
+      "downloadedFullDecode": {
+        "width": 540,
+        "height": 960,
+        "nb_read_frames": "1050"
+      }
+    },
+    {
+      "projectId": "benchmark-1080-affeaa0b-7faf-4d4a-a5a0-eb3e82073eb8",
+      "revision": 4,
+      "snapshotId": "efa20c68-7230-4a97-848f-3ecfc8f3f2e5",
+      "timelineHash": "4a36a4a88262f461237f1731e6f9c871b2e97993790e3e9419c38be050b4e024",
+      "engineVersion": "0.1.28",
+      "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+      "browserVersion": "145.0.7632.6",
+      "composition": {
+        "backend": "dom",
+        "capturedFrames": 198,
+        "reusedFrames": 852
+      },
+      "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "output": "/Users/runner/work/v4v-Open-Video-Kit/v4v-Open-Video-Kit/.cache/benchmark/mixed-1080-affeaa0b-7faf-4d4a-a5a0-eb3e82073eb8.mp4",
+      "format": "mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "frames": 1050,
+      "duration": 35,
+      "hasAudio": true,
+      "loudness": {
+        "integratedLufs": -14.05,
+        "truePeakDbtp": -13.03,
+        "rangeLu": 0,
+        "silent": false
+      },
+      "audioProfile": "social--14LUFS",
+      "checks": {
+        "ok": true,
+        "issues": [],
+        "duration": 35,
+        "frameCount": 1050,
+        "version": 2
+      },
+      "elapsedMs": 28949,
+      "bytes": 1534298,
+      "sha256": "ecaa9b4bbc24b05a5f1eee84177b42befa778b3c32124a8d83e28299716e738f",
+      "targetMs": 60000,
+      "meetsTimeTarget": true,
+      "downloadedFullDecode": {
+        "width": 1080,
+        "height": 1920,
+        "nb_read_frames": "1050"
+      }
+    }
+  ],
+  "ci": {
+    "url": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41799390919",
+    "commit": "54d5ca6bdf60b9571dac6b57c2adbe5d176cce8f"
+  }
+}
