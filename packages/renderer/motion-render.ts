@@ -65,8 +65,9 @@ export function drawMotif(c: CanvasRenderingContext2D, motif: StyleMotif, w: num
 export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, timeline: Timeline, local: number, w: number, h: number, media?: CanvasImageSource & { width: number; height: number }) {
   const motion = clip.motion!;
   local += motion.timeOffset || 0;
-  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type");
+  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles);
   const tokens = style.tokens, brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
+  const profile = timeline.styleProfiles?.find(item => item.id === style.id), intensity = profile ? tokens.intensity : 1;
   const p = motion.props;
   const str = (key: string, fallback = "") => typeof p[key] === "string" ? p[key] as string : fallback;
   const num = (key: string, fallback: number) => typeof p[key] === "number" ? p[key] as number : fallback;
@@ -76,7 +77,8 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const fontTemplate = editorFontCss(font, 700, 1).replace("1px", "SIZE");
   const unit = Math.min(w, h), margin = unit * 0.075, inner = w - margin * 2;
   const title = str("title", clip.name), subtitle = str("subtitle"), items = list("items", ["First idea", "Supporting evidence", "Next step"]);
-  const enter = ease(Math.min(1, local / 0.65), tokens.motion === "spring" ? "back-out" : "ease-out");
+  const staticProfile = Boolean(profile && (intensity === 0 || tokens.motion === "cut"));
+  const enter = staticProfile ? 1 : ease(Math.min(1, local / (profile ? .3 + (1 - intensity) * .7 : .65)), tokens.motion === "spring" ? "back-out" : "ease-out");
   const reveal = tokens.motion === "cut" ? 1 : Math.min(1, enter);
   c.save(); c.translate(-w / 2, -h / 2);
   c.beginPath(); c.rect(0, 0, w, h); c.clip();
@@ -85,9 +87,9 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     drawTechniqueStudy(c, str("techniqueId", "dolly-in"), local, motion.sourceDuration || clip.duration, w, h, motion.seed, num("strength", 1), title, subtitle);
     c.restore(); return;
   }
-  drawMotif(c, tokens.motif, w, h, local, motion.seed, accent);
+  drawMotif(c, tokens.motif, w, h, staticProfile ? 0 : local * intensity, motion.seed, accent);
   c.globalAlpha *= reveal;
-  c.translate(0, (1 - enter) * unit * 0.06);
+  c.translate(0, (1 - enter) * unit * 0.06 * intensity);
   const center = tokens.layout === "center" || tokens.layout === "poster";
   const align = center ? "center" : "left";
   const write = (value: string, x: number, y: number, width: number, height: number, size = unit * 0.075, alignment: CanvasTextAlign = align) => text(c, value, x, y, width, height, size, fontTemplate, alignment);
@@ -155,7 +157,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     case "code": {
       write(title, margin, h * 0.15, inner, h * 0.16); c.fillStyle = accent;
       const source = str("code", "const idea = 'Make it clear';\nrender(idea);");
-      const shown = tokens.motion === "type" ? source.slice(0, Math.floor(local * 28)) : source;
+      const shown = tokens.motion === "type" && !staticProfile ? source.slice(0, Math.floor(local * 28)) : source;
       write(shown, margin, h * 0.4, inner, h * 0.42, unit * 0.04, "left"); break;
     }
     case "quote":
@@ -166,7 +168,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     case "end-card":
       write(title, margin, h * 0.3, inner, h * 0.25, unit * 0.11); c.fillStyle = accent; box(c, w * 0.18, h * 0.65, w * 0.64, unit * 0.12, tokens.radius); c.fillStyle = contrastRatio(accent, background) > contrastRatio(accent, foreground) ? background : foreground; write(str("cta", "Learn more"), w * 0.21, h * 0.65 + unit * 0.03, w * 0.58, unit * 0.07, unit * 0.045, "center"); break;
     case "title": default: {
-      const visible = tokens.motion === "type" ? title.slice(0, Math.floor(local * 24)) : title;
+      const visible = tokens.motion === "type" && !staticProfile ? title.slice(0, Math.floor(local * 24)) : title;
       write(visible, margin, h * (tokens.layout === "editorial" ? 0.24 : 0.32), inner, h * 0.31, unit * (tokens.layout === "poster" ? 0.14 : 0.1));
       c.fillStyle = accent; box(c, center ? w * 0.4 : margin, h * 0.67, center ? w * 0.2 : unit * 0.16, unit * 0.008, 0);
       c.fillStyle = foreground; write(subtitle, margin, h * 0.73, inner, h * 0.14, unit * 0.04); break;

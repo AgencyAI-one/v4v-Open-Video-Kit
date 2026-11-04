@@ -10,6 +10,8 @@ metadata:
 
 Create a finished file and its editable project. Use the user's language for script and review. Read `get_editor_guide` and `get_editor_capabilities`; discover styles with `get_creative_library`. Use only capabilities actually returned by the connected host.
 
+When the user supplies a style reference, read `get_reference_guide` / `v4v://reference-style`. Analyze the authorized source with a stable reference ID, inspect every actual evidence frame, and distinguish measured colors/possible cuts from your interpretations. Supply original typography, layout, motion, transition and rhythm rules with exact frame citations and limitations. Save and dry-run the private profile before applying it at the current revision. Do not copy reference footage, logos or scripts; do not claim that a static webpage has measured motion, or that a proposed bundled font was recognized automatically. See [reference workflow](../../docs/reference-styles.md). Українською: перегляньте всі доказові кадри, запишіть власні правила й невпевнені висновки; профіль переносить параметри, а не чужі кадри.
+
 ## English workflow
 
 1. Record the purpose, audience, aspect, language, duration, available media, delivery and any already authorized spending in `brief.json`. Default to a short 9:16 draft only when the request leaves format open; state the assumption. Inspect supplied material before inventing replacement scenes.

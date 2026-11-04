@@ -59,6 +59,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
 - [HTML motion](docs/html-motion.md): editable DOM scenes mixed with native layers, deterministic seek and local/server exports.
 - [Product capture](docs/capture.md): real screenshots, source images, palette/font observations and unverified facts, available through Studio/CLI/MCP.
+- [Reference styles](docs/reference-styles.md): actual frame/palette/rhythm measurements, reviewed original private profiles, shared editor import/apply/undo and portable projects.
 - [Portable bundles](docs/portable-projects.md): `.v4v.zip` or a directory containing `bundle.json` plus hashed `assets/`, verified on import. No host filesystem paths or expiring cloud URLs.
 
 The browser Canvas renderer uses explicit frame time, seeded motion, bundled fonts and blocked external network requests. Local FFmpeg streams frames to MP4 or WebM and mixes source audio in sample-bounded windows. Audio-only MP3 (ID3 tags and cover) and static-cover MP4 support audiobook timelines up to two hours. Audio defaults to -14 LUFS ±1 and ≤-1 dBTP; use `--source-levels` when preserving source levels is intended. No fixed timestamp offset is used.

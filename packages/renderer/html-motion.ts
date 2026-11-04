@@ -14,8 +14,10 @@ const element = (tag: "div" | "span", parent: HTMLElement, text = "", style: Par
 export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: EditorResources): HtmlMotionInstance {
   const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
   if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
-  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type"), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
+  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
   const background = brand.background || style.tokens.background, foreground = brand.foreground || style.tokens.foreground, accent = brand.accent || style.tokens.accent, font = brand.font || style.tokens.font;
+  const profile = timeline.styleProfiles?.find(item => item.id === style.id), intensity = profile ? style.tokens.intensity : 1;
+  const progressAt = (time: number, duration: number) => profile && (intensity === 0 || style.tokens.motion === "cut") ? 1 : ease(time / (profile ? duration * (1.3 - intensity) : duration), profile && style.tokens.motion === "spring" ? "back-out" : "ease-out");
   const text = (key: string) => typeof motion.props[key] === "string" ? motion.props[key] as string : "";
   const items = Array.isArray(motion.props.items) ? motion.props.items.slice(0, 6).map(String) : [];
   const content = element("div", mount, "", { position: "absolute", inset: "0", overflow: "hidden", color: foreground, background: pack.id === "feature-columns" ? "transparent" : background });
@@ -42,23 +44,23 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
     async prepare() { await loadEditorFont(font); if (disposed) return; content.style.font = editorFontCss(font, 400, 24); },
     async renderAt(time, w, h) {
       if (disposed) throw new Error("HTML motion instance was disposed.");
-      const u = Math.min(w, h), local = Math.max(0, time + (motion.timeOffset || 0)), enter = ease(local / .65, "ease-out");
+      const u = Math.min(w, h), local = Math.max(0, time + (motion.timeOffset || 0)), enter = progressAt(local, .65);
       Object.assign(label.style, { left: `${w * .075}px`, top: `${h * .08}px`, fontSize: `${u * .025}px`, opacity: String(enter) });
       const titleHeight = h * (pack.id === "type-poster" ? .56 : .16);
-      Object.assign(heading.style, { left: `${w * .075}px`, top: `${h * .16}px`, width: `${w * .85}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .1}px)` });
+      Object.assign(heading.style, { left: `${w * .075}px`, top: `${h * .16}px`, width: `${w * .85}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .1 * intensity}px)` });
       if (pack.id === "feature-columns") Object.assign(heading.style, { background, padding: `${u * .012}px ${u * .025}px`, borderRadius: `${u * .012}px` });
       fit(heading, u * (pack.id === "type-poster" ? .125 : .072), titleHeight);
-      Object.assign(subtitle.style, { left: `${w * .08}px`, top: `${h * (pack.id === "type-poster" ? .79 : .34)}px`, width: `${w * .78}px`, opacity: String(ease((local - .2) / .65, "ease-out")) }); fit(subtitle, u * .033, h * (pack.id === "type-poster" ? .16 : .07));
+      Object.assign(subtitle.style, { left: `${w * .08}px`, top: `${h * (pack.id === "type-poster" ? .79 : .34)}px`, width: `${w * .78}px`, opacity: String(progressAt(local - .2, .65)) }); fit(subtitle, u * .033, h * (pack.id === "type-poster" ? .16 : .07));
       Object.assign(line.style, { left: `${w * .075}px`, top: `${h * .73}px`, width: `${w * .2}px`, height: `${Math.max(2, u * .009)}px`, transform: `scaleX(${enter})`, display: pack.id === "type-poster" ? "block" : "none" });
       const columns = w / h > 1.2 ? Math.min(3, cards.length || 1) : Math.min(2, cards.length || 1), rows = Math.ceil(cards.length / columns);
       cards.forEach(({ card, number, copy }, index) => {
-        const cw = w * .85 / columns - u * .015, ch = h * .49 / Math.max(1, rows) - u * .015, progress = ease((local - index * .13) / .6, "ease-out");
-        Object.assign(card.style, { left: `${w * .075 + index % columns * w * .85 / columns}px`, top: `${h * .43 + Math.floor(index / columns) * h * .49 / rows}px`, width: `${cw}px`, height: `${ch}px`, padding: `${u * .025}px`, borderRadius: `${u * .016}px`, opacity: String(progress), transform: `translateY(${(1 - progress) * u * .08}px) rotate(${(1 - progress) * (seededRandom(motion.seed, index) - .5) * 6}deg)`, display: pack.id === "feature-columns" ? "block" : "none" });
+        const cw = w * .85 / columns - u * .015, ch = h * .49 / Math.max(1, rows) - u * .015, progress = progressAt(local - index * .13, .6);
+        Object.assign(card.style, { left: `${w * .075 + index % columns * w * .85 / columns}px`, top: `${h * .43 + Math.floor(index / columns) * h * .49 / rows}px`, width: `${cw}px`, height: `${ch}px`, padding: `${u * .025}px`, borderRadius: `${u * .016}px`, opacity: String(progress), transform: `translateY(${(1 - progress) * u * .08 * intensity}px) rotate(${(1 - progress) * (seededRandom(motion.seed, index) - .5) * 6 * intensity}deg)`, display: pack.id === "feature-columns" ? "block" : "none" });
         number.style.fontSize = `${u * .024}px`; number.style.marginBottom = `${u * .02}px`; fit(copy, u * .042, ch - u * .1);
       });
       if (browser && address && mediaCanvas) {
         const bw = w * .85, bh = h * .49, bar = u * .055;
-        Object.assign(browser.style, { left: `${w * .075}px`, top: `${h * .43}px`, width: `${bw}px`, height: `${bh}px`, borderRadius: `${u * .018}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .08}px)` });
+        Object.assign(browser.style, { left: `${w * .075}px`, top: `${h * .43}px`, width: `${bw}px`, height: `${bh}px`, borderRadius: `${u * .018}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .08 * intensity}px)` });
         Object.assign(address.style, { height: `${bar}px`, padding: `${bar * .2}px ${u * .025}px`, fontSize: `${u * .024}px` });
         const mw = Math.max(1, Math.round(bw)), mh = Math.max(1, Math.round(bh - bar));
         if (mediaCanvas.width !== mw || mediaCanvas.height !== mh) { mediaCanvas.width = mw; mediaCanvas.height = mh; }

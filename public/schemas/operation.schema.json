@@ -6,6 +6,324 @@
       "properties": {
         "type": {
           "type": "string",
+          "const": "add_style_profile"
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "const": "v4v-style-profile"
+            },
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^profile-[a-z0-9][a-z0-9-]{0,79}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "nameUk": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "tokens": {
+              "type": "object",
+              "properties": {
+                "background": {
+                  "type": "string",
+                  "pattern": "^#[a-f0-9]{6}$"
+                },
+                "foreground": {
+                  "type": "string",
+                  "pattern": "^#[a-f0-9]{6}$"
+                },
+                "accent": {
+                  "type": "string",
+                  "pattern": "^#[a-f0-9]{6}$"
+                },
+                "muted": {
+                  "type": "string",
+                  "pattern": "^#[a-f0-9]{6}$"
+                },
+                "font": {
+                  "type": "string",
+                  "enum": [
+                    "sans",
+                    "impact",
+                    "serif",
+                    "mono",
+                    "inter",
+                    "montserrat",
+                    "manrope",
+                    "oswald",
+                    "rubik",
+                    "roboto-condensed",
+                    "unbounded",
+                    "nunito",
+                    "playfair-display",
+                    "roboto-slab",
+                    "jetbrains-mono",
+                    "comfortaa"
+                  ]
+                },
+                "motif": {
+                  "type": "string",
+                  "enum": [
+                    "plain",
+                    "grid",
+                    "paper",
+                    "pixels",
+                    "neon",
+                    "orbits",
+                    "stripes",
+                    "dots",
+                    "blueprint",
+                    "halftone",
+                    "glass",
+                    "waves",
+                    "frame",
+                    "film",
+                    "scanlines"
+                  ]
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "center",
+                    "editorial",
+                    "split",
+                    "poster",
+                    "terminal"
+                  ]
+                },
+                "radius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "motion": {
+                  "type": "string",
+                  "enum": [
+                    "reveal",
+                    "spring",
+                    "type",
+                    "drift",
+                    "cut"
+                  ]
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "transition": {
+                  "type": "string",
+                  "enum": [
+                    "cut",
+                    "dissolve",
+                    "dip-black",
+                    "dip-white",
+                    "wipe-left",
+                    "wipe-right",
+                    "wipe-up",
+                    "wipe-down",
+                    "slide-left",
+                    "slide-right",
+                    "slide-up",
+                    "slide-down",
+                    "iris-open",
+                    "iris-close",
+                    "zoom-in",
+                    "zoom-out",
+                    "blur",
+                    "pixelate",
+                    "diagonal",
+                    "clock",
+                    "split"
+                  ]
+                },
+                "caption": {
+                  "type": "string",
+                  "enum": [
+                    "classic",
+                    "cinema-gold",
+                    "creator-pop",
+                    "neon-pulse",
+                    "editorial",
+                    "kinetic",
+                    "karaoke",
+                    "word-pop",
+                    "word-shake",
+                    "word-swing",
+                    "word-spin",
+                    "caption-marker",
+                    "caption-underline",
+                    "caption-outline",
+                    "caption-soft",
+                    "title-clean",
+                    "title-condensed",
+                    "title-magazine",
+                    "title-tech",
+                    "title-sticker"
+                  ]
+                }
+              },
+              "required": [
+                "background",
+                "foreground",
+                "accent",
+                "muted",
+                "font",
+                "motif",
+                "layout",
+                "radius",
+                "motion",
+                "intensity",
+                "transition",
+                "caption"
+              ],
+              "additionalProperties": false
+            },
+            "rules": {
+              "type": "object",
+              "properties": {
+                "typography": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "layout": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "motion": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "transitions": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "rhythm": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "typography",
+                "layout",
+                "motion",
+                "transitions",
+                "rhythm"
+              ],
+              "additionalProperties": false
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "analysisSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "referenceSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "video",
+                    "image",
+                    "page"
+                  ]
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "analysisSha256",
+                "referenceSha256",
+                "kind",
+                "observedAt"
+              ],
+              "additionalProperties": false
+            },
+            "review": {
+              "type": "object",
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "reviewedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "limitations": {
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                }
+              },
+              "required": [
+                "reviewer",
+                "reviewedAt",
+                "evidence",
+                "limitations"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "format",
+            "version",
+            "id",
+            "name",
+            "nameUk",
+            "tokens",
+            "rules",
+            "source",
+            "review"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
           "const": "apply_style"
         },
         "styleId": {

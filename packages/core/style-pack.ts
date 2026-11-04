@@ -51,11 +51,11 @@ export function planStyleApplication(timeline: Timeline, styleId: string, option
   const next = applyEditorOperations(timeline, [{ type: "apply_style", styleId, ...options }]);
   const scope = timeline.clips.filter(c => !options.clipIds || options.clipIds.includes(c.id));
   return {
-    style: creativeStyle(styleId), timeline: next,
+    style: creativeStyle(styleId, timeline.styleProfiles), timeline: next,
     changedClipIds: timeline.clips.filter((c, i) => !c.styleLocked && !timeline.tracks.find(t => t.id === c.trackId)?.locked && JSON.stringify(c) !== JSON.stringify(next.clips[i])).map(c => c.id),
     preservedClipIds: scope.filter(c => c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked).map(c => c.id),
     unsupportedClipIds: scope.filter(c => !c.motion && c.kind !== "text" && c.kind !== "audio").map(c => c.id),
-    transitions: (next.transitions || []).filter(t => JSON.stringify(t) !== JSON.stringify(timeline.transitions?.find(before => before.id === t.id))).map(t => t.id),
+    transitions: [...new Set([...(timeline.transitions || []).filter(t => JSON.stringify(t) !== JSON.stringify(next.transitions?.find(after => after.id === t.id))).map(t => t.id), ...(next.transitions || []).filter(t => JSON.stringify(t) !== JSON.stringify(timeline.transitions?.find(before => before.id === t.id))).map(t => t.id)])],
     preserves: ["clip start/duration", "source trim/speed", "text", "media", "audio timing", "manual effects/keyframes"],
     note: "Media footage is not recolored automatically. Brand overrides and locked clips retain their precedence. One operation creates one undo step.",
   };

@@ -32,7 +32,7 @@ export class CompositionHost {
     const issues = checkTimeline(this.timeline).issues.filter(issue => issue.severity === "P0");
     if (issues.length) throw new Error(issues.map(issue => issue.message).join(" "));
     const clips = this.timeline.clips.filter(clip => !this.timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
-    await loadEditorFonts(clips.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || this.timeline.style?.overrides?.font || this.timeline.brand?.font || creativeStyle(clip.motion.styleId || this.timeline.style?.id || "signal-type").tokens.font] : clip.kind === "shot" ? ["inter" as const] : []));
+    await loadEditorFonts(clips.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || this.timeline.style?.overrides?.font || this.timeline.brand?.font || creativeStyle(clip.motion.styleId || this.timeline.style?.id || "signal-type", this.timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []));
   }
   private async layer(raw: EditorClip, time: number) {
     let layer = this.layers.get(raw.id);

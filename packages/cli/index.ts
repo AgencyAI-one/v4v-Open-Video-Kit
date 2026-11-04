@@ -32,6 +32,8 @@ import { getFactoryGuide } from "../core/factory-guide.js";
 import { installStylePack, validateStylePack, createStyleExample } from "../local/style-packs.js";
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
+import { ReferenceStyleStore } from "../local/reference-style.js";
+import { getReferenceGuide } from "../core/reference-style.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
@@ -49,6 +51,12 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-example STYLE               create an editable project with original media
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
+  style from FILE|URL --id ID [--source-type video|image|page]
+  style get ID | frame ID --time SECONDS [--output frame.png]
+  style review ID --file review.json [--output profile.json]
+  style apply ID --profile-id PROFILE --project ID --revision N [--dry-run]
+  style profile ID --profile-id PROFILE [--output profile.json]
+  style guide                       measurements, review and portable profile schema
   item ID --kind style|block|effect|transition|caption
   library [query]                   discover built-in creative capabilities
   capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
@@ -94,6 +102,7 @@ Local writes require the current revision; local edit/render need no account or 
 Cloud is optional: set V4V_API_KEY in the environment; a key is not payment approval.
 `;
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
+stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -117,6 +126,20 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "style") {
+    const references = new ReferenceStyleStore(root);
+    if (first === "guide") return getReferenceGuide();
+    if (!second) throw new KitError("INVALID_INPUT", "Read style guide; provide a source or reference ID.");
+    if (first === "from") {
+      const source = /^https?:\/\//i.test(second) ? { type: z.enum(["video", "image", "page"]).parse(arg("source-type") || (/\.(png|jpe?g|webp|bmp)$/i.test(new URL(second).pathname) ? "image" : "video")), url: second } : { type: "file" as const, file: path.resolve(second) };
+      return references.analyze(arg("id", true)!, source, { ...(arg("sample-fps") ? { sampleFps: Number(arg("sample-fps")) } : {}), ...(arg("cut-threshold") ? { cutThreshold: Number(arg("cut-threshold")) } : {}) });
+    }
+    if (first === "get") return references.get(second);
+    if (first === "frame") { const frame = await references.frame(second, Number(arg("time", true))); if (arg("output")) { await atomicWrite(path.resolve(output()), Buffer.from(frame.data, "base64")); const { data: _, ...metadata } = frame; return { ...metadata, output: path.resolve(output()) }; } return frame; }
+    if (first === "review" || first === "profile") { const profile = first === "review" ? await references.review(second, await readJson(path.resolve(arg("file", true)!))) : await references.profile(second, arg("profile-id", true)!); if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(profile)); return profile; }
+    if (first === "apply") return references.apply(store, second, arg("profile-id", true)!, projectId(), revision(), flag("dry-run"));
+    throw new KitError("INVALID_INPUT", "Read style guide for reference analysis and review.");
+  }
   if (command === "speech") {
     const speech = new SpeechService(root);
     if (first === "guide") return getSpeechGuide();

@@ -3,6 +3,7 @@ import { TEXT_PRESET_IDS, textPreset } from "./text-style.js";
 import { audioSettingsSchema } from "./audio-settings.js";
 import { brandSchema, brandOverrideSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
 import { creativeStyle } from "./library.js";
+import { styleProfileSchema } from "./style-profile.js";
 import {
   addCaptions,
   reflowCaptionLayer,
@@ -25,6 +26,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("add_style_profile"), profile: styleProfileSchema }).strict(),
   z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandOverrideSchema.optional() }).strict(),
   z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
   z.object({ type: z.literal("set_transition"), transition: transitionSchema }).strict(),
@@ -91,8 +93,15 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         throw new Error("Unlock the clip's layer first.");
     }
     switch (op.type) {
+      case "add_style_profile": {
+        const existing = timeline.styleProfiles?.find(profile => profile.id === op.profile.id);
+        if (existing && JSON.stringify(existing) !== JSON.stringify(op.profile)) throw new Error("Style profiles are immutable. Use a new profile ID for a revised design.");
+        timeline.version = 2;
+        if (!existing) timeline.styleProfiles = [...(timeline.styleProfiles || []), op.profile];
+        break;
+      }
       case "apply_style": {
-        const style = creativeStyle(op.styleId);
+        const style = creativeStyle(op.styleId, timeline.styleProfiles);
         const brand = { ...timeline.brand, ...op.overrides };
         if (op.clipIds?.some(id => !timeline.clips.some(c => c.id === id))) throw new Error("A style target clip was not found.");
         timeline.version = 2;
@@ -101,9 +110,9 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
           timeline.style = { id: style.id, version: STYLE_VERSION, ...(op.overrides ? { overrides: op.overrides } : {}) };
           timeline.background = brand.background || style.tokens.background;
         }
-        timeline.transitions = timeline.transitions?.map(t => {
+        timeline.transitions = timeline.transitions?.flatMap(t => {
           const clip = timeline.clips.find(c => c.id === t.toClipId)!;
-          return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id) ? t : { ...t, kind: style.tokens.transition };
+          return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id) ? [t] : style.tokens.transition === "cut" ? [] : [{ ...t, kind: style.tokens.transition }];
         });
         timeline.clips = timeline.clips.map(clip => {
           if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
@@ -117,10 +126,10 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         timeline = freezeLockedMotionStyles(timeline);
         timeline.version = 2; timeline.brand = op.brand;
         if (timeline.style) timeline.style = { ...timeline.style, overrides: undefined };
-        timeline.background = op.brand.background || (timeline.style ? creativeStyle(timeline.style.id).tokens.background : timeline.background);
+        timeline.background = op.brand.background || (timeline.style ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens.background : timeline.background);
         timeline.clips = timeline.clips.map(c => {
           if (c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked) return c;
-          const tokens = timeline.style ? creativeStyle(timeline.style.id).tokens : undefined;
+          const tokens = timeline.style ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens : undefined;
           return { ...c, fontFamily: op.brand.font || tokens?.font || c.fontFamily, color: op.brand.foreground || tokens?.foreground || c.color, accentColor: op.brand.accent || tokens?.accent || c.accentColor };
         });
         break;
@@ -220,7 +229,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
 function freezeLockedMotionStyles(timeline: Timeline): Timeline {
   return { ...timeline, clips: timeline.clips.map(clip => {
     if (!clip.motion || !(clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked)) return clip;
-    const styleId = clip.motion.styleId || timeline.style?.id || "signal-type", tokens = creativeStyle(styleId).tokens;
+    const styleId = clip.motion.styleId || timeline.style?.id || "signal-type", tokens = creativeStyle(styleId, timeline.styleProfiles).tokens;
     const styleOverrides = { name: "", background: tokens.background, foreground: tokens.foreground, accent: tokens.accent, font: tokens.font, ...timeline.brand, ...timeline.style?.overrides, ...clip.motion.styleOverrides };
     return { ...clip, motion: { ...clip.motion, styleId, styleOverrides } };
   }) };

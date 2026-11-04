@@ -125,7 +125,7 @@ export async function drawKitFrame(canvas: HTMLCanvasElement, timeline: Timeline
   const activeTransitions = (timeline.transitions || []).filter(t => { const next = timeline.clips.find(c => c.id === t.toClipId)!; return time >= next.start - t.duration / 2 && time < next.start + t.duration / 2; });
   const transitionIds = new Set(activeTransitions.flatMap(t => [t.fromClipId, t.toClipId]));
   const active = timeline.clips.filter(clip => !timeline.tracks.find(t => t.id === clip.trackId)?.hidden && (transitionIds.has(clip.id) || time >= clip.start && time < clip.start + clip.duration));
-  const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type").tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
+  const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
   await loadEditorFonts(fonts);
   const output = surface(canvas.width, canvas.height), c = output.getContext("2d")!;
   c.fillStyle = timeline.background; c.fillRect(0, 0, output.width, output.height);

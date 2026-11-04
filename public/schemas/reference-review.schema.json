@@ -1,0 +1,268 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "nameUk": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#[a-f0-9]{6}$"
+        },
+        "foreground": {
+          "type": "string",
+          "pattern": "^#[a-f0-9]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[a-f0-9]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[a-f0-9]{6}$"
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "sans",
+            "impact",
+            "serif",
+            "mono",
+            "inter",
+            "montserrat",
+            "manrope",
+            "oswald",
+            "rubik",
+            "roboto-condensed",
+            "unbounded",
+            "nunito",
+            "playfair-display",
+            "roboto-slab",
+            "jetbrains-mono",
+            "comfortaa"
+          ]
+        },
+        "motif": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "grid",
+            "paper",
+            "pixels",
+            "neon",
+            "orbits",
+            "stripes",
+            "dots",
+            "blueprint",
+            "halftone",
+            "glass",
+            "waves",
+            "frame",
+            "film",
+            "scanlines"
+          ]
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "center",
+            "editorial",
+            "split",
+            "poster",
+            "terminal"
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "reveal",
+            "spring",
+            "type",
+            "drift",
+            "cut"
+          ]
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "cut",
+            "dissolve",
+            "dip-black",
+            "dip-white",
+            "wipe-left",
+            "wipe-right",
+            "wipe-up",
+            "wipe-down",
+            "slide-left",
+            "slide-right",
+            "slide-up",
+            "slide-down",
+            "iris-open",
+            "iris-close",
+            "zoom-in",
+            "zoom-out",
+            "blur",
+            "pixelate",
+            "diagonal",
+            "clock",
+            "split"
+          ]
+        },
+        "caption": {
+          "type": "string",
+          "enum": [
+            "classic",
+            "cinema-gold",
+            "creator-pop",
+            "neon-pulse",
+            "editorial",
+            "kinetic",
+            "karaoke",
+            "word-pop",
+            "word-shake",
+            "word-swing",
+            "word-spin",
+            "caption-marker",
+            "caption-underline",
+            "caption-outline",
+            "caption-soft",
+            "title-clean",
+            "title-condensed",
+            "title-magazine",
+            "title-tech",
+            "title-sticker"
+          ]
+        }
+      },
+      "required": [
+        "background",
+        "foreground",
+        "accent",
+        "muted",
+        "font",
+        "motif",
+        "layout",
+        "radius",
+        "motion",
+        "intensity",
+        "transition",
+        "caption"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "typography": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "motion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "transitions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "rhythm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "typography",
+        "layout",
+        "motion",
+        "transitions",
+        "rhythm"
+      ],
+      "additionalProperties": false
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "limitations": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      }
+    },
+    "inspectedFrames": {
+      "minItems": 1,
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "time",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "name",
+    "nameUk",
+    "tokens",
+    "rules",
+    "reviewer",
+    "evidence",
+    "limitations",
+    "inspectedFrames"
+  ],
+  "additionalProperties": false,
+  "title": "reference-review",
+  "$comment": "Structural schema. Use checkTimeline for cross-field constraints, source bounds, locked tracks and transition relationships."
+}

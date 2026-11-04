@@ -4,14 +4,15 @@ import { STYLE_VERSION, TRANSITION_IDS, EFFECT_IDS, MOTION_BLOCK_IDS } from "./c
 import { TEXT_STYLE_PRESETS, type TextPresetId } from "./text-style.js";
 import type { EditorFontId } from "./fonts.js";
 import { styleGuidance } from "./style-guidance.js";
+import type { StyleProfile } from "./style-profile.js";
 
 export type StyleCategory = "motion" | "product" | "era";
 export type StyleMotif = "plain" | "grid" | "paper" | "pixels" | "neon" | "orbits" | "stripes" | "dots" | "blueprint" | "halftone" | "glass" | "waves" | "frame" | "film" | "scanlines";
 export type StyleLayout = "center" | "editorial" | "split" | "poster" | "terminal";
 export type CreativeStyle = {
   id: string; name: string; nameUk: string; category: StyleCategory; description: string; descriptionUk: string;
-  version: typeof STYLE_VERSION; license: "Apache-2.0"; source: "V4V original";
-  tokens: { background: string; foreground: string; accent: string; muted: string; font: EditorFontId; motif: StyleMotif; layout: StyleLayout; radius: number; motion: "reveal" | "spring" | "type" | "drift" | "cut"; intensity: number; transition: typeof TRANSITION_IDS[number]; caption: TextPresetId };
+  version: typeof STYLE_VERSION; license: "Apache-2.0" | "private"; source: string;
+  tokens: { background: string; foreground: string; accent: string; muted: string; font: EditorFontId; motif: StyleMotif; layout: StyleLayout; radius: number; motion: "reveal" | "spring" | "type" | "drift" | "cut"; intensity: number; transition: typeof TRANSITION_IDS[number] | "cut"; caption: TextPresetId };
   formats: string[]; tags: string[];
 };
 type StyleInput = [string, string, string, StyleCategory, string, string, string, EditorFontId, StyleMotif, StyleLayout, CreativeStyle["tokens"]["motion"], CreativeStyle["tokens"]["transition"], string];
@@ -56,7 +57,12 @@ export const CREATIVE_STYLES: CreativeStyle[] = styleInputs.map(([id, name, name
   formats: ["9:16", "16:9", "1:1", "4:5"], tags: [category, motif, layout, motion],
 }));
 
-export function creativeStyle(id: string): CreativeStyle {
+export function profileCreativeStyle(profile: StyleProfile): CreativeStyle {
+  return { id: profile.id, name: profile.name, nameUk: profile.nameUk, category: "motion", description: profile.rules.layout, descriptionUk: profile.rules.typography, version: STYLE_VERSION, license: "private", source: `Reviewed private profile; reference SHA-256 ${profile.source.referenceSha256}`, tokens: profile.tokens, formats: ["9:16", "16:9", "1:1", "4:5"], tags: ["private-profile", profile.tokens.layout, profile.tokens.motion] };
+}
+export function creativeStyle(id: string, profiles: readonly StyleProfile[] = []): CreativeStyle {
+  const profile = profiles.find(item => item.id === id);
+  if (profile) return profileCreativeStyle(profile);
   const style = CREATIVE_STYLES.find(style => style.id === id);
   if (!style) throw new Error(`Unknown style ${id}. Search the creative library first.`);
   return style;

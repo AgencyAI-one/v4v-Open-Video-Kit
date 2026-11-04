@@ -52,7 +52,7 @@ export class HtmlRasterProxy {
     this.mount = document.createElement("div"); Object.assign(this.mount.style, { position: "relative", overflow: "hidden" }); shadow.append(reset, this.mount); document.body.append(this.container);
     try { this.motion = createHtmlMotion(this.mount, clip, timeline, resources); }
     catch (error) { this.container.remove(); throw error; }
-    const font = clip.motion!.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion!.styleId || timeline.style?.id || "signal-type").tokens.font;
+    const font = clip.motion!.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion!.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font;
     this.fontId = font; this.font = inlineFont(font);
   }
   async prepare() {

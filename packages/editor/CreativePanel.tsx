@@ -1,7 +1,8 @@
 "use client";
 import { techniqueExampleTimeline } from "../core/technique-example.js";
 import { useEffect, useRef, useState } from "react";
-import { CREATIVE_STYLES, type CreativeStyle } from "../core/library.js";
+import { CREATIVE_STYLES, profileCreativeStyle, type CreativeStyle } from "../core/library.js";
+import { styleProfileSchema, type StyleProfile } from "../core/style-profile.js";
 import { applyEditorOperations } from "../core/operations.js";
 import { clipSchema, emptyTimeline, newId, timelineDuration, timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
 import { ANIMATION_PROPERTIES, EASING_IDS, EFFECT_IDS, TRANSITION_IDS, type ClipEffect, type ClipAnimation } from "../core/creative-schema.js";
@@ -18,19 +19,19 @@ import { drawEditorFrame, EditorResources } from "../renderer/render.js";
 import s from "./editor.module.css";
 import c from "./creative.module.css";
 
-function StylePreview({ style }: { style: CreativeStyle }) {
+function StylePreview({ style, profiles }: { style: CreativeStyle; profiles?: StyleProfile[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let alive = true; const resources = new EditorResources([]);
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
       observer.disconnect();
-      const timeline = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 320, height: 180, clips: [clipSchema.parse({ id: "preview", trackId: "visual", kind: "motion", start: 0, duration: 3, motion: { blockId: "title", styleId: style.id, props: { title: style.name, subtitle: "Aa · Бб · 0123" } } })] });
+      const timeline = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 320, height: 180, ...(profiles ? { styleProfiles: profiles } : {}), clips: [clipSchema.parse({ id: "preview", trackId: "visual", kind: "motion", start: 0, duration: 3, motion: { blockId: "title", styleId: style.id, props: { title: style.name, subtitle: "Aa · Бб · 0123" } } })] });
       if (alive && ref.current) void drawEditorFrame(ref.current, timeline, 1.2, resources).catch(() => { if (alive && ref.current) ref.current.setAttribute("aria-label", "Preview unavailable"); });
     });
     if (ref.current) observer.observe(ref.current);
     return () => { alive = false; observer.disconnect(); resources.dispose(); };
-  }, [style.id]);
+  }, [style.id, profiles]);
   return <canvas ref={ref} width={320} height={180} className={c.stylePreview} aria-hidden="true" />;
 }
 const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1] };
@@ -70,6 +71,19 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
         const id = newId(), study = techniqueExampleTimeline(techniqueId).clips[0];
         apply([{ type: "add_clip", clip: { ...study, id, trackId: track.id, start: timelineDuration(timeline) } }]); onSelect(id); setPreviewStyle(null);
       }} onUseForShot={clip?.kind === "shot" && clip.shot && ["planned", "failed"].includes(clip.shot.status) && !locked ? techniqueId => { apply([{ type: "update_clip", clipId: clip.id, changes: { shot: { ...clip.shot!, techniqueId } } }]); setPreviewStyle(null); } : undefined} assetUrl={host.creativeAssetUrl} onClose={() => setPreviewStyle(null)} applySummary={id => { const plan = planStyleApplication(timeline, id, scope === "selection" ? { clipIds: selectedIds } : {}); return `План: ${plan.changedClipIds.length} кліпів, ${plan.transitions.length} переходів. Заблоковано: ${plan.preservedClipIds.length}; медіа без автоматичного перефарбування: ${plan.unsupportedClipIds.length}. Текст, джерела, монтаж і звук зберігаються. Бренд і ручні перевизначення мають пріоритет.`; }} onApply={id => { apply([{ type: "apply_style", styleId: id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }]); setPreviewStyle(null); }} /></dialog> : null}
+      <details className={c.section}><summary>Your style profiles</summary><p className={s.mutedHint}>Import a reviewed profile, then apply it to your film or selection. Your text, sources and timing stay editable.</p>
+        <label className={s.field}><span>Import style profile</span><input type="file" accept="application/json,.json" onChange={async event => {
+          const input = event.currentTarget, file = input.files?.[0]; input.value = ""; if (!file) return;
+          try { if (file.size > 1048576) throw new Error("Style profiles must be under one MiB."); const profile = styleProfileSchema.parse(JSON.parse(await file.text())); apply([{ type: "add_style_profile", profile }]); }
+          catch (error) { onError(error instanceof Error ? error.message : String(error)); }
+        }} /></label>
+        {(timeline.styleProfiles || []).map(profile => {
+          const plan = planStyleApplication(timeline, profile.id, scope === "selection" ? { clipIds: selectedIds } : {});
+          return <div key={profile.id} className={c.section}><StylePreview style={profileCreativeStyle(profile)} profiles={timeline.styleProfiles} /><strong>{profile.name}</strong><p className={s.mutedHint}>{profile.rules.layout}</p><p className={s.mutedHint}>{plan.changedClipIds.length} clips and {plan.transitions.length} transitions will change; {plan.preservedClipIds.length} locked clips keep their treatment.</p><button className={s.secondaryButton} disabled={scope === "selection" && !selectedIds.length} onClick={() => apply([{ type: "apply_style", styleId: profile.id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }])}>Apply profile {profile.name}</button><button className={s.secondaryButton} onClick={() => {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(profile, null, 2) + "\n"], { type: "application/json" })), link = document.createElement("a"); link.href = url; link.download = `${profile.id}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}>Download profile {profile.name}</button></div>;
+        })}
+      </details>
       <details className={c.section}><summary>Brand colors & font</summary><p className={s.mutedHint}>Brand settings take precedence over a style’s palette.</p>
         {(["background", "foreground", "accent"] as const).map(key => <label key={key} className={s.field}><span>{key[0].toUpperCase() + key.slice(1)}</span><input type="color" value={timeline.brand?.[key] || (key === "background" ? timeline.background : key === "foreground" ? "#ffffff" : "#6c3bed")} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, [key]: e.target.value } }])} /></label>)}
         <label className={s.field}><span>Font</span><select value={timeline.brand?.font || ""} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, font: e.target.value || undefined } }])}><option value="">Style font</option>{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>

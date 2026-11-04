@@ -12,7 +12,7 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
   if (known) for (const id of timelineMediaIds(timeline)) if (!known.has(id)) issues.push({ severity: "P0", code: "MISSING_ASSET", message: `Missing media ${id}.`, path: id });
   if (!duration) issues.push({ severity: "P0", code: "EMPTY_TIMELINE", message: "Add a clip before rendering." });
   const styles = new Set([timeline.style?.id, ...timeline.clips.map(c => c.motion?.styleId)].filter((id): id is string => Boolean(id)));
-  for (const id of styles) { try { creativeStyle(id); } catch { issues.push({ severity: "P0", code: "UNKNOWN_STYLE", message: `Style ${id} is not installed.` }); } }
+  for (const id of styles) { try { creativeStyle(id, timeline.styleProfiles); } catch { issues.push({ severity: "P0", code: "UNKNOWN_STYLE", message: `Style ${id} is not installed.` }); } }
   for (const clip of timeline.clips) {
     if (timeline.tracks.find(t => t.id === clip.trackId)?.hidden) continue;
     const at = { clipId: clip.id, time: clip.start };

@@ -3,6 +3,7 @@ import { creativeClipFields, transitionSchema, brandSchema, styleBindingSchema }
 import { sliceAnimations } from "./animation.js";
 import { textStyleSchema, textPreset, type TextPresetId } from "./text-style.js";
 import { audioSettingsSchema } from "./audio-settings.js";
+import { styleProfileSchema } from "./style-profile.js";
 
 export const EDITOR_MAX_SECONDS = 600;
 export const EDITOR_AUDIO_MAX_SECONDS = 7200;
@@ -68,6 +69,7 @@ export const timelineSchema = z
     fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]),
     background: color,
     style: styleBindingSchema.optional(),
+    styleProfiles: z.array(styleProfileSchema).max(20).optional(),
     brand: brandSchema.optional(),
     transitions: z.array(transitionSchema).max(500).optional(),
     tracks: z.array(trackSchema).min(1).max(24),
@@ -83,8 +85,9 @@ export const timelineSchema = z
       fail("Track IDs must be unique.");
     if (new Set(timeline.clips.map((c) => c.id)).size !== timeline.clips.length)
       fail("Clip IDs must be unique.");
+    if (timeline.styleProfiles && new Set(timeline.styleProfiles.map(profile => profile.id)).size !== timeline.styleProfiles.length) fail("Style profile IDs must be unique.");
     if (timeline.mode !== "audiobook" && timeline.clips.length > 500) fail("Video projects support up to 500 clips. Use Audiobook mode for up to 1,000 clips.");
-    if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
+    if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.styleProfiles || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
     for (const clip of timeline.clips) {
       if (clip.kind === "audio" && (clip.effects?.length || clip.animations?.length)) fail(`Visual effects and geometry keyframes cannot be applied to audio clip ${clip.id}.`);
       if (clip.kind === "motion" && !clip.motion) fail(`Motion clip ${clip.id} needs its block specification.`);

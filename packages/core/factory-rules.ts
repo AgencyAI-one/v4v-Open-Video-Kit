@@ -2,6 +2,7 @@ import type { Timeline } from "./schema.js";
 import { timelineDuration } from "./schema.js";
 import { creativeStyle } from "./library.js";
 import { checkTimeline } from "./check.js";
+import { styleProfileSchema } from "./style-profile.js";
 import { z } from "zod";
 import { factoryBriefSchema, factorySourcesSchema, factoryScriptSchema, factoryFactsSchema, factoryStoryboardSchema, factoryFrameReviewSchema, type FactoryRun, type FactorySubmission } from "./factory-schema.js";
 
@@ -17,12 +18,13 @@ export type FactoryValidationPorts = {
 type Invalid = FactoryValidationPorts["invalid"];
 const unique = (invalid: Invalid, values: string[], label: string) => { if (new Set(values).size !== values.length) invalid(`Duplicate ${label}.`); };
 const refs = (invalid: Invalid, values: string[], known: Set<string>, label: string) => { for (const value of values) if (!known.has(value)) invalid(`Unknown ${label}: ${value}.`); };
+const plannedStyle = (id: string) => { if (!styleProfileSchema.shape.id.safeParse(id).success) creativeStyle(id); };
 export const factoryHasAudio = (project: FactoryProject) => project.timeline.clips.some(clip => ["audio", "video", "shot"].includes(clip.kind) && clip.volume > 0 && !project.timeline.tracks.find(track => track.id === clip.trackId)?.muted && !project.timeline.tracks.find(track => track.id === clip.trackId)?.hidden && project.assets.some(asset => asset.hasAudio && asset.id === (clip.assetId || clip.shot?.resultAssetId)));
 
 /** Identical stage gates for local and account-backed coordinators. Ports must verify real owned snapshots/evidence. */
 export async function validateFactoryStage(run: FactoryRun, submission: FactorySubmission, ports: FactoryValidationPorts) {
   const invalid = ports.invalid;
-  if (submission.stage === "brief") { for (const style of submission.artifact.styles) creativeStyle(style); return; }
+  if (submission.stage === "brief") { for (const style of submission.artifact.styles) plannedStyle(style); return; }
   if (submission.stage === "sources") { unique(invalid, submission.artifact.sources.map(source => source.id), "source IDs"); return; }
   const sources = factorySourcesSchema.parse(await ports.artifact("sources")), sourceIds = new Set(sources.sources.map(source => source.id));
   const checkScript = (script: z.infer<typeof factoryScriptSchema>) => { unique(invalid, script.scenes.map(scene => scene.id), "scene IDs"); for (const scene of script.scenes) refs(invalid, scene.sourceIds, sourceIds, "script source"); };
@@ -35,7 +37,7 @@ export async function validateFactoryStage(run: FactoryRun, submission: FactoryS
   }
   const brief = factoryBriefSchema.parse(await ports.artifact("brief")), facts = factoryFactsSchema.parse(await ports.artifact("facts"));
   if (submission.stage === "storyboard") {
-    const board = submission.artifact; creativeStyle(board.styleId); if (!brief.styles.includes(board.styleId)) invalid("Storyboard style must come from the brief.");
+    const board = submission.artifact; plannedStyle(board.styleId); if (!brief.styles.includes(board.styleId)) invalid("Storyboard style must come from the brief.");
     unique(invalid, board.scenes.map(scene => scene.id), "storyboard scene IDs"); const scriptIds = facts.approvedScript.scenes.map(scene => scene.id);
     if (JSON.stringify(scriptIds) !== JSON.stringify(board.scenes.map(scene => scene.id))) invalid("Storyboard scenes must match the approved script in order.");
     let end = 0; for (const scene of board.scenes) { if (Math.abs(scene.start - end) > 1 / brief.fps) invalid("Storyboard timing must be contiguous."); end = scene.start + scene.duration; refs(invalid, scene.sourceIds, sourceIds, "storyboard source"); }
@@ -43,6 +45,7 @@ export async function validateFactoryStage(run: FactoryRun, submission: FactoryS
   }
   if (submission.stage === "assembly") {
     const { projectId, revision, sceneClips } = submission.artifact, snapshot = await ports.project(projectId, revision), board = factoryStoryboardSchema.parse(await ports.artifact("storyboard"));
+    try { creativeStyle(board.styleId, snapshot.timeline.styleProfiles); } catch { invalid("The storyboard's style profile must be embedded in the assembled timeline."); }
     const [w, h] = brief.aspect.split(":").map(Number);
     if (Math.abs(snapshot.timeline.width / snapshot.timeline.height - w / h) > .01 || snapshot.timeline.fps !== brief.fps || Math.abs(timelineDuration(snapshot.timeline) - brief.duration) > 1 / brief.fps) invalid("Montage format, fps or duration differs from the approved brief.");
     if (factoryHasAudio(snapshot) !== (brief.audio !== "silent")) invalid("Montage audio differs from the approved brief. Supply the requested sound or explicitly revise the brief.");
