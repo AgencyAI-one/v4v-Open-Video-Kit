@@ -1670,6 +1670,142 @@
             ],
             "additionalProperties": false
           },
+          "mask": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "default": 1,
+                    "type": "number",
+                    "const": 1
+                  },
+                  "x": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "y": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "width": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "shape": {
+                    "type": "string",
+                    "const": "circle"
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "default": 1,
+                    "type": "number",
+                    "const": 1
+                  },
+                  "x": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "y": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "width": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "shape": {
+                    "type": "string",
+                    "const": "ellipse"
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "default": 1,
+                    "type": "number",
+                    "const": 1
+                  },
+                  "x": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "y": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.99
+                  },
+                  "width": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "default": 1,
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1
+                  },
+                  "shape": {
+                    "type": "string",
+                    "const": "rounded-rect"
+                  },
+                  "radius": {
+                    "default": 0.15,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.5
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
           "effects": {
             "maxItems": 16,
             "type": "array",

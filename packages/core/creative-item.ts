@@ -1,3 +1,4 @@
+import { clipMaskSchema } from "./clip-mask.js";
 import { technique, techniquePrompt, techniquePromptSchema, getTechniqueGuide } from "./techniques.js";
 import { techniqueExampleTimeline } from "./technique-example.js";
 import { z } from "zod";
@@ -26,6 +27,7 @@ export function getCreativeItem(kind: LibraryKind, id: string) {
       limits: ["The 12-second preview is intentionally silent.", "Product footage and claims must be supplied and verified by the author.", "Only registered, reviewed packs can be applied; downloading a JSON file does not execute or register code."] };
   }
   if (kind === "block") { const html = htmlMotionPackage(id), blockId = html?.blockId || id; return { ...common, ...(html ? { html } : {}), schema: schema(motionPropsSchemas[blockId as keyof typeof motionPropsSchemas]), example: { type: "add_clip", clip: { kind: "motion", trackId: "visual", start: 0, duration: 5, motion: { blockId, ...(html ? { htmlPackageId: id } : {}), props: { title: "Ваша історія" } } } } }; }
+  if (kind === "effect" && id.startsWith("mask-")) return { ...common, schema: schema(clipMaskSchema), operation: "set_mask", example: { type: "set_mask", clipId: "your-clip-id", mask: clipMaskSchema.parse({ shape: id.slice(5) }) }, limits: ["One static mask per visual/text clip; normalized bounds inside the clip, before rotation/scale.", "Applied after effects and before transitions. No audio change. Clear with mask:null.", "No feathering, inversion, path animation or tracking. Inspect text for clipping."] };
   if (kind === "effect") return { ...common, schema: schema(effectSchema), operation: "set_effects", ranges: { brightness: [0, 2], contrast: [0, 3], saturation: [0, 3], grayscale: [0, 1], sepia: [0, 1], hue: [-360, 360], blur: [0, 40], vignette: [0, 1], grain: [0, 1], pixelate: [1, 80] }[id] };
   if (kind === "transition") return { ...common, schema: schema(transitionSchema), operation: "set_transition", limits: ["Adjacent visual clips on the same track; held symmetric handles; no ripple or audio retiming."] };
   if (kind === "caption") return { ...common, preset: TEXT_STYLE_PRESETS.find(p => p.id === id), limits: ["Word highlighting requires genuine source word timestamps; sentence cues remain untimed within the cue."] };

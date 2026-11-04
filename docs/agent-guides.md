@@ -19,3 +19,6 @@ On failure, use the actual code/message and current saved state. For a revision 
 Спочатку прочитайте `get_editor_guide`, а для motion-сцен — `get_motion_guide`. Він повертає чинні схеми, правила часу й координат та два приклади операцій, які можна виконати у порожньому проєкті. Локальний MCP і V4V використовують одну реалізацію довідки.
 
 `get_editor_troubleshooting` допомагає вибрати наступну дію за фактичною помилкою. Він сам нічого не виправляє й не запускає. Після правки перевірте збережений таймлайн, реальні кадри й звук. Зміна ревізії вимагає повторного читання проєкту; права читача не дозволяють запис навіть тоді, коли операції взяті з прикладу.
+
+
+From 0.1.32, `schemas.mask` describes portable circle/ellipse/rounded-rectangle clip masks. `recipes.parallax.operations` adds two native layers with unequal horizontal displacement to an empty project. Mask IDs are searchable under `kind=effect`; their mutation is `set_mask`, not `set_effects`. See [masks and parallax](clip-masks.md).

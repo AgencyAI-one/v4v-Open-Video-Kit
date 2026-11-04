@@ -1,3 +1,4 @@
+import { CLIP_MASK_SHAPES } from "./clip-mask.js";
 import { TECHNIQUES } from "./techniques.js";
 import { HTML_MOTION_PACKAGES } from "./html-motion.js";
 import { STYLE_VERSION, TRANSITION_IDS, EFFECT_IDS, MOTION_BLOCK_IDS } from "./creative-schema.js";
@@ -75,6 +76,7 @@ export function creativeLibrary(): LibraryItem[] {
     ...HTML_MOTION_PACKAGES.map(pack => ({ id: pack.id, kind: "block" as const, name: pack.name, description: `${pack.description} Use motion.htmlPackageId=${pack.id} and blockId=${pack.blockId}. Supports DOM preview and Canvas raster export.`, version: String(pack.version), tags: ["html", "motion", "editable", pack.blockId] })),
     ...CREATIVE_STYLES.map(s => ({ id: s.id, kind: "style" as const, name: s.name, description: `${s.nameUk}. ${s.descriptionUk} ${s.description}`, version: s.version, tags: s.tags })),
     ...TRANSITION_IDS.map(id => ({ id, kind: "transition" as const, name: id, description: `A ${id} transition between adjacent visual clips; symmetric held handles preserve edit timing.`, version: STYLE_VERSION, tags: ["transition", "native"] })),
+    ...CLIP_MASK_SHAPES.map(shape => ({ id: `mask-${shape}`, kind: "effect" as const, name: `${shape} mask`, description: "Clip to an editable geometric shape after visual effects. Use set_mask; native and HTML.", version: STYLE_VERSION, tags: ["mask", "effect", "native", "html"] })),
     ...EFFECT_IDS.map(id => ({ id, kind: "effect" as const, name: id, description: `Adjust ${id} on a visual clip. Read the effect schema for its supported range.`, version: STYLE_VERSION, tags: ["effect", "native"] })),
     ...MOTION_BLOCK_IDS.map(id => ({ id, kind: "block" as const, name: id, description: `Editable ${id} scene; inherits the project's style tokens.`, version: STYLE_VERSION, tags: ["motion", "editable"] })),
     ...TEXT_STYLE_PRESETS.map(p => ({ id: p.id, kind: "caption" as const, name: p.label, description: p.use, version: STYLE_VERSION, tags: [p.category, "text"] })),

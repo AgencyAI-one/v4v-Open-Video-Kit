@@ -2,6 +2,7 @@ import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 import { EDITOR_FONT_IDS } from "./fonts.js";
 import { MOTION_BLOCK_IDS, motionPropsSchemas } from "./motion-blocks.js";
+import { clipMaskSchema } from "./clip-mask.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
@@ -95,6 +96,7 @@ export const transitionSchema = z.object({
 export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), overrides: brandOverrideSchema.optional() }).strict();
 export const creativeClipFields = {
   motion: motionSchema.optional(), shot: shotSchema.optional(), capture: captureSchema.optional(),
+  mask: clipMaskSchema.optional(),
   effects: z.array(effectSchema).max(16).optional(),
   animations: z.array(animationSchema).max(7).optional(),
   styleLocked: z.boolean().optional(),

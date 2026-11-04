@@ -45,6 +45,20 @@ jobs:
         run: node scripts/verify-silence.mjs .cache/silence-acceptance
       - name: Verify music automation in a fully decoded normalized MP4
         run: node scripts/verify-ducking.mjs .cache/ducking-acceptance
+      - name: Verify geometric masks and measured layered motion in actual movies
+        run: node scripts/verify-masks.mjs .cache/mask-acceptance
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: masks-${{ matrix.os }}
+          path: |
+            .cache/mask-acceptance/report.json
+            .cache/mask-acceptance/*.mp4
+            .cache/mask-acceptance/*.v4v.zip
+            .cache/mask-acceptance/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

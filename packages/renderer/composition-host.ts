@@ -6,6 +6,7 @@ import { checkTimeline } from "../core/check.js";
 import type { EditorTransition } from "../core/creative-schema.js";
 import type { EditorResources } from "./render.js";
 import { drawClipFrame, compositeTransition } from "./frame-render.js";
+import { clipMaskCss } from "./clip-mask.js";
 import { createHtmlMotion, type HtmlMotionInstance } from "./html-motion.js";
 
 export const hasHtmlMotion = (timeline: Timeline) => timeline.clips.some(clip => Boolean(clip.motion?.htmlPackageId) && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
@@ -52,7 +53,7 @@ export class CompositionHost {
       await drawClipFrame(layer.canvas, raw, this.timeline, time, this.resources);
     } else {
       const local = Math.max(0, time - raw.start), clip = clipAtTime(raw, local), w = clip.width * this.width, h = clip.height * this.height;
-      Object.assign(layer.content!.style, { position: "absolute", left: `${clip.x * this.width}px`, top: `${clip.y * this.height}px`, width: `${w}px`, height: `${h}px`, opacity: String(clip.opacity * clipGain(clip, local)), transform: `rotate(${clip.rotation}deg) scale(${clip.scale})`, transformOrigin: "center center" });
+      Object.assign(layer.content!.style, { position: "absolute", left: `${clip.x * this.width}px`, top: `${clip.y * this.height}px`, width: `${w}px`, height: `${h}px`, opacity: String(clip.opacity * clipGain(clip, local)), transform: `rotate(${clip.rotation}deg) scale(${clip.scale})`, transformOrigin: "center center", clipPath: clipMaskCss(clip.mask, w, h) });
       const filterNames: Record<string, string> = { brightness: "brightness", contrast: "contrast", saturation: "saturate", grayscale: "grayscale", sepia: "sepia", hue: "hue-rotate", blur: "blur" };
       layer.content!.style.filter = (clip.effects || []).filter(effect => effect.enabled && filterNames[effect.id]).map(effect => `${filterNames[effect.id]}(${effect.amount}${effect.id === "hue" ? "deg" : effect.id === "blur" ? "px" : ""})`).join(" ") || "none";
       await layer.motion!.renderAt(local, w, h);

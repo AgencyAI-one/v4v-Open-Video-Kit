@@ -29,7 +29,7 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [x] Explicit backward-compatible scene content layout and regenerated/reviewed 30 style examples: 392 measured combinations pass; see [audit](scene-layout-audit-uk.md). Human viewing remains a separate gate.
 - [x] Plan §8 `/edit`: measured silence-cut suggestions and explicit all-track ripple edits; source PCM, revisions, locks, source speed, captions and ZIP covered. See [pause contract](silence-cuts.md).
 - [x] Plan §9: actual voice/music measurements and reviewed dynamic ducking across Studio/CLI/MCP/V4V, with portable sample-accurate audio envelopes. Human intelligibility review remains separate.
-- [ ] Plan §6.3 completion audit: author-controlled geometric clip masks are still missing from the effect/clip schema and shared UI. Internal rectangle clipping is present, but there is no portable mask setting. Add shared native/HTML mask rendering and controls; also verify a simple layered-parallax recipe with actual frames using existing position keyframes. Do not mark the technical baseline complete while this item remains open.
+- [ ] Plan §6.3: 0.1.32 implements portable geometric clip masks in the shared native/HTML renderer, UI and MCP. Actual layered-parallax frames and decoded movies pass locally; final three-OS and V4V acceptance is pending. See [contract](clip-masks.md).
 - [ ] Human beta, pronunciation/phonetic word-boundary acceptance and final editorial review. Technical evidence does not replace these checks.
 - [x] Technical implementation commits, V4V integration and verification reports. External beta and paid-provider acceptance remain explicitly open above.
 
@@ -323,3 +323,12 @@ V4V passed **56 MCP/OAuth tests**, TypeScript, production build and **one actual
 V4V commit `676c18fd1b2ab0499b121e4ebdafe07c1d097320` adds a discoverable transfer guide/resource and binary ZIP import/export requests. Scoped short-lived tokens, live key/OAuth and project checks, revision checks during export, bounded reads, upload leases and recoverable stable project IDs prevent unbounded reads and duplicate imports after lost acknowledgements. Local filesystem tool contracts and the 0.1.31 package are unchanged; see [portable projects](portable-projects.md).
 
 Verification: **92/92** V4V regression tests; after final bound/cancel handling, **8/8** focused tests; TypeScript and isolated production build pass. **2/2 actual HTTP MCP tests** (9.09 s) include local ZIP → private V4V → local Kit, byte-identical source media and equal timeline, one imported project after replay, revocation and zero credits. Actual preview frame inspected. This is a hosted adapter change, not a new Kit runtime or a public deployment. The geometric-mask/parallax work listed above and human/provider gates remain open.
+
+
+## Geometric masks and layered parallax (0.1.32, verification in progress)
+
+Circle, ellipse and rounded-rectangle masks follow clip transforms and apply after effects, before transitions. Shared `set_mask` operations, v2 promotion, audio/lock validation, inspector controls, discovery and motion-guide schemas preserve one timeline across GUI/MCP. Masks survive split/ripple and portable ZIP. Text inspection flags masked content instead of claiming it fits inside a curved shape.
+
+Local targeted checks: **18/18** core/render/v1 regression tests, followed by **11/11** final mask/Studio tests after correcting the accessible select name and waiting for the editor's actual 1.4-second autosave. Native/HTML and Canvas-raster comparisons cover three shapes with no effect, blur and pixelate; seek/split are deterministic. The guide recipe's actual pixels move 10 px in the background and 40 px in the foreground between 1 and 3 seconds on a 500 px canvas. Real MP4s fully decode to 180 mask/transition frames and 120 parallax frames; the latter preserves the same measured shifts. These are technical fixtures, not human/editorial acceptance.
+
+The full local suite, three-OS CI and exact V4V package integration are recorded after completion.

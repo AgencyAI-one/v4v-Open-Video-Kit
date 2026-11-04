@@ -25,6 +25,38 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("edits masks, undoes/redoes and persists their geometry through reload and ZIP", async () => {
+    const project = await studio.store.create({ ...emptyTimeline(), version: 2, width: 480, height: 320, clips: [clipSchema.parse({ id: "masked-ui", kind: "motion", trackId: "visual", name: "Masked scene", start: 0, duration: 4, motion: { blockId: "title", htmlPackageId: "type-poster", props: { title: "Маски у Studio" } } })] }, "mask-ui");
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/video-editor?project=${project.id}`);
+      await page.getByRole("button", { name: /^Masked scene, / }).press("Enter");
+      await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Effects", exact: true }).click();
+      await page.getByLabel("Mask shape", { exact: true }).waitFor({ timeout: 5000 }).catch(async error => { if (process.env.TEST_MASK_ARTIFACTS) await page.screenshot({ path: path.join(process.env.TEST_MASK_ARTIFACTS, "studio-mask-failure.png") }); throw new Error(`${error}\n${await page.locator("body").innerText()}`); });
+      await page.getByLabel("Mask shape", { exact: true }).selectOption("circle");
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask?.shape, { timeout: 10000 }).toBe("circle");
+      await page.getByRole("button", { name: "Undo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask, { timeout: 10000 }).toBeUndefined();
+      await page.getByRole("button", { name: "Redo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask?.shape, { timeout: 10000 }).toBe("circle");
+      await page.getByLabel("Mask width, %", { exact: true }).fill("80"); await page.getByLabel("Mask width, %", { exact: true }).press("Tab");
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask?.width, { timeout: 10000 }).toBe(.8);
+      await page.getByLabel("Mask x, %", { exact: true }).fill("10"); await page.getByLabel("Mask x, %", { exact: true }).press("Tab");
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask?.x, { timeout: 10000 }).toBe(.1);
+      await page.getByLabel("Mask shape", { exact: true }).selectOption("rounded-rect");
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask?.shape, { timeout: 10000 }).toBe("rounded-rect");
+      await page.getByLabel("Mask corner radius, %", { exact: true }).fill("25"); await page.getByLabel("Mask corner radius, %", { exact: true }).press("Tab");
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask, { timeout: 10000 }).toMatchObject({ radius: .25, x: .1, width: .8 });
+      const saved = await studio.store.get(project.id); await page.reload();
+      expect((await studio.store.get(project.id)).timeline).toEqual(saved.timeline);
+      const { exportProjectArchive, importProjectArchive } = await import("../packages/local/bundle.js");
+      const restored = await importProjectArchive(studio.store, await exportProjectArchive(studio.store, project.id, saved.revision)); expect(restored.timeline).toEqual(saved.timeline);
+      await page.getByRole("button", { name: /^Masked scene, / }).press("Enter"); await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Effects", exact: true }).click();
+      await page.getByRole("slider", { name: "Seek video", exact: true }).press("End"); await page.getByRole("slider", { name: "Seek video", exact: true }).press("ArrowLeft");
+      await page.getByText("Preparing preview…", { exact: true }).waitFor({ state: "hidden" });
+      if (process.env.TEST_MASK_ARTIFACTS) await page.screenshot({ path: path.join(process.env.TEST_MASK_ARTIFACTS, "studio-mask.png") });
+      await page.getByRole("button", { name: "Clear mask", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].mask, { timeout: 10000 }).toBeUndefined();
+    } finally { await page.close(); }
+  }, 45000);
+
   it("reviews measured music balance, applies and undoes automation, persists it and invalidates changed proposals", async () => {
     let project = await studio.store.create({ ...emptyTimeline(), width: 320, height: 320 }, "ducking-ui");
     for (const [id, bytes] of [["voice", quietAudio()], ["music", musicAudio()]] as const) {

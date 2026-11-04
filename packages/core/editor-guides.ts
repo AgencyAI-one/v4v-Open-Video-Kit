@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ENGINE_VERSION } from "./version.js";
 import { clipSchema } from "./schema.js";
 import { motionSchema, animationSchema, effectSchema, transitionSchema } from "./creative-schema.js";
+import { clipMaskSchema } from "./clip-mask.js";
 import { HTML_MOTION_PACKAGES } from "./html-motion.js";
 
 /** One versioned contract for both hosts; examples are ordinary editable operations. */
@@ -11,7 +12,7 @@ export function getMotionGuide() {
     title: "Motion scenes and rendering", titleUk: "Motion-сцени та рендер",
     units: { timeline: "Seconds from project start.", motionTime: "Clip-local timeline seconds plus preserved motion.timeOffset after slicing.", trimStart: "Source-media seconds; source time = trimStart + local timeline time * speed.", geometry: "x/y/width/height are fractions of the output canvas; rotation is degrees.", fontFloor: "Scene layout minFontSize is pixels per 1080-pixel output short edge." },
     discovery: { blocks: "search_creative_library(kind=block), then get_creative_item(kind=block,id) for the exact props schema.", treatments: "Discover registered style/effect/animation/transition IDs; get_creative_item returns their schemas and limits.", htmlPackages: HTML_MOTION_PACKAGES },
-    schemas: { motion: z.toJSONSchema(motionSchema), animation: z.toJSONSchema(animationSchema), effect: z.toJSONSchema(effectSchema), transition: z.toJSONSchema(transitionSchema) },
+    schemas: { mask: z.toJSONSchema(clipMaskSchema), motion: z.toJSONSchema(motionSchema), animation: z.toJSONSchema(animationSchema), effect: z.toJSONSchema(effectSchema), transition: z.toJSONSchema(transitionSchema) },
     hostLifecycle: {
       implementation: "@v4v/open-video-kit/renderer/html-motion exports createHtmlMotion for the reviewed built-in DOM packages.",
       prepare: "prepare(): Promise<void> loads the required bundled font before rendering.",
@@ -23,7 +24,7 @@ export function getMotionGuide() {
       "Read the saved project revision and discover the selected block's actual props schema.",
       "Use add_clip or update_clip with kind=motion. Creative operations promote v1 to v2; do not manually downgrade a creative project.",
       "For HTML, choose htmlPackageId and its matching blockId. Native blocks omit htmlPackageId. Use actual asset IDs for mediaAssetId.",
-      "Apply effects/keyframes/transitions through their shared operations. Frame time is explicit; preserve sourceDuration/timeOffset after split or ripple edits.",
+      "Apply masks/effects/keyframes/transitions through their shared operations. set_mask takes a geometric mask or null to clear it; get_creative_item(kind=effect,id=mask-circle|mask-ellipse|mask-rounded-rect) gives the schema. Frame time is explicit; preserve sourceDuration/timeOffset after split or ripple edits.",
       "Save a matching safe-area profile, request propose_editor_scene_layout, then explicitly apply its operations at that revision. A profile alone never changes rendered pixels.",
       "Run check_editor_project and inspect_editor_text, inspect actual preview frames at several times, then review the exported motion. Static frames alone cannot certify motion or audio quality.",
     ],
@@ -31,6 +32,15 @@ export function getMotionGuide() {
       { id: "native-title", description: "Four-second native title / Нативний титр", operations: [{ type: "add_clip" as const, clip: clipSchema.parse({ id: "guide-native-title", trackId: "visual", kind: "motion", name: "Native title", start: 0, duration: 4, motion: { blockId: "title", seed: 7, props: { title: "Власна історія", subtitle: "Your editable story", label: "V4V" } } }) }] },
       { id: "html-list", description: "Four-second reviewed HTML list / HTML-список", operations: [{ type: "add_clip" as const, clip: clipSchema.parse({ id: "guide-html-list", trackId: "visual", kind: "motion", name: "HTML list", start: 4, duration: 4, motion: { blockId: "list", htmlPackageId: "feature-columns", seed: 7, props: { title: "Три кроки", items: ["Матеріали", "Монтаж", "Перевірка"] } } }) }] },
     ],
+    masks: { units: "x/y/width/height are fractions of the clip box. Bounds stay within 0..1; corner radius is a fraction of the shorter mask edge.", order: "Content and effects, then mask, then transitions. Mask follows clip keyframes, rotation and scale. No audio change.", limitations: "One static circle, ellipse or rounded rectangle per visual/text clip. No feather, inversion, freeform paths, tracking or animated mask geometry. Text inspection flags manual mask review." },
+    recipes: { parallax: {
+      description: "Four-second two-layer parallax / Два шари з різною швидкістю. Use unique clip IDs and matching unlocked visual/overlay tracks; start with an empty project.",
+      operations: [
+        { type: "add_clip" as const, clip: clipSchema.parse({ id: "parallax-back", trackId: "visual", kind: "motion", name: "Parallax background", start: 0, duration: 4, x: -.06, y: -.05, width: 1.12, height: 1.1, motion: { blockId: "background", styleId: "blueprint-lines", props: {} }, animations: [{ property: "x", keyframes: [{ time: 0, value: -.06 }, { time: 4, value: -.02 }] }] }) },
+        { type: "add_clip" as const, clip: clipSchema.parse({ id: "parallax-front", trackId: "overlay", kind: "motion", name: "Parallax foreground", start: 0, duration: 4, x: .12, y: .2, width: .6, height: .6, mask: { shape: "rounded-rect", radius: .15 }, motion: { blockId: "background", styleId: "soft-spectrum", props: {} }, animations: [{ property: "x", keyframes: [{ time: 0, value: .12 }, { time: 4, value: .28 }] }] }) },
+      ],
+      review: "At 1 s and 3 s, background displacement is 2% of canvas width; foreground displacement is 8%. Inspect actual frames/film and edges. This is authored 2D layer motion, not depth reconstruction from a photograph.",
+    } },
     limits: [
       "Unknown block/package IDs or mismatched HTML block IDs are validation errors. Read the returned error; do not substitute an unrelated scene silently.",
       "Native and HTML preview/export share the composition host. Browser export requires compatible Chromium/WebCodecs; otherwise use the local or V4V background renderer.",

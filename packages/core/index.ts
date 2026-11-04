@@ -10,6 +10,7 @@ export * from "./text-style.js";
 export * from "./fonts.js";
 export * from "./snapping.js";
 export * from "./creative-schema.js";
+export * from "./clip-mask.js";
 export * from "./animation.js";
 export * from "./library.js";
 export * from "./check.js";

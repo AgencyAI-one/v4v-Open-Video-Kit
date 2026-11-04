@@ -118,6 +118,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
   limited ||= truncated || overlapComparisons > 200000;
   if (limited || unmeasuredClipIds.length) issues.set("TEXT_SAMPLING_LIMIT", { severity: "P1", code: "TEXT_SAMPLING_LIMIT", message: "A bounded frame, comparison or report limit was reached. Inspect a shorter selection; this is not a full-frame proof." });
   for (const clip of clips) {
+    if (clip.mask) add({ code: "TEXT_MASK_REVIEW", clipId: clip.id, message: "A geometric mask can hide measured text. Inspect actual frames; automatic layout does not fit text inside a mask." });
     if (clip.motion?.htmlPackageId === "browser-stage" && !clip.motion.mediaAssetId) add({ code: "HTML_PLACEHOLDER_TEXT_REVIEW", clipId: clip.id, message: "The browser placeholder is Canvas text outside DOM line-box measurement. Supply the intended media and review the frame." });
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
@@ -130,6 +131,7 @@ export async function proposeTextFit(raw: unknown, clipId: string, input: Partia
   const timeline = timelineSchema.parse(raw), options = resolveLayoutOptions(timeline, input), clip = timeline.clips.find(c => c.id === clipId);
   if (!clip || clip.kind !== "text") throw new Error("Select a text clip.");
   if (timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error("Unlock this text layer before proposing a fit.");
+  if (clip.mask) throw new Error("Automatic fit does not fit text inside a geometric mask. Adjust the mask or inspect the text manually.");
   if (clip.audioReactive || clip.animations?.length || !["none", "fade", "color-cycle", "karaoke"].includes(clip.textAnimation) || !["none", "color", "underline", "glow"].includes(clip.activeWordEffect)) throw new Error("Automatic fit supports text without geometry or word movement. Adjust animated text manually and inspect its frames.");
   const minimum = Math.max(8, options.minFontSize * Math.min(timeline.width, timeline.height) / 1080);
   const blocking = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "SAFE_AREA_ASPECT"]);
@@ -150,7 +152,7 @@ export async function proposeSceneLayout(raw: unknown, clipId: string, signal?: 
   const selected = candidate.clips.find(c => c.id === clipId)!;
   const report = await inspectTextLayout({ ...candidate, clips: [selected], transitions: undefined }, {}, signal);
   report.limitations.push("This proposal measures the selected scene only. Inspect the complete timeline and actual frames after applying it.");
-  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW"]);
+  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW", "TEXT_MASK_REVIEW"]);
   const applicable = !report.issues.some(issue => blockers.has(issue.code)), changed = JSON.stringify(timeline.clips.find(c => c.id === clipId)!.motion!.layout) !== JSON.stringify(layout);
   return { clipId, changed, applicable, proposedLayout: layout, operations: applicable && changed ? [operation] : [], report };
 }

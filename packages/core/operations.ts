@@ -7,6 +7,7 @@ import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
 import { removeTimeRanges, removalRangesSchema } from "./time-removal.js";
+import { clipMaskSchema } from "./clip-mask.js";
 import { audioEnvelopeSchema } from "./audio-envelope.js";
 import {
   addCaptions,
@@ -30,6 +31,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("set_mask"), clipId: z.string(), mask: clipMaskSchema.nullable() }).strict(),
   z.object({ type: z.literal("set_audio_envelope"), clipId: z.string(), envelope: audioEnvelopeSchema.nullable() }).strict(),
   z.object({ type: z.literal("remove_time_ranges"), ranges: removalRangesSchema }).strict(),
   z.object({ type: z.literal("set_safe_area_profile"), profile: safeAreaProfileSchema.nullable() }).strict(),
@@ -92,7 +94,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
   for (const op of operations) {
     if (op.type === "add_clip" || op.type === "update_clip") {
       const changes = op.type === "add_clip" ? op.clip : op.changes;
-      if (changes.motion || changes.shot || changes.capture || changes.effects || changes.animations || changes.audioEnvelope || changes.styleLocked !== undefined || changes.kind && ["motion", "shot", "capture"].includes(changes.kind)) timeline.version = 2;
+      if (changes.motion || changes.shot || changes.capture || changes.mask || changes.effects || changes.animations || changes.audioEnvelope || changes.styleLocked !== undefined || changes.kind && ["motion", "shot", "capture"].includes(changes.kind)) timeline.version = 2;
     }
     if ("clipId" in op) {
       const clip = timeline.clips.find((c) => c.id === op.clipId);
@@ -101,6 +103,13 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         throw new Error("Unlock the clip's layer first.");
     }
     switch (op.type) {
+      case "set_mask": {
+        const clip = timeline.clips.find(c => c.id === op.clipId)!;
+        if (clip.kind === "audio") throw new Error("Select a visual or text clip for a mask.");
+        if (op.mask) { timeline.version = 2; clip.mask = op.mask; }
+        else delete clip.mask;
+        break;
+      }
       case "set_audio_envelope": {
         const clip = timeline.clips.find(c => c.id === op.clipId)!;
         if (!["audio", "video", "shot"].includes(clip.kind)) throw new Error("Audio automation requires an audio/video clip.");

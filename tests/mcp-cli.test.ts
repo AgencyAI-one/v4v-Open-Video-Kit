@@ -22,6 +22,19 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("discovers masks, applies and clears them through actual MCP, and previews the parallax recipe", async () => {
+    const guide = await tool("get_motion_guide"); expect((guide.data.schemas as Record<string, unknown>).mask).toBeDefined();
+    const item = await tool("get_creative_item", { kind: "effect", id: "mask-circle" }); expect(item.data.operation).toBe("set_mask");
+    const project = await tool("create_editor_project", { project_id: "mask-parallax", timeline: { ...emptyTimeline(), width: 500, height: 320 } });
+    const recipe = (guide.data.recipes as { parallax: { operations: unknown[] } }).parallax;
+    const edited = await tool("edit_editor_project", { project_id: project.data.id, revision: project.data.revision, operations: recipe.operations }); expect(edited.result.isError).not.toBe(true);
+    const masked = await tool("edit_editor_project", { project_id: project.data.id, revision: edited.data.revision, operations: [{ type: "set_mask", clipId: "parallax-front", mask: { shape: "circle" } }] }); expect(masked.result.isError).not.toBe(true);
+    const preview = await tool("preview_editor_project", { project_id: project.data.id, revision: masked.data.revision, times: [1, 3] }); expect(preview.result.isError, JSON.stringify(preview.data)).not.toBe(true);
+    expect((preview.result.content as Array<{ type: string }>).filter(item => item.type === "image")).toHaveLength(2);
+    const clear = await tool("edit_editor_project", { project_id: project.data.id, revision: masked.data.revision, operations: [{ type: "set_mask", clipId: "parallax-front", mask: null }] }); expect(clear.result.isError).not.toBe(true);
+    const store = new ProjectStore(directory); expect((await store.get(String(project.data.id))).timeline.clips[1]).not.toHaveProperty("mask");
+  }, 45000);
+
   it("discovers versioned motion and recovery resources and renders their editable examples through actual MCP", async () => {
     const listed = (await client.listTools()).tools;
     for (const [name, uri] of [["get_motion_guide", "v4v://motion-api"], ["get_editor_troubleshooting", "v4v://troubleshooting"]]) {

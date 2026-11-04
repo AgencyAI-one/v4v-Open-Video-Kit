@@ -92,14 +92,14 @@ export const timelineSchema = z
       fail("Clip IDs must be unique.");
     if (timeline.styleProfiles && new Set(timeline.styleProfiles.map(profile => profile.id)).size !== timeline.styleProfiles.length) fail("Style profile IDs must be unique.");
     if (timeline.mode !== "audiobook" && timeline.clips.length > 500) fail("Video projects support up to 500 clips. Use Audiobook mode for up to 1,000 clips.");
-    if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.styleProfiles || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
+    if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.styleProfiles || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.mask || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
     for (const clip of timeline.clips) {
       if (clip.audioEnvelope) {
         if (timeline.version !== 2) fail("Audio automation requires timeline version 2.");
         if (!["audio", "video", "shot"].includes(clip.kind)) fail(`Audio automation requires an audio/video source: ${clip.id}.`);
         if (clip.audioEnvelope.timeOffset + clip.duration > clip.audioEnvelope.sourceDuration + .001) fail(`Audio automation ends before clip ${clip.id}. Recalculate or clear it before extending the clip.`);
       }
-      if (clip.kind === "audio" && (clip.effects?.length || clip.animations?.length)) fail(`Visual effects and geometry keyframes cannot be applied to audio clip ${clip.id}.`);
+      if (clip.kind === "audio" && (clip.mask || clip.effects?.length || clip.animations?.length)) fail(`Visual masks, effects and geometry keyframes cannot be applied to audio clip ${clip.id}.`);
       if (clip.kind === "motion" && !clip.motion) fail(`Motion clip ${clip.id} needs its block specification.`);
       if (clip.kind === "shot" && !clip.shot) fail(`Shot ${clip.id} needs a prompt specification.`);
       if (clip.kind === "capture" && !clip.capture) fail(`Capture ${clip.id} needs its source metadata.`);

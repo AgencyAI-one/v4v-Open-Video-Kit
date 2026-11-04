@@ -12,6 +12,7 @@ import { clipAtTime } from "../core/animation.js";
 import { checkTimeline } from "../core/check.js";
 import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
 import { planStyleApplication } from "../core/style-pack.js";
+import { ClipMaskControls } from "./ClipMaskControls.js";
 import { CreativeGallery } from "./CreativeGallery.js";
 import { useEditorHost } from "./host.js";
 import { TextLayoutPanel, type TextGuideControls } from "./TextLayoutPanel.js";
@@ -99,7 +100,7 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
       const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: pack.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: pack.blockId, htmlPackageId: pack.id, styleId: timeline.style?.id, props: motionBlockDefaults(pack.blockId) } }) }]); onSelect(id);
     }}><strong>{pack.name}</strong><span>{pack.description}</span><span aria-hidden="true">＋</span></button>)}</div></> : null}
     {["effects", "animate", "transitions"].includes(tab) && (!visual || locked) ? <p className={s.panelMessage}>{locked ? "Unlock this layer to edit its visual treatment." : "Select one visual or text clip on the timeline."}</p> : null}
-    {tab === "effects" && visual && !locked ? <><p className={s.panelIntro}>{clip.name}</p>{EFFECT_IDS.map(id => {
+    {tab === "effects" && visual && !locked ? <><p className={s.panelIntro}>{clip.name}</p><ClipMaskControls clip={clip} apply={apply} />{EFFECT_IDS.map(id => {
       const effect = clip.effects?.find(e => e.id === id), [min, max, step, initial] = effectRanges[id];
       const set = (changes: Partial<ClipEffect>) => apply([{ type: "set_effects", clipId: clip.id, effects: [...(clip.effects || []).filter(e => e.id !== id), { id, enabled: true, amount: initial, ...effect, ...changes }] }]);
       return <div className={c.effect} key={id}><label><input type="checkbox" checked={Boolean(effect?.enabled)} onChange={e => set({ enabled: e.target.checked })} />{id[0].toUpperCase() + id.slice(1)}</label><output>{effect?.amount ?? initial}</output><input aria-label={`${id} amount`} type="range" min={min} max={max} step={step} value={effect?.amount ?? initial} disabled={!effect?.enabled} onChange={e => set({ amount: Number(e.target.value) })} /></div>;
