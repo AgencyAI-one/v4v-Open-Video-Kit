@@ -8,7 +8,7 @@ import { ENGINE_VERSION } from "../core/version.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { appendAudioClips, emptyTimeline, timelineSchema } from "../core/schema.js";
@@ -119,7 +119,10 @@ export function createLocalMcpServer(store: ProjectStore) {
   server.registerTool("export_editor_bundle", { description: "Export a project and hashed media to a new directory or .v4v.zip file within the configured root. ZIPs transfer to V4V and support up to 100 MiB.", inputSchema: { ...projectArgs, directory: z.string(), revision: z.number().int().positive().optional() }, annotations: edit }, args => result(async () => {
     const destination = await inside(store.root, args.directory);
     if (!destination.endsWith(".zip")) return store.exportBundle(args.project_id, destination);
-    const bytes = await exportProjectArchive(store, args.project_id, args.revision); await writeFile(destination, bytes, { flag: "wx" }); return { file: destination, bytes: bytes.length };
+    const bytes = await exportProjectArchive(store, args.project_id, args.revision);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await inside(store.root, args.directory);
+    await writeFile(destination, bytes, { flag: "wx" }); return { file: destination, bytes: bytes.length };
   }));
   server.registerTool("import_editor_bundle", { description: "Verify and import a portable directory or .v4v.zip within the configured root into a new project. Original media is probed before import.", inputSchema: { directory: z.string() }, annotations: edit }, args => result(async () => {
     const source = await inside(store.root, args.directory);

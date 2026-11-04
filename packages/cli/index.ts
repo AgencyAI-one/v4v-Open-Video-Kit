@@ -234,8 +234,9 @@ async function main() {
     if (!output().endsWith(".zip")) return store.exportBundle(projectId(), path.resolve(output()));
     const file = path.resolve(output());
     // A portable export never silently replaces an existing user file.
-    const { writeFile } = await import("node:fs/promises");
+    const { mkdir, writeFile } = await import("node:fs/promises");
     const bytes = await exportProjectArchive(store, projectId(), integer("revision"));
+    await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, bytes, { flag: flag("overwrite") ? "w" : "wx" }); return { file, bytes: bytes.length };
   }
   if (command === "bundle" && first === "import" && second) return store.view(second.endsWith(".zip") ? await importProjectArchive(store, await readFile(path.resolve(second)), arg("id")) : await store.importBundle(path.resolve(second), arg("id")));

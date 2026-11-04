@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { runProcess } from "../packages/local/process.js";
@@ -21,6 +21,31 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("exports nested ZIP destinations through MCP and CLI without replacing files or escaping the root", async () => {
+    const store = new ProjectStore(directory), project = await store.create(emptyTimeline(), "nested-bundle");
+    const relative = "delivery/new/final.v4v.zip", file = path.join(directory, relative);
+    const exported = await tool("export_editor_bundle", { project_id: project.id, revision: project.revision, directory: relative });
+    expect(exported.result.isError, JSON.stringify(exported.data)).not.toBe(true);
+    const bytes = await readFile(file);
+    const imported = await tool("import_editor_bundle", { directory: relative });
+    expect(imported.result.isError, JSON.stringify(imported.data)).not.toBe(true);
+    expect(imported.data.timeline).toEqual(project.timeline);
+    expect((await tool("export_editor_bundle", { project_id: project.id, directory: relative })).result.isError).toBe(true);
+    expect(await readFile(file)).toEqual(bytes);
+    const cliFile = path.join(directory, "cli-delivery", "new", "final.v4v.zip");
+    expect((await command(["bundle", "export", "--project", project.id, "--output", cliFile])).bytes).toBeGreaterThan(0);
+    expect((await command(["bundle", "import", cliFile])).timeline).toEqual(project.timeline);
+    await expect(command(["bundle", "export", "--project", project.id, "--output", cliFile])).rejects.toThrow();
+    if (process.platform !== "win32") {
+      const outside = await mkdtemp(path.join(tmpdir(), "v4v-bundle-outside-"));
+      try {
+        await symlink(outside, path.join(directory, "escaped-bundle"));
+        const rejected = await tool("export_editor_bundle", { project_id: project.id, directory: "escaped-bundle/new/file.zip" });
+        expect(rejected.data.error).toMatchObject({ code: "INVALID_INPUT" });
+        await expect(readFile(path.join(outside, "new", "file.zip"))).rejects.toMatchObject({ code: "ENOENT" });
+      } finally { await rm(outside, { recursive: true, force: true }); }
+    }
+  });
   it("measures actual text and returns fit operations without a write through CLI and MCP", async () => {
     const store = new ProjectStore(directory), p = await store.create({ ...emptyTimeline(), width: 640, height: 360, clips: [clipSchema.parse({ id: "words", trackId: "titles", kind: "text", start: 0, duration: 1, x: .2, y: .4, width: .6, height: .16, fontSize: 100, text: "Довгий заголовок про відео майстерню", textBackground: false, textShadow: false })] }, "text-parity");
     const args = { project_id: p.id, revision: p.revision }, checked = await tool("inspect_editor_text", args);
