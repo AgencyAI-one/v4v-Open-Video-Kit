@@ -34,6 +34,17 @@ export async function measureLoudness(file: string, signal?: AbortSignal): Promi
   const info = loudnessJson(result.stderr), number = (s: string) => Number.isFinite(Number(s)) ? Number(s) : null;
   return { integratedLufs: number(info.input_i), truePeakDbtp: number(info.input_tp), rangeLu: number(info.input_lra), silent: !Number.isFinite(Number(info.input_i)) };
 }
+/** Sample energy distinguishes digital silence from a short sound below the R128 gate. */
+export async function measureAudioSignal(file: string, signal?: AbortSignal) {
+  const result = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", ...SAFE_MEDIA_INPUT, "-i", file, "-vn", "-af", "astats=measure_perchannel=none:measure_overall=Peak_level+RMS_level", "-f", "null", "-"], { signal, timeout: 600000 });
+  const value = (label: string) => {
+    const match = [...result.stderr.matchAll(new RegExp(`${label} level dB: (-?inf|[-+0-9.]+)`, "g"))].at(-1);
+    if (!match) throw new KitError("RENDER_FAILED", "FFmpeg did not return an audio signal measurement.");
+    if (match[1] === "-inf") return null;
+    const number = Number(match[1]); if (!Number.isFinite(number)) throw new KitError("RENDER_FAILED", "Invalid audio signal measurement."); return number;
+  };
+  const peakDbfs = value("Peak"), rmsDbfs = value("RMS"); return { peakDbfs, rmsDbfs, silent: peakDbfs === null };
+}
 /** Sample-bounded windows preserve absolute fades and don't add codec padding between clips. */
 export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSource>, directory: string, options: { normalize?: boolean; signal?: AbortSignal; onProgress?: (stage: string, progress: number) => void } = {}) {
   const duration = timelineDuration(timeline);

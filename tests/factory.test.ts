@@ -7,6 +7,7 @@ import { FactoryStore } from "../packages/local/factory.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { clipSchema, emptyTimeline, timelineSchema } from "../packages/core/schema.js";
 import type { FactoryRun, FactorySubmission } from "../packages/core/factory-schema.js";
+import { runProcess } from "../packages/local/process.js";
 
 let root: string, projects: ProjectStore, factory: FactoryStore;
 beforeAll(async () => { root = await mkdtemp(path.join(tmpdir(), "v4v-factory-")); projects = new ProjectStore(root); factory = new FactoryStore(projects); });
@@ -81,3 +82,42 @@ it("rejects competing writes, tampered preview evidence and a silent assembly fo
   for (const [stage, artifact] of [["brief", { ...brief, audio: "speech" }], ["sources", source], ["script", script], ["facts", facts], ["storyboard", board]] as const) run = await submit(run, stage, artifact);
   await expect(submit(run, "assembly", { projectId: project.id, revision: project.revision, sceneClips: [{ sceneId: "intro", clipIds: ["title"] }] })).rejects.toThrow(/audio differs/);
 }, 30000);
+
+it("measures the actual review mix, rejects a silent audio stream and protects listening evidence", async () => {
+  for (const [silent, duration] of [[true, 2], [false, 2], [false, .15]] as const) {
+    const id = silent ? "silent-stream" : `real-sound-${duration * 1000}`, file = path.join(root, `${id}.wav`);
+    await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", silent ? "anullsrc=r=48000:cl=stereo" : "sine=frequency=997:sample_rate=48000", "-t", String(duration), "-y", file]);
+    let run = await factory.create("Review supplied audio without claiming speech recognition.", id);
+    for (const [stage, artifact] of [["brief", { ...brief, duration, audio: "supplied" }], ["sources", source], ["script", script], ["facts", facts], ["storyboard", { ...board, scenes: [{ ...board.scenes[0], duration, sound: "Supplied test sound" }] }]] as const) run = await submit(run, stage, artifact);
+    let project = await projects.create({ ...emptyTimeline(), version: 2, width: 320, height: 320, fps: 24 }, `${id}-project`);
+    project = (await projects.addAsset(project.id, project.revision, file, { id: "sound" })).project;
+    expect(project.assets[0].hasAudio).toBe(true);
+    project = await projects.update(project.id, project.revision, { ...project.timeline, clips: [clipSchema.parse({ id: "title", trackId: "visual", kind: "motion", start: 0, duration, motion: { blockId: "title", props: { title: "Звук" } } }), clipSchema.parse({ id: "sound-clip", trackId: "voice", kind: "audio", assetId: "sound", start: 0, duration })] });
+    run = await submit(run, "assembly", { projectId: project.id, revision: project.revision, sceneClips: [{ sceneId: "intro", clipIds: ["title"] }] });
+    if (silent) {
+      await expect(factory.prepareReview(run.id, run.revision, "listen")).rejects.toThrow(/contains silence/);
+      expect((await factory.get(run.id)).run).toEqual(run);
+    } else {
+      run = await factory.prepareReview(run.id, run.revision, "listen");
+      expect(run.evidence?.audio).toMatchObject({ silent: false, duration });
+      expect(run.evidence!.audio!.peakDbfs).not.toBeNull();
+      if (duration >= .4) {
+        expect(run.evidence!.audio!.integratedLufs).toBeGreaterThanOrEqual(-15);
+        expect(run.evidence!.audio!.integratedLufs).toBeLessThanOrEqual(-13);
+      } else expect(run.evidence!.audio!.integratedLufs).toBeNull();
+      const audioFile = path.join(root, "factory", run.id, run.evidence!.audio!.file);
+      expect((await readFile(audioFile)).subarray(0, 4).toString()).toBe("RIFF");
+      const excerpt = await factory.audioPreview(run.id, run.revision, 0, 30);
+      expect(excerpt).toMatchObject({ start: 0, duration, audioSha256: run.evidence!.audio!.sha256, mimeType: "audio/wav" });
+      expect(Buffer.from(excerpt.data, "base64").subarray(0, 4).toString()).toBe("RIFF");
+      expect(Buffer.from(excerpt.data, "base64").length).toBeLessThan(65000);
+      await expect(factory.audioPreview(run.id, run.revision - 1)).rejects.toMatchObject({ code: "CONFLICT" });
+      await expect(factory.audioPreview(run.id, run.revision, duration)).rejects.toThrow(/inside the recorded audio/);
+      run = await submit(run, "frame-review", { reviewer: "fixture", inspectedTimes: run.evidence!.frames.map(frame => frame.time), findings: [], notes: "Workflow fixture only." });
+      await expect(submit(run, "judgement", { reviewer: "fixture", decision: "accept", criteria: [{ criterion: "Sound", passed: true, evidence: "Measured tone fixture" }], motionReviewed: true, audioReviewed: false, reviewEvidence: "No listening reported", acceptedWarnings: [] })).rejects.toThrow(/audio review/);
+      await writeFile(audioFile, "Replaced sound");
+      await expect(factory.prepareReview(run.id, run.revision, "listen")).rejects.toThrow(/evidence changed/);
+      await expect(factory.audioPreview(run.id, run.revision)).rejects.toThrow(/evidence changed/);
+    }
+  }
+}, 60000);

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, copyFile, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { FACTORY_ROLES, FACTORY_STAGES, factoryRunSchema, factorySubmissionSchema, factoryBriefSchema, factorySourcesSchema, factoryScriptSchema, factoryFactsSchema, factoryStoryboardSchema, factoryAssemblySchema, factoryFrameReviewSchema, factoryJudgementSchema, type FactoryRun, type FactorySubmission } from "../core/factory-schema.js";
@@ -13,6 +13,8 @@ import { snapshotProject } from "./render.js";
 import { getExport, startExport } from "./jobs.js";
 import { exportProjectArchive } from "./bundle.js";
 import { probeMedia } from "./probe.js";
+import { audibleClips, mixAudio, measureLoudness, measureAudioSignal, ffmpegPath, type AudioSource } from "./audio.js";
+import { runProcess } from "./process.js";
 
 const invalid = (message: string): never => { throw new KitError("INVALID_INPUT", message); };
 const unique = (values: string[], label: string) => { if (new Set(values).size !== values.length) invalid(`Duplicate ${label}.`); };
@@ -86,7 +88,7 @@ export class FactoryStore {
   private async verifyEvidence(run: FactoryRun) {
     if (!run.evidence) return invalid("Prepare review evidence first.");
     const directory = await this.directory(run.id);
-    for (const item of [...run.evidence.frames, { file: run.evidence.contactSheet, sha256: run.evidence.contactSheetSha256 }]) {
+    for (const item of [...run.evidence.frames, { file: run.evidence.contactSheet, sha256: run.evidence.contactSheetSha256 }, ...(run.evidence.audio ? [run.evidence.audio] : [])]) {
       if (hashBytes(await readFile(await inside(directory, item.file))) !== item.sha256) invalid("Preview evidence changed after capture. Prepare new frames.");
     }
   }
@@ -138,6 +140,7 @@ export class FactoryStore {
       if (!checks.ok || review.findings.some(finding => finding.severity === "P0") || judge.criteria.some(criterion => !criterion.passed)) invalid("Blocking findings or failed criteria cannot be accepted.");
       const warnings = new Set(judge.acceptedWarnings.map(warning => warning.code)); for (const issue of [...checks.issues, ...review.findings]) if (!warnings.has(issue.code)) invalid(`Review or repair warning ${issue.code} explicitly.`);
       if (!judge.motionReviewed || audible(project) && !judge.audioReviewed) invalid("Acceptance needs a recorded motion review and an audio review for audible sources.");
+      if (brief.audio !== "silent" && (!run.evidence?.audio || run.evidence.audio.silent)) invalid("Acceptance needs a measured, non-silent audio mix for this revision. Prepare fresh review evidence.");
     }
   }
   async prepareReview(id: string, revision: number, operationId: string) {
@@ -147,9 +150,38 @@ export class FactoryStore {
       this.expected(run, revision); if (run.stage !== "frame-review" || run.status !== "active") invalid("Submit an assembly before preparing review frames.");
       const { assembly } = await this.assembly(run), directory = await this.directory(id), output = await inside(directory, `previews/${run.iteration}-${randomUUID()}`);
       const report = await snapshotProject(this.projects, assembly.projectId, assembly.revision, output, { limit: 6 });
-      run.evidence = { iteration: run.iteration, operationId, projectId: assembly.projectId, revision: assembly.revision, timelineHash: report.timelineHash, frames: report.frames.map(frame => ({ time: frame.time, file: path.relative(directory, frame.path), sha256: frame.sha256 })), contactSheet: path.relative(directory, report.contactSheet), contactSheetSha256: hashBytes(await readFile(report.contactSheet)), checks: report.checks };
+      const snapshot = await this.projects.snapshot(assembly.projectId, assembly.revision), sources = new Map<string, AudioSource>();
+      let audio: NonNullable<FactoryRun["evidence"]>["audio"];
+      if (audible(snapshot)) {
+        for (const clip of audibleClips(snapshot.timeline)) {
+          const assetId = (clip.assetId || clip.shot?.resultAssetId)!;
+          if (!sources.has(assetId)) { const file = await this.projects.assetPath(snapshot, assetId, true), probe = await probeMedia(file); sources.set(assetId, { path: file, hasAudio: probe.hasAudio, duration: probe.duration }); }
+        }
+        const temporary = await mkdtemp(path.join(output, ".audio-"));
+        try {
+          const mixed = await mixAudio(snapshot.timeline, sources, temporary, { normalize: true });
+          if (!mixed) invalid("The requested audio mix is missing.");
+          const measured = await measureLoudness(mixed!), signal = await measureAudioSignal(mixed!);
+          if (signal.silent) invalid("The requested audio mix contains silence. Supply actual sound and review the new revision.");
+          const file = path.join(output, "audio.wav"); await copyFile(mixed!, file);
+          audio = { file: path.relative(directory, file), sha256: hashBytes(await readFile(file)), duration: timelineDuration(snapshot.timeline), integratedLufs: measured.integratedLufs, truePeakDbtp: measured.truePeakDbtp, ...signal };
+        } finally { await rm(temporary, { recursive: true, force: true }); }
+      }
+      run.evidence = { iteration: run.iteration, operationId, projectId: assembly.projectId, revision: assembly.revision, timelineHash: report.timelineHash, frames: report.frames.map(frame => ({ time: frame.time, file: path.relative(directory, frame.path), sha256: frame.sha256 })), contactSheet: path.relative(directory, report.contactSheet), contactSheetSha256: hashBytes(await readFile(report.contactSheet)), ...(audio ? { audio } : {}), checks: report.checks };
       return this.save(run);
     });
+  }
+  async audioPreview(id: string, revision: number, start = 0, duration = 15) {
+    z.number().finite().nonnegative().parse(start); z.number().finite().positive().max(30).parse(duration);
+    const run = await this.load(id); this.expected(run, revision); await this.assembly(run); await this.verifyEvidence(run);
+    const audio = run.evidence?.audio;
+    if (!audio || start >= audio.duration) invalid("Choose a time inside the recorded audio review.");
+    const directory = await this.directory(id), temporary = await mkdtemp(path.join(directory, ".listen-"));
+    try {
+      const length = Math.min(duration, audio!.duration - start), file = path.join(temporary, "excerpt.wav");
+      await runProcess(ffmpegPath(), ["-v", "error", "-nostdin", "-ss", String(start), "-i", await inside(directory, audio!.file), "-t", String(length), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", file], { timeout: 30000 });
+      return { start, duration: length, audioSha256: audio!.sha256, mimeType: "audio/wav" as const, data: (await readFile(file)).toString("base64") };
+    } finally { await rm(temporary, { recursive: true, force: true }); }
   }
   async repair(id: string, revision: number, reason: string, restartStage: FactorySubmission["stage"] = "assembly") {
     reason = z.string().trim().min(1).max(10000).parse(reason);
@@ -177,6 +209,8 @@ export class FactoryStore {
       const output = await inside(this.projects.root, job.output), bytes = await readFile(output);
       if (job.report?.sha256 !== hashBytes(bytes) || job.report?.timelineHash !== hashBytes(jsonBytes(project.timeline))) invalid("Export bytes or revision no longer match their report.");
       const probe = await probeMedia(output); if (Math.abs(probe.duration - timelineDuration(project.timeline)) > 1 / project.timeline.fps + .05) invalid("Export duration differs from the reviewed montage.");
+      const brief = factoryBriefSchema.parse(await this.artifact(run, "brief"));
+      if (brief.audio !== "silent" && (!probe.hasAudio || (await measureAudioSignal(output)).silent)) invalid("The final export does not contain the requested non-silent audio.");
       const directory = await this.directory(id), bundleFile = `release/project.v4v.zip`, coverFile = `release/cover.png`, reviewFile = `release/REVIEW.md`;
       const cover = run.evidence!.frames.find(frame => frame.time > 0) || run.evidence!.frames[0], coverBytes = await readFile(await inside(directory, cover.file)); if (hashBytes(coverBytes) !== cover.sha256) invalid("Cover evidence changed after review.");
       await atomicWrite(await inside(directory, bundleFile), await exportProjectArchive(this.projects, assembly.projectId, assembly.revision));

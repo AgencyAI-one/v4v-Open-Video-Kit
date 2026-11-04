@@ -23,7 +23,7 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [ ] Original 30 styles, 150 techniques, 20 transitions, previews, gallery and community validation.
 - [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
 - [ ] Speech adapters and verified language/model/license coverage.
-  - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Language/voice quality and native inference coverage on other operating systems remain open; see [speech evidence](speech.md).
+  - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Actual native inference passes on all three operating systems. Language/voice quality remains open; see [speech evidence](speech.md).
 - [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
 - [ ] Final commits, integration and verification report after remaining workstreams.
 
@@ -126,3 +126,13 @@ The Python adapter explicitly uses UTF-8 for piped Ukrainian output, including W
 The script and six lifecycle/browser fixture tests pass locally. Repeated native Linux takes produced 19–20 recognized words and 6 normalized differences against the 21-word script. These variable results keep the pronunciation-quality gate open. V4V currently consumes the separately verified 0.1.15 package, whose shared rendering/text code is unchanged here.
 
 Actual pinned Piper/Whisper inference subsequently passed on Ubuntu 24.04, macOS 15 and Windows 2022 in [native CI 41745299457](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41745299457), commit `dd907f9`. Each run produced WAV, real word intervals, editable ZIP and normalized MP4; digital silence yielded zero words. The three stochastic takes had **7/21, 8/21 and 4/21 lexical differences**, respectively. These are not controlled comparisons of OS speech quality and do not pass pronunciation acceptance. Nine actual output frames were visually inspected; captions fit without colliding with the heading, but retain the recognizer's lexical errors. See the [machine-readable report](benchmarks/2026-11-04-speech-native-three-os.json). All 75 normal tests also passed on all three platforms in [CI 41745149540](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41745149540).
+
+## Audio review and A/V matrix work (0.1.17)
+
+Factory review now records an actual normalized WAV mix with trim/speed/fades and track state, its hash and measured loudness. A requested sound stream containing digital silence cannot pass review. MCP `preview_factory_audio` returns a bounded actual WAV excerpt for listening; changed audio evidence or a changed montage invalidates review. Release measures the encoded file's sound again. Non-silence never implies speech or correct pronunciation; reviewer-reported listening remains distinct from technical checks.
+
+Factory tests exercise digital silence, a real sound file, tampering, stale revisions and bounded excerpts. The real stdio MCP scenario listens through the new tool before recording its explicitly simulated reviewer response and releasing an actual film. No human beta or pronunciation acceptance is claimed.
+
+A separate `scripts/av-matrix.mjs` and manual three-OS workflow encode 32 files: four aspects × four frame rates × MP4/WebM. The authored source includes three synchronized flashes/tones, trim, speed 1.25, nonzero start and a split. Measurements use decoded samples and video presentation times; a deliberately delayed control must fail. Small canvases keep this correctness matrix practical; full-resolution performance, word alignment and platform-safe-area review are separate gates. See [A/V matrix](av-matrix.md).
+
+The full local suite passed 75 tests with one failing new fixture argument (`-t .5`, unsupported by the installed FFmpeg). Changing that literal to `0.5` made all six real MCP/CLI tests pass. After adding sample-energy detection for sub-R128-window sounds, all twelve affected factory/MCP/audio tests passed, including a real 150 ms tone and digital silence; the suite now contains 76 tests. The video skill validates. The final Linux A/V matrix passed all 32 encodes with a maximum 0.588-frame difference; its 80 ms delayed control measured 4.95 frames. Three-OS results for this checkpoint are tracked independently.

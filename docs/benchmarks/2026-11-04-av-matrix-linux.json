@@ -1,0 +1,1901 @@
+{
+  "measuredAt": "2026-11-04T00:31:02.763Z",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.12.0",
+  "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+  "fixture": {
+    "sourceSha256": "a2e7ac68bee85476db1332de8a87db5a4d4f152f4bc6fa3b62fbd8004330ca77",
+    "sourcePulses": [
+      0.75,
+      1.75,
+      2.75
+    ],
+    "sourceFps": 120,
+    "sourceDuration": 3.9,
+    "trimStart": 0.25,
+    "speed": 1.25,
+    "start": 0.2,
+    "duration": 2.8,
+    "splitAt": 1.2,
+    "expectedPulses": [
+      0.6000000000000001,
+      1.4,
+      2.2
+    ],
+    "synthetic": true
+  },
+  "criteria": {
+    "maximumOffsetFrames": 1,
+    "measurementUncertaintyMs": 3,
+    "normalizedLufs": [
+      -15,
+      -13
+    ],
+    "maximumTruePeakDbtp": -1
+  },
+  "cases": [
+    {
+      "aspect": "9:16",
+      "fps": 24,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-24.mp4",
+        "width": 270,
+        "height": 480,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3807,
+        "bytes": 24842,
+        "sha256": "aceeb3739cd052aa5db0d842963b6ed1564b10df615be191c61f44c3f2c7e847"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.625,
+            "offsetMs": 22.499999999999964,
+            "frameFraction": 0.5399999999999991
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.416667,
+            "offsetMs": 14.166999999999819,
+            "frameFraction": 0.34000799999999565
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.208333,
+            "offsetMs": 5.832999999999977,
+            "frameFraction": 0.13999199999999945
+          }
+        ],
+        "maximumFrameFraction": 0.5399999999999991,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 24,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-24.webm",
+        "width": 270,
+        "height": 480,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4638,
+        "bytes": 73840,
+        "sha256": "9f3ed0d27d026b880f53ec88c2524dcc33bbedde842bf136b26019aeb4febcb8"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.632,
+            "offsetMs": 24.499999999999964,
+            "frameFraction": 0.5879999999999992
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.424,
+            "offsetMs": 16.499999999999957,
+            "frameFraction": 0.395999999999999
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.215,
+            "offsetMs": 7.49999999999984,
+            "frameFraction": 0.17999999999999616
+          }
+        ],
+        "maximumFrameFraction": 0.5879999999999992,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 25,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-25.mp4",
+        "width": 270,
+        "height": 480,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3820,
+        "bytes": 25008,
+        "sha256": "400b5dbad81be5dac1786f9ccb9ca2a17a5710dfd973160d5e79fc9e216e463d"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.06250000000000144
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.06250000000000422
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.06249999999999867
+          }
+        ],
+        "maximumFrameFraction": 0.06250000000000422,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 25,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-25.webm",
+        "width": 270,
+        "height": 480,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4795,
+        "bytes": 73966,
+        "sha256": "b18e9876345bf5f2bfd597ea99a0427cda4a6143caf4e8e7ead9d72320622494"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.012500000000001399
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.012499999999998623
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.012500000000004174
+          }
+        ],
+        "maximumFrameFraction": 0.012500000000004174,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 30,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-30.mp4",
+        "width": 270,
+        "height": 480,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4498,
+        "bytes": 26435,
+        "sha256": "aeea5109abd1a7bf7389d8f55c2598da6e8f5fa8dcb8139df9b9462f129c2a15"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.07500000000000173
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.07500000000000506
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.0749999999999984
+          }
+        ],
+        "maximumFrameFraction": 0.07500000000000506,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 30,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-30.webm",
+        "width": 270,
+        "height": 480,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 5276,
+        "bytes": 74340,
+        "sha256": "84bfccd0d6808a657171974f595a4cc369c67c96fdf73cb7c4cb94a086e33b18"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.015000000000001679
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.014999999999998348
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.01500000000000501
+          }
+        ],
+        "maximumFrameFraction": 0.01500000000000501,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 60,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-60.mp4",
+        "width": 270,
+        "height": 480,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 6103,
+        "bytes": 29375,
+        "sha256": "77c8e18d70fbcb007debb2a453b1dc230086545414b4b1732159b76781f70fd5"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.15000000000000346
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.15000000000001013
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.1499999999999968
+          }
+        ],
+        "maximumFrameFraction": 0.15000000000001013,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "9:16",
+      "fps": 60,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "270x480-60.webm",
+        "width": 270,
+        "height": 480,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 8831,
+        "bytes": 78241,
+        "sha256": "24e7c9b45a5e342a9e5b1084ff4926eb27d207adee89bad95266a462824cc177"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.030000000000003357
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.029999999999996696
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.03000000000001002
+          }
+        ],
+        "maximumFrameFraction": 0.03000000000001002,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 24,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-24.mp4",
+        "width": 480,
+        "height": 270,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3807,
+        "bytes": 28710,
+        "sha256": "4c985ae6c634d380d1e7b0667eddfb5ef385eb0670ef4b57a7a3b5d89f06326b"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.625,
+            "offsetMs": 22.499999999999964,
+            "frameFraction": 0.5399999999999991
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.416667,
+            "offsetMs": 14.166999999999819,
+            "frameFraction": 0.34000799999999565
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.208333,
+            "offsetMs": 5.832999999999977,
+            "frameFraction": 0.13999199999999945
+          }
+        ],
+        "maximumFrameFraction": 0.5399999999999991,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 24,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-24.webm",
+        "width": 480,
+        "height": 270,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4145,
+        "bytes": 77141,
+        "sha256": "2ab3530557f211877922d734b14520bd4e27322b9e158a081dff8e68b86c1a57"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.632,
+            "offsetMs": 24.499999999999964,
+            "frameFraction": 0.5879999999999992
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.424,
+            "offsetMs": 16.499999999999957,
+            "frameFraction": 0.395999999999999
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.215,
+            "offsetMs": 7.49999999999984,
+            "frameFraction": 0.17999999999999616
+          }
+        ],
+        "maximumFrameFraction": 0.5879999999999992,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 25,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-25.mp4",
+        "width": 480,
+        "height": 270,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3724,
+        "bytes": 27587,
+        "sha256": "4793237c9650ca671ece6c06258873d323db7555e4e7817af63a08cfd0de31f2"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.06250000000000144
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.06250000000000422
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.06249999999999867
+          }
+        ],
+        "maximumFrameFraction": 0.06250000000000422,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 25,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-25.webm",
+        "width": 480,
+        "height": 270,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4358,
+        "bytes": 77552,
+        "sha256": "7db17445e1d5dca041343feb7a5f80d7efb77fae97b90cb0728f1b856e31938f"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.012500000000001399
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.012499999999998623
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.012500000000004174
+          }
+        ],
+        "maximumFrameFraction": 0.012500000000004174,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 30,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-30.mp4",
+        "width": 480,
+        "height": 270,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4126,
+        "bytes": 31619,
+        "sha256": "afcc861a12ed3d74f27f47d03735bdd5013b7d7ffcf0406077799384b1c11521"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.07500000000000173
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.07500000000000506
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.0749999999999984
+          }
+        ],
+        "maximumFrameFraction": 0.07500000000000506,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 30,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-30.webm",
+        "width": 480,
+        "height": 270,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4813,
+        "bytes": 78253,
+        "sha256": "65a8a791e74a963fd4e6de86e7183c3dddd92a24d6b042d80cf77a9a875a56b5"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.015000000000001679
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.014999999999998348
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.01500000000000501
+          }
+        ],
+        "maximumFrameFraction": 0.01500000000000501,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 60,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-60.mp4",
+        "width": 480,
+        "height": 270,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 6324,
+        "bytes": 35616,
+        "sha256": "3df17845e5ae581fcb87d079be6949cec606cca30f78a804a606d0cacf719992"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.15000000000000346
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.15000000000001013
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.1499999999999968
+          }
+        ],
+        "maximumFrameFraction": 0.15000000000001013,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "16:9",
+      "fps": 60,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "480x270-60.webm",
+        "width": 480,
+        "height": 270,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 8851,
+        "bytes": 82987,
+        "sha256": "ca7758a61f49686eefe90ae6a8bc579a5a3c2c5a1f9730192bb7aed84c9c8423"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.030000000000003357
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.029999999999996696
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.03000000000001002
+          }
+        ],
+        "maximumFrameFraction": 0.03000000000001002,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 24,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-24.mp4",
+        "width": 320,
+        "height": 320,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3686,
+        "bytes": 24910,
+        "sha256": "4e1697303200b6165ac0f9ac5b2cef02c098ae156ad0fd930de8f89254be31fc"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.625,
+            "offsetMs": 22.499999999999964,
+            "frameFraction": 0.5399999999999991
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.416667,
+            "offsetMs": 14.166999999999819,
+            "frameFraction": 0.34000799999999565
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.208333,
+            "offsetMs": 5.832999999999977,
+            "frameFraction": 0.13999199999999945
+          }
+        ],
+        "maximumFrameFraction": 0.5399999999999991,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 24,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-24.webm",
+        "width": 320,
+        "height": 320,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3856,
+        "bytes": 73968,
+        "sha256": "7425dbeb5be1bc4e95ca22f4968f51447ce35871b9efc657e4da5f6dbc918b71"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.632,
+            "offsetMs": 24.499999999999964,
+            "frameFraction": 0.5879999999999992
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.424,
+            "offsetMs": 16.499999999999957,
+            "frameFraction": 0.395999999999999
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.215,
+            "offsetMs": 7.49999999999984,
+            "frameFraction": 0.17999999999999616
+          }
+        ],
+        "maximumFrameFraction": 0.5879999999999992,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 25,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-25.mp4",
+        "width": 320,
+        "height": 320,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3688,
+        "bytes": 25053,
+        "sha256": "fa16c69c98418de2fe8be85aaa6144de46f9f2fd6abaa995894ad55c5a5d7a54"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.06250000000000144
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.06250000000000422
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.06249999999999867
+          }
+        ],
+        "maximumFrameFraction": 0.06250000000000422,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 25,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-25.webm",
+        "width": 320,
+        "height": 320,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4039,
+        "bytes": 74083,
+        "sha256": "0d199f26a0c7224af9def877488452d58fcb1a56b9658282ef19dc59210e085d"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.012500000000001399
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.012499999999998623
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.012500000000004174
+          }
+        ],
+        "maximumFrameFraction": 0.012500000000004174,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 30,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-30.mp4",
+        "width": 320,
+        "height": 320,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3922,
+        "bytes": 26526,
+        "sha256": "5d4c87402791229720e7a6ec57c94568a7e26466170de89a73fbb5ab71259034"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.07500000000000173
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.07500000000000506
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.0749999999999984
+          }
+        ],
+        "maximumFrameFraction": 0.07500000000000506,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 30,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-30.webm",
+        "width": 320,
+        "height": 320,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4309,
+        "bytes": 74848,
+        "sha256": "5e90364f009b36f6102e3e2a1f27ffcdfc17cfc178d9ee4274ae7813980c97b3"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.015000000000001679
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.014999999999998348
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.01500000000000501
+          }
+        ],
+        "maximumFrameFraction": 0.01500000000000501,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 60,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-60.mp4",
+        "width": 320,
+        "height": 320,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 6037,
+        "bytes": 29339,
+        "sha256": "07f412318c0d22e749015ed116ec26c54e797d5f9feadb1886c24de87a183eed"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.15000000000000346
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.15000000000001013
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.1499999999999968
+          }
+        ],
+        "maximumFrameFraction": 0.15000000000001013,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "1:1",
+      "fps": 60,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x320-60.webm",
+        "width": 320,
+        "height": 320,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 7229,
+        "bytes": 78150,
+        "sha256": "cc1f7a6126d4fba9cf9c07fd6676a0d8210983de75095d2ed5bd458031db1ada"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.030000000000003357
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.029999999999996696
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.03000000000001002
+          }
+        ],
+        "maximumFrameFraction": 0.03000000000001002,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 24,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-24.mp4",
+        "width": 320,
+        "height": 400,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 3749,
+        "bytes": 25064,
+        "sha256": "ea1e1a8c5e322886e384ac03592fdbc3870d5c9566bef4717e5bb55b80dc615c"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.625,
+            "offsetMs": 22.499999999999964,
+            "frameFraction": 0.5399999999999991
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.416667,
+            "offsetMs": 14.166999999999819,
+            "frameFraction": 0.34000799999999565
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.208333,
+            "offsetMs": 5.832999999999977,
+            "frameFraction": 0.13999199999999945
+          }
+        ],
+        "maximumFrameFraction": 0.5399999999999991,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 24,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-24.webm",
+        "width": 320,
+        "height": 400,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4137,
+        "bytes": 74466,
+        "sha256": "45cf42ed45875b64cfce85c0b7a9b8222b5522257c1b1482726fe1bc6ae0e89e"
+      },
+      "sync": {
+        "decodedFrames": 72,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.632,
+            "offsetMs": 24.499999999999964,
+            "frameFraction": 0.5879999999999992
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.424,
+            "offsetMs": 16.499999999999957,
+            "frameFraction": 0.395999999999999
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.215,
+            "offsetMs": 7.49999999999984,
+            "frameFraction": 0.17999999999999616
+          }
+        ],
+        "maximumFrameFraction": 0.5879999999999992,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 25,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-25.mp4",
+        "width": 320,
+        "height": 400,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4056,
+        "bytes": 25164,
+        "sha256": "deb6064d25968685e721e0371289fe305d992c3c61a20a8ed8bc0cf86cf60579"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.06250000000000144
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.06250000000000422
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.06249999999999867
+          }
+        ],
+        "maximumFrameFraction": 0.06250000000000422,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 25,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-25.webm",
+        "width": 320,
+        "height": 400,
+        "fps": 25,
+        "frames": 75,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4944,
+        "bytes": 74834,
+        "sha256": "1415675f7e7948b3a9c0c07b835747d317f4a44e2eddda3f6b7ee3c2368d198a"
+      },
+      "sync": {
+        "decodedFrames": 75,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.012500000000001399
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.012499999999998623
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.012500000000004174
+          }
+        ],
+        "maximumFrameFraction": 0.012500000000004174,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 30,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-30.mp4",
+        "width": 320,
+        "height": 400,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4336,
+        "bytes": 26696,
+        "sha256": "2edd5f3413c5b53ce21da3da815325edc267d55fa78df5e3e6fe716014843a2f"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.07500000000000173
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.07500000000000506
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.0749999999999984
+          }
+        ],
+        "maximumFrameFraction": 0.07500000000000506,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 30,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-30.webm",
+        "width": 320,
+        "height": 400,
+        "fps": 30,
+        "frames": 90,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 4835,
+        "bytes": 75095,
+        "sha256": "532e4d34941bbd6d5ffe8fa677b3b98dc123213f7a924378558a40ad1fad078e"
+      },
+      "sync": {
+        "decodedFrames": 90,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.015000000000001679
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.014999999999998348
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.01500000000000501
+          }
+        ],
+        "maximumFrameFraction": 0.01500000000000501,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 60,
+      "format": "mp4",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-60.mp4",
+        "width": 320,
+        "height": 400,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.96,
+          "truePeakDbtp": -7.76,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 6056,
+        "bytes": 29678,
+        "sha256": "ae56dbcc3dc98ac058d47d03a2b2930f0af5a10a636c9c53fd96952d3f6cf5d4"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6025,
+            "videoTime": 0.6,
+            "offsetMs": -2.5000000000000577,
+            "frameFraction": 0.15000000000000346
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4025,
+            "videoTime": 1.4,
+            "offsetMs": -2.5000000000001688,
+            "frameFraction": 0.15000000000001013
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2025,
+            "videoTime": 2.2,
+            "offsetMs": -2.4999999999999467,
+            "frameFraction": 0.1499999999999968
+          }
+        ],
+        "maximumFrameFraction": 0.15000000000001013,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "aspect": "4:5",
+      "fps": 60,
+      "format": "webm",
+      "render": {
+        "engineVersion": "0.1.17",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "ffmpegVersion": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+        "output": "320x400-60.webm",
+        "width": 320,
+        "height": 400,
+        "fps": 60,
+        "frames": 180,
+        "duration": 3.008,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -13.95,
+          "truePeakDbtp": -7.69,
+          "rangeLu": 0,
+          "silent": false
+        },
+        "elapsedMs": 8038,
+        "bytes": 78951,
+        "sha256": "066cfc169b0d44b5b868a3258818b5aa1c50afd7765af546dac25dc940d63cdd"
+      },
+      "sync": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6075,
+            "videoTime": 0.607,
+            "offsetMs": -0.500000000000056,
+            "frameFraction": 0.030000000000003357
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4075,
+            "videoTime": 1.407,
+            "offsetMs": -0.49999999999994493,
+            "frameFraction": 0.029999999999996696
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2075,
+            "videoTime": 2.207,
+            "offsetMs": -0.500000000000167,
+            "frameFraction": 0.03000000000001002
+          }
+        ],
+        "maximumFrameFraction": 0.03000000000001002,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    }
+  ],
+  "quality": {
+    "actualEncodedFiles": true,
+    "humanListening": false,
+    "speechAlignmentMeasured": false,
+    "fullResolutionMatrix": false
+  },
+  "negativeControl": {
+    "decodedFrames": 180,
+    "pulses": [
+      {
+        "expectedTime": 0.6000000000000001,
+        "audioTime": 0.6825,
+        "videoTime": 0.6,
+        "offsetMs": -82.50000000000001,
+        "frameFraction": 4.950000000000001
+      },
+      {
+        "expectedTime": 1.4,
+        "audioTime": 1.4825,
+        "videoTime": 1.4,
+        "offsetMs": -82.50000000000001,
+        "frameFraction": 4.950000000000001
+      },
+      {
+        "expectedTime": 2.2,
+        "audioTime": 2.2825,
+        "videoTime": 2.2,
+        "offsetMs": -82.50000000000001,
+        "frameFraction": 4.950000000000001
+      }
+    ],
+    "maximumFrameFraction": 4.950000000000001,
+    "sampleWindowMs": 5,
+    "blackFramesAtProbe": 0,
+    "flashGroups": 3
+  },
+  "passed": true,
+  "evidenceScope": "Local Linux run before commit; exact script is committed with 0.1.17. Full-resolution performance and speech alignment are separate."
+}

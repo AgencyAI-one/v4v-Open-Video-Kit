@@ -40,3 +40,13 @@ v4v factory preview --run my-film --revision 7 --operation pass0-preview --json
 ## English contract
 
 Read `get_factory_guide` for current schemas. Create a run, submit the next role's artifact with the current run revision, and reuse operation IDs only for exact retries. Approved claims must reference recorded sources. Assemble through the shared editor, capture real review frames, inspect them, record motion/audio review, and accept or repair at most twice. The release call starts a background job; poll the run and call release again after completion to verify and deliver the actual file, editable ZIP, cover and review. These tools do not generate paid content or publish. Reviewer assertions and measured technical evidence are labelled separately.
+
+## Перевірка фактичного звуку
+
+`prepare_factory_review` тепер створює не лише кадри, а й WAV реального міксу з trim, speed, fades та станом доріжок. Зберігаються SHA-256, тривалість і виміряні LUFS/dBTP. Якщо запитаний звук виявився цифровою тишею, рев’ю не приймається й ревізія процесу не збільшується. Зміна WAV після підготовки блокує приймання, як і зміна кадрів. На release повторно вимірюється звук готового кодованого файлу.
+
+MCP `preview_factory_audio` повертає справжній WAV-уривок до 30 с; потрібні `run_id`, поточна `revision`, `start` і `duration`. Це 16 kHz mono для прослуховування; повний мікс залишається у файлі evidence. Перевіряються хеш і незмінність монтажу. CLI повертає шлях до повного WAV у `run.evidence.audio.file`, відносно `<root>/factory/<run-id>/`.
+
+Наявність сигналу не доводить наявність мовлення чи правильну вимову. Для speech brief рев’юер має прослухати слова й зіставити їх з approvedScript; `audioReviewed` залишається явним повідомленим висновком. Повна автоматична перевірка вимови цим механізмом не заявляється. Старий незавершений процес без аудіодоказу слід повернути через repair до assembly та підготувати нове рев’ю.
+
+Тишу визначає енергія фактичних декодованих семплів (`peakDbfs`, `rmsDbfs`). Дуже короткий звук може не мати визначеного інтегрального LUFS через тривалість R128-вікна; тоді `integratedLufs=null` не означає цифрової тиші. Цей випадок окремо перевірено на тоні тривалістю 150 мс.

@@ -1,0 +1,47 @@
+name: Verify audio video matrix
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: av-matrix-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install FFmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - name: Install FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --no-progress -y
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/av-matrix.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: av-matrix-${{ matrix.os }}
+          path: |
+            .cache/av-matrix/source.mp4
+            .cache/av-matrix/evidence/*.mp4
+            .cache/av-matrix/evidence/*.webm
+            .cache/av-matrix/evidence/*.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
