@@ -21,3 +21,11 @@ v4v bundle import ./portable-directory --id restored --json
 ```
 
 File bundles contain the original media; share them only with intended recipients. Import is local and free; it does not call a generation provider.
+
+## Hosted V4V MCP transfer
+
+V4V's server integration can expose `get_project_transfer_guide` / `v4v://project-transfer`; discover the deployed tools first. Its `export_editor_bundle(project_id, revision)` prepares a short-lived binary `download_request`. Execute the exact request and save the response; preparing a transfer is not proof that the ZIP has been downloaded. Current project revision and access are checked during download, and `X-Content-SHA256` identifies the actual returned bytes.
+
+On V4V, `import_editor_bundle({})` prepares a scoped `upload_request`. POST the original ZIP as binary `application/zip`, then call `import_editor_bundle(transfer_id)` to recover the new project. Keep the same transfer after a lost acknowledgement; a completed import returns its existing project. Do not send large base64 through model context or send local filesystem paths to a hosted server. V4V explicitly rejects the local `directory` argument. Clients without file-byte access can use Studio's ZIP import.
+
+The transfer header token is private, expires after 15 minutes and does not require forwarding the main API key. Import needs write access, export needs read access to the project; revocation is rechecked during transfer. Sharing permissions do not travel with the archive. The local package and ZIP format remain unchanged in 0.1.31; availability of these hosted tools depends on the V4V deployment.

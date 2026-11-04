@@ -29,6 +29,7 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [x] Explicit backward-compatible scene content layout and regenerated/reviewed 30 style examples: 392 measured combinations pass; see [audit](scene-layout-audit-uk.md). Human viewing remains a separate gate.
 - [x] Plan §8 `/edit`: measured silence-cut suggestions and explicit all-track ripple edits; source PCM, revisions, locks, source speed, captions and ZIP covered. See [pause contract](silence-cuts.md).
 - [x] Plan §9: actual voice/music measurements and reviewed dynamic ducking across Studio/CLI/MCP/V4V, with portable sample-accurate audio envelopes. Human intelligibility review remains separate.
+- [ ] Plan §6.3 completion audit: author-controlled geometric clip masks are still missing from the effect/clip schema and shared UI. Internal rectangle clipping is present, but there is no portable mask setting. Add shared native/HTML mask rendering and controls; also verify a simple layered-parallax recipe with actual frames using existing position keyframes. Do not mark the technical baseline complete while this item remains open.
 - [ ] Human beta, pronunciation/phonetic word-boundary acceptance and final editorial review. Technical evidence does not replace these checks.
 - [x] Technical implementation commits, V4V integration and verification reports. External beta and paid-provider acceptance remain explicitly open above.
 
@@ -315,3 +316,10 @@ The local real stdio MCP/CLI suite passed **14/14** in **72.32 s**, including ap
 The exact runtime commit `45295c7` passed [CI 41818400943](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41818400943): on each of Linux/macOS/Windows, **122 passed + one root-only skip**, 25 files. Each OS also passed 392 text-layout cases and actual 80-frame silence / 120-frame ducking acceptance. Nine downloaded artifact ZIPs match GitHub digests; six MP4s were fully decoded again. Root-specific capture behavior was previously exercised on 0.1.30 and is unchanged here.
 
 V4V passed **56 MCP/OAuth tests**, TypeScript, production build and **one actual HTTP MCP test** applying/rendering both guide examples with a real private account, revision conflict and zero credits. Both resulting native/HTML frames were inspected. Installed package smoke: 600 decoded frames from a 20-second 540×960 reel in 14.566 seconds; fresh npm directory, existing FFmpeg/Chromium, no V4V credentials. The renderer and Studio bundles are byte-identical to 0.1.30. See [checkpoint evidence](benchmarks/2026-11-04-agent-guides-0.1.31.json).
+
+
+## Hosted V4V binary MCP transfers (0.1.31 runtime unchanged)
+
+V4V commit `676c18fd1b2ab0499b121e4ebdafe07c1d097320` adds a discoverable transfer guide/resource and binary ZIP import/export requests. Scoped short-lived tokens, live key/OAuth and project checks, revision checks during export, bounded reads, upload leases and recoverable stable project IDs prevent unbounded reads and duplicate imports after lost acknowledgements. Local filesystem tool contracts and the 0.1.31 package are unchanged; see [portable projects](portable-projects.md).
+
+Verification: **92/92** V4V regression tests; after final bound/cancel handling, **8/8** focused tests; TypeScript and isolated production build pass. **2/2 actual HTTP MCP tests** (9.09 s) include local ZIP → private V4V → local Kit, byte-identical source media and equal timeline, one imported project after replay, revocation and zero credits. Actual preview frame inspected. This is a hosted adapter change, not a new Kit runtime or a public deployment. The geometric-mask/parallax work listed above and human/provider gates remain open.
