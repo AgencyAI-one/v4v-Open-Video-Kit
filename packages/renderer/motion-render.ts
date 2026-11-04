@@ -1,3 +1,5 @@
+import { resolveSceneLayout } from "../core/scene-layout.js";
+import type { LayoutBounds } from "../core/layout.js";
 import { drawTechniqueStudy } from "./technique-render.js";
 import { creativeStyle } from "../core/library.js";
 import { editorFontCss } from "../core/fonts.js";
@@ -9,8 +11,9 @@ import { readableColor, contrastRatio } from "../core/color.js";
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius = 0) {
   c.beginPath(); c.roundRect(x, y, Math.max(0, w), Math.max(0, h), radius); c.fill();
 }
-function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, w: number, h: number, size: number, font: string, align: CanvasTextAlign = "left") {
-  let lines: string[] = [];
+function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, w: number, h: number, size: number, font: string, align: CanvasTextAlign = "left", minimum = 0, onTextBox?: (box?: LayoutBounds) => void) {
+  size = Math.max(size, minimum); c.textAlign = align; c.textBaseline = "top";
+  let lines: string[] = [], metrics: TextMetrics[] = [], verticalOffset = 0;
   for (let attempt = 0; attempt < 30; attempt++) {
     c.font = font.replace("SIZE", `${size}px`); lines = [];
     for (const paragraph of value.split("\n")) {
@@ -20,11 +23,22 @@ function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, 
       }
       lines.push(line);
     }
-    if (lines.length * size * 1.2 <= h && lines.every(line => c.measureText(line).width <= w) || size <= 8) break;
-    size *= 0.9;
+    metrics = lines.map(line => c.measureText(line));
+    verticalOffset = minimum ? Math.max(0, ...metrics.map((m, i) => m.actualBoundingBoxAscent - i * size * 1.2)) : 0;
+    const fits = minimum
+      ? metrics.every(m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight <= w) && Math.max(...metrics.map((m, i) => i * size * 1.2 + m.actualBoundingBoxDescent)) + verticalOffset <= h
+      : lines.length * size * 1.2 <= h && metrics.every(m => m.width <= w);
+    if (fits || size <= (minimum || 8) || minimum > 0 && attempt === 29) break;
+    size = minimum ? Math.max(minimum, size * .9) : size * .9;
   }
-  c.textAlign = align; c.textBaseline = "top";
-  lines.forEach((line, i) => c.fillText(line, align === "center" ? x + w / 2 : x, y + i * size * 1.2, w));
+  onTextBox?.({ left: x, top: y, right: x + w, bottom: y + h });
+  try { lines.forEach((line, i) => {
+    let tx = align === "center" ? x + w / 2 : x;
+    const ty = y + i * size * 1.2 + verticalOffset, m = metrics[i];
+    // Preserve diacritics and side bearings; never squeeze an unreadable word.
+    if (minimum && m.actualBoundingBoxLeft + m.actualBoundingBoxRight <= w) tx = Math.max(x + m.actualBoundingBoxLeft, Math.min(x + w - m.actualBoundingBoxRight, tx));
+    if (minimum) c.fillText(line, tx, ty); else c.fillText(line, tx, ty, w);
+  }); } finally { onTextBox?.(); }
 }
 
 export function drawMotif(c: CanvasRenderingContext2D, motif: StyleMotif, w: number, h: number, time: number, seed: number, accent: string) {
@@ -62,8 +76,9 @@ export function drawMotif(c: CanvasRenderingContext2D, motif: StyleMotif, w: num
 }
 
 /** Trusted native blocks: deterministic Canvas drawing, editable through JSON props. */
-export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, timeline: Timeline, local: number, w: number, h: number, media?: CanvasImageSource & { width: number; height: number }) {
-  const motion = clip.motion!;
+export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, timeline: Timeline, local: number, w: number, h: number, media?: CanvasImageSource & { width: number; height: number }, onTextBox?: (box?: LayoutBounds) => void) {
+  const motion = clip.motion!, outerWidth = w, outerHeight = h, layout = resolveSceneLayout(clip, timeline, w, h);
+  w = layout.width; h = layout.height;
   local += motion.timeOffset || 0;
   const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles);
   const tokens = style.tokens, brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
@@ -80,19 +95,21 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const staticProfile = Boolean(profile && (intensity === 0 || tokens.motion === "cut"));
   const enter = staticProfile ? 1 : ease(Math.min(1, local / (profile ? .3 + (1 - intensity) * .7 : .65)), tokens.motion === "spring" ? "back-out" : "ease-out");
   const reveal = tokens.motion === "cut" ? 1 : Math.min(1, enter);
-  c.save(); c.translate(-w / 2, -h / 2);
-  c.beginPath(); c.rect(0, 0, w, h); c.clip();
-  c.fillStyle = brand.background || tokens.background; c.fillRect(0, 0, w, h);
+  c.save(); c.translate(-outerWidth / 2, -outerHeight / 2);
+  c.beginPath(); c.rect(0, 0, outerWidth, outerHeight); c.clip();
+  c.fillStyle = brand.background || tokens.background; c.fillRect(0, 0, outerWidth, outerHeight);
+  if (motion.blockId !== "technique") drawMotif(c, tokens.motif, outerWidth, outerHeight, staticProfile ? 0 : local * intensity, motion.seed, accent);
+  c.translate(layout.left, layout.top);
+  if (motion.layout) { c.beginPath(); c.rect(0, 0, w, h); c.clip(); }
   if (motion.blockId === "technique") {
-    drawTechniqueStudy(c, str("techniqueId", "dolly-in"), local, motion.sourceDuration || clip.duration, w, h, motion.seed, num("strength", 1), title, subtitle);
+    drawTechniqueStudy(c, str("techniqueId", "dolly-in"), local, motion.sourceDuration || clip.duration, w, h, motion.seed, num("strength", 1), title, subtitle, layout.minFontSize);
     c.restore(); return;
   }
-  drawMotif(c, tokens.motif, w, h, staticProfile ? 0 : local * intensity, motion.seed, accent);
   c.globalAlpha *= reveal;
   c.translate(0, (1 - enter) * unit * 0.06 * intensity);
   const center = tokens.layout === "center" || tokens.layout === "poster";
   const align = center ? "center" : "left";
-  const write = (value: string, x: number, y: number, width: number, height: number, size = unit * 0.075, alignment: CanvasTextAlign = align) => text(c, value, x, y, width, height, size, fontTemplate, alignment);
+  const write = (value: string, x: number, y: number, width: number, height: number, size = unit * 0.075, alignment: CanvasTextAlign = align) => text(c, value, x, y, width, height, size, fontTemplate, alignment, layout.minFontSize, onTextBox);
   const label = () => { c.fillStyle = readableColor(background, accent, foreground); write(str("label", brand.name || ""), margin, margin, inner, unit * 0.06, unit * 0.022, "left"); };
   const image = (x: number, y: number, iw: number, ih: number) => {
     c.save(); c.fillStyle = media ? background : accent; c.globalAlpha *= media ? 1 : 0.12; box(c, x, y, iw, ih, tokens.radius);

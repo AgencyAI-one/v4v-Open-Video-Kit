@@ -2,6 +2,7 @@ import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 import { EDITOR_FONT_IDS } from "./fonts.js";
 import { MOTION_BLOCK_IDS, motionPropsSchemas } from "./motion-blocks.js";
+import { sceneLayoutSchema } from "./scene-layout.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
 export const STYLE_VERSION = "1.0.0";
@@ -57,6 +58,7 @@ export const motionSchema = z.object({
   props: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/), value).default({}),
   styleId: identifier.optional(),
   styleOverrides: brandOverrideSchema.optional(),
+  layout: sceneLayoutSchema.optional(),
   timeOffset: z.number().finite().nonnegative().optional(),
   sourceDuration: z.number().finite().positive().max(7200).optional(),
   mediaAssetId: identifier.optional(),

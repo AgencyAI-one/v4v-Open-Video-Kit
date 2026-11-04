@@ -10,6 +10,7 @@ export * from "./library.js";
 export * from "./check.js";
 export * from "./layout.js";
 export * from "./safe-area.js";
+export * from "./scene-layout.js";
 export * from "./templates.js";
 export { z } from "zod";
 export * from "./motion-blocks.js";

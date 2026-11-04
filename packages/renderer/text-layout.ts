@@ -6,6 +6,8 @@ import { drawEditorText, type TextPaint } from "./text-render.js";
 import { resolveSafeArea } from "../core/safe-area.js";
 import { creativeStyle } from "../core/library.js";
 import { SceneTextMeasurer } from "./scene-text-layout.js";
+import { planSceneLayout } from "../core/scene-layout.js";
+import { applyEditorOperations } from "../core/operations.js";
 
 type Point = { x: number; y: number };
 const boundsOf = (points: Point[]): LayoutBounds => ({ left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)), top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) });
@@ -87,7 +89,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
       if (!contains(safe, measure.bounds)) add({ ...at, code: "TEXT_SAFE_AREA", message: "Measured text or its panel crosses the selected editorial safe-area guide. Check your destination's overlays." });
       if (measure.outsideBox) add({ ...at, code: "TEXT_BOX_OVERFLOW", message: clip.motion ? "Scene text extends beyond its clipping container. Review the scene layout or wording." : "Text ink extends beyond its assigned box. Enlarge the box or review a font-size proposal." });
       const size = measure.minFontSize! * 1080 / Math.min(timeline.width, timeline.height);
-      if (size < options.minFontSize) add({ ...at, code: "TEXT_TOO_SMALL", message: `Rendered text is below ${options.minFontSize} px per 1080-pixel short edge, including scaling.`, value: size });
+      if (size + .01 < options.minFontSize) add({ ...at, code: "TEXT_TOO_SMALL", message: `Rendered text is below ${options.minFontSize} px per 1080-pixel short edge, including scaling.`, value: size });
       if (measure.minLineFit! < 0.9) add({ ...at, code: "TEXT_LINE_SQUEEZED", message: "An unbroken word is scaled down by more than 10% to fit its line.", value: measure.minLineFit });
       let unknownContrast = false;
       for (const glyph of measure.glyphs) {
@@ -120,7 +122,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML line boxes conservatively include whitespace, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Intentional overlaps and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Intentional overlaps and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */
@@ -139,4 +141,16 @@ export async function proposeTextFit(raw: unknown, clipId: string, input: Partia
     size = Math.max(minimum, Math.floor(size * 0.92 * 100) / 100);
   }
   throw new Error("No readable font size fits both the text box and safe area. Enlarge or move the box, split the caption, or shorten the wording explicitly.");
+}
+
+/** Explicit scene-content proposal. A saved guide alone never changes scene pixels. */
+export async function proposeSceneLayout(raw: unknown, clipId: string, signal?: AbortSignal) {
+  const timeline = timelineSchema.parse(raw), layout = planSceneLayout(timeline, clipId);
+  const operation = { type: "set_scene_layout" as const, clipId, layout }, candidate = applyEditorOperations(timeline, [operation]);
+  const selected = candidate.clips.find(c => c.id === clipId)!;
+  const report = await inspectTextLayout({ ...candidate, clips: [selected], transitions: undefined }, {}, signal);
+  report.limitations.push("This proposal measures the selected scene only. Inspect the complete timeline and actual frames after applying it.");
+  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW"]);
+  const applicable = !report.issues.some(issue => blockers.has(issue.code)), changed = JSON.stringify(timeline.clips.find(c => c.id === clipId)!.motion!.layout) !== JSON.stringify(layout);
+  return { clipId, changed, applicable, proposedLayout: layout, operations: applicable && changed ? [operation] : [], report };
 }

@@ -4,13 +4,14 @@ import type { Timeline } from "../core/schema.js";
 import { applyEditorOperations } from "../core/operations.js";
 import type { TextLayoutReport } from "../core/layout.js";
 import { SAFE_AREA_PROFILES, safeAreaProfileSchema, resolveSafeArea, type SafeAreaProfileBinding } from "../core/safe-area.js";
-import { inspectTextLayout, proposeTextFit } from "../renderer/text-layout.js";
+import { inspectTextLayout, proposeTextFit, proposeSceneLayout } from "../renderer/text-layout.js";
 import s from "./editor.module.css";
 import c from "./creative.module.css";
 
 export type TextGuideControls = { guides: boolean; onGuides: (show: boolean) => void; onSeek: (time: number) => void };
 export function TextLayoutPanel({ timeline, selectedId, onTimeline, onSelect, onError, guides, onGuides, onSeek }: TextGuideControls & { timeline: Timeline; selectedId?: string; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
   const [report, setReport] = useState<TextLayoutReport>(), [proposal, setProposal] = useState<Awaited<ReturnType<typeof proposeTextFit>>>(), [busy, setBusy] = useState(false);
+  const [sceneProposal, setSceneProposal] = useState<Awaited<ReturnType<typeof proposeSceneLayout>>>();
   const profile = resolveSafeArea(timeline), safeArea = profile.safeArea, minimum = profile.minFontSize;
   const saveProfile = (binding: SafeAreaProfileBinding | null) => {
     try { onTimeline(applyEditorOperations(timeline, [{ type: "set_safe_area_profile", profile: binding }])); }
@@ -18,13 +19,14 @@ export function TextLayoutPanel({ timeline, selectedId, onTimeline, onSelect, on
   };
   const custom = (changes: Partial<Extract<SafeAreaProfileBinding, { id: "custom" }>> = {}) => saveProfile(safeAreaProfileSchema.parse({ id: "custom", version: 1, name: profile.id === "custom" ? profile.name : "My destination", destination: profile.destination, reference: profile.reference, safeArea, minFontSize: minimum, ...changes }));
   const generation = useRef(0), abort = useRef<AbortController>(), current = useRef(timeline); current.current = timeline;
-  useEffect(() => { generation.current++; abort.current?.abort(); setReport(undefined); setProposal(undefined); setBusy(false); }, [timeline]);
-  useEffect(() => { generation.current++; abort.current?.abort(); setProposal(undefined); setBusy(false); }, [selectedId]);
+  useEffect(() => { generation.current++; abort.current?.abort(); setReport(undefined); setProposal(undefined); setSceneProposal(undefined); setBusy(false); }, [timeline]);
+  useEffect(() => { generation.current++; abort.current?.abort(); setProposal(undefined); setSceneProposal(undefined); setBusy(false); }, [selectedId]);
   useEffect(() => () => { generation.current++; abort.current?.abort(); }, []);
-  const run = async (fit = false) => {
-    const serial = ++generation.current; abort.current?.abort(); const controller = new AbortController(); abort.current = controller; setBusy(true); setProposal(undefined);
+  const run = async (mode: "inspect" | "text" | "scene" = "inspect") => {
+    const serial = ++generation.current; abort.current?.abort(); const controller = new AbortController(); abort.current = controller; setBusy(true); setProposal(undefined); setSceneProposal(undefined);
     try {
-      if (fit && selectedId) { const next = await proposeTextFit(timeline, selectedId, {}, controller.signal); if (serial === generation.current) setProposal(next); }
+      if (mode === "scene" && selectedId) { const next = await proposeSceneLayout(timeline, selectedId, controller.signal); if (serial === generation.current) { setSceneProposal(next); setReport(next.report); } }
+      else if (mode === "text" && selectedId) { const next = await proposeTextFit(timeline, selectedId, {}, controller.signal); if (serial === generation.current) setProposal(next); }
       else { const next = await inspectTextLayout(timeline, {}, controller.signal); if (serial === generation.current) setReport(next); }
     } catch (error) { if (serial === generation.current) onError(error instanceof Error ? error.message : String(error)); }
     finally { if (serial === generation.current) setBusy(false); }
@@ -53,7 +55,15 @@ export function TextLayoutPanel({ timeline, selectedId, onTimeline, onSelect, on
     </details>
     <button className={s.primaryButton} disabled={busy} onClick={() => void run()}>{busy ? "Measuring…" : "Measure text layout"}</button>
     {report ? <><p role="status" className={s.mutedHint}>{report.coverage.sampledFrames} sampled frames · {report.clips.length} clips{report.coverage.limited ? " · sample limit reached" : ""}. {report.needsReview ? "Review the findings below." : "No issues found in measured text."}</p><ul className={c.issues}>{report.issues.map((issue, i) => <li key={i}><strong>{issue.severity}</strong><span>{issue.message}{issue.value !== undefined ? ` (${issue.value.toFixed(2)})` : ""}</span>{issue.clipId ? <button onClick={() => { onSelect(issue.clipId!); if (issue.time !== undefined) onSeek(issue.time); }}>View {issue.time !== undefined ? `${issue.time.toFixed(2)}s` : "clip"}</button> : null}</li>)}</ul><details><summary>Measurement scope</summary>{report.limitations.map(limit => <p className={s.mutedHint} key={limit}>{limit}</p>)}</details></> : null}
-    {selected?.kind === "text" ? <><button className={s.secondaryButton} disabled={busy || timeline.tracks.find(t => t.id === selected.trackId)?.locked} onClick={() => void run(true)}>Propose text fit</button><p className={s.mutedHint}>Reviews a smaller font for the selected static text. Words and timing stay editable.</p></> : null}
+    {selected?.kind === "text" ? <><button className={s.secondaryButton} disabled={busy || timeline.tracks.find(t => t.id === selected.trackId)?.locked} onClick={() => void run("text")}>Propose text fit</button><p className={s.mutedHint}>Reviews a smaller font for the selected static text. Words and timing stay editable.</p></> : null}
+    {selected?.motion ? <><button className={s.secondaryButton} disabled={busy || timeline.tracks.find(t => t.id === selected.trackId)?.locked} onClick={() => void run("scene")}>Propose scene layout</button><p className={s.mutedHint}>Reflow scene content inside the saved guide and set a readable minimum. Words, media and timing stay intact.</p></> : null}
+    {sceneProposal ? <div role="status"><p>{!sceneProposal.applicable ? "The scene still has clipping or readability problems. Review the findings and adjust its content or geometry before applying." : sceneProposal.changed ? "The proposed content area passes the sampled geometry checks. Apply it, then review the actual scene and the complete timeline." : "This scene already uses the proposed content area."}</p>{sceneProposal.applicable && sceneProposal.changed ? <button className={s.primaryButton} onClick={() => {
+      if (current.current !== timeline) { onError("The timeline changed. Request a fresh proposal."); return; }
+      try { onTimeline(applyEditorOperations(timeline, sceneProposal.operations)); } catch (error) { onError(error instanceof Error ? error.message : String(error)); }
+    }}>Apply scene layout</button> : null}</div> : null}
+    {selected?.motion?.layout ? <button className={s.secondaryButton} disabled={busy || timeline.tracks.find(t => t.id === selected.trackId)?.locked} onClick={() => {
+      try { onTimeline(applyEditorOperations(timeline, [{ type: "set_scene_layout", clipId: selected.id, layout: null }])); } catch (error) { onError(error instanceof Error ? error.message : String(error)); }
+    }}>Restore original scene layout</button> : null}
     {proposal ? <div role="status"><p>{proposal.changed ? `${proposal.originalSize.toFixed(1)} → ${proposal.proposedSize.toFixed(1)} px. Review and apply this size as one undoable edit.` : "The selected text already fits."}</p>{proposal.changed ? <button className={s.primaryButton} onClick={() => {
       if (current.current !== timeline) { onError("The timeline changed. Request a fresh proposal."); return; }
       try { onTimeline(applyEditorOperations(timeline, proposal.operations)); } catch (error) { onError(error instanceof Error ? error.message : String(error)); }

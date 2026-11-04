@@ -5,6 +5,7 @@ import { brandSchema, brandOverrideSchema, transitionSchema, animationSchema, ef
 import { creativeStyle } from "./library.js";
 import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
+import { sceneLayoutSchema } from "./scene-layout.js";
 import {
   addCaptions,
   reflowCaptionLayer,
@@ -28,6 +29,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_safe_area_profile"), profile: safeAreaProfileSchema.nullable() }).strict(),
+  z.object({ type: z.literal("set_scene_layout"), clipId: z.string(), layout: sceneLayoutSchema.nullable() }).strict(),
   z.object({ type: z.literal("add_style_profile"), profile: styleProfileSchema }).strict(),
   z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandOverrideSchema.optional() }).strict(),
   z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
@@ -98,6 +100,14 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
       case "set_safe_area_profile": {
         if (op.profile) { timeline.version = 2; timeline.safeAreaProfile = op.profile; }
         else delete timeline.safeAreaProfile;
+        break;
+      }
+      case "set_scene_layout": {
+        const clip = timeline.clips.find(c => c.id === op.clipId)!;
+        if (clip.kind !== "motion" || !clip.motion) throw new Error("Select a motion or HTML scene.");
+        if (op.layout) clip.motion.layout = op.layout;
+        else delete clip.motion.layout;
+        timeline.version = 2;
         break;
       }
       case "add_style_profile": {

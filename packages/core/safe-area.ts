@@ -31,11 +31,12 @@ export function resolveSafeArea(timeline: SafeAreaTimeline) {
   const profile = binding?.id === "custom" ? { ...binding, basis: "Project-defined destination guide." }
     : binding ? SAFE_AREA_PROFILES.find(p => p.id === binding.id && p.version === binding.version)!
     : { id: "legacy", version: 1, name: "Default editorial margins", destination: "Current canvas", reference: { width: timeline.width, height: timeline.height }, safeArea: editorial, minFontSize: 28, basis: "Unchanged defaults for projects without a saved profile." };
-  const aspectMatches = Math.abs(timeline.width / timeline.height - profile.reference.width / profile.reference.height) < 0.001;
+  // Allow one output-pixel rounding when codecs require even dimensions.
+  const aspectMatches = Math.abs(timeline.width * profile.reference.height - timeline.height * profile.reference.width) <= Math.max(profile.reference.width, profile.reference.height);
   return { ...profile, safeArea: { ...profile.safeArea }, reference: { ...profile.reference }, aspectMatches };
 }
 
 export function getSafeAreaGuide() {
   return { version: 1, minimumFontUnits: "pixels per 1080-pixel short edge", profiles: SAFE_AREA_PROFILES, bindingSchema: z.toJSONSchema(safeAreaProfileSchema),
-    workflow: ["Discover a profile, or define a custom named destination with its reference canvas and normalized insets.", "Save it through set_safe_area_profile at the current revision. This changes review guides only, never clip timing, geometry, text or rendered pixels.", "Inspect text at the saved revision. Per-call safeArea/minFontSize options override the profile for that inspection only.", "When changing aspect ratio, select a matching profile. A mismatched reference is reported; it is not silently reinterpreted as a valid platform guide.", "Inspect actual motion/HTML and media frames before release. Text inside images/video and platform UI are not inferred."] };
+    workflow: ["Discover a profile, or define a custom named destination with its reference canvas and normalized insets.", "Save it through set_safe_area_profile at the current revision. This changes review guides only, never clip timing, geometry, text or rendered pixels.", "To reflow a motion/HTML scene, request propose_editor_scene_layout, check applicable and its measured report, then explicitly apply set_scene_layout at the same revision. Inspect the complete timeline afterward. Changing guides never refits existing content.", "Inspect text at the saved revision. Per-call safeArea/minFontSize options override the profile for that inspection only.", "When changing aspect ratio, select a matching profile. A mismatched reference is reported; it is not silently reinterpreted as a valid platform guide.", "Inspect actual motion/HTML and media frames before release. Text inside images/video and platform UI are not inferred."] };
 }

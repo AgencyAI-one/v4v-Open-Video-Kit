@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "reviewer": "Codex visual review of all 150 original scene frames, 2026-11-03; not human beta",
+  "reviewer": "Codex visual review of all 150 regenerated scene frames, 2026-11-04; not human beta",
   "schema": "passed",
   "render": {
     "frames": 360,
@@ -8,37 +8,127 @@
     "width": 540,
     "height": 960,
     "hasAudio": false,
-    "sha256": "415c1d3d8680f0bc5b84c24b5943dc3f2f69c26c486efe7426e1addb5f8e3f87",
+    "sha256": "d4fd8783aca65b45e34e7986ad988831610fbe8ae404598506ca265828ffce2f",
     "browserVersion": "145.0.7632.6"
   },
   "frameEvidence": [
     {
       "time": 1.2,
-      "sha256": "c537e88ebd2d17d95a8735fa08a127a07d34198d06e142fdf32962610ce23036"
+      "sha256": "206205369ffeba2dd77c02ae7b28a899c3bc027b2be6b353fc9b1ce92cebd857"
     },
     {
       "time": 3.6,
-      "sha256": "8330e4a56e866b157aa91087af8ebfbb7e57439d5046b69ba0fc29843015fb51"
+      "sha256": "3939e4e50b9ec0da7a8a954678a0d95b3ecd3635291eb70e4aaf55a6687aebe9"
     },
     {
       "time": 6,
-      "sha256": "c0e452c1381821d11eabec4373048a2fb63a94f59fcd194cdc2d7f029458bef4"
+      "sha256": "edb87348fbacffb5b3507c7641dcaafe9abecc1e2e799146354d22370507838e"
     },
     {
       "time": 8.4,
-      "sha256": "29a537ba7dc782de37b84f75638c4640eb148fbcbe0b4c4adcf24f70ab65e676"
+      "sha256": "eabca0fbe8d3c9b3db069ec1045c63528657c2410a571e25850c478a3dbe9b14"
     },
     {
       "time": 10.8,
-      "sha256": "78ff5229f4c0198761d890112406a7e277802de060109bdbd972f51cfeeb27b3"
+      "sha256": "d8812d78922d8bdd285e5d56d66a2160c0bdd7ca3aeda29511c2fa881c3f5f0f"
     }
   ],
-  "visual": "Reviewed all five actual composited scene frames at 1.2, 3.6, 6, 8.4 and 10.8 seconds. Ukrainian headlines, three-item lists, labelled original illustrations, counters and CTA are visible, without clipping. Font/motif/palette treatment is coherent in this native scene family.",
+  "visual": "Reviewed all five composited scene frames at 1.2, 3.6, 6, 8.4 and 10.8 seconds after explicit content reflow. Ukrainian headings, lists, labelled authored illustrations, counters and CTA are visible without clipping; text/background contrast and native composition remain clear in these frames. The bottom region is deliberately reserved by the specification guide.",
   "audio": "Intentionally silent; no voice-quality claim.",
   "p0": [],
   "acceptedP1": [
-    "These are editable native scene-family demonstrations. Product/founder/review styles require the author’s real footage and verified claims before a real campaign.",
-    "Fine details inside the fictional UI are illustrative, not instructions or evidence to read on a phone. The scene is explicitly labelled.",
-    "The 12-second previews are intentionally silent; no speech-quality or human motion-screening acceptance is claimed. Longer narration needs adjusted scene durations."
-  ]
+    "This is an editable native scene-family demonstration, not an AI-provider output. Product/founder/review campaigns require the author’s real footage and verified claims.",
+    "Fine detail inside the fictional UI is illustration, not phone-readable instructions or factual evidence. Its visible caption identifies it.",
+    "The silent 12-second preview is reviewed through five scene frames and complete technical decoding; no human motion-screening, speech or phone-readability acceptance is claimed. Longer narration needs longer scenes."
+  ],
+  "textLayout": {
+    "engineVersion": "0.1.28",
+    "cases": [
+      {
+        "aspect": "9:16",
+        "width": 540,
+        "height": 960,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "9:16",
+        "width": 1080,
+        "height": 1920,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "16:9",
+        "width": 960,
+        "height": 540,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "16:9",
+        "width": 1920,
+        "height": 1080,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "1:1",
+        "width": 540,
+        "height": 540,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "1:1",
+        "width": 1080,
+        "height": 1080,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "4:5",
+        "width": 540,
+        "height": 676,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      },
+      {
+        "aspect": "4:5",
+        "width": 1080,
+        "height": 1350,
+        "minFontPer1080": 28,
+        "codes": [
+          "TEXT_CONTRAST_REVIEW"
+        ]
+      }
+    ],
+    "result": "No measured size, box or safe-area violations in four aspects at full and half size; scene contrast reviewed in the five portrait frames.",
+    "summary": "docs/benchmarks/2026-11-04-scene-layout-0.1.28.json"
+  },
+  "fullDecode": {
+    "id": "comic-proof",
+    "sha256": "d4fd8783aca65b45e34e7986ad988831610fbe8ae404598506ca265828ffce2f",
+    "frames": 360,
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "duration": 12,
+    "audio": "intentionally silent",
+    "fullDecode": "passed"
+  }
 }

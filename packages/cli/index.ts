@@ -67,6 +67,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   safe-area set --file profile.json --project ID --revision N
   safe-area clear --project ID --revision N
   check-text --project ID --revision N [--file options.json]
+  fit-scene CLIP --project ID --revision N   scene content proposal; saved guide
   fit-text CLIP --project ID --revision N [--file options.json]   proposal only
   snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
@@ -234,6 +235,10 @@ async function main() {
       return store.view(await store.edit(projectId(), revision(), [{ type: "set_safe_area_profile", profile }]));
     }
     throw new KitError("INVALID_INPUT", "Use safe-area profiles, set PROFILE (or --file JSON), or clear.");
+  }
+  if (command === "fit-scene") {
+    if (arg("file")) throw new KitError("INVALID_INPUT", "fit-scene uses the saved guide. Save a profile with safe-area set before proposing scene layout.");
+    return inspectProjectText(store, projectId(), revision(), {}, positional(), "scene");
   }
   if (command === "check-text" || command === "fit-text") return inspectProjectText(store, projectId(), revision(), arg("file") ? layoutOptionsSchema.parse(await readJson(path.resolve(arg("file")!))) : {}, command === "fit-text" ? positional() : undefined);
   if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });

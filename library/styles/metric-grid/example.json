@@ -1,6 +1,10 @@
 {
   "version": 2,
   "title": "Сітка даних · авторський приклад",
+  "safeAreaProfile": {
+    "id": "spec-portrait-1080",
+    "version": 1
+  },
   "width": 540,
   "height": 960,
   "fps": 30,
@@ -143,7 +147,17 @@
           "subtitle": "Коли все на своєму місці.",
           "label": "Сітка даних"
         },
-        "styleId": "metric-grid"
+        "styleId": "metric-grid",
+        "layout": {
+          "version": 1,
+          "insets": {
+            "left": 0.04,
+            "right": 0.040000000000000036,
+            "top": 0.0875,
+            "bottom": 0.30729166666666674
+          },
+          "minFontSize": 28
+        }
       },
       "wordTimings": [],
       "review": "unreviewed",
@@ -206,7 +220,17 @@
           ],
           "label": "Сітка даних"
         },
-        "styleId": "metric-grid"
+        "styleId": "metric-grid",
+        "layout": {
+          "version": 1,
+          "insets": {
+            "left": 0.04,
+            "right": 0.040000000000000036,
+            "top": 0.0875,
+            "bottom": 0.30729166666666674
+          },
+          "minFontSize": 28
+        }
       },
       "wordTimings": [],
       "review": "unreviewed",
@@ -267,6 +291,16 @@
           "label": "Сітка даних"
         },
         "styleId": "metric-grid",
+        "layout": {
+          "version": 1,
+          "insets": {
+            "left": 0.04,
+            "right": 0.040000000000000036,
+            "top": 0.0875,
+            "bottom": 0.30729166666666674
+          },
+          "minFontSize": 28
+        },
         "mediaAssetId": "style-illustration"
       },
       "wordTimings": [],
@@ -327,7 +361,17 @@
           "subtitle": "Три пункти з попередньої сцени",
           "label": "Сітка даних"
         },
-        "styleId": "metric-grid"
+        "styleId": "metric-grid",
+        "layout": {
+          "version": 1,
+          "insets": {
+            "left": 0.04,
+            "right": 0.040000000000000036,
+            "top": 0.0875,
+            "bottom": 0.30729166666666674
+          },
+          "minFontSize": 28
+        }
       },
       "wordTimings": [],
       "review": "unreviewed",
@@ -386,7 +430,17 @@
           "cta": "Створіть власну версію",
           "label": "Сітка даних"
         },
-        "styleId": "metric-grid"
+        "styleId": "metric-grid",
+        "layout": {
+          "version": 1,
+          "insets": {
+            "left": 0.04,
+            "right": 0.040000000000000036,
+            "top": 0.0875,
+            "bottom": 0.30729166666666674
+          },
+          "minFontSize": 28
+        }
       },
       "wordTimings": [],
       "review": "unreviewed",

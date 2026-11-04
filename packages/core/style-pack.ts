@@ -5,7 +5,7 @@ import { EDITOR_FONT_IDS } from "./fonts.js";
 import { STYLE_VERSION, TRANSITION_IDS } from "./creative-schema.js";
 import { TEXT_STYLE_PRESETS } from "./text-style.js";
 import { clipSchema, emptyTimeline, timelineSchema, type Timeline } from "./schema.js";
-import { ASPECTS } from "./templates.js";
+import { ASPECTS, applyTemplateSceneLayout } from "./templates.js";
 import { applyEditorOperations } from "./operations.js";
 import type { BrandOverride } from "./creative-schema.js";
 
@@ -43,7 +43,7 @@ export function styleExampleTimeline(id: string, aspect: keyof typeof ASPECTS = 
     { blockId: "counter", props: { title: "Від задуму до результату", value: 3, subtitle: "Три пункти з попередньої сцени" } },
     { blockId: "end-card", props: { title: brief.example.cta, cta: "Створіть власну версію" } },
   ];
-  return applyEditorOperations(timelineSchema.parse({ ...emptyTimeline(), version: 2, width, height, title: `${style.nameUk} · авторський приклад`, clips: scenes.map((scene, index) => clipSchema.parse({ id: `scene-${index + 1}`, trackId: "visual", kind: "motion", name: scene.blockId, start: index * 2.4, duration: 2.4, motion: { ...scene, seed: index + 1, props: { ...scene.props, label: style.nameUk } } })), transitions: scenes.slice(1).map((_, index) => ({ id: `join-${index + 1}`, fromClipId: `scene-${index + 1}`, toClipId: `scene-${index + 2}`, kind: style.tokens.transition, duration: .36 })) }), [{ type: "apply_style", styleId: id }]);
+  return applyTemplateSceneLayout(applyEditorOperations(timelineSchema.parse({ ...emptyTimeline(), version: 2, width, height, title: `${style.nameUk} · авторський приклад`, clips: scenes.map((scene, index) => clipSchema.parse({ id: `scene-${index + 1}`, trackId: "visual", kind: "motion", name: scene.blockId, start: index * 2.4, duration: 2.4, motion: { ...scene, seed: index + 1, props: { ...scene.props, label: style.nameUk } } })), transitions: scenes.slice(1).map((_, index) => ({ id: `join-${index + 1}`, fromClipId: `scene-${index + 1}`, toClipId: `scene-${index + 2}`, kind: style.tokens.transition, duration: .36 })) }), [{ type: "apply_style", styleId: id }]), aspect);
 }
 
 /** Same operation as commit; previewing never mutates the supplied timeline. */

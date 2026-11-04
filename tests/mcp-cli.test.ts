@@ -21,6 +21,21 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("proposes scene content through CLI/MCP without writing, then preserves the explicit edit in ZIP", async () => {
+    const store = new ProjectStore(directory), project = await store.create({ ...emptyTimeline(), version: 2, width: 540, height: 960, safeAreaProfile: { id: "spec-portrait-1080", version: 1 }, clips: [clipSchema.parse({ id: "scene", kind: "motion", trackId: "visual", start: 0, duration: .5, motion: { blockId: "title", htmlPackageId: "type-poster", props: { title: "ЙЇЄ · Власне відео", subtitle: "Проста наступна дія", label: "ПІДПИС" }, timeOffset: 2, sourceDuration: 3 } })] }, "scene-layout-parity");
+    const proposed = await tool("propose_editor_scene_layout", { project_id: project.id, revision: project.revision, clip_id: "scene" });
+    expect(proposed.result.isError, JSON.stringify(proposed.data)).not.toBe(true); expect(proposed.data).toMatchObject({ changed: true, applicable: true });
+    expect(await command(["fit-scene", "scene", "--project", project.id, "--revision", String(project.revision)])).toEqual(proposed.data);
+    expect((await store.get(project.id)).timeline).toEqual(project.timeline);
+    await expect(runProcess(process.execPath, [cli, "fit-scene", "scene", "--project", project.id, "--revision", String(project.revision), "--file", "ignored.json", "--root", directory])).rejects.toThrow("uses the saved guide");
+    const applied = await tool("edit_editor_project", { project_id: project.id, revision: project.revision, operations: proposed.data.operations });
+    expect(applied.result.isError).not.toBe(true); const saved = await store.get(project.id);
+    expect(saved.timeline.clips[0].motion!.props).toEqual(project.timeline.clips[0].motion!.props); expect(saved.timeline.clips[0].motion!.layout?.minFontSize).toBe(28);
+    expect((await tool("propose_editor_scene_layout", { project_id: project.id, revision: project.revision, clip_id: "scene" })).result.isError).toBe(true);
+    await tool("export_editor_bundle", { project_id: project.id, directory: "scene-layout/project.v4v.zip" });
+    expect((await command(["bundle", "import", path.join(directory, "scene-layout/project.v4v.zip")])).timeline).toEqual(saved.timeline);
+  }, 45000);
+
   it("shares versioned safe-area discovery, persisted options and ZIP round trips across CLI and MCP", async () => {
     const store = new ProjectStore(directory), project = await store.create({ ...emptyTimeline(), width: 540, height: 960, clips: [clipSchema.parse({ id: "caption", kind: "text", trackId: "titles", start: 0, duration: .5, text: "Нижній підпис", x: .1, y: .8, width: .8, height: .1, fontSize: 26, textShadow: false })] }, "safe-area-parity");
     const guide = await tool("get_safe_area_guide"), resource = await client.readResource({ uri: "v4v://safe-areas" });

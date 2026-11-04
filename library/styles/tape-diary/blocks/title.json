@@ -51,7 +51,17 @@
       "subtitle": "Помічайте те, що поруч.",
       "label": "Щоденник на касеті"
     },
-    "styleId": "tape-diary"
+    "styleId": "tape-diary",
+    "layout": {
+      "version": 1,
+      "insets": {
+        "left": 0.04,
+        "right": 0.040000000000000036,
+        "top": 0.0875,
+        "bottom": 0.30729166666666674
+      },
+      "minFontSize": 28
+    }
   },
   "wordTimings": [],
   "review": "unreviewed",

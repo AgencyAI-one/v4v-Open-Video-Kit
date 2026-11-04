@@ -1,7 +1,7 @@
 import { timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
 import { EditorResources, drawEditorFrame } from "./render.js";
 import { CompositionHost, hasHtmlMotion } from "./composition-host.js";
-import { inspectTextLayout, proposeTextFit } from "./text-layout.js";
+import { inspectTextLayout, proposeTextFit, proposeSceneLayout } from "./text-layout.js";
 import type { LayoutOptions } from "../core/layout.js";
 
 let resources: EditorResources | undefined;
@@ -26,6 +26,7 @@ const api = {
   async frameSignature() { return composition?.frameSignature(); },
   async textLayout(options: Partial<LayoutOptions> = {}, raw: unknown = timeline) { return inspectTextLayout(raw, options); },
   async textFit(clipId: string, options: Partial<LayoutOptions> = {}, raw: unknown = timeline) { return proposeTextFit(raw, clipId, options); },
+  async sceneLayout(clipId: string, raw: unknown = timeline) { return proposeSceneLayout(raw, clipId); },
   dispose() { composition?.dispose(); composition = undefined; resources?.dispose(); resources = undefined; },
 };
 declare global { interface Window { __v4vKit: typeof api } }

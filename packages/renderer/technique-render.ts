@@ -322,7 +322,7 @@ function transition(c: CanvasRenderingContext2D, a: HTMLCanvasElement, b: HTMLCa
   else if (p >= .5) c.drawImage(b, 0, 0);
   c.restore();
 }
-export function drawTechniqueStudy(c: CanvasRenderingContext2D, id: string, local: number, duration: number, w: number, h: number, seed: number, strength = 1, title?: string, subtitle?: string) {
+export function drawTechniqueStudy(c: CanvasRenderingContext2D, id: string, local: number, duration: number, w: number, h: number, seed: number, strength = 1, title?: string, subtitle?: string, minimumFont = 0) {
   const item = technique(id), p = clamp(local / Math.max(.1, duration)) * clamp(strength), width = Math.max(1, Math.round(w)), height = Math.max(1, Math.round(h * .73));
   const a = buffer(c, 0, width, height), ac = a.getContext("2d")!;
   study(ac, id, p, width, height, seed);
@@ -333,7 +333,7 @@ export function drawTechniqueStudy(c: CanvasRenderingContext2D, id: string, loca
   else c.drawImage(processed(c, a, id, p, seed), 0, 0, w, height);
   c.restore();
   const unit = Math.min(w, h), inset = w * .04;
-  const write = (text: string, y: number, maxSize: number, fill: string) => { let size = maxSize; c.font = editorFontCss("inter", 600, size); while (size > unit * .014 && c.measureText(text).width > w - inset * 2) { size *= .95; c.font = editorFontCss("inter", 600, size); } c.fillStyle = fill; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText(text, inset, y, w - inset * 2); };
+  const write = (text: string, y: number, maxSize: number, fill: string) => { let size = Math.max(maxSize, minimumFont); c.font = editorFontCss("inter", 600, size); while (size > (minimumFont || unit * .014) && c.measureText(text).width > w - inset * 2) { size = minimumFont ? Math.max(minimumFont, size * .95) : size * .95; c.font = editorFontCss("inter", 600, size); } c.fillStyle = fill; c.textBaseline = "middle"; c.textAlign = "left"; if (minimumFont) c.fillText(text, inset, y); else c.fillText(text, inset, y, w - inset * 2); };
   write(title || item.nameUk, h * .07, unit * .063, "#162d3d");
   write(item.name, h * .125, unit * .026, "#4a6271");
   write(subtitle || "Навчальна схема · не результат AI-моделі", h * .95, unit * .027, "#42576a");

@@ -143,6 +143,83 @@
       "properties": {
         "type": {
           "type": "string",
+          "const": "set_scene_layout"
+        },
+        "clipId": {
+          "type": "string"
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "insets": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.95
+                    },
+                    "right": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.95
+                    },
+                    "top": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.95
+                    },
+                    "bottom": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.95
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ],
+                  "additionalProperties": false
+                },
+                "minFontSize": {
+                  "type": "number",
+                  "minimum": 12,
+                  "maximum": 120
+                }
+              },
+              "required": [
+                "version",
+                "insets",
+                "minFontSize"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "clipId",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
           "const": "add_style_profile"
         },
         "profile": {
@@ -1497,6 +1574,58 @@
                   },
                   "additionalProperties": false
                 },
+                "layout": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "insets": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "right": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "top": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "bottom": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        }
+                      },
+                      "required": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minFontSize": {
+                      "type": "number",
+                      "minimum": 12,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "insets",
+                    "minFontSize"
+                  ],
+                  "additionalProperties": false
+                },
                 "timeOffset": {
                   "type": "number",
                   "minimum": 0
@@ -2367,6 +2496,58 @@
                       "pattern": "^[a-zA-Z0-9:_-]+$"
                     }
                   },
+                  "additionalProperties": false
+                },
+                "layout": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "insets": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "right": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "top": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        },
+                        "bottom": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.95
+                        }
+                      },
+                      "required": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minFontSize": {
+                      "type": "number",
+                      "minimum": 12,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "insets",
+                    "minFontSize"
+                  ],
                   "additionalProperties": false
                 },
                 "timeOffset": {

@@ -1,0 +1,5062 @@
+{
+  "engineVersion": "0.1.28",
+  "rendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+  "browserVersion": "145.0.7632.6",
+  "fullReportSha256": "39a9e74bca342a67b70b271a8899f1717ed1bf8f4edf22ec8df8531039432645",
+  "cases": 392,
+  "passed": 392,
+  "limits": [
+    "Sampled native Canvas glyphs and HTML DOM line boxes; media text, contrast, transitions and creative quality require actual frame review.",
+    "This is an agent-run technical audit, not human beta."
+  ],
+  "results": [
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "signal-type",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "blueprint-lines",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "paper-notes",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "pixel-workshop",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "night-current",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "orbital-study",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "cut-paper",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "metric-grid",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "soft-spectrum",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "broadcast-pulse",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "comic-proof",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "glass-index",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "dot-process",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "terminal-story",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "frame-studies",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "product-focus",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "interface-tour",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "offer-sequence",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "honest-review",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "unbox-details",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "before-after",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "founder-note",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "catalog-pages",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "creator-demo",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "price-window",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "amber-film",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "tape-diary",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "silver-shadow",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "street-journal",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 540,
+      "height": 960,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 960,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 540,
+      "height": 540,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 540,
+      "height": 676,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "balanced-world",
+      "kind": "style",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "uk",
+      "kind": "demo",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "uk",
+      "kind": "demo",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "uk",
+      "kind": "demo",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "uk",
+      "kind": "demo",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "en",
+      "kind": "demo",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "en",
+      "kind": "demo",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "en",
+      "kind": "demo",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "en",
+      "kind": "demo",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/inter",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/inter",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/inter",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/inter",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/inter",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/inter",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/inter",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/inter",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/inter",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/inter",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/inter",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/inter",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/montserrat",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/montserrat",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/montserrat",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/montserrat",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/montserrat",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/montserrat",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/montserrat",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/montserrat",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/montserrat",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/montserrat",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/montserrat",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/montserrat",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/manrope",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/manrope",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/manrope",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/manrope",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/manrope",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/manrope",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/manrope",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/manrope",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/manrope",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/manrope",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/manrope",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/manrope",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/oswald",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/oswald",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/oswald",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/oswald",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/oswald",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/oswald",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/oswald",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/oswald",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/oswald",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/oswald",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/oswald",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/oswald",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/rubik",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/rubik",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/rubik",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/rubik",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/rubik",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/rubik",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/rubik",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/rubik",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/rubik",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/rubik",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/rubik",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/rubik",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-condensed",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-condensed",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-condensed",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-condensed",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-condensed",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-condensed",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-condensed",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-condensed",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-condensed",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-condensed",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-condensed",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-condensed",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/unbounded",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/unbounded",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/unbounded",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/unbounded",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/unbounded",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/unbounded",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/unbounded",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/unbounded",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/unbounded",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/unbounded",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/unbounded",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/unbounded",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/nunito",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/nunito",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/nunito",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/nunito",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/nunito",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/nunito",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/nunito",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/nunito",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/nunito",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/nunito",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/nunito",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/nunito",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/playfair-display",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/playfair-display",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/playfair-display",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/playfair-display",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/playfair-display",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/playfair-display",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/playfair-display",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/playfair-display",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/playfair-display",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/playfair-display",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/playfair-display",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/playfair-display",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-slab",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-slab",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-slab",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-slab",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-slab",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-slab",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-slab",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-slab",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-slab",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/roboto-slab",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/roboto-slab",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/roboto-slab",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/jetbrains-mono",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/jetbrains-mono",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/jetbrains-mono",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/jetbrains-mono",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/jetbrains-mono",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/jetbrains-mono",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/jetbrains-mono",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/jetbrains-mono",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/jetbrains-mono",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/jetbrains-mono",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/jetbrains-mono",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/jetbrains-mono",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/comfortaa",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/comfortaa",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/comfortaa",
+      "kind": "html",
+      "aspect": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/comfortaa",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/comfortaa",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/comfortaa",
+      "kind": "html",
+      "aspect": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/comfortaa",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/comfortaa",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/comfortaa",
+      "kind": "html",
+      "aspect": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "type-poster/comfortaa",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "feature-columns/comfortaa",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    },
+    {
+      "name": "browser-stage/comfortaa",
+      "kind": "html",
+      "aspect": "4:5",
+      "width": 1080,
+      "height": 1350,
+      "codes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "minFontPer1080": 28,
+      "issues": []
+    }
+  ],
+  "legacy": {
+    "baselineVersion": "0.1.27",
+    "baselineRendererSha256": "a4727adcff6717e16f95048fd9c9c04c16e0ecd1bdf64a3a32b1f0b7de126c9e",
+    "candidateRendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+    "frames": 168,
+    "allIdentical": true,
+    "fullReportSha256": "9cc6d5a8872833def9d5a938cdca0b3819d283cb51a2c50563c88d16a7b6c18e"
+  },
+  "stylePreviews": {
+    "cases": 30,
+    "frames": 10800,
+    "results": [
+      {
+        "id": "amber-film",
+        "sha256": "018f3492e2e580a12acf21b5c46636bda3e7ecd4f60ca5b5cb725177b126bbe7",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "balanced-world",
+        "sha256": "86215672cd1bf531d30202ccb12063c744d60987500e9e96283375745d3bfaa8",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "before-after",
+        "sha256": "357b6419757bf333e6326c2bfa4f4222690fa1070163a96690868601a1c28352",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "blueprint-lines",
+        "sha256": "4360adf7ad2d07401742fdc009f58cc628b3d48c18c5420d9d8d9ad4e7a8b15c",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "broadcast-pulse",
+        "sha256": "fc129d3533e338bc5f276b033c68f1843e2ab24f2f9b4c4531b5680360cf7eef",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "catalog-pages",
+        "sha256": "73f6ed13a27a31f35a5f771bb89b2a32728b82877fb94c70ef23b120c38c2d3d",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "comic-proof",
+        "sha256": "d4fd8783aca65b45e34e7986ad988831610fbe8ae404598506ca265828ffce2f",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "creator-demo",
+        "sha256": "3681cf71cd3baf8d200ceb3c098dc23bf45030e05ca4de01c46d39684e089b6c",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "cut-paper",
+        "sha256": "7c7f9e00f43f3b898f6b38fb30fcba254c2bd0be6269fec9263cb91c81904f5e",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "dot-process",
+        "sha256": "ec4144773c5c257b009d8abc0b795f956354a3a5ba4f97dc5ff964cf8e5cd875",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "founder-note",
+        "sha256": "e3ae5a171958b3468faca0876abe796a213ed2dfe4c1024366adbce78ce7e5b8",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "frame-studies",
+        "sha256": "7c6361ce0c897fbbbc54ef3c7ac9fb04064b1c995259643a1e2f24a4ac689493",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "glass-index",
+        "sha256": "fe2e71285af21d8c6a3ea22f05a715f47353bb81d83aba89dc645bf5bdd096fe",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "honest-review",
+        "sha256": "d6ee8393fdb088a1e051a6326d2bf4bce271528572693a1004d5d949606875ae",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "interface-tour",
+        "sha256": "8517892dba90ae338c928fe1b84368abbe626fb38e0ce73ccf8d7ccc4716f908",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "metric-grid",
+        "sha256": "4acd9718900948c22f90e5693f25a65b72885a132a60b27c6ccb4fd1309404c1",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "night-current",
+        "sha256": "af67c61c133572c91445c9e10ba28cebbc0e6f16d2bad0646578aadd7b68c0fb",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "offer-sequence",
+        "sha256": "3d42b486523f82915f357118f966c3802c36338bbb550f18ee5140ea078b76ad",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "orbital-study",
+        "sha256": "c84a3f906dc960b4e99928671167c495b0e25a36c1068e42dd9c9286694096c4",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "paper-notes",
+        "sha256": "42bae626dc01d2da92df0b144348ab58f4c786126a0fef0045fb4e82d84418ad",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "pixel-workshop",
+        "sha256": "51aa6ec8594ee9418defb8833e6e7ec040015ca93414cb79ab11e00513601201",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "price-window",
+        "sha256": "3ef5a8553714949a2d9b93dd084a319f7c5e45625e8054c249f3cc495c99ce37",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "product-focus",
+        "sha256": "94b8fec82aef2b6c4009b1cea08f261e5388deeb69376aa62217d0f7dceecbf7",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "signal-type",
+        "sha256": "965aa2b1862dcd5cfed0f09c471102bf2e47adea86cfebf84234ed827720de5d",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "silver-shadow",
+        "sha256": "ca7e75df3658738c103f1c71de5f06c6dd3cd2b7c77e64afcadb4dcb874bb079",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "soft-spectrum",
+        "sha256": "b80ad12df7bd8cfce0b75817af97ba7786ad249815fabba2109c8e904761ba3a",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "street-journal",
+        "sha256": "d63102ffc09b309aa5f51ee8ac047f466ef20595547fb02312ebb3c4e95c744b",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "tape-diary",
+        "sha256": "0ae6247738fa6c6e60cd820ea471fd91902fafc54d32145b60f373edcc02831f",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "terminal-story",
+        "sha256": "39cae7a8bd689bb172642b5bbaf29d8ea458e4471aa4deaf5f697f351b98ee92",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      },
+      {
+        "id": "unbox-details",
+        "sha256": "2a6486c7f9ef6f21861638e758d955546a2b43dd15cc6ab69f62b2e366040e93",
+        "frames": 360,
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "duration": 12,
+        "audio": "intentionally silent",
+        "fullDecode": "passed"
+      }
+    ]
+  }
+}

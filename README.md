@@ -86,4 +86,4 @@ Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-e
 
 Optional [local speech](docs/speech.md) adds Ukrainian/English Piper voiceover and uk/en Whisper transcription in Studio, CLI and MCP. Install runtimes and pinned weights explicitly with `v4v speech setup` and `v4v speech install`; inference does not download models or spend credits. Read the documented pronunciation and timing limits. Own recordings and SRT remain supported.
 
-Text layout: [actual-font measurements, safe-area guides and explicit fit proposals](docs/text-layout.md) are shared by Studio, V4V, CLI and MCP.
+Text layout: [actual-font measurements, safe-area guides and explicit text/scene layout proposals](docs/text-layout.md) are shared by Studio, V4V, CLI and MCP.

@@ -1,6 +1,7 @@
 import { clipAtTime } from "../core/animation.js";
 import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
 import type { LayoutBounds } from "../core/layout.js";
+import { resolveSceneLayout } from "../core/scene-layout.js";
 import { drawMotionFrame } from "./motion-render.js";
 import { createHtmlMotion, type HtmlMotionInstance } from "./html-motion.js";
 import type { TextPaint } from "./text-render.js";
@@ -17,14 +18,14 @@ export function summarizeTextPaints(paints: TextPaint[], outsideBox: boolean) {
 }
 
 /** Observes the trusted renderer's actual draw calls; never modifies global Canvas prototypes. */
-function observeCanvasText(ctx: CanvasRenderingContext2D, paints: TextPaint[]) {
+function observeCanvasText(ctx: CanvasRenderingContext2D, paints: TextPaint[], onPaint?: (paint: TextPaint) => void) {
   const originalFill = ctx.fillText, originalStroke = ctx.strokeText;
   const observe = (stroke: boolean, value: string, x: number, y: number, maxWidth?: number) => {
     if (!value.trim() || ctx.globalAlpha < .05) return;
     const metrics = ctx.measureText(value), fit = maxWidth === undefined || !metrics.width ? 1 : Math.min(1, maxWidth / metrics.width);
     const m = ctx.getTransform(), padding = stroke ? ctx.lineWidth / 2 : 0;
     const font = Number(ctx.font.match(/([\d.]+)px/)?.[1] || 0), color = stroke ? ctx.strokeStyle : ctx.fillStyle;
-    paints.push({ kind: "glyph", points: transform(corners(x - metrics.actualBoundingBoxLeft * fit - padding, y - metrics.actualBoundingBoxAscent - padding, x + metrics.actualBoundingBoxRight * fit + padding, y + metrics.actualBoundingBoxDescent + padding), m), color: typeof color === "string" ? color : "#000000", alpha: ctx.globalAlpha, fontSize: font * Math.min(Math.hypot(m.a, m.b) * fit, Math.hypot(m.c, m.d)), lineFit: fit });
+    const paint: TextPaint = { kind: "glyph", points: transform(corners(x - metrics.actualBoundingBoxLeft * fit - padding, y - metrics.actualBoundingBoxAscent - padding, x + metrics.actualBoundingBoxRight * fit + padding, y + metrics.actualBoundingBoxDescent + padding), m), color: typeof color === "string" ? color : "#000000", alpha: ctx.globalAlpha, fontSize: font * Math.min(Math.hypot(m.a, m.b) * fit, Math.hypot(m.c, m.d)), lineFit: fit }; paints.push(paint); onPaint?.(paint);
   };
   ctx.fillText = function(value, x, y, maxWidth) { observe(false, value, x, y, maxWidth); originalFill.call(this, value, x, y, maxWidth); };
   ctx.strokeText = function(value, x, y, maxWidth) { observe(true, value, x, y, maxWidth); originalStroke.call(this, value, x, y, maxWidth); };
@@ -62,10 +63,14 @@ export class SceneTextMeasurer {
     if (!clip.motion?.htmlPackageId) {
       const ctx = this.ctx; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clip.opacity * clipGain(clip, local);
       ctx.translate((clip.x + clip.width / 2) * this.timeline.width, (clip.y + clip.height / 2) * this.timeline.height); ctx.rotate(clip.rotation * Math.PI / 180); ctx.scale(clip.scale, clip.scale);
-      const inverse = ctx.getTransform().inverse(), restore = observeCanvasText(ctx, paints);
-      try { drawMotionFrame(ctx, clip, this.timeline, local, w, h, clip.motion?.mediaAssetId ? this.placeholder : undefined); }
+      let assignedBox: { bounds: LayoutBounds; inverse: DOMMatrix } | undefined, outsideAssignedBox = false;
+      const inverse = ctx.getTransform().inverse(), region = resolveSceneLayout(clip, this.timeline, w, h), restore = observeCanvasText(ctx, paints, paint => {
+        if (assignedBox) outsideAssignedBox ||= transform(paint.points, assignedBox.inverse).some(p => p.x < assignedBox!.bounds.left - .5 || p.x > assignedBox!.bounds.right + .5 || p.y < assignedBox!.bounds.top - .5 || p.y > assignedBox!.bounds.bottom + .5);
+      });
+      try { drawMotionFrame(ctx, clip, this.timeline, local, w, h, clip.motion?.mediaAssetId ? this.placeholder : undefined, bounds => { assignedBox = bounds ? { bounds, inverse: ctx.getTransform().inverse() } : undefined; }); }
       finally { restore(); ctx.restore(); }
-      const outsideBox = paints.some(p => transform(p.points, inverse).some(v => v.x < -w / 2 - .5 || v.x > w / 2 + .5 || v.y < -h / 2 - .5 || v.y > h / 2 + .5));
+      const left = -w / 2 + region.left, top = -h / 2 + region.top;
+      const outsideBox = outsideAssignedBox || paints.some(p => transform(p.points, inverse).some(v => v.x < left - .5 || v.x > left + region.width + .5 || v.y < top - .5 || v.y > top + region.height + .5));
       return summarizeTextPaints(paints, outsideBox);
     }
     const { mount, instance } = await this.htmlLayer(raw);
@@ -85,11 +90,16 @@ export class SceneTextMeasurer {
         if ([style.overflowX, style.overflowY].some(v => ["hidden", "clip", "scroll", "auto"].includes(v))) clipping.push(ancestor.getBoundingClientRect());
       }
       if (!visible || alpha < .05) continue;
-      const style = getComputedStyle(parent), range = document.createRange(); range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
-        if (!rect.width || !rect.height) continue;
-        outsideBox ||= clipping.some(box => !contains(box, rect));
-        paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1 });
+      const style = getComputedStyle(parent), range = document.createRange();
+      // Whole-node ranges include invisible spaces hanging past a wrapped line.
+      // Measure non-whitespace fragments so those spaces cannot masquerade as clipped ink.
+      for (const word of node.textContent!.matchAll(/\S+/gu)) {
+        range.setStart(node, word.index!); range.setEnd(node, word.index! + word[0].length);
+        for (const rect of range.getClientRects()) {
+          if (!rect.width || !rect.height) continue;
+          outsideBox ||= clipping.some(box => !contains(box, rect));
+          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1 });
+        }
       }
       range.detach();
     }
