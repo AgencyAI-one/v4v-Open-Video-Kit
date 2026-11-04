@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { snapTimelinePosition } from "../core/snapping.js";
+import { sliceAudioEnvelope } from "../core/audio-envelope.js";
 import {
   editorMaxSeconds,
   roundTime,
@@ -328,9 +329,10 @@ export function EditorTimeline({
       if (edge === "left") {
         const minDelta = Math.max(
           -clip.start,
-          ["audio", "video"].includes(clip.kind)
+          ["audio", "video", "shot"].includes(clip.kind)
             ? -clip.trimStart / clip.speed
             : -clip.start,
+          clip.audioEnvelope ? -clip.audioEnvelope.timeOffset : -Infinity,
         );
         const shift = Math.max(minDelta, Math.min(clip.duration - 0.1, delta));
         next = {
@@ -339,11 +341,12 @@ export function EditorTimeline({
           duration: clip.duration - shift,
           trimStart:
             clip.trimStart +
-            (["audio", "video"].includes(clip.kind) ? shift * clip.speed : 0),
+            (["audio", "video", "shot"].includes(clip.kind) ? shift * clip.speed : 0),
         };
       } else {
         const max = Math.min(
           editorMaxSeconds(timeline) - clip.start,
+          clip.audioEnvelope ? clip.audioEnvelope.sourceDuration - clip.audioEnvelope.timeOffset : Infinity,
           clip.sourceDuration
             ? (clip.sourceDuration - clip.trimStart) / clip.speed
             : editorMaxSeconds(timeline),
@@ -369,6 +372,7 @@ export function EditorTimeline({
         start: next.start,
         duration: next.duration,
         trimStart: next.trimStart,
+        ...(clip.audioEnvelope ? { audioEnvelope: sliceAudioEnvelope(clip.audioEnvelope, next.start - clip.start) } : {}),
         fadeIn: Math.min(clip.fadeIn, next.duration / 2),
         fadeOut: Math.min(clip.fadeOut, next.duration / 2),
       });

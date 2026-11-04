@@ -902,6 +902,64 @@
             "minimum": 0,
             "maximum": 2
           },
+          "audioEnvelope": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "sourceDuration": {
+                "type": "number",
+                "minimum": 0.04,
+                "maximum": 7200
+              },
+              "timeOffset": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 7200
+              },
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "ducking"
+                ]
+              },
+              "points": {
+                "minItems": 2,
+                "maxItems": 2000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 7200
+                    },
+                    "gain": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "time",
+                    "gain"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "version",
+              "sourceDuration",
+              "points"
+            ],
+            "additionalProperties": false
+          },
           "fadeIn": {
             "default": 0,
             "type": "number",

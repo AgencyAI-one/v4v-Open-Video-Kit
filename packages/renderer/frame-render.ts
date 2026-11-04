@@ -2,6 +2,7 @@ import { loadEditorFonts } from "../core/fonts.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
 import { creativeStyle } from "../core/library.js";
 import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
+import { audioEnvelopeGain } from "../core/audio-envelope.js";
 import type { EditorTransition } from "../core/creative-schema.js";
 import { audioEnvelopeLevel, drawEditorText } from "./text-render.js";
 import { drawMotionFrame } from "./motion-render.js";
@@ -18,7 +19,7 @@ async function audioLevel(timeline: Timeline, time: number, resources: EditorRes
     const assetId = source.assetId || source.shot?.resultAssetId;
     if (!assetId || !["audio", "video", "shot"].includes(source.kind) || track?.muted || track?.hidden || source.volume === 0 || time < source.start || time >= source.start + source.duration || sourceClipId && source.id !== sourceClipId) continue;
     const buffer = await resources.audio(assetId);
-    if (buffer) energy += (audioEnvelopeLevel(buffer, source.trimStart + (time - source.start) * source.speed) * source.volume * clipGain(source, time - source.start)) ** 2;
+    if (buffer) energy += (audioEnvelopeLevel(buffer, source.trimStart + (time - source.start) * source.speed) * source.volume * clipGain(source, time - source.start) * audioEnvelopeGain(source.audioEnvelope, time - source.start)) ** 2;
   }
   return Math.min(1, Math.sqrt(energy) * 3.5);
 }

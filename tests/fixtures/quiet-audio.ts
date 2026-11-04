@@ -8,3 +8,12 @@ export function quietAudio() {
   for (let frame = 0; frame < frames; frame++) bytes.writeInt16LE(frame >= rate && frame < rate * 2 ? 0 : Math.round(6500 * Math.sin(frame / rate * Math.PI * 880)), 44 + frame * 2);
   return bytes;
 }
+
+/** Original four-second continuous 997 Hz tone, distinct from the voice fixture. */
+export function musicAudio() {
+  const rate = 48000, frames = 4 * rate, bytes = Buffer.alloc(44 + frames * 2);
+  quietAudio().copy(bytes, 0, 0, 44);
+  bytes.writeUInt32LE(bytes.length - 8, 4); bytes.writeUInt32LE(frames * 2, 40);
+  for (let frame = 0; frame < frames; frame++) bytes.writeInt16LE(Math.round(4095 * Math.sin(frame / rate * Math.PI * 1994)), 44 + frame * 2);
+  return bytes;
+}

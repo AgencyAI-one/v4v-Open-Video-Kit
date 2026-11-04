@@ -1,4 +1,5 @@
 import { loadEditorFonts } from "../core/fonts.js";
+import { audioEnvelopePoints } from "../core/audio-envelope.js";
 import { HtmlRasterProxy } from "./html-raster.js";
 import { drawKitFrame as drawEditorFrame } from "./frame-render.js";
 export { drawEditorFrame };
@@ -207,8 +208,15 @@ export async function scheduleEditorAudio(
       source.playbackRate.value = clip.speed;
       const gain = context.createGain();
       source.connect(gain);
-      gain.connect(destination);
       const startAt = when + Math.max(0, clip.start - playhead);
+      if (clip.audioEnvelope) {
+        // Separate nodes preserve the exact product of the fade and automation ramps.
+        const automation = context.createGain(), points = audioEnvelopePoints(clip.audioEnvelope, local, local + length);
+        gain.connect(automation); automation.connect(destination);
+        automation.gain.setValueAtTime(points[0].gain, startAt);
+        for (const point of points.slice(1)) automation.gain.linearRampToValueAtTime(point.gain, startAt + point.time - local);
+        source.addEventListener("ended", () => { gain.disconnect(); automation.disconnect(); }, { once: true });
+      } else gain.connect(destination);
       gain.gain.setValueAtTime(clip.volume * clipGain(clip, local), startAt);
       for (const point of [
         clip.fadeIn,

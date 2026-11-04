@@ -1,9 +1,10 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { timelineDuration, type EditorClip, type Timeline } from "../core/schema.js";
+import { timelineDuration, editorMaxSeconds, type EditorClip, type Timeline } from "../core/schema.js";
 import { KitError } from "./errors.js";
 import { runProcess } from "./process.js";
 import { SAFE_MEDIA_INPUT } from "./probe.js";
+import { sampleAudioEnvelope } from "../core/audio-envelope.js";
 
 export type AudioSource = { path: string; hasAudio: boolean; duration: number };
 export type Loudness = { integratedLufs: number | null; truePeakDbtp: number | null; rangeLu: number | null; silent: boolean };
@@ -14,15 +15,16 @@ export function audibleClips(timeline: Timeline) {
     return ["audio", "video", "shot"].includes(clip.kind) && (clip.assetId || clip.shot?.resultAssetId) && clip.volume > 0 && track && !track.muted && !track.hidden;
   });
 }
-function segmentFilter(clip: EditorClip, index: number, from: number, duration: number) {
+function segmentFilter(clip: EditorClip, index: number, from: number, duration: number, envelopeInput?: number) {
   const local = Math.max(0, from - clip.start), length = Math.min(clip.duration - local, from + duration - Math.max(from, clip.start));
   const delay = Math.round(Math.max(0, clip.start - from) * 48000);
   const filters = ["aresample=48000", ...(clip.speed !== 1 ? [`asetrate=48000*${clip.speed}`, "aresample=48000"] : []),
     "aformat=channel_layouts=stereo", `asetpts=PTS-STARTPTS+${local}/TB`, `volume=${clip.volume}`,
     ...(clip.fadeIn ? [`afade=t=in:st=0:d=${clip.fadeIn}`] : []),
     ...(clip.fadeOut ? [`afade=t=out:st=${clip.duration - clip.fadeOut}:d=${clip.fadeOut}`] : []),
-    "asetpts=PTS-STARTPTS", `atrim=duration=${length}`, `adelay=${delay}S:all=1`];
-  return `[${index}:a:0]${filters.join(",")}[a${index}]`;
+    "asetpts=PTS-STARTPTS", `atrim=duration=${length}`];
+  if (envelopeInput !== undefined) return `[${index}:a:0]${filters.join(",")}[base${index}];[base${index}][${envelopeInput}:a:0]amultiply,adelay=${delay}S:all=1[a${index}]`;
+  return `[${index}:a:0]${filters.join(",")},adelay=${delay}S:all=1[a${index}]`;
 }
 function loudnessJson(stderr: string): Record<string, string> {
   const match = stderr.match(/\{\s*"input_i"[\s\S]*?\}/);
@@ -46,8 +48,9 @@ export async function measureAudioSignal(file: string, signal?: AbortSignal) {
   const peakDbfs = value("Peak"), rmsDbfs = value("RMS"); return { peakDbfs, rmsDbfs, silent: peakDbfs === null };
 }
 /** Sample-bounded windows preserve absolute fades and don't add codec padding between clips. */
-export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSource>, directory: string, options: { normalize?: boolean; signal?: AbortSignal; onProgress?: (stage: string, progress: number) => void } = {}) {
-  const duration = timelineDuration(timeline);
+export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSource>, directory: string, options: { normalize?: boolean; durationSeconds?: number; signal?: AbortSignal; onProgress?: (stage: string, progress: number) => void } = {}) {
+  const originalDuration = timelineDuration(timeline), duration = options.durationSeconds ?? originalDuration;
+  if (!Number.isFinite(duration) || duration < originalDuration - 1e-6 || duration > editorMaxSeconds(timeline) + .001) throw new KitError("INVALID_INPUT", "Audio measurement duration must contain its clips and stay within the project limit.");
   const clips = audibleClips(timeline).filter(clip => {
     const source = sources.get((clip.assetId || clip.shot?.resultAssetId)!);
     if (!source) throw new KitError("MISSING_ASSET", `Audio source is missing: ${clip.name}.`);
@@ -72,7 +75,18 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
         const local = Math.max(0, from - clip.start), take = Math.min(clip.duration - local, from + length - Math.max(from, clip.start));
         return [...SAFE_MEDIA_INPUT, "-ss", String(clip.trimStart + local * clip.speed), "-t", String(take * clip.speed), "-i", sources.get((clip.assetId || clip.shot?.resultAssetId)!)!.path];
       });
-      const filter = active.map((clip, i) => segmentFilter(clip, i, from, length)).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,apad=whole_dur=${length},atrim=end_sample=${Math.round(length * 48000)}[mix]`;
+      const envelopeInputs = new Map<number, number>();
+      for (let i = 0; i < active.length; i++) {
+        const clip = active[i]; if (!clip.audioEnvelope) continue;
+        options.signal?.throwIfAborted();
+        const local = Math.max(0, from - clip.start), take = Math.min(clip.duration - local, from + length - Math.max(from, clip.start));
+        const levels = sampleAudioEnvelope(clip.audioEnvelope, local, Math.max(1, Math.round(take * 48000)), 48000), bytes = Buffer.alloc(levels.length * 8);
+        for (let n = 0; n < levels.length; n++) { bytes.writeFloatLE(levels[n], n * 8); bytes.writeFloatLE(levels[n], n * 8 + 4); }
+        const file = path.join(directory, `gain-${i}.f32`); await writeFile(file, bytes);
+        envelopeInputs.set(i, active.length + envelopeInputs.size);
+        inputs.push("-protocol_whitelist", "file,pipe", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", file);
+      }
+      const filter = active.map((clip, i) => segmentFilter(clip, i, from, length, envelopeInputs.get(i))).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,apad=whole_dur=${length},atrim=end_sample=${Math.round(length * 48000)}[mix]`;
       const script = path.join(directory, "mix.txt"); await writeFile(script, filter);
       const encode = () => ffmpeg([...inputs, "-filter_complex_threads", "1", filterOption, script, "-map", "[mix]", "-c:a", "flac", "-sample_fmt", "s32", "-ar", "48000", destination]);
       try { await encode(); }

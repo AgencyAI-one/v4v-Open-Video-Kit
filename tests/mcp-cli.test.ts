@@ -8,7 +8,7 @@ import { runProcess } from "../packages/local/process.js";
 import { getExport, startExport } from "../packages/local/jobs.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
-import { quietAudio } from "./fixtures/quiet-audio.js";
+import { quietAudio, musicAudio } from "./fixtures/quiet-audio.js";
 
 let directory: string, client: Client, transport: StdioClientTransport;
 const cli = path.resolve("dist/cli/index.js");
@@ -22,6 +22,28 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("measures voice/music through actual MCP and CLI, explicitly applies the same automation and never compounds it", async () => {
+    const store = new ProjectStore(directory); let project = await store.create(emptyTimeline(), "ducking-parity");
+    for (const [id, bytes] of [["voice", quietAudio()], ["music", musicAudio()]] as const) {
+      const file = path.join(directory, `ducking-${id}.wav`); await writeFile(file, bytes);
+      project = (await store.addAsset(project.id, project.revision, file, { id })).project;
+    }
+    project = await store.update(project.id, project.revision, { ...project.timeline, clips: [
+      clipSchema.parse({ id: "voice", trackId: "voice", kind: "audio", assetId: "voice", start: .5, duration: 3, volume: .25 }),
+      clipSchema.parse({ id: "music", trackId: "music", kind: "audio", assetId: "music", start: 0, duration: 4 }),
+    ] });
+    const args = { project_id: project.id, revision: project.revision, voice_clip_ids: ["voice"], music_clip_ids: ["music"] };
+    const proposal = await tool("propose_editor_audio_ducking", args);
+    expect(proposal.result.isError, JSON.stringify(proposal.data)).not.toBe(true); expect(proposal.data.targetMet).toBe(true);
+    const request = path.join(directory, "ducking-request.json"); await writeFile(request, JSON.stringify({ voiceClipIds: ["voice"], musicClipIds: ["music"] }));
+    expect(await command(["duck-music", "--project", project.id, "--revision", String(project.revision), "--file", request])).toEqual(proposal.data);
+    expect((await store.get(project.id)).timeline).toEqual(project.timeline);
+    const applied = await tool("edit_editor_project", { project_id: project.id, revision: project.revision, operations: proposal.data.operations });
+    expect(applied.result.isError).not.toBe(true); expect((await store.get(project.id)).timeline.clips[1].audioEnvelope?.purpose).toBe("ducking");
+    expect((await tool("propose_editor_audio_ducking", args)).result.isError).toBe(true);
+    const repeated = await tool("propose_editor_audio_ducking", { ...args, revision: applied.data.revision });
+    expect(repeated.result.isError).not.toBe(true); expect(repeated.data.operations).toEqual([]); expect(repeated.data.targetMet).toBe(true);
+  }, 45000);
   it("measures the same source through CLI and actual MCP, then applies only the reviewed revision", async () => {
     const store = new ProjectStore(directory), file = path.join(directory, "quiet-source.wav"); await writeFile(file, quietAudio());
     let project = await store.create(emptyTimeline(), "silence-parity"); project = (await store.addAsset(project.id, project.revision, file, { id: "voice" })).project;

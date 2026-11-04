@@ -8,7 +8,7 @@ import { startStudio } from "../packages/local/studio-server.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 import { CAPTURE_BROWSER_ARGS } from "../packages/local/capture.js";
 import { openFrameSession } from "../packages/local/render-host.js";
-import { quietAudio } from "./fixtures/quiet-audio.js";
+import { quietAudio, musicAudio } from "./fixtures/quiet-audio.js";
 
 let directory: string, alias: string | undefined, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
 beforeAll(async () => {
@@ -25,6 +25,38 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("reviews measured music balance, applies and undoes automation, persists it and invalidates changed proposals", async () => {
+    let project = await studio.store.create({ ...emptyTimeline(), width: 320, height: 320 }, "ducking-ui");
+    for (const [id, bytes] of [["voice", quietAudio()], ["music", musicAudio()]] as const) {
+      const file = path.join(directory, `ducking-ui-${id}.wav`); await writeFile(file, bytes);
+      project = (await studio.store.addAsset(project.id, project.revision, file, { id })).project;
+    }
+    project = await studio.store.update(project.id, project.revision, { ...project.timeline, clips: [
+      clipSchema.parse({ id: "voice", trackId: "voice", kind: "audio", assetId: "voice", name: "Balance voice", start: .5, duration: 3, volume: .25 }),
+      clipSchema.parse({ id: "music", trackId: "music", kind: "audio", assetId: "music", name: "Balance music", start: 0, duration: 4 }),
+    ] });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/video-editor?project=${project.id}`);
+      await page.getByRole("button", { name: /^Balance voice, / }).waitFor(); await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click();
+      const panel = page.getByRole("region", { name: "Music ducking", exact: true });
+      await panel.getByLabel("Voice clips", { exact: true }).selectOption(["voice"]); await panel.getByLabel("Music clips", { exact: true }).selectOption(["music"]);
+      await panel.getByRole("button", { name: "Propose music ducking", exact: true }).click();
+      const apply = panel.getByRole("button", { name: "Apply music ducking", exact: true }); await apply.waitFor();
+      expect((await studio.store.get(project.id)).timeline).toEqual(project.timeline);
+      expect(await panel.getByRole("alert").count()).toBe(0);
+      if (process.env.TEST_DUCKING_SCREENSHOT) { await apply.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.TEST_DUCKING_SCREENSHOT}.proposal.png` }); }
+      await panel.getByText("Balance & timing", { exact: true }).click(); await panel.getByLabel("Voice above music (dB)", { exact: true }).fill("13");
+      await apply.waitFor({ state: "hidden" }); await panel.getByRole("button", { name: "Propose music ducking", exact: true }).click(); await apply.waitFor();
+      await apply.click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[1].audioEnvelope?.purpose, { timeout: 10000 }).toBe("ducking");
+      const saved = await studio.store.get(project.id);
+      await page.getByRole("button", { name: "Undo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline, { timeout: 10000 }).toEqual(project.timeline);
+      await page.getByRole("button", { name: "Redo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline, { timeout: 10000 }).toEqual(saved.timeline);
+      await page.reload(); expect((await studio.store.get(project.id)).timeline).toEqual(saved.timeline);
+      const stale = await page.request.post(`${studio.url}/api/video-editor/${project.id}/ducking`, { headers: { Origin: studio.url }, data: { revision: project.revision, voiceClipIds: ["voice"], musicClipIds: ["music"] } }); expect(stale.status()).toBe(409);
+      const foreign = await page.request.post(`${studio.url}/api/video-editor/${project.id}/ducking`, { headers: { Origin: "https://outside.invalid" }, data: { revision: saved.revision, voiceClipIds: ["voice"], musicClipIds: ["music"] } }); expect(foreign.status()).toBe(403);
+    } finally { await page.close(); }
+  }, 45000);
   it("reviews measured pauses, explicitly ripples synchronized tracks, undoes and persists after reload", async () => {
     const file = path.join(directory, "silence-ui.wav"); await writeFile(file, quietAudio());
     let project = await studio.store.create({ ...emptyTimeline(), width: 320, height: 320 }, "silence-ui"); project = (await studio.store.addAsset(project.id, project.revision, file, { id: "voice" })).project;

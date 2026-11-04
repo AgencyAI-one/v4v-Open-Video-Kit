@@ -49,3 +49,7 @@ Discover `get_safe_area_guide` / `v4v://safe-areas` and save a versioned profile
 For a motion/HTML scene, `propose_editor_scene_layout` measures a candidate against the saved profile without writing. Apply its `set_scene_layout` operations only when `applicable` is true; then inspect the whole timeline and actual frames. The explicit `motion.layout` preserves wording, media and timing, keeps the readability floor and travels in ZIP. Changing the guide later does not refit existing content. `layout: null` restores the original composition. Moving/rotated scenes or text that cannot fit at the floor require an explicit edit.
 
 Для motion/HTML-сцен запропонуй компонування через `propose_editor_scene_layout`. Перевір `applicable` і звіт; після застосування перевір весь таймлайн та кадри. Профіль задає лише рамку перевірки, а явне `motion.layout` змінює композицію. Автоматично не скорочуй текст і не зменшуй його нижче порога читабельності.
+
+## Voice/music balance
+
+When voice and music share the timeline, discover `propose_editor_audio_ducking`, select their actual clip IDs and measure at the current revision. Review the measured before/after margins and warnings, listen, then explicitly apply the returned operations. Do not substitute a fixed music volume for a measured balance check. Recalculate after voice timing/level changes. RMS is not a pronunciation or intelligibility review.

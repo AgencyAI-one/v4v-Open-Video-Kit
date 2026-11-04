@@ -27,3 +27,7 @@ Read the editor guide and installed capabilities. This workflow makes a concise 
 Створи brief, перевірені факти, сценарій і монтажний лист. Пройди ролі продюсера, дослідника, сценариста, режисера й дизайнера; після монтажу — технічного рев'юера, критика та відповідального за випуск. Локальний старт: `v4v init my-reel --template reel --language uk --json`. Демонстраційні тексти заміни власними.
 
 Зберігай реальні слова й таймінги озвучки, перевір читабельність на телефоні та безпечні зони. Виконай максимум два цикли виправлень. Видай перевірений файл, редагований проєкт, обкладинку й звіт. Не називай неперевірені звук або рух перевіреними; не запускай платні генерації без чинного бюджету й не публікуй ролик без доручення.
+
+## Voice/music balance
+
+When voice and music share the timeline, discover `propose_editor_audio_ducking`, select their actual clip IDs and measure at the current revision. Review the measured before/after margins and warnings, listen, then explicitly apply the returned operations. Do not substitute a fixed music volume for a measured balance check. Recalculate after voice timing/level changes. RMS is not a pronunciation or intelligibility review.

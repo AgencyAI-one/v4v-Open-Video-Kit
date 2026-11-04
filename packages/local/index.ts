@@ -7,6 +7,7 @@ export * from "./audio-export.js";
 export * from "./render.js";
 export * from "./text-layout.js";
 export * from "./silence.js";
+export * from "./ducking.js";
 export * from "./doctor.js";
 export * from "./jobs.js";
 export * from "./studio-server.js";

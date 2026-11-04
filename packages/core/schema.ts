@@ -5,6 +5,7 @@ import { textStyleSchema, textPreset, type TextPresetId } from "./text-style.js"
 import { audioSettingsSchema } from "./audio-settings.js";
 import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
+import { audioEnvelopeSchema, sliceAudioEnvelope } from "./audio-envelope.js";
 
 export const EDITOR_MAX_SECONDS = 600;
 export const EDITOR_AUDIO_MAX_SECONDS = 7200;
@@ -41,6 +42,7 @@ export const clipSchema = z
     sourceDuration: z.number().finite().positive().max(86400).optional(),
     speed: z.number().finite().min(0.25).max(4).default(1),
     volume: z.number().finite().min(0).max(2).default(1),
+    audioEnvelope: audioEnvelopeSchema.optional(),
     fadeIn: seconds.default(0),
     fadeOut: seconds.default(0),
     opacity: z.number().finite().min(0).max(1).default(1),
@@ -92,6 +94,11 @@ export const timelineSchema = z
     if (timeline.mode !== "audiobook" && timeline.clips.length > 500) fail("Video projects support up to 500 clips. Use Audiobook mode for up to 1,000 clips.");
     if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.styleProfiles || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
     for (const clip of timeline.clips) {
+      if (clip.audioEnvelope) {
+        if (timeline.version !== 2) fail("Audio automation requires timeline version 2.");
+        if (!["audio", "video", "shot"].includes(clip.kind)) fail(`Audio automation requires an audio/video source: ${clip.id}.`);
+        if (clip.audioEnvelope.timeOffset + clip.duration > clip.audioEnvelope.sourceDuration + .001) fail(`Audio automation ends before clip ${clip.id}. Recalculate or clear it before extending the clip.`);
+      }
       if (clip.kind === "audio" && (clip.effects?.length || clip.animations?.length)) fail(`Visual effects and geometry keyframes cannot be applied to audio clip ${clip.id}.`);
       if (clip.kind === "motion" && !clip.motion) fail(`Motion clip ${clip.id} needs its block specification.`);
       if (clip.kind === "shot" && !clip.shot) fail(`Shot ${clip.id} needs a prompt specification.`);
@@ -252,6 +259,7 @@ export function splitClip(
     duration: clip.duration - leftDuration,
     ...(clip.motion ? { motion: { ...clip.motion, timeOffset: (clip.motion.timeOffset || 0) + leftDuration, sourceDuration: clip.motion.sourceDuration || clip.duration } } : {}),
     ...(clip.animations ? { animations: sliceAnimations(clip.animations, leftDuration, clip.duration) } : {}),
+    ...(clip.audioEnvelope ? { audioEnvelope: sliceAudioEnvelope(clip.audioEnvelope, leftDuration) } : {}),
     trimStart:
       clip.trimStart +
       (["video", "audio", "shot"].includes(clip.kind) || clip.motion?.mediaAssetId

@@ -23,6 +23,8 @@ import { captureCapability } from "./capture-host.js";
 import { captureProjectSources } from "./capture-project.js";
 import { inspectProjectSilence } from "./silence.js";
 import { silenceOptionsSchema } from "../core/silence.js";
+import { duckingOptionsSchema, duckingSelectionSchema } from "../core/ducking.js";
+import { inspectProjectDucking } from "./ducking.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
 import { studioCloud } from "../cloud/studio.js";
@@ -140,6 +142,13 @@ export async function startStudio(root: string, options: { port?: number; captur
         const input = z.object({ revision: z.number().int().positive(), clipId: z.string().min(1).max(100), options: silenceOptionsSchema.optional() }).strict().parse(await inputJson(req));
         const abort = new AbortController(), cancel = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", cancel);
         try { json(res, await inspectProjectSilence(store, match[1], input.revision, input.clipId, input.options, abort.signal)); return; }
+        finally { res.off("close", cancel); }
+      }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/ducking$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), ...duckingSelectionSchema.shape, options: duckingOptionsSchema.optional() }).strict().parse(await inputJson(req));
+        const abort = new AbortController(), cancel = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", cancel);
+        try { json(res, await inspectProjectDucking(store, match[1], input.revision, { voiceClipIds: input.voiceClipIds, musicClipIds: input.musicClipIds }, input.options, abort.signal)); return; }
         finally { res.off("close", cancel); }
       }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/bundle$/);

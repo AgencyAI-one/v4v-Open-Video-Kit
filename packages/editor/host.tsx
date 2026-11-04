@@ -6,6 +6,7 @@ import type { EditorExportOptions } from "../renderer/render.js";
 import type { EditorMedia, EditorProject, Timeline } from "../core/schema.js";
 import type { EditorCaptureResult } from "./capture.js";
 import type { SilenceOptions, SilenceProposal } from "../core/silence.js";
+import type { DuckingOptions, DuckingSelection, AudioDuckingProposal } from "../core/ducking.js";
 
 export type EditorHost = {
   request: typeof editorRequest;
@@ -24,6 +25,7 @@ export type EditorHost = {
   backgroundExportOwnerOnly?: boolean;
   localSpeech?: { voice: boolean; voices?: Array<{ model: string; name: string; language: "uk" | "en" }> };
   silenceAnalysis?: (projectId: string, revision: number, clipId: string, options: Partial<SilenceOptions>, signal?: AbortSignal) => Promise<SilenceProposal & { projectId: string; revision: number }>;
+  duckingAnalysis?: (projectId: string, revision: number, selection: DuckingSelection, options: Partial<DuckingOptions>, signal?: AbortSignal) => Promise<AudioDuckingProposal & { projectId: string; revision: number }>;
   cloudGeneration?: { apiBase: string; ownerOnly?: boolean };
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
@@ -66,3 +68,4 @@ export const httpPortableBundles: NonNullable<EditorHost["portableBundles"]> = {
 };
 export const httpCapture: NonNullable<EditorHost["capture"]> = (url, viewport, signal) => editorRequest<EditorCaptureResult>("/api/video-editor/capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, viewport }), signal });
 export const httpSilenceAnalysis: NonNullable<EditorHost["silenceAnalysis"]> = (projectId, revision, clipId, options, signal) => editorRequest(`/api/video-editor/${encodeURIComponent(projectId)}/silence`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, clipId, options }), signal });
+export const httpDuckingAnalysis: NonNullable<EditorHost["duckingAnalysis"]> = (projectId, revision, selection, options, signal) => editorRequest(`/api/video-editor/${encodeURIComponent(projectId)}/ducking`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, ...selection, options }), signal });

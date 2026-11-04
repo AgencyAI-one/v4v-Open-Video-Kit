@@ -7,6 +7,7 @@ import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
 import { removeTimeRanges, removalRangesSchema } from "./time-removal.js";
+import { audioEnvelopeSchema } from "./audio-envelope.js";
 import {
   addCaptions,
   reflowCaptionLayer,
@@ -29,6 +30,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("set_audio_envelope"), clipId: z.string(), envelope: audioEnvelopeSchema.nullable() }).strict(),
   z.object({ type: z.literal("remove_time_ranges"), ranges: removalRangesSchema }).strict(),
   z.object({ type: z.literal("set_safe_area_profile"), profile: safeAreaProfileSchema.nullable() }).strict(),
   z.object({ type: z.literal("set_scene_layout"), clipId: z.string(), layout: sceneLayoutSchema.nullable() }).strict(),
@@ -90,7 +92,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
   for (const op of operations) {
     if (op.type === "add_clip" || op.type === "update_clip") {
       const changes = op.type === "add_clip" ? op.clip : op.changes;
-      if (changes.motion || changes.shot || changes.capture || changes.effects || changes.animations || changes.styleLocked !== undefined || changes.kind && ["motion", "shot", "capture"].includes(changes.kind)) timeline.version = 2;
+      if (changes.motion || changes.shot || changes.capture || changes.effects || changes.animations || changes.audioEnvelope || changes.styleLocked !== undefined || changes.kind && ["motion", "shot", "capture"].includes(changes.kind)) timeline.version = 2;
     }
     if ("clipId" in op) {
       const clip = timeline.clips.find((c) => c.id === op.clipId);
@@ -99,6 +101,13 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         throw new Error("Unlock the clip's layer first.");
     }
     switch (op.type) {
+      case "set_audio_envelope": {
+        const clip = timeline.clips.find(c => c.id === op.clipId)!;
+        if (!["audio", "video", "shot"].includes(clip.kind)) throw new Error("Audio automation requires an audio/video clip.");
+        if (op.envelope) { timeline.version = 2; clip.audioEnvelope = op.envelope; }
+        else delete clip.audioEnvelope;
+        break;
+      }
       case "remove_time_ranges":
         timeline = removeTimeRanges(timeline, op.ranges).timeline;
         break;

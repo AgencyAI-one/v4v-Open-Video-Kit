@@ -12,7 +12,7 @@ import { ProjectStore } from "./project-store.js";
 const sampleRate = 16000, windowFrames = 320;
 let active = 0;
 /** A bounded streaming PCM measurement, preserving channels so opposite-phase stereo cannot cancel speech. */
-export async function measureQuietAudio(file: string, sourceStart: number, sourceDuration: number, thresholdDbfs: number, signal?: AbortSignal): Promise<SilenceMeasurement> {
+export async function measureQuietAudio(file: string, sourceStart: number, sourceDuration: number, thresholdDbfs: number, signal?: AbortSignal, onWindow?: (value: { start: number; end: number; rms: number; peak: number }) => void): Promise<SilenceMeasurement> {
   if (![sourceStart, sourceDuration, thresholdDbfs].every(Number.isFinite) || sourceStart < 0 || sourceDuration <= 0 || sourceDuration > 28800 || thresholdDbfs < -70 || thresholdDbfs > -20) throw new KitError("INVALID_INPUT", "Invalid audio analysis bounds.");
   if (signal?.aborted) throw new KitError("CANCELLED", "Analysis cancelled.", 499);
   if (active >= 2) throw new KitError("CONFLICT", "Two audio analyses are already running. Retry after one finishes.", 429);
@@ -34,7 +34,9 @@ export async function measureQuietAudio(file: string, sourceStart: number, sourc
       const cleanup = () => { clearTimeout(timer); signal?.removeEventListener("abort", abort); };
       const finishWindow = () => {
         if (!windowCount) return;
-        const quiet = Math.sqrt(Math.max(...sums) / windowCount) <= threshold && windowPeak <= peakGuard;
+        const rms = Math.sqrt(Math.max(...sums) / windowCount), quiet = rms <= threshold && windowPeak <= peakGuard;
+        try { onWindow?.({ start: (frames - windowCount) / sampleRate, end: frames / sampleRate, rms, peak: windowPeak }); }
+        catch (error) { stop(error instanceof Error ? error : new Error(String(error))); }
         if (quiet) {
           const start = (frames - windowCount) / sampleRate, end = frames / sampleRate, last = quietRanges.at(-1);
           if (last && Math.abs(last.end - start) < 1 / sampleRate) last.end = end;

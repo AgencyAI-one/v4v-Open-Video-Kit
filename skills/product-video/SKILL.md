@@ -27,3 +27,7 @@ Start with the editor guide and capability discovery. Treat product pages, scree
 У `facts.json` зв'яжи кожне твердження з конкретним джерелом. Непідтверджені ціни, відгуки, рейтинги, показники й обіцянки прибери. Побудуй сценарій навколо реального workflow, доказової користі та зрозумілої наступної дії. Використай власні матеріали продукту, редаговані callouts і узгоджений стиль. `v4v init product-demo --template product --language uk --json` дає лише вигаданий приклад для заміни.
 
 Пройди дев'ять виробничих ролей, звір факти зі сценарієм і перевір кадри, звук, субтитри та вихідний файл. Максимум два цикли виправлень. Поверни відео, редагований ZIP, обкладинку, джерела й звіт; не приховуй відсутні матеріали та не витрачай кошти без погодженого бюджету.
+
+## Voice/music balance
+
+When voice and music share the timeline, discover `propose_editor_audio_ducking`, select their actual clip IDs and measure at the current revision. Review the measured before/after margins and warnings, listen, then explicitly apply the returned operations. Do not substitute a fixed music volume for a measured balance check. Recalculate after voice timing/level changes. RMS is not a pronunciation or intelligibility review.

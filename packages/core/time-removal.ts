@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sliceAnimations } from "./animation.js";
+import { sliceAudioEnvelope } from "./audio-envelope.js";
 import { timelineDuration, timelineSchema, type EditorClip, type Timeline } from "./schema.js";
 
 export const timeRangeSchema = z.object({ start: z.number().finite().nonnegative(), end: z.number().finite().positive() }).strict().refine(r => r.end > r.start, "A cut must have positive duration.");
@@ -41,6 +42,7 @@ export function removeTimeRanges(raw: Timeline, input: TimeRange[]) {
         fadeOut: Math.abs(r.end - clip.start - clip.duration) < 1e-8 ? Math.min(clip.fadeOut, duration) : 0,
         ...(clip.motion ? { motion: { ...clip.motion, timeOffset: (clip.motion.timeOffset || 0) + offset, sourceDuration: clip.motion.sourceDuration || clip.duration } } : {}),
         ...(clip.animations ? { animations: sliceAnimations(clip.animations, offset, clip.duration) } : {}),
+        ...(clip.audioEnvelope ? { audioEnvelope: sliceAudioEnvelope(clip.audioEnvelope, offset) } : {}),
         wordTimings, ...(timedText ? { text: wordTimings.map(w => w.text).join(" ") } : {}),
       };
     });

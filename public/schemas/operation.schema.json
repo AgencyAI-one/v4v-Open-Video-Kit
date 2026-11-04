@@ -6,6 +6,89 @@
       "properties": {
         "type": {
           "type": "string",
+          "const": "set_audio_envelope"
+        },
+        "clipId": {
+          "type": "string"
+        },
+        "envelope": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "sourceDuration": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 7200
+                },
+                "timeOffset": {
+                  "default": 0,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 7200
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "ducking"
+                  ]
+                },
+                "points": {
+                  "minItems": 2,
+                  "maxItems": 2000,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 7200
+                      },
+                      "gain": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "gain"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "sourceDuration",
+                "points"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "clipId",
+        "envelope"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
           "const": "remove_time_ranges"
         },
         "ranges": {
@@ -1225,6 +1308,64 @@
               "minimum": 0,
               "maximum": 2
             },
+            "audioEnvelope": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "sourceDuration": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 7200
+                },
+                "timeOffset": {
+                  "default": 0,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 7200
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "ducking"
+                  ]
+                },
+                "points": {
+                  "minItems": 2,
+                  "maxItems": 2000,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 7200
+                      },
+                      "gain": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "gain"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "sourceDuration",
+                "points"
+              ],
+              "additionalProperties": false
+            },
             "fadeIn": {
               "default": 0,
               "type": "number",
@@ -2182,6 +2323,64 @@
               "type": "number",
               "minimum": 0,
               "maximum": 2
+            },
+            "audioEnvelope": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "sourceDuration": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 7200
+                },
+                "timeOffset": {
+                  "default": 0,
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 7200
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "ducking"
+                  ]
+                },
+                "points": {
+                  "minItems": 2,
+                  "maxItems": 2000,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 7200
+                      },
+                      "gain": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "gain"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "version",
+                "sourceDuration",
+                "points"
+              ],
+              "additionalProperties": false
             },
             "fadeIn": {
               "type": "number",
