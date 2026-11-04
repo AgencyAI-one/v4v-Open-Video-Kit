@@ -64,6 +64,8 @@ export async function startRemoteKit(options) {
       if (![origin.host, `127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host || "")) return reply(res, 403, { error: "Unexpected Host." });
       const authorization = req.headers.authorization || "";
       const url = new URL(req.url || "/", origin), browserHelp = url.pathname === "/mcp" && req.method === "GET" && same(authorization, browserAuth), isMcp = url.pathname === "/mcp" && !browserHelp;
+      // Only the bundled composition runner can be embedded by this Studio.
+      if (url.pathname === "/hyperframes/runner.html") res.setHeader("X-Frame-Options", "SAMEORIGIN");
       if (url.origin !== origin.origin || (isMcp && url.search)) return reply(res, 400, { error: "Use relative paths; MCP credentials are accepted only in headers." });
       if (oauthPaths.has(url.pathname)) {
         if (["/authorize", "/consent"].includes(url.pathname)) {

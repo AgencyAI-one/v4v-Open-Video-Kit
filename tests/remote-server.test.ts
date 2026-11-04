@@ -7,7 +7,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { startRemoteKit } from "../scripts/remote-server.mjs";
-import { emptyTimeline } from "../packages/core/schema.js";
+import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 import { chromium } from "playwright";
 
 const publicUrl = "https://kit.example", mcpToken = "m".repeat(43), studioPassword = "s".repeat(43);
@@ -69,6 +69,17 @@ it("shares revisions between actual remote MCP and authenticated Studio, and ren
     await expect.poll(() => page.getByRole("button", { name: "Design", exact: true }).count()).toBe(1);
     expect((await page.request.get(`${base}/api/video-editor?scope=all`)).status()).toBe(200);
     const failedExport = await client.callTool({ name: "get_remote_export", arguments: { export_id: "missing-export" } }); expect(failedExport.isError).toBe(true);
+    const scene = await client.callTool({ name: "create_editor_project", arguments: { timeline: { ...emptyTimeline(), version: 2, clips: [clipSchema.parse({ id: "remote-hf", name: "Remote HyperFrames", trackId: "visual", kind: "motion", start: 0, duration: 3, motion: { blockId: "title", htmlPackageId: "hf-type-reveal", props: { title: "Own remote scene" } } })] } } });
+    expect(scene.isError).not.toBe(true);
+    expect((await page.request.get(`${base}/hyperframes/runner.html`)).headers()["x-frame-options"]).toBe("SAMEORIGIN");
+    expect((await page.request.get(`${base}/video-editor`)).headers()["x-frame-options"]).toBe("DENY");
+    await page.goto(`${base}/video-editor?project=${scene.structuredContent!.id}`);
+    await page.getByRole("button", { name: /^Remote HyperFrames, / }).press("Enter");
+    const seek = page.getByRole("slider", { name: "Seek video", exact: true }); await seek.press("End"); await seek.press("ArrowLeft");
+    await expect.poll(async () => {
+      const frame = page.frames().find(item => item.url().endsWith("/hyperframes/runner.html"));
+      return frame ? frame.evaluate(() => { const title = document.getElementById("hf-title"); return title ? { text: title.textContent, opacity: getComputedStyle(title).opacity } : null; }) : null;
+    }, { timeout: 20000 }).toEqual({ text: "Own remote scene", opacity: "1" });
     await writeFile(path.join(root, "one.txt"), "owned workspace");
   } finally { await client.close(); await browser.close(); }
 }, 30000);
