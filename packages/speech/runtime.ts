@@ -51,7 +51,7 @@ export async function installSpeechModel(root: string, id: string) {
 export function speechEnvironment(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const key of ["PATH", "Path", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"]) if (process.env[key]) env[key] = process.env[key];
-  return { ...env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1", OMP_NUM_THREADS: "4", TOKENIZERS_PARALLELISM: "false", PYTHONNOUSERSITE: "1" };
+  return { ...env, HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1", OMP_NUM_THREADS: "4", TOKENIZERS_PARALLELISM: "false", PYTHONNOUSERSITE: "1", PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" };
 }
 export function speechPython(root: string) { return process.env.V4V_SPEECH_PYTHON || path.join(root, "speech", "venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python"); }
 export async function speechProcess(command: string, args: string[], options: { signal?: AbortSignal; timeout?: number; offline?: boolean } = {}) {

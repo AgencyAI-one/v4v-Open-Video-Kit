@@ -116,3 +116,11 @@ New captions/titles and explicit text-preset changes now scale their font, outli
 An actual Chromium regression compares Ukrainian words at 1080×1920 and 540×960 for pop, marker and panel captions. The visible text bounds and line wrapping agree within 0.8% of the canvas; a deliberately oversized control fails the proportional-height check. This resolves the pilot's resolution-dependent default size. It does not replace full text-fit, platform-safe-area or text/media-overlap review.
 
 All 75 tests across 17 files passed locally after this fix, including existing v1 render parity, style packs, HTML motion, speech Studio and Cloud fixtures. Cross-platform verification for 0.1.15 is tracked separately from the completed 0.1.14 matrix above.
+
+All 75 tests subsequently passed on Ubuntu 24.04, macOS 15 and Windows 2022: [CI 41743768438](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41743768438), commit `862cfde`.
+
+## Native speech validation work (0.1.16)
+
+The Python adapter explicitly uses UTF-8 for piped Ukrainian output, including Windows. A separate manual three-OS workflow installs the actual pinned runtimes/weights and executes `scripts/speech-native.mjs`: voice → measured word transcription → revision-bound editable montage/ZIP → normalized MP4, plus a no-speech silence control. Its uploaded evidence records lexical differences and never labels pronunciation as human-approved.
+
+The script and six lifecycle/browser fixture tests pass locally. Repeated native Linux takes produced 19–20 recognized words and 6 normalized differences against the 21-word script. These variable results keep the pronunciation-quality gate open. Native macOS/Windows results are pending this workflow; V4V currently consumes the separately verified 0.1.15 package, whose shared rendering/text code is unchanged here.
