@@ -68,7 +68,7 @@ describe("speech lifecycle with controlled inference fixtures (not voice quality
     let p = await store.create(emptyTimeline(), "captions"); const imported = await store.addAsset(p.id, p.revision, ports.audio); p = imported.project;
     p.timeline.clips.push(clipSchema.parse({ id: "source", kind: "audio", trackId: p.timeline.tracks.find(t => t.kind === "audio")!.id, assetId: imported.asset.id, start: 3, trimStart: .25, duration: .75, speed: 2 })); p = await store.update(p.id, p.revision, p.timeline);
     const run = await speech.transcribe({ operation_id: "stt-1", language: "uk", reference_text: "Вітаю, друже!" }, { asset: imported.asset, file: await store.assetPath(p, imported.asset.id) });
-    await speech.execute(run.id); const job = await speech.get(run.id); expect(job.status).toBe("completed"); expect(job.result?.comparison).toEqual({ referenceWords: 2, errors: 0, wer: 0 });
+    await speech.execute(run.id); const job = await speech.get(run.id); expect(job.status, JSON.stringify(job.error)).toBe("completed"); expect(job.result?.comparison).toEqual({ referenceWords: 2, errors: 0, wer: 0 });
     await expect(speech.captions(store, run.id, p.id, p.revision - 1, "source")).rejects.toMatchObject({ code: "CONFLICT" });
     const updated = await speech.captions(store, run.id, p.id, p.revision, "source"), text = updated.timeline.clips.find(c => c.kind === "text")!;
     expect(text.start).toBe(3); expect(text.duration).toBe(.75); expect(text.wordTimings.map(w => [w.text, w.start, w.end])).toEqual([["Вітаю", 0, .25], ["друже", .375, .75]]);
