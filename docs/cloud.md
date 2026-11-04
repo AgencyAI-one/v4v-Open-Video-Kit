@@ -29,8 +29,20 @@ If Cloud is unavailable, continue local edits and rendering of existing assets. 
 
 ## MCP and package
 
-The local server exposes `get_cloud_guide` / `v4v://cloud`, `list_cloud_models`, `get_cloud_balance`, `estimate_generation`, `create_generation_budget`, `get_generation_budget`, `close_generation_budget`, `generate_shot`, `get_shot_generation` and `resolve_shot_generation`. `generate_shot` is explicitly marked paid/destructive. Refreshing a failed attempt updates only the matching unlocked local shot to `failed`.
+The local server exposes `get_cloud_guide` / `v4v://cloud`, `list_cloud_models`, `get_cloud_balance`, `estimate_generation`, `create_generation_budget`, `get_generation_budget`, `close_generation_budget`, `generate_shot`, `get_shot_generation`, `list_shot_generations`, `retry_shot_submission` and `resolve_shot_generation`. `generate_shot` is explicitly marked paid/destructive. Refreshing a failed attempt updates only the matching unlocked local shot to `failed`.
 
 Node consumers can import `V4VCloudClient`, `CloudAttempts` and schemas from `@v4v/open-video-kit/cloud`. Credentials are scoped to the configured API origin; redirects of authenticated requests are rejected. Result downloads send no Authorization, require public HTTPS with validated/pinned DNS, reject private/redirect targets and stop at 100 MiB. A constructor-only loopback option is for controlled local development/tests and is not available to tool input.
 
 Tests use an owned HTTP fixture with real PNG/MP4 bytes, an actual FFprobe/renderer and MCP protocol. They exercise lost acknowledgements, exact retries, concurrent shot claims, timeline conflicts, failed tasks, poll limits, short footage and portable import. V4V separately tests the actual MongoDB credit ledger and OAuth scope gates with provider calls stubbed. These tests do not claim paid model quality or provider availability; no paid generation is performed by the test suite.
+
+## Studio: ціна → бюджет → кадр
+
+Запустіть `v4v studio` з налаштованим `V4V_API_KEY`. Панель **Generate** пропонує додати запланований shot, вибрати доступну image/video модель, зберегти промпт і отримати оцінку без списання. Поля моделі читаються з її чинної схеми: варіанти, числа, посилання, умовні поля та вкладений JSON. Медіапосилання — публічні URL або ID файлів V4V; локальний файл не завантажується в Cloud автоматично.
+
+**Set credit ceiling** створює спільний бюджет без оплати. Лише кнопка **Generate · up to N credits** відправляє платний запит із показаною стелею конкретної спроби. Початковий intent зберігається перед HTTP-запитом. Після втрати відповіді або перезавантаження **Recover take** відновлює той самий запит і ключ; це може завершити початкове списання, а не створити новий дубль. Поновлення сторінки саме нічого не генерує. Баланс і бюджет перечитуються після зміни стану спроби.
+
+Готовий результат додається окремою кнопкою **Use … in this scene**. Зберігаються тривалість, trim і поточний монтаж; зміни користувача під час запиту не замінюються мовчки. Невдала спроба потребує окремого свідомого повторного запуску. Закриття бюджету припиняє нові списання, але не скасовує вже допущене завдання.
+
+Ключ лишається на сервері Studio. Браузерні операції захищені чинними перевірками session/Host/Origin. Повний intent і тимчасова оцінка для відновлення зберігаються локально в браузері та workspace, не в переносному проєкті. MCP може знайти поточні спроби через `list_shot_generations` і явно відновити їх через `retry_shot_submission`.
+
+Перевірка 0.1.18: дев'ять Cloud-тестів проходять локально, зокрема справжній Chromium-сценарій ціна → бюджет → втрачена відповідь → reload → відновлення без дубля → імпорт справжнього PNG → закриття бюджету. Некоректний JSON блокується до quote; session/Origin, hash і URL імпортованого asset перевіряються. Кадр браузера переглянуто. Сервер моделі контрольований; платні провайдери не викликалися. Обгортка `generate_shot` у вебпродукті V4V є окремою інтеграцією; його чинна панель Lab зберігається до цього кроку.

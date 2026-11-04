@@ -21,6 +21,8 @@ import { captureCapability } from "./capture-host.js";
 import { captureProjectSources } from "./capture-project.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
+import { studioCloud } from "../cloud/studio.js";
+import type { V4VCloudClient } from "../cloud/client.js";
 
 const json = (res: ServerResponse, data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); };
 async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
@@ -30,7 +32,7 @@ async function body(req: IncomingMessage, limit = 10 * 1024 ** 2) {
   return Buffer.concat(chunks);
 }
 const inputJson = async (req: IncomingMessage): Promise<unknown> => JSON.parse((await body(req)).toString("utf8"));
-export async function startStudio(root: string, options: { port?: number; capturePorts?: CapturePorts } = {}) {
+export async function startStudio(root: string, options: { port?: number; capturePorts?: CapturePorts; cloudClient?: V4VCloudClient } = {}) {
   const store = await new ProjectStore(root).init(), library = await localLibrary(store.root);
   const secret = randomBytes(32).toString("hex"), namespace = hashBytes(store.root).slice(0, 16);
   const speech = new SpeechService(store.root);
@@ -45,6 +47,7 @@ export async function startStudio(root: string, options: { port?: number; captur
   }
   const mediaView = (item: ResolvedAsset) => ({ id: item.asset.id, name: item.asset.name, kind: item.asset.kind, duration: item.asset.duration, width: item.asset.width, height: item.asset.height, url: `/api/assets/${item.asset.sha256}` });
   const projectView = (project: DiskProject) => ({ ...store.view(project), media: project.assets.map(asset => mediaView({ asset, file: "" })) });
+  const cloud = studioCloud(store, projectView, options.cloudClient);
   const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
   const server = createServer(async (req, res) => {
     try {
@@ -56,7 +59,9 @@ export async function startStudio(root: string, options: { port?: number; captur
         if (!(req.headers.cookie || "").split(";").some(cookie => cookie.trim() === `v4v_kit_${namespace}=${secret}`)) throw new KitError("INVALID_INPUT", "Open Studio in your browser to establish a local session.", 403);
         if (!["GET", "HEAD"].includes(method) && req.headers.origin !== url.origin) throw new KitError("INVALID_INPUT", "Local mutations require the Studio origin.", 403);
       }
-      if (route === "/api/kit/config" && method === "GET") { const status = await speech.status(); json(res, { namespace, engineVersion: ENGINE_VERSION, speech: { voice: status.voice, transcription: status.transcription }, capture: { ...captureCapability(), ...(options.capturePorts ? { available: true } : {}) }, capabilities: { sharing: false, generation: false, transcription: status.transcription, audioExport: true, accountLibrary: true } }); return; }
+      if (route === "/api/kit/config" && method === "GET") { const status = await speech.status(); json(res, { namespace, engineVersion: ENGINE_VERSION, cloud: { configured: cloud.configured }, speech: { voice: status.voice, transcription: status.transcription }, capture: { ...captureCapability(), ...(options.capturePorts ? { available: true } : {}) }, capabilities: { sharing: false, generation: cloud.configured, transcription: status.transcription, audioExport: true, accountLibrary: true } }); return; }
+      const cloudResult = await cloud.handle(route, method, url, () => inputJson(req));
+      if (cloudResult) { json(res, cloudResult.data, cloudResult.status); return; }
       if (route === "/api/kit/speech" && method === "POST") { json(res, await speech.voice(voiceRequestSchema.parse(await inputJson(req))), 202); return; }
       const speechRoute = route.match(/^\/api\/kit\/speech\/([a-zA-Z0-9_-]+)(?:\/(audio|import))?$/);
       if (speechRoute) {

@@ -11,7 +11,7 @@ import type { EditorProject } from "../core/schema.js";
 type Job = { export_id: string; project_id: string; status: "queued" | "rendering" | "completed" | "failed" | "cancelled"; progress: number; playbackUrl?: string; assetId?: string; error?: { message: string } };
 const root = createRoot(document.getElementById("root")!);
 async function start() {
-  const config = await editorRequest<{ namespace: string; capabilities: EditorHost["capabilities"]; capture: { available: boolean }; speech: { voice: boolean; transcription: boolean } }>("/api/kit/config");
+  const config = await editorRequest<{ namespace: string; capabilities: EditorHost["capabilities"]; capture: { available: boolean }; speech: { voice: boolean; transcription: boolean }; cloud: { configured: boolean } }>("/api/kit/config");
   await loadEditorFont("inter");
   if (window.location.pathname === "/gallery") { root.render(<CreativeGallery initialId={new URLSearchParams(location.search).get("style") || undefined} assetUrl={file => `/creative-assets/${file}`} onOpenExample={async styleId => { const project = await editorRequest<EditorProject>("/api/kit/style-example", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ styleId }) }); location.assign(`/video-editor?project=${encodeURIComponent(project.id)}`); }} />); return; }
   if (window.location.pathname === "/assets") { root.render(<LibraryPage />); return; }
@@ -19,6 +19,7 @@ async function start() {
   const host: Partial<EditorHost> = {
     draftNamespace: config.namespace, capabilities: config.capabilities,
     localSpeech: { voice: config.speech.voice },
+    cloudGeneration: config.cloud.configured ? { apiBase: "/api/kit/cloud" } : undefined,
     transcriptionDescription: "Recognize speech locally with Whisper. Word timings are estimates; review the words and timing before publishing. No credits are used.",
     portableBundles: httpPortableBundles,
     capture: config.capture.available ? httpCapture : undefined,

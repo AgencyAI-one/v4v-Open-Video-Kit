@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorHostProvider, useEditorHost, type EditorHost } from "./host.js";
 import { VoicePanel } from "./VoicePanel.js";
+import { CloudShotPanel, type SavedCloudProject } from "./CloudShotPanel.js";
 
 import {
   addCaptions,
@@ -643,6 +644,33 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       setBusy("");
     }
   }
+  async function saveForCloud(): Promise<SavedCloudProject> {
+    if (current.current.access === "read") throw new Error("This project is read-only.");
+    await saveCurrent(); if (dirty.current && !current.current.conflict) await saveCurrent();
+    if (dirty.current || current.current.conflict || !current.current.projectId) throw new Error("Save the current project and resolve any editing conflict first.");
+    return { id: current.current.projectId, revision: current.current.revision };
+  }
+  async function createCloudShot() {
+    if (current.current.access === "read") throw new Error("This project is read-only.");
+    const timeline = current.current.timeline, track = timeline.tracks.find(track => track.kind === "visual" && !track.locked && !track.hidden);
+    if (!track || timeline.mode === "audiobook") throw new Error("Choose an unlocked visual track in a video project.");
+    const id = newId();
+    if (!commit({ ...timeline, version: 2, clips: [...timeline.clips, clipSchema.parse({ id, trackId: track.id, kind: "shot", name: "Planned Cloud shot", start: timelineDuration(timeline), duration: 5, shot: { prompt: "Describe the scene you want to create." } })] })) throw new Error("The shot could not be added.");
+    setSelectedId(id); await saveForCloud(); return id;
+  }
+  async function saveCloudShot(id: string, prompt: string, model: string) {
+    const timeline = current.current.timeline, clip = timeline.clips.find(clip => clip.id === id);
+    if (current.current.access === "read" || !clip?.shot || clip.kind !== "shot" || timeline.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error("Choose an unlocked planned shot.");
+    if (!["planned", "failed"].includes(clip.shot.status)) throw new Error("This shot already has a take. Recover it or add a new planned shot.");
+    if (clip.shot.prompt !== prompt || clip.shot.model !== model) {
+      if (!commit({ ...timeline, clips: timeline.clips.map(item => item.id === id ? { ...item, shot: { ...clip.shot!, prompt, model } } : item) })) throw new Error("The scene could not be saved.");
+    }
+    return saveForCloud();
+  }
+  async function acceptCloudProject(project: EditorProject, saved: SavedCloudProject) {
+    if (current.current.projectId !== saved.id || current.current.revision !== saved.revision || dirty.current) throw new Error("The Cloud result is saved. Your montage changed while the request ran; review the saved revision before replacing your current edits.");
+    await applyProject(project); await saveDraft(draftKey, { ...current.current, dirty: false });
+  }
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -933,6 +961,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     if (!host.capabilities.generation) { showError("Connect a generation provider to create new media."); return; }
     if (current.current.access === "read") return;
     setPlaying(false);
+    if (host.cloudGeneration) { setPanel("generate"); setReplaceId(null); return; }
     setGeneration(`${buildLabHref(moduleId)}&embed=editor`);
   }
   async function listProjects(offset = 0, scope = projectScope) {
@@ -1525,7 +1554,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             {panel === "audio" ? <>{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
-            {panel === "generate" ? (
+            {panel === "generate" ? host.cloudGeneration ? <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (
               <>
                 <div className={s.panelHeading}>
                   <h2>Make something new</h2>

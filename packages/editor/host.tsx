@@ -22,6 +22,7 @@ export type EditorHost = {
   backgroundExportDescription?: string;
   backgroundExportOwnerOnly?: boolean;
   localSpeech?: { voice: boolean };
+  cloudGeneration?: { apiBase: string };
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
   portableBundles?: {

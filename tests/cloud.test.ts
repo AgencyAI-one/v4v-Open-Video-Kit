@@ -14,10 +14,12 @@ import { hashBytes } from "../packages/local/files.js";
 import { exportProjectArchive, importProjectArchive } from "../packages/local/bundle.js";
 import { runProcess } from "../packages/local/process.js";
 import { openFrameSession } from "../packages/local/render-host.js";
+import { startStudio } from "../packages/local/studio-server.js";
+import { chromium } from "playwright";
 
 const budgetId = "budget_169000000000000000000001", taskId = "task_169000000000000000000002", fileId = "169000000000000000000003", key = "test-only-cloud-credential";
 let directory: string, server: Server, origin: string, client: V4VCloudClient, store: ProjectStore, attempts: CloudAttempts, image: Buffer;
-let paidCalls = 0, taskReads = 0, dropFirstResponse = false, submitted = new Map<string, string>(), terminal: "completed" | "failed" = "completed", onSubmit: (() => Promise<void>) | undefined, media: Buffer, mediaType: "image" | "video", mediaAuthorization: string | undefined;
+let budgetClosed = false, quoteCalls = 0, lastQuote: unknown, paidCalls = 0, taskReads = 0, dropFirstResponse = false, submitted = new Map<string, string>(), terminal: "completed" | "failed" = "completed", onSubmit: (() => Promise<void>) | undefined, media: Buffer, mediaType: "image" | "video", mediaAuthorization: string | undefined;
 beforeAll(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "v4v-cloud-test-"));
   image = await readFile("library/styles/paper-notes/assets/illustration.png");
@@ -29,10 +31,10 @@ beforeAll(async () => {
     const raw = Buffer.concat(chunks).toString(), body = raw ? JSON.parse(raw) : {};
     const respond = (data: unknown, status = 200) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(data)); };
     const task = { task_id: taskId, project_id: "169000000000000000000004", budget_id: budgetId, max_credits: 10, hard_credit_ceiling: true, credits_reserved: 10 };
-    if (url.pathname === "/api/v1/generation/quote") return respond({ source: body.source, credits_estimated: 10, credits_reserved: 0, generates: false, budget_supported: true, quote_token: "test-quote", expires_at: new Date(Date.now() + 300000).toISOString() });
-    if (url.pathname === "/api/v1/models") return respond({ models: [{ id: "video.fixture", type: "video", enabled: true }] });
+    if (url.pathname === "/api/v1/generation/quote") { quoteCalls++; lastQuote = body; return respond({ source: body.source, credits_estimated: 10, credits_reserved: 0, generates: false, budget_supported: true, quote_token: "test-quote", expires_at: new Date(Date.now() + 300000).toISOString() }); }
+    if (url.pathname === "/api/v1/models") return respond({ models: [{ id: "video.fixture", name: "Fixture scene", type: "video", enabled: true, input_schema: { prompt: { type: "string", required: true } }, parameters_schema: { references: { type: "array" }, duration: { type: "number", default: 2, minimum: 1, maximum: 10 } } }] });
     if (url.pathname === "/api/v1/balance") return respond({ credits: 100 });
-    if (url.pathname.startsWith("/api/v1/generation/budgets")) return respond({ budget_id: budgetId, name: "Approved", max_credits: 20, credits_committed: paidCalls * 10, credits_used: 0, credits_available: 20 - paidCalls * 10, closed: url.pathname.endsWith("/close") });
+    if (url.pathname.startsWith("/api/v1/generation/budgets")) { if (url.pathname.endsWith("/close")) budgetClosed = true; return respond({ budget_id: budgetId, name: "Approved", max_credits: 20, credits_committed: paidCalls * 10, credits_used: 0, credits_available: 20 - paidCalls * 10, closed: budgetClosed }); }
     if (url.pathname === "/api/v1/lab") {
       const id = req.headers["idempotency-key"] as string;
       if (submitted.has(id) && submitted.get(id) !== raw) return respond({ error: { code: "IDEMPOTENCY_CONFLICT", message: "Changed request" } }, 409);
@@ -49,7 +51,7 @@ beforeAll(async () => {
   client = new V4VCloudClient({ apiKey: key, baseUrl: origin, allowLoopback: true });
 });
 beforeEach(async () => {
-  paidCalls = 0; taskReads = 0; dropFirstResponse = false; submitted = new Map(); terminal = "completed"; onSubmit = undefined; media = image; mediaType = "image"; mediaAuthorization = undefined;
+  budgetClosed = false; quoteCalls = 0; lastQuote = undefined; paidCalls = 0; taskReads = 0; dropFirstResponse = false; submitted = new Map(); terminal = "completed"; onSubmit = undefined; media = image; mediaType = "image"; mediaAuthorization = undefined;
   store = await new ProjectStore(await mkdtemp(path.join(directory, "workspace-"))).init(); attempts = new CloudAttempts(store, client);
 });
 afterAll(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); await rm(directory, { recursive: true, force: true }); });
@@ -60,6 +62,87 @@ async function fixture(id = "one-shot", duration = 2): Promise<ShotSubmission> {
 }
 
 describe("optional Cloud with durable, bounded media attempts", () => {
+  it("reviews a price in Studio, recovers a lost paid acknowledgement after reload and attaches the real result", async () => {
+    const input = await fixture("browser-receipt"), studio = await startStudio(store.root, { port: 0, cloudClient: client });
+    const browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.goto(`${studio.url}/video-editor?project=${input.project_id}`);
+      await page.getByRole("button", { name: "Generate", exact: true }).click();
+      try { await page.getByLabel("Cloud model", { exact: true }).waitFor({ timeout: 10000 }); }
+      catch (error) { if (process.env.TEST_CLOUD_STUDIO_SCREENSHOT) await page.screenshot({ path: `${process.env.TEST_CLOUD_STUDIO_SCREENSHOT}.failure.png` }); throw new Error(`${String(error)}\n${await page.locator("body").innerText()}\n${errors.join("\n")}`); }
+      await page.getByLabel("Cloud model", { exact: true }).selectOption("video.fixture");
+      await page.getByLabel("Scene prompt", { exact: true }).fill("An original blue workshop illustration");
+      await page.getByText("Model settings and references", { exact: true }).click();
+      await page.getByText("References · advanced references", { exact: true }).click();
+      await page.getByLabel("References JSON", { exact: true }).fill("[invalid-json");
+      const beforeQuote = quoteCalls;
+      await page.getByRole("button", { name: "Save scene and estimate · no charge", exact: true }).click();
+      expect(await page.getByLabel("References JSON", { exact: true }).evaluate((element: HTMLTextAreaElement) => element.validity.valid)).toBe(false);
+      expect(quoteCalls).toBe(beforeQuote); expect(paidCalls).toBe(0);
+      await page.getByLabel("References JSON", { exact: true }).fill('[{"description":"original reference"}]');
+      await page.getByRole("button", { name: "Save scene and estimate · no charge", exact: true }).click();
+      await page.getByText(/Estimated 10 credits/).waitFor(); expect(paidCalls).toBe(0);
+      expect(lastQuote).toMatchObject({ input: { prompt: "An original blue workshop illustration" }, parameters: { duration: 2, references: [{ description: "original reference" }] } });
+      await page.getByLabel("Total credit ceiling", { exact: true }).fill("20");
+      await page.getByRole("button", { name: "Set credit ceiling · no charge", exact: true }).click();
+      const generate = page.getByRole("button", { name: "Generate · up to 10 credits", exact: true });
+      await expect.poll(() => generate.isEnabled()).toBe(true); expect(paidCalls).toBe(0);
+      dropFirstResponse = true; await generate.click();
+      const recovery = page.getByRole("button", { name: "Recover take · ceiling 10 credits", exact: true });
+      await recovery.waitFor(); await expect.poll(() => recovery.isEnabled()).toBe(true); expect(paidCalls).toBe(1);
+      await page.reload(); await page.getByRole("button", { name: "Generate", exact: true }).click();
+      await page.getByRole("button", { name: "Recover take · ceiling 10 credits", exact: true }).click();
+      await expect.poll(async () => (await attempts.forProject(input.project_id))[0]?.status, { timeout: 10000 }).not.toBe("submitting");
+      await page.getByRole("button", { name: "Use image 1 in this scene", exact: true }).waitFor({ timeout: 15000 });
+      await page.getByRole("button", { name: "Use image 1 in this scene", exact: true }).click();
+      await page.getByText("This take is attached to the saved scene.", { exact: true }).waitFor({ timeout: 15000 });
+      const saved = await store.get(input.project_id);
+      expect(saved.timeline.clips[0].shot).toMatchObject({ prompt: "An original blue workshop illustration", status: "completed", resultAssetId: `cloud-${fileId}` });
+      expect(saved.assets[0].sha256).toBe(hashBytes(image)); expect(paidCalls).toBe(1);
+      await page.getByText("Generation budget", { exact: true }).click();
+      await page.getByRole("button", { name: "Close to new charges", exact: true }).click();
+      await page.getByText(/Approved: .*Closed\./).waitFor();
+      if (process.env.TEST_CLOUD_STUDIO_SCREENSHOT) await page.screenshot({ path: process.env.TEST_CLOUD_STUDIO_SCREENSHOT });
+      expect(errors).toEqual([]);
+      await page.getByRole("button", { name: "Add a planned shot", exact: true }).click();
+      await expect.poll(async () => (await store.get(input.project_id)).timeline.clips.length).toBe(2);
+      expect(paidCalls).toBe(1);
+    } finally { await browser.close(); await studio.close(); }
+  }, 90000);
+  it("serves Cloud controls behind Studio session and Origin checks and recovers exact paid intent", async () => {
+    const input = await fixture("studio-receipt"), studio = await startStudio(store.root, { port: 0, cloudClient: client });
+    try {
+      expect((await fetch(`${studio.url}/api/kit/cloud/balance`)).status).toBe(403);
+      const page = await fetch(studio.url), cookie = page.headers.get("set-cookie")!.split(";")[0];
+      const call = async (route: string, body?: unknown, withOrigin = true) => {
+        const response = await fetch(`${studio.url}/api/kit/${route}`, { method: body === undefined ? "GET" : "POST", headers: { Cookie: cookie, ...(withOrigin ? { Origin: studio.url } : {}), "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+        return { status: response.status, body: await response.json() };
+      };
+      expect((await call("config")).body.cloud).toEqual({ configured: true });
+      expect((await call("cloud/models")).body).toMatchObject({ models: [{ id: "video.fixture" }] });
+      expect((await call("cloud/balance")).body).toEqual({ credits: 100 });
+      expect((await call("cloud/quote", input.request)).body).toMatchObject({ generates: false, credits_estimated: 10 });
+      expect((await call("cloud/budgets", { name: "Approved test", max_credits: 20, operation_id: "studio-budget" })).body).toMatchObject({ budget_id: budgetId });
+      expect((await call("cloud/shots", input, false)).status).toBe(403); expect(paidCalls).toBe(0);
+      dropFirstResponse = true;
+      expect((await call("cloud/shots", input)).status).toBe(422);
+      const recovered = await call(`cloud/shots?project=${input.project_id}`);
+      expect(recovered.body.attempts).toMatchObject([{ operationId: input.operation_id, status: "submitting" }]);
+      expect(JSON.stringify(recovered.body)).not.toContain(key); expect(JSON.stringify(recovered.body)).not.toContain("quote_token");
+      expect((await call(`cloud/shots/${input.operation_id}/retry`, {})).body).toMatchObject({ taskId, status: "queued" });
+      expect(paidCalls).toBe(1);
+      const saved = await studio.store.get(input.project_id);
+      const resolved = await call(`cloud/shots/${input.operation_id}/resolve`, { revision: saved.revision });
+      expect(resolved.status, JSON.stringify(resolved.body)).toBe(200);
+      expect(resolved.body.project.timeline.clips[0].shot.status).toBe("completed");
+      expect(resolved.body.project.media[0].url).toMatch(/^\/api\/assets\//);
+      expect((await call(`cloud/shots?project=${input.project_id}`)).body.attempts[0].resolved.assetId).toBe(`cloud-${fileId}`);
+      expect((await call(`cloud/budgets/${budgetId}/close`, {})).body.closed).toBe(true);
+      expect(paidCalls).toBe(1);
+    } finally { await studio.close(); }
+  }, 30000);
   it("keeps discovery and quote separate from paid submission and rejects unsafe configuration", async () => {
     expect(() => new V4VCloudClient({ apiKey: key, baseUrl: "http://example.com" })).toThrow(/HTTPS/);
     expect(() => new V4VCloudClient({ apiKey: key, baseUrl: "https://user:password@example.com" })).toThrow();

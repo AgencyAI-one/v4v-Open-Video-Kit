@@ -79,6 +79,6 @@ The [nine-role factory](docs/factory.md) records source-backed scripts, storyboa
 
 Original [style packs and gallery](docs/style-library.md): 30 parameterized native packs, each with its own 12-second film, source illustration, prompt, rubric and hash manifest. Use `v4v style-example paper-notes` or open `/gallery` in local Studio. The 150-technique library remains a separate workstream.
 
-Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-enforced shared budgets and durable shot generation/resolution through CLI and MCP. Configure credentials only in the process environment. A key never triggers generation; paid attempts require an explicit request and approved ceiling.
+Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-enforced shared budgets and durable shot generation/resolution through Studio, CLI and MCP. Configure credentials only in the process environment. A key never triggers generation; paid attempts require an explicit request and approved ceiling.
 
 Optional [local speech](docs/speech.md) adds Ukrainian Piper voiceover and uk/en Whisper transcription in Studio, CLI and MCP. Install runtimes and pinned weights explicitly with `v4v speech setup` and `v4v speech install`; inference does not download models or spend credits. Read the documented pronunciation and timing limits. Own recordings and SRT remain supported.

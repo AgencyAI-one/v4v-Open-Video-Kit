@@ -20,6 +20,21 @@ const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.m
 /** A durable local receipt for a paid attempt, separate from portable timeline data. */
 export class CloudAttempts {
   constructor(readonly store: ProjectStore, readonly client: V4VCloudClient) {}
+  async forProject(projectId: string) {
+    const project = await this.store.get(projectId), results = [];
+    for (const clip of project.timeline.clips.filter(clip => clip.kind === "shot")) {
+      const claim = await inside(this.store.root, `cloud/shots/${hashBytes(`${project.id}:${clip.id}`)}.json`);
+      let operationId: string;
+      try { operationId = z.object({ operationId: cloudOperationId }).strict().parse(await readJson(claim)).operationId; }
+      catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") continue; throw error; }
+      const attempt = await this.read(operationId);
+      if (attempt.submission.project_id !== project.id || attempt.submission.clip_id !== clip.id) throw new KitError("CONFLICT", "The stored shot receipt does not match this project.", 409);
+      results.push(this.view(attempt));
+    }
+    return results;
+  }
+  /** Explicit recovery only: reuse the exact intent saved before the first paid HTTP call. */
+  async retry(id: string) { return this.submit((await this.read(id)).submission); }
   private async file(id: string) { await this.store.init(); return inside(this.store.root, `cloud/attempts/${cloudOperationId.parse(id)}.json`); }
   private async read(id: string) {
     const result = attemptSchema.parse(await readJson(await this.file(id), 2 * 1024 ** 2));
@@ -29,7 +44,7 @@ export class CloudAttempts {
   private async write(attempt: Attempt) { await atomicWrite(await this.file(attempt.submission.operation_id), jsonBytes(attemptSchema.parse(attempt))); }
   private view(attempt: Attempt) {
     const { submission, ...data } = attempt;
-    return { ...data, projectId: submission.project_id, clipId: submission.clip_id, operationId: submission.operation_id, budgetId: submission.budget_id, maxCredits: submission.max_credits,
+    return { ...data, projectId: submission.project_id, clipId: submission.clip_id, operationId: submission.operation_id, budgetId: submission.budget_id, maxCredits: submission.max_credits, approvedModel: submission.request.model, approvedPrompt: String(submission.request.input.prompt || ""),
       nextAction: attempt.status === "submitting" ? "Retry exactly the same submission and operation ID; the remote response was not confirmed." : attempt.status === "failed" || attempt.status === "cancelled" ? "Report the terminal result and creditsUsed. A replacement needs a separately approved paid attempt." : attempt.status === "completed" ? "Resolve a selected actual result into the latest project revision." : "Poll this attempt at least five seconds apart." };
   }
   private shot(project: DiskProject, clipId: string) {

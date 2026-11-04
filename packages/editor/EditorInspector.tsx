@@ -502,7 +502,7 @@ export function EditorInspector({
             </button>
             {host.capabilities.generation ? <button className={s.secondaryButton} onClick={onGenerate}>
               <Icon name="sparkle" size={15} />
-              Generate a replacement
+              {host.cloudGeneration ? "Create a new Cloud shot" : "Generate a replacement"}
             </button> : null}
           </>
         ) : null}
