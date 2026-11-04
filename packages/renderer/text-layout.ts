@@ -1,8 +1,11 @@
 import { loadEditorFonts } from "../core/fonts.js";
 import { clipAtTime } from "../core/animation.js";
 import { clipGain, timelineSchema, type EditorClip, type Timeline } from "../core/schema.js";
-import { layoutOptionsSchema, textContrast, type LayoutBounds, type LayoutIssue, type LayoutOptions, type TextLayoutReport } from "../core/layout.js";
+import { resolveLayoutOptions, textContrast, type LayoutBounds, type LayoutIssue, type LayoutOptions, type TextLayoutReport } from "../core/layout.js";
 import { drawEditorText, type TextPaint } from "./text-render.js";
+import { resolveSafeArea } from "../core/safe-area.js";
+import { creativeStyle } from "../core/library.js";
+import { SceneTextMeasurer } from "./scene-text-layout.js";
 
 type Point = { x: number; y: number };
 const boundsOf = (points: Point[]): LayoutBounds => ({ left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)), top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) });
@@ -56,16 +59,18 @@ export function measureTextFrame(ctx: CanvasRenderingContext2D, raw: EditorClip,
 
 export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptions> = {}, signal?: AbortSignal): Promise<TextLayoutReport> {
   signal?.throwIfAborted();
-  const timeline = timelineSchema.parse(raw), options = layoutOptionsSchema.parse(input);
-  const clips = timeline.clips.filter(c => c.kind === "text" && c.text.trim() && !timeline.tracks.find(t => t.id === c.trackId)?.hidden);
-  await loadEditorFonts([...new Set(clips.map(c => c.fontFamily))]);
+  const timeline = timelineSchema.parse(raw), options = resolveLayoutOptions(timeline, input);
+  const clips = timeline.clips.filter(c => (c.kind === "text" && c.text.trim() || c.kind === "motion") && !timeline.tracks.find(t => t.id === c.trackId)?.hidden);
+  await loadEditorFonts([...new Set(clips.map(c => c.motion ? c.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(c.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font : c.fontFamily))]);
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d")!, scenes = new SceneTextMeasurer(ctx, timeline), profile = resolveSafeArea(timeline);
   const full = { left: 0, top: 0, right: timeline.width, bottom: timeline.height }, safe = { left: options.safeArea.left * timeline.width, top: options.safeArea.top * timeline.height, right: (1 - options.safeArea.right) * timeline.width, bottom: (1 - options.safeArea.bottom) * timeline.height };
   let truncated = false, overlapComparisons = 0;
   const issues = new Map<string, LayoutIssue>(), add = (issue: Omit<LayoutIssue, "severity">) => { const key = `${issue.code}:${issue.clipId || ""}:${issue.otherClipId || ""}`; if (!issues.has(key)) { if (issues.size >= 2000) truncated = true; else issues.set(key, { severity: "P1", ...issue }); } };
-  const stats = new Map<string, TextLayoutReport["clips"][number]>(clips.map(c => [c.id, { clipId: c.id, samples: 0 }]));
+  const stats = new Map<string, TextLayoutReport["clips"][number]>(clips.map(c => [c.id, { clipId: c.id, measurement: c.motion?.htmlPackageId ? "dom-line-boxes" : "canvas-glyphs", samples: 0 }]));
   const samples = sampleFrames(timeline, clips, options.maxSamples); let measurements = 0, sampledFrames = 0, limited = samples.frames.length < samples.count;
+  if (!profile.aspectMatches) add({ code: "SAFE_AREA_ASPECT", message: "The saved guide uses a different aspect ratio. Select a matching profile or define a custom destination guide." });
+  try {
   outer: for (const frame of samples.frames) {
     signal?.throwIfAborted();
     const time = frame / timeline.fps, active: { clip: EditorClip; measure: ReturnType<typeof measureTextFrame> }[] = [];
@@ -73,14 +78,14 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     for (const clip of clips) {
       if (time < clip.start || time >= clip.start + clip.duration) continue;
       if (++measurements > 40000) { limited = true; measurements--; break outer; }
-      const measure = measureTextFrame(ctx, clip, timeline, time), stat = stats.get(clip.id)!;
+      const measure = clip.motion ? await scenes.measure(clip, time) : measureTextFrame(ctx, clip, timeline, time), stat = stats.get(clip.id)!;
       stat.samples++;
       if (!measure.bounds || !measure.glyphs.length) continue;
       stat.bounds = union(stat.bounds, measure.bounds); stat.minFontSize = Math.min(stat.minFontSize ?? Infinity, measure.minFontSize!); stat.minLineFit = Math.min(stat.minLineFit ?? 1, measure.minLineFit!);
       const at = { clipId: clip.id, time, bounds: measure.bounds };
       if (!contains(full, measure.bounds)) add({ ...at, code: "TEXT_OFF_CANVAS", message: "Measured text or its panel extends outside the canvas." });
       if (!contains(safe, measure.bounds)) add({ ...at, code: "TEXT_SAFE_AREA", message: "Measured text or its panel crosses the selected editorial safe-area guide. Check your destination's overlays." });
-      if (measure.outsideBox) add({ ...at, code: "TEXT_BOX_OVERFLOW", message: "Text ink extends beyond its assigned box. Enlarge the box or review a font-size proposal." });
+      if (measure.outsideBox) add({ ...at, code: "TEXT_BOX_OVERFLOW", message: clip.motion ? "Scene text extends beyond its clipping container. Review the scene layout or wording." : "Text ink extends beyond its assigned box. Enlarge the box or review a font-size proposal." });
       const size = measure.minFontSize! * 1080 / Math.min(timeline.width, timeline.height);
       if (size < options.minFontSize) add({ ...at, code: "TEXT_TOO_SMALL", message: `Rendered text is below ${options.minFontSize} px per 1080-pixel short edge, including scaling.`, value: size });
       if (measure.minLineFit! < 0.9) add({ ...at, code: "TEXT_LINE_SQUEEZED", message: "An unbroken word is scaled down by more than 10% to fit its line.", value: measure.minLineFit });
@@ -106,23 +111,26 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     // Give an interactive host a chance to paint while checking long timelines.
     if (sampledFrames % 20 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
+  } finally { scenes.dispose(); }
   const unmeasuredClipIds = [...stats.values()].filter(s => !s.samples).map(s => s.clipId);
   limited ||= truncated || overlapComparisons > 200000;
   if (limited || unmeasuredClipIds.length) issues.set("TEXT_SAMPLING_LIMIT", { severity: "P1", code: "TEXT_SAMPLING_LIMIT", message: "A bounded frame, comparison or report limit was reached. Inspect a shorter selection; this is not a full-frame proof." });
   for (const clip of clips) {
+    if (clip.motion?.htmlPackageId === "browser-stage" && !clip.motion.mediaAssetId) add({ code: "HTML_PLACEHOLDER_TEXT_REVIEW", clipId: clip.id, message: "The browser placeholder is Canvas text outside DOM line-box measurement. Supply the intended media and review the frame." });
+    if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, units: "canvas-pixels", scope: "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text only; motion/HTML scene text, shadows, media text, faces and platform UI are not measured.", "Glyph rectangles include stroke and transforms, not exact ink intersections. Intentional overlaps and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML line boxes conservatively include whitespace, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Intentional overlaps and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */
 export async function proposeTextFit(raw: unknown, clipId: string, input: Partial<LayoutOptions> = {}, signal?: AbortSignal) {
-  const timeline = timelineSchema.parse(raw), options = layoutOptionsSchema.parse(input), clip = timeline.clips.find(c => c.id === clipId);
+  const timeline = timelineSchema.parse(raw), options = resolveLayoutOptions(timeline, input), clip = timeline.clips.find(c => c.id === clipId);
   if (!clip || clip.kind !== "text") throw new Error("Select a text clip.");
   if (timeline.tracks.find(t => t.id === clip.trackId)?.locked) throw new Error("Unlock this text layer before proposing a fit.");
   if (clip.audioReactive || clip.animations?.length || !["none", "fade", "color-cycle", "karaoke"].includes(clip.textAnimation) || !["none", "color", "underline", "glow"].includes(clip.activeWordEffect)) throw new Error("Automatic fit supports text without geometry or word movement. Adjust animated text manually and inspect its frames.");
   const minimum = Math.max(8, options.minFontSize * Math.min(timeline.width, timeline.height) / 1080);
-  const blocking = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED"]);
+  const blocking = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "SAFE_AREA_ASPECT"]);
   const originalSize = clip.fontSize; let size = originalSize;
   while (size >= minimum - 0.001) {
     const candidate = { ...timeline, clips: [{ ...clip, fontSize: size }] }, report = await inspectTextLayout({ ...candidate, transitions: undefined }, { ...options, maxSamples: Math.min(120, options.maxSamples) }, signal);

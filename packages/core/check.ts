@@ -1,6 +1,7 @@
 import { timelineSchema, timelineDuration, timelineMediaIds, type Timeline } from "./schema.js";
 import { creativeStyle } from "./library.js";
 import { htmlMotionPackage } from "./html-motion.js";
+import { resolveSafeArea } from "./safe-area.js";
 
 export type CheckIssue = { severity: "P0" | "P1"; code: string; message: string; clipId?: string; time?: number; path?: string };
 export type CheckReport = { ok: boolean; issues: CheckIssue[]; duration: number; frameCount: number; version: number; checkedAt?: string };
@@ -8,6 +9,8 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
   const result = timelineSchema.safeParse(raw);
   if (!result.success) return { ok: false, issues: result.error.issues.map(issue => ({ severity: "P0", code: "INVALID_TIMELINE", message: issue.message, path: issue.path.join(".") })), duration: 0, frameCount: 0, version: 0 };
   const timeline = result.data, issues: CheckIssue[] = [], duration = timelineDuration(timeline);
+  const profile = resolveSafeArea(timeline), area = profile.safeArea;
+  if (!profile.aspectMatches) issues.push({ severity: "P1", code: "SAFE_AREA_ASPECT", message: "The saved safe-area profile uses a different aspect ratio. Select a matching profile or define a custom destination guide." });
   const known = assets ? new Set(assets) : undefined;
   if (known) for (const id of timelineMediaIds(timeline)) if (!known.has(id)) issues.push({ severity: "P0", code: "MISSING_ASSET", message: `Missing media ${id}.`, path: id });
   if (!duration) issues.push({ severity: "P0", code: "EMPTY_TIMELINE", message: "Add a clip before rendering." });
@@ -25,8 +28,8 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
     if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) issues.push({ ...at, severity: "P1", code: "SHOT_PLACEHOLDER", message: "This shot is a labelled placeholder. Generate it or replace it with your own video." });
     if (clip.kind === "text") {
       if (!clip.text.trim()) issues.push({ ...at, severity: "P1", code: "EMPTY_TEXT", message: "This text clip has no visible text." });
-      if (clip.fontSize / Math.min(timeline.width, timeline.height) * 1080 < 28) issues.push({ ...at, severity: "P1", code: "SMALL_TEXT", message: "Base font size is below 28 px per 1080-pixel short edge. Measure text layout for actual scaled size." });
-      if (clip.x < 0.04 || clip.x + clip.width > 0.96 || clip.y < 0.06 || clip.y + clip.height > 0.92) issues.push({ ...at, severity: "P1", code: "SAFE_AREA", message: "The text clip's box crosses editorial margins (4% sides, 6% top, 8% bottom). Measure actual text layout and review destination overlays." });
+      if (clip.fontSize / Math.min(timeline.width, timeline.height) * 1080 < profile.minFontSize) issues.push({ ...at, severity: "P1", code: "SMALL_TEXT", message: `Base font size is below ${profile.minFontSize} px per 1080-pixel short edge. Measure text layout for actual scaled size.` });
+      if (clip.x < area.left || clip.x + clip.width > 1 - area.right || clip.y < area.top || clip.y + clip.height > 1 - area.bottom) issues.push({ ...at, severity: "P1", code: "SAFE_AREA", message: "The text clip's box crosses the project's editorial safe-area guide. Measure actual text layout and review destination overlays." });
       if (clip.wordTimings.some(w => w.end > clip.duration + 0.001)) issues.push({ ...at, severity: "P0", code: "WORD_TIMING", message: "Caption words extend beyond the clip." });
       if (clip.wordTimings.length && clip.wordTimings.map(w => w.text).join(" ") !== clip.text.trim().replace(/\s+/g, " ")) issues.push({ ...at, severity: "P1", code: "CAPTION_TEXT_CHANGED", message: "Words no longer match the caption. Word highlighting will be disabled." });
     }

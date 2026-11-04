@@ -6,6 +6,143 @@
       "properties": {
         "type": {
           "type": "string",
+          "const": "set_safe_area_profile"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "editorial-portrait",
+                        "editorial-landscape",
+                        "editorial-square",
+                        "editorial-feed",
+                        "spec-portrait-1080"
+                      ]
+                    },
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "const": "custom"
+                    },
+                    "version": {
+                      "type": "number",
+                      "const": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "destination": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "reference": {
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "integer",
+                          "minimum": 128,
+                          "maximum": 7680
+                        },
+                        "height": {
+                          "type": "integer",
+                          "minimum": 128,
+                          "maximum": 7680
+                        }
+                      },
+                      "required": [
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "safeArea": {
+                      "type": "object",
+                      "properties": {
+                        "left": {
+                          "default": 0.04,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.45
+                        },
+                        "right": {
+                          "default": 0.04,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.45
+                        },
+                        "top": {
+                          "default": 0.06,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.45
+                        },
+                        "bottom": {
+                          "default": 0.08,
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 0.45
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minFontSize": {
+                      "type": "number",
+                      "minimum": 12,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "name",
+                    "destination",
+                    "reference",
+                    "safeArea",
+                    "minFontSize"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
           "const": "add_style_profile"
         },
         "profile": {

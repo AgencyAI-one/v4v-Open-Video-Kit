@@ -21,6 +21,29 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("shares versioned safe-area discovery, persisted options and ZIP round trips across CLI and MCP", async () => {
+    const store = new ProjectStore(directory), project = await store.create({ ...emptyTimeline(), width: 540, height: 960, clips: [clipSchema.parse({ id: "caption", kind: "text", trackId: "titles", start: 0, duration: .5, text: "Нижній підпис", x: .1, y: .8, width: .8, height: .1, fontSize: 26, textShadow: false })] }, "safe-area-parity");
+    const guide = await tool("get_safe_area_guide"), resource = await client.readResource({ uri: "v4v://safe-areas" });
+    expect(guide.result.isError).not.toBe(true); expect(JSON.parse(String(resource.contents[0].text))).toEqual(guide.data);
+    expect(await command(["safe-area", "profiles"])).toEqual(guide.data);
+    const saved = await command(["safe-area", "set", "spec-portrait-1080", "--project", project.id, "--revision", String(project.revision)]);
+    expect(saved.timeline.safeAreaProfile).toEqual({ id: "spec-portrait-1080", version: 1 }); expect(saved.timeline.clips).toEqual(project.timeline.clips);
+    const inspected = await tool("inspect_editor_text", { project_id: project.id, revision: saved.revision });
+    expect(inspected.result.isError).not.toBe(true); expect(inspected.data.profile).toMatchObject({ id: "spec-portrait-1080", aspectMatches: true });
+    expect(await command(["check-text", "--project", project.id, "--revision", String(saved.revision)])).toEqual(inspected.data);
+    const file = path.join(directory, "safe-area", "saved.v4v.zip");
+    await command(["bundle", "export", "--project", project.id, "--output", file]);
+    expect((await tool("import_editor_bundle", { directory: "safe-area/saved.v4v.zip" })).data.timeline).toEqual(saved.timeline);
+    const custom = { id: "custom", version: 1, name: "Власний канал", destination: "Внутрішня презентація", reference: { width: 1080, height: 1920 }, safeArea: { left: .1, right: .1, top: .12, bottom: .2 }, minFontSize: 40 };
+    const edited = await tool("edit_editor_project", { project_id: project.id, revision: saved.revision, operations: [{ type: "set_safe_area_profile", profile: custom }] });
+    expect(edited.result.isError).not.toBe(true); expect((await store.get(project.id)).timeline.safeAreaProfile).toEqual(custom);
+    expect((await tool("edit_editor_project", { project_id: project.id, revision: saved.revision, operations: [{ type: "set_safe_area_profile", profile: null }] })).result.isError).toBe(true);
+    const cleared = await command(["safe-area", "clear", "--project", project.id, "--revision", String(edited.data.revision)]);
+    expect(cleared.timeline.safeAreaProfile).toBeUndefined(); expect(cleared.timeline.clips).toEqual(project.timeline.clips);
+    const binding = path.join(directory, "safe-binding.json"); await writeFile(binding, JSON.stringify(custom));
+    expect((await command(["safe-area", "set", "--file", binding, "--project", project.id, "--revision", String(cleared.revision)])).timeline.safeAreaProfile).toEqual(custom);
+  }, 45000);
+
   it("exports nested ZIP destinations through MCP and CLI without replacing files or escaping the root", async () => {
     const store = new ProjectStore(directory), project = await store.create(emptyTimeline(), "nested-bundle");
     const relative = "delivery/new/final.v4v.zip", file = path.join(directory, relative);

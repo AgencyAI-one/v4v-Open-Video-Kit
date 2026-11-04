@@ -24,8 +24,9 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [ ] Separate AI-provider example quality and editorial/human acceptance. Teaching studies do not substitute for paid model evidence.
 - [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
 - [x] Speech adapters and verified language/model/license coverage: Ukrainian Piper Lada/Tetiana, English LJSpeech, uk/en Whisper; actual inference on three OS. Human pronunciation and word-boundary acceptance remain open; see [speech evidence](speech.md).
-- [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
-  - The four-aspect × four-fps × two-codec A/V matrix now passes on all three OS runners (96 actual exports, ≤0.54 measured frames). Full-resolution performance, speech word alignment, platform-safe-area review and human beta remain separate gates.
+- [x] Technical aspect/fps/offline/A-V matrix: 96 actual exports on three OS, ≤0.54 measured frames; disconnected runtime and current M2 full-resolution benchmark verified.
+- [x] Versioned destination safe-area guides and sampled native/motion/HTML text measurement. Official platform overlays and baked-in media text still require frame review.
+- [ ] Human beta, pronunciation/phonetic word-boundary acceptance and final editorial review. Technical evidence does not replace these checks.
 - [ ] Final commits, integration and verification report after remaining workstreams.
 
 ## Verification evidence
@@ -233,4 +234,13 @@ The walkthrough found a real ZIP export ENOENT for missing parent directories. M
 
 Fresh [M2 Pro benchmark 41783037177](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41783037177) on 0.1.26: **24.974 s at 1080×1920**, **13.928 s at 540×960** for the 35 s mixed HTML/native fixture; both targets pass. Apple M2 Pro (Virtual), 5 CPUs, 14 GiB; setup excluded, OS caches not cleared. Both actual downloaded videos match their hashes and decode to 1,050 frames. [Full measurements](benchmarks/2026-11-04-m2-pro-0.1.26.json).
 
-A prepared 35 s project also rendered in a Linux network namespace with only loopback and no routes, without Cloud credentials. Its MP4 is byte-identical to the connected export. This confirms offline rendering after dependency/media preparation; capture/setup are separate. Remaining implementation work includes versioned safe-area profiles with an explicit reference size, beyond existing normalized custom margins. Human beta/pronunciation, full editorial acceptance and the separately budgeted AI-provider examples remain open. Stage 6 publication is not included.
+A prepared 35 s project also rendered in a Linux network namespace with only loopback and no routes, without Cloud credentials. Its MP4 is byte-identical to the connected export. This confirms offline rendering after dependency/media preparation; capture/setup are separate. At this checkpoint, versioned safe-area profiles with an explicit reference size remained open; 0.1.27 below implements them. Human beta/pronunciation, full editorial acceptance and the separately budgeted AI-provider examples remain open. Stage 6 publication is not included.
+
+
+## 0.1.27 — portable safe-area profiles and scene text measurement (2026-11-04)
+
+A v2 project saves a versioned editorial or named custom destination guide. Four format presets have explicit reference canvases; `spec-portrait-1080` interprets the specification's 168–1330 px band on 1080×1920, proportionally 84–665 on 540×960. Side insets are editorial, not a current platform claim. Aspect mismatch produces P1. The revision-checked operation changes guides only; real native/HTML frames remain byte-identical and existing v1 defaults stay intact.
+
+Studio saves profile selection, custom margins/minimum/destination, supports undo and reload; ZIP preserves the binding. CLI `safe-area profiles|set|clear`, MCP `get_safe_area_guide`, `v4v://safe-areas` and shared `set_safe_area_profile` expose one contract. Per-inspection options remain transient. Actual Canvas draw calls measure native motion glyphs (including technique blocks); HTML packages use isolated DOM line boxes with no media loads. Reports identify measurement methods, incomplete coverage and review limits for scene contrast, rotated/internal clipping, transitions, media text and browser placeholders. Font-size proposals remain limited to static native text.
+
+Linux full suite: **104/104**, **22 files**, **170.72 s** (`/tmp/ovk-027-full-tests.log`). New coverage includes reference scaling/mismatch, immutable clip data, actual native/HTML pixels, animated off-canvas text, tiny labels, HTML clipping, no media requests, CLI/MCP discovery/write/revision parity, portable ZIP, browser save/undo/reload. Both changed agent skills validate. Three-OS CI and V4V production integration are recorded after completion.

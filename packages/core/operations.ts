@@ -4,6 +4,7 @@ import { audioSettingsSchema } from "./audio-settings.js";
 import { brandSchema, brandOverrideSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
 import { creativeStyle } from "./library.js";
 import { styleProfileSchema } from "./style-profile.js";
+import { safeAreaProfileSchema } from "./safe-area.js";
 import {
   addCaptions,
   reflowCaptionLayer,
@@ -26,6 +27,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("set_safe_area_profile"), profile: safeAreaProfileSchema.nullable() }).strict(),
   z.object({ type: z.literal("add_style_profile"), profile: styleProfileSchema }).strict(),
   z.object({ type: z.literal("apply_style"), styleId: z.string(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandOverrideSchema.optional() }).strict(),
   z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
@@ -93,6 +95,11 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         throw new Error("Unlock the clip's layer first.");
     }
     switch (op.type) {
+      case "set_safe_area_profile": {
+        if (op.profile) { timeline.version = 2; timeline.safeAreaProfile = op.profile; }
+        else delete timeline.safeAreaProfile;
+        break;
+      }
       case "add_style_profile": {
         const existing = timeline.styleProfiles?.find(profile => profile.id === op.profile.id);
         if (existing && JSON.stringify(existing) !== JSON.stringify(op.profile)) throw new Error("Style profiles are immutable. Use a new profile ID for a revised design.");

@@ -75,6 +75,23 @@ it("measures and fits through Studio with guides, an explicit edit, undo and per
     expect((await studio.store.get("layout-ui")).timeline.clips[0].duration).toBe(2);
     await page.getByRole("button", { name: /^Undo/ }).click();
     await expect.poll(async () => (await studio.store.get("layout-ui")).timeline, { timeout: 10000 }).toEqual(original);
+    await page.getByLabel("Safe-area profile", { exact: true }).selectOption("spec-portrait-1080");
+    await expect.poll(async () => (await studio.store.get("layout-ui")).timeline.safeAreaProfile?.id, { timeout: 10000 }).toBe("spec-portrait-1080");
+    await page.getByRole("alert").filter({ hasText: "different aspect ratio" }).waitFor();
+    await page.getByRole("button", { name: /^Undo/ }).click();
+    await expect.poll(async () => (await studio.store.get("layout-ui")).timeline, { timeout: 10000 }).toEqual(original);
+    await page.getByLabel("Safe-area profile", { exact: true }).selectOption("editorial-landscape");
+    await expect.poll(async () => (await studio.store.get("layout-ui")).timeline.safeAreaProfile?.id, { timeout: 10000 }).toBe("editorial-landscape");
+    await page.getByText("Editorial margins & minimum size", { exact: true }).click();
+    await page.getByLabel("Top margin %").fill("12");
+    await expect.poll(async () => (await studio.store.get("layout-ui")).timeline.safeAreaProfile?.id, { timeout: 10000 }).toBe("custom");
+    await page.getByLabel("Minimum size at 1080 short edge").fill("40");
+    await page.getByLabel("Destination", { exact: true }).fill("Мій канал"); await page.getByLabel("Destination", { exact: true }).press("Tab");
+    await expect.poll(async () => (await studio.store.get("layout-ui")).timeline.safeAreaProfile, { timeout: 10000 }).toMatchObject({ id: "custom", destination: "Мій канал", safeArea: { top: .12 }, minFontSize: 40 });
+    const savedProfile = (await studio.store.get("layout-ui")).timeline.safeAreaProfile;
+    await page.reload(); await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Check", exact: true }).click();
+    expect(await page.getByLabel("Safe-area profile", { exact: true }).inputValue()).toBe("custom"); expect(await page.getByLabel("Destination", { exact: true }).inputValue()).toBe("Мій канал");
+    expect((await studio.store.get("layout-ui")).timeline.safeAreaProfile).toEqual(savedProfile); expect((await studio.store.get("layout-ui")).timeline.clips).toEqual(original.clips);
     expect(errors).toEqual([]);
   } finally { await browser.close(); await studio.close(); }
 }, 45000);

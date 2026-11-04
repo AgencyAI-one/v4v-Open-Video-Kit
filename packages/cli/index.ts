@@ -12,6 +12,7 @@ import { emptyTimeline, parseCaptionImport, timelineSchema } from "../core/schem
 import { ASPECTS, demoTimeline } from "../core/templates.js";
 import { creativeLibrary, creativeStyle, searchCreativeLibrary } from "../core/library.js";
 import { checkTimeline } from "../core/check.js";
+import { getSafeAreaGuide, safeAreaProfileSchema } from "../core/safe-area.js";
 import { layoutOptionsSchema } from "../core/layout.js";
 import { inspectProjectText } from "../local/text-layout.js";
 import { ProjectStore } from "../local/project-store.js";
@@ -61,6 +62,10 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   library [query]                   discover built-in creative capabilities
   capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
   check --project ID
+  safe-area profiles                discover versioned guides and custom schema
+  safe-area set PROFILE --project ID --revision N
+  safe-area set --file profile.json --project ID --revision N
+  safe-area clear --project ID --revision N
   check-text --project ID --revision N [--file options.json]
   fit-text CLIP --project ID --revision N [--file options.json]   proposal only
   snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
@@ -219,6 +224,16 @@ async function main() {
     const project = await store.get(projectId()), report = checkTimeline(project.timeline, project.assets.map(a => a.id));
     for (const asset of project.assets) try { await store.assetPath(project, asset.id, true); } catch (error) { report.ok = false; report.issues.push({ severity: "P0", code: "MISSING_ASSET", message: String(error), path: asset.id }); }
     if (!report.ok) process.exitCode = 1; return report;
+  }
+  if (command === "safe-area") {
+    if (first === "profiles") return getSafeAreaGuide();
+    if (first === "clear") return store.view(await store.edit(projectId(), revision(), [{ type: "set_safe_area_profile", profile: null }]));
+    if (first === "set") {
+      if (Boolean(second) === Boolean(arg("file"))) throw new KitError("INVALID_INPUT", "Choose one profile ID or --file custom-profile.json.");
+      const profile = safeAreaProfileSchema.parse(second ? { id: second, version: 1 } : await readJson(path.resolve(arg("file", true)!)));
+      return store.view(await store.edit(projectId(), revision(), [{ type: "set_safe_area_profile", profile }]));
+    }
+    throw new KitError("INVALID_INPUT", "Use safe-area profiles, set PROFILE (or --file JSON), or clear.");
   }
   if (command === "check-text" || command === "fit-text") return inspectProjectText(store, projectId(), revision(), arg("file") ? layoutOptionsSchema.parse(await readJson(path.resolve(arg("file")!))) : {}, command === "fit-text" ? positional() : undefined);
   if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });

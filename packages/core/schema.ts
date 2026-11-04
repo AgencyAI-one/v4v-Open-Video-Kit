@@ -4,6 +4,7 @@ import { sliceAnimations } from "./animation.js";
 import { textStyleSchema, textPreset, type TextPresetId } from "./text-style.js";
 import { audioSettingsSchema } from "./audio-settings.js";
 import { styleProfileSchema } from "./style-profile.js";
+import { safeAreaProfileSchema } from "./safe-area.js";
 
 export const EDITOR_MAX_SECONDS = 600;
 export const EDITOR_AUDIO_MAX_SECONDS = 7200;
@@ -64,6 +65,7 @@ export const timelineSchema = z
     title: z.string().trim().min(1).max(160),
     mode: z.enum(["video", "audiobook"]).optional(),
     audioSettings: audioSettingsSchema.optional(),
+    safeAreaProfile: safeAreaProfileSchema.optional(),
     width: z.number().int().min(128).max(1920).multipleOf(2),
     height: z.number().int().min(128).max(1920).multipleOf(2),
     fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]),
@@ -79,6 +81,7 @@ export const timelineSchema = z
   .superRefine((timeline, ctx) => {
     const fail = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    if (timeline.safeAreaProfile && timeline.version !== 2) fail("A saved safe-area profile requires timeline version 2.");
     if (
       new Set(timeline.tracks.map((t) => t.id)).size !== timeline.tracks.length
     )

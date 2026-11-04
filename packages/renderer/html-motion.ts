@@ -11,7 +11,7 @@ const element = (tag: "div" | "span", parent: HTMLElement, text = "", style: Par
 };
 
 /** Original reviewed DOM compositions. All content is textContent; no clocks, eval, remote code or automatic CSS animation. */
-export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: EditorResources): HtmlMotionInstance {
+export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get">, options: { textLayoutOnly?: boolean } = {}): HtmlMotionInstance {
   const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
   if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
   const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
@@ -62,6 +62,8 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
         const bw = w * .85, bh = h * .49, bar = u * .055;
         Object.assign(browser.style, { left: `${w * .075}px`, top: `${h * .43}px`, width: `${bw}px`, height: `${bh}px`, borderRadius: `${u * .018}px`, opacity: String(enter), transform: `translateY(${(1 - enter) * u * .08 * intensity}px)` });
         Object.assign(address.style, { height: `${bar}px`, padding: `${bar * .2}px ${u * .025}px`, fontSize: `${u * .024}px` });
+        // Text inspection needs identical DOM layout, without decoding or allocating media frames.
+        if (options.textLayoutOnly) return;
         const mw = Math.max(1, Math.round(bw)), mh = Math.max(1, Math.round(bh - bar));
         if (mediaCanvas.width !== mw || mediaCanvas.height !== mh) { mediaCanvas.width = mw; mediaCanvas.height = mh; }
         Object.assign(mediaCanvas.style, { top: `${bar}px`, width: `${bw}px`, height: `${bh - bar}px` });
