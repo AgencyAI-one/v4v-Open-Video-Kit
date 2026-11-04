@@ -31,7 +31,7 @@ try {
   }
   if (!existsSync(path.join(root, "dist/cli/index.js")) || !available("playwright/package.json")) throw new Error("Kit is not prepared. Run npm run setup first.");
   run(process.execPath, [path.join(root, "dist/cli/index.js"), "doctor"]);
-  console.log("Ready. Open this folder in Claude Code or Codex and describe your film. npm run studio opens the editor; npm run mcp starts the optional stdio tools. Both use .v4v in this folder.");
+  console.log("Ready. Open this folder in Claude Code or Codex and describe your film. npm run studio opens the editor; npm run --silent mcp starts the optional stdio tools. Both use .v4v in this folder.");
 } catch (error) {
   console.error(`Setup incomplete: ${error.message}`);
   process.exitCode = 1;

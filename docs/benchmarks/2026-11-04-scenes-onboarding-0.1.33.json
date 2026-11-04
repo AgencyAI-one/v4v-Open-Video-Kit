@@ -1,0 +1,25 @@
+{
+  "version": "0.1.33",
+  "ci": 41848040227,
+  "runtimeCommit": "e2b7300aefc6eb88115d55c0d7967456ce6e5434",
+  "localTests": 26,
+  "ciTestsPerOS": {
+    "passed": 130,
+    "rootOnlySkipped": 1,
+    "files": 27
+  },
+  "v4vUnitTests": 88,
+  "v4vActualBrowser": true,
+  "humanBeta": false,
+  "paidGenerations": 0,
+  "package": {
+    "bytes": 38677385,
+    "sha256": "ec6c9f13979de1bd2a6638507c3546fff01b590fe7fbbb98e38689c76168e45f"
+  },
+  "runtimeHashes": {
+    "source": "a19b4be7bb1a2342398e25f8159584a44e1645547cc2e70e117f900a4d628953",
+    "installed": "a19b4be7bb1a2342398e25f8159584a44e1645547cc2e70e117f900a4d628953",
+    "build": "a19b4be7bb1a2342398e25f8159584a44e1645547cc2e70e117f900a4d628953",
+    "standalone": "a19b4be7bb1a2342398e25f8159584a44e1645547cc2e70e117f900a4d628953"
+  }
+}
