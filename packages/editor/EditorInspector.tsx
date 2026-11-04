@@ -198,7 +198,7 @@ export function EditorInspector({
                 onBlur={(e) => onChange({ text: e.target.value, wordTimings: e.target.value === clip.text ? clip.wordTimings : [] })}
               />
             </label>
-            <TextStylePicker value={TEXT_STYLE_PRESETS.find(preset => Object.entries(preset.style).every(([key, value]) => clip[key as keyof EditorClip] === value))?.id || "custom"} onChange={id => onChange(textPreset(id))} />
+            <TextStylePicker value={TEXT_STYLE_PRESETS.find(preset => Object.entries(textPreset(preset.id, timeline)).every(([key, value]) => clip[key as keyof EditorClip] === value))?.id || "custom"} onChange={id => onChange(textPreset(id, timeline))} />
             <div className={s.fieldRow}>
               <NumberField
                 label="Font size"

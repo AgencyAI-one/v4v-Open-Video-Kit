@@ -342,7 +342,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       width: 0.86,
       height: subtitle ? 0.24 : 0.2,
       fontSize: subtitle ? 100 : 80,
-      ...textPreset(subtitle ? "word-pop" : "title-clean"),
+      ...textPreset(subtitle ? "word-pop" : "title-clean", timeline),
     });
     commit((t) => ({ ...t, clips: [...t.clips, clip] }));
     setSelectedId(clip.id);

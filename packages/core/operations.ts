@@ -108,7 +108,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         timeline.clips = timeline.clips.map(clip => {
           if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
           if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleOverrides: op.clipIds && op.overrides ? { ...clip.motion.styleOverrides, ...op.overrides } : clip.motion.styleOverrides } };
-          if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean"), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
+          if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean", timeline), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
           return clip;
         });
         break;
@@ -158,7 +158,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         const targets = op.clipIds.map(id => timeline.clips.find(clip => clip.id === id));
         if (targets.some(clip => !clip || clip.kind !== "text")) throw new Error("Choose existing text or caption clips.");
         if (targets.some(clip => timeline.tracks.find(track => track.id === clip!.trackId)?.locked)) throw new Error("Unlock the text layer first.");
-        timeline.clips = timeline.clips.map(clip => op.clipIds.includes(clip.id) ? { ...clip, ...textPreset(op.stylePreset) } : clip);
+        timeline.clips = timeline.clips.map(clip => op.clipIds.includes(clip.id) ? { ...clip, ...textPreset(op.stylePreset, timeline) } : clip);
         break;
       }
       case "add_clip":

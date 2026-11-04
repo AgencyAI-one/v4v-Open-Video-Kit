@@ -70,8 +70,13 @@ export const TEXT_STYLE_PRESETS: TextPreset[] = [
   title("title-sticker", "Paper sticker", "Dark Unbounded on a fitted ivory label. Product names and short callouts.", { fontFamily: "unbounded", fontWeight: 800, fontSize: 108, color: "#18181b", textBackground: true, backgroundColor: "#fff8eb", backgroundOpacity: 1, backgroundFit: "text", backgroundRadius: 24, textShadow: false, textAnimation: "pop", activeWordEffect: "color", accentColor: "#6d28d9" }),
 ];
 export const CAPTION_STYLE_PRESETS = TEXT_STYLE_PRESETS.filter(preset => preset.category === "captions");
-export function textPreset(id: TextPresetId): TextStyle & { fontSize?: number } {
-  return { ...TEXT_STYLE_PRESETS.find(preset => preset.id === id)!.style };
+/** Preset pixel dimensions use a 1080-pixel short edge. Existing saved clips are never rescaled. */
+export function textPreset(id: TextPresetId, canvas?: { width: number; height: number }): TextStyle & { fontSize?: number } {
+  const style = { ...TEXT_STYLE_PRESETS.find(preset => preset.id === id)!.style };
+  if (!canvas) return style;
+  if (![canvas.width, canvas.height].every(size => Number.isFinite(size) && size > 0)) throw new Error("Text presets need positive canvas dimensions.");
+  const scale = Math.min(canvas.width, canvas.height) / 1080;
+  return { ...style, fontSize: Math.max(8, Math.min(240, style.fontSize * scale)), strokeWidth: Math.min(24, style.strokeWidth * scale), shadowBlur: Math.min(40, style.shadowBlur * scale), shadowOffsetY: Math.min(20, style.shadowOffsetY * scale), backgroundRadius: Math.min(80, style.backgroundRadius * scale) };
 }
 
 /** Per-word animation uses real word time and is identical when seeking/exporting. */

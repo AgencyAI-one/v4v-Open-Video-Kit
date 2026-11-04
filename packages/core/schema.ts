@@ -410,7 +410,7 @@ export function addCaptions(
         width: 0.88,
         height: 0.24,
         fontSize: 90,
-        ...textPreset(stylePreset),
+        ...textPreset(stylePreset, timeline),
         wordTimings,
       }),
     ];

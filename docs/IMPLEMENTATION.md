@@ -106,3 +106,13 @@ Optional pinned Piper/Whisper installation, offline process adapters, bounded du
 All 74 tests across 16 files passed locally, including the full browser voice → Library → timeline → captions → reload flow with controlled inference fixtures. Both updated video/reel skills validate. A separate real Linux run synthesized Ukrainian speech, recognized 21 actual word intervals, reported 3 lexical differences, and rendered a measured MP4; [machine-readable pilot report](benchmarks/2026-11-03-speech-linux.json). Real VAD on two seconds of digital silence returned zero words/cues. The explicit pinned Piper download also passed size/hash verification. Native speech inference on macOS/Windows and human pronunciation review remain open; this checkpoint is not full speech-quality acceptance.
 
 The pilot frame review exposed oversized default captions on a 540-pixel canvas. The pilot montage was manually fitted and inspected; resolution-aware caption defaults and a broader text-overflow gate remain part of the unfinished quality matrix. The 150-technique catalogue, Studio Cloud controls, complete agent acceptance and human beta also remain open.
+
+The 0.1.14 checkpoint passed all 74 tests on Ubuntu 24.04, macOS 15 and Windows 2022: [CI 41742790243](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41742790243), commit `ed6db50`. Native model inference was measured separately on Linux; cross-platform CI uses explicitly controlled speech fixtures and real browser/media handling.
+
+## Caption sizing follow-up (0.1.15)
+
+New captions/titles and explicit text-preset changes now scale their font, outline, shadow and panel radius against the canvas's short edge, using the existing 1080-pixel preset as the reference. Loading or rendering an existing timeline does not rewrite its saved text properties. Manual font sizes remain preserved when applying a creative style.
+
+An actual Chromium regression compares Ukrainian words at 1080×1920 and 540×960 for pop, marker and panel captions. The visible text bounds and line wrapping agree within 0.8% of the canvas; a deliberately oversized control fails the proportional-height check. This resolves the pilot's resolution-dependent default size. It does not replace full text-fit, platform-safe-area or text/media-overlap review.
+
+All 75 tests across 17 files passed locally after this fix, including existing v1 render parity, style packs, HTML motion, speech Studio and Cloud fixtures. Cross-platform verification for 0.1.15 is tracked separately from the completed 0.1.14 matrix above.
