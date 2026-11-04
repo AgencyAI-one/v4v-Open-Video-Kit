@@ -22,6 +22,33 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("discovers versioned motion and recovery resources and renders their editable examples through actual MCP", async () => {
+    const listed = (await client.listTools()).tools;
+    for (const [name, uri] of [["get_motion_guide", "v4v://motion-api"], ["get_editor_troubleshooting", "v4v://troubleshooting"]]) {
+      expect(listed.find(item => item.name === name)?.annotations?.readOnlyHint).toBe(true);
+      const guide = await tool(name), resource = await client.readResource({ uri });
+      expect(guide.result.isError, JSON.stringify(guide.data)).not.toBe(true);
+      expect(JSON.parse(String(resource.contents[0].text))).toEqual(guide.data);
+      expect(guide.data).toMatchObject({ version: 1, engineVersion: expect.any(String), resource: uri, tool: name });
+    }
+    const guide = await tool("get_motion_guide");
+    const project = await tool("create_editor_project", { project_id: "motion-guide", timeline: { ...emptyTimeline(), width: 640, height: 360 } });
+    expect(project.result.isError).not.toBe(true);
+    const examples = guide.data.examples as Array<{ operations: unknown[] }>;
+    const edited = await tool("edit_editor_project", { project_id: project.data.id, revision: project.data.revision, operations: examples.flatMap(item => item.operations) });
+    expect(edited.result.isError, JSON.stringify(edited.data)).not.toBe(true);
+    expect(edited.data.timeline).toMatchObject({ version: 2, clips: [expect.objectContaining({ kind: "motion" }), expect.objectContaining({ motion: expect.objectContaining({ htmlPackageId: "feature-columns" }) })] });
+    const preview = await tool("preview_editor_project", { project_id: project.data.id, revision: edited.data.revision, times: [1, 5] });
+    expect(preview.result.isError, JSON.stringify(preview.data)).not.toBe(true);
+    const images = (preview.result.content as Array<{ type: string; mimeType?: string; data?: string }>).filter(item => item.type === "image");
+    expect(images.length).toBeGreaterThanOrEqual(2);
+    for (const item of images) expect(Buffer.from(item.data!, "base64").length).toBeGreaterThan(1000);
+    const conflict = await tool("edit_editor_project", { project_id: project.data.id, revision: project.data.revision, operations: examples[0].operations });
+    expect(conflict.data.error).toMatchObject({ code: "CONFLICT" });
+    const recovery = await tool("get_editor_troubleshooting");
+    expect(recovery.data.cases).toEqual(expect.arrayContaining([expect.objectContaining({ id: "revision", codes: ["CONFLICT"] })]));
+    expect((await tool("get_editor_project", { project_id: project.data.id })).data).toEqual(edited.data);
+  }, 45000);
   it("measures voice/music through actual MCP and CLI, explicitly applies the same automation and never compounds it", async () => {
     const store = new ProjectStore(directory); let project = await store.create(emptyTimeline(), "ducking-parity");
     for (const [id, bytes] of [["voice", quietAudio()], ["music", musicAudio()]] as const) {
