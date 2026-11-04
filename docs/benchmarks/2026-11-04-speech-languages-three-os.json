@@ -1,0 +1,1003 @@
+{
+  "commit": "8aa5dd539eaecc9d19513dae4bf80b633012f149",
+  "ci": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41778494793",
+  "note": "Three real models and a stochastic take per model/platform. Not an OS/voice quality ranking. Human listening and phonetic word-boundary review not performed. Original sources are pinned and installed explicitly; no paid providers.",
+  "runs": [
+    {
+      "measuredAt": "2026-11-04T05:20:20.846Z",
+      "platform": "darwin",
+      "arch": "arm64",
+      "node": "v22.23.4",
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "actualSpeechExportAlignmentMeasured": true,
+        "humanWordBoundariesValidated": false
+      },
+      "cases": [
+        {
+          "model": "piper-lada-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "d4ae83ccd6bcaa5d28b7f943d0346f83fe4e25e0aff0ef876bb2facd660afbe4",
+            "bytes": 298540,
+            "duration": 9.328,
+            "warnings": [
+              "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+              "Missing phoneme from id map: ̪"
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Те українська майстерня відео. Початку оберіть матеріали, потім додайте ті три перевірти звук. Готовий проект можна редагувати разом з агентом.",
+            "words": 21,
+            "inferenceSeconds": 6.195434040999999,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 6,
+              "wer": 0.2857142857142857
+            }
+          },
+          "mappedWordCount": 21,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.857,
+                "offsetMs": 0,
+                "correlation": 0.9996917646546389
+              },
+              {
+                "start": 2.958,
+                "end": 5.264,
+                "offsetMs": 0,
+                "correlation": 0.9997131371209997
+              },
+              {
+                "start": 5.365,
+                "end": 7.672,
+                "offsetMs": 0,
+                "correlation": 0.9998557383033614
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769620846-piper-lada-uk-film",
+            "revision": 4,
+            "snapshotId": "f20a18c7-eb02-4683-8175-24a9009d70b2",
+            "timelineHash": "0742bb42cdc9d6f012df4ceb73395d44822f295d6a63071dcc3c4eccba41cbf8",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 232,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "output": "piper-lada-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 232,
+            "duration": 7.733333,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.01,
+              "truePeakDbtp": -2.11,
+              "rangeLu": 1.5,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 7.722399999999999,
+              "frameCount": 232,
+              "version": 2
+            },
+            "elapsedMs": 9672,
+            "bytes": 683330,
+            "sha256": "d8ac478f9d7fb9023aadff1cec621f13a9c5a1cb2ad0d0ba2bd2b4fe27d5f3c9",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-tetiana-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "9dd2774e147ff2d3c6a9e417507c1971b5656298fff1d4fa72bab79d3d76b463",
+            "bytes": 541228,
+            "duration": 12.271746,
+            "warnings": [
+              "Ukrainian Tetiana, one voice, 22.05 kHz. Trained by Roman Stasyshyn on Ukrainian TTS Datasets. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Це українська майстерня відео. Початку оберіть матеріали. Потім додайте титри і перевірте свук. Готовий проект можна редагувати разом з агентом.",
+            "words": 21,
+            "inferenceSeconds": 5.422805500000038,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 4,
+              "wer": 0.19047619047619047
+            }
+          },
+          "mappedWordCount": 21,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 3.642,
+                "offsetMs": 0,
+                "correlation": 0.9966343691293165
+              },
+              {
+                "start": 3.743,
+                "end": 6.834,
+                "offsetMs": 0,
+                "correlation": 0.9994228667941057
+              },
+              {
+                "start": 6.935,
+                "end": 10.027,
+                "offsetMs": 0,
+                "correlation": 0.9996396243441563
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769620846-piper-tetiana-uk-film",
+            "revision": 4,
+            "snapshotId": "50a522ef-362a-4cb1-bac2-ebfa2745883c",
+            "timelineHash": "fea790b841ad534dcbfe2df3ec6d9210f430188505f7e1806ce41c377087f28d",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 303,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "output": "piper-tetiana-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 303,
+            "duration": 10.1,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -13.93,
+              "truePeakDbtp": -1.49,
+              "rangeLu": 1.4,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 10.077396799999999,
+              "frameCount": 303,
+              "version": 2
+            },
+            "elapsedMs": 11330,
+            "bytes": 813153,
+            "sha256": "f74ee13f59cc1ec86c61c888760da4ffb6cb7e7763d1633c07c14e4d4985e469",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-ljspeech-en",
+          "language": "en",
+          "script": "Welcome to the video workshop. First, choose your footage, then add captions and check the sound. You can edit the finished project together with an agent.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "bd3c8af97cec5cccc0957bc53b550e48d1f10ffc35803bc7ff9d8b307c32d72a",
+            "bytes": 404524,
+            "duration": 9.171882,
+            "warnings": [
+              "US English LJ Speech, one voice, 22.05 kHz; trained from scratch. Dataset by Keith Ito and Linda Johnson. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Welcome to the video workshop. First, choose your footage, then add captions and check the sound. You can edit the finished project together with an agent.",
+            "words": 26,
+            "inferenceSeconds": 4.560765207999964,
+            "comparison": {
+              "referenceWords": 26,
+              "errors": 0,
+              "wer": 0
+            }
+          },
+          "mappedWordCount": 26,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.815,
+                "offsetMs": 0,
+                "correlation": 0.9817657960142447
+              },
+              {
+                "start": 2.916,
+                "end": 5.181,
+                "offsetMs": 0,
+                "correlation": 0.9719248628556417
+              },
+              {
+                "start": 5.282,
+                "end": 7.547,
+                "offsetMs": 0,
+                "correlation": 0.983076435739822
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769620846-piper-ljspeech-en-film",
+            "revision": 4,
+            "snapshotId": "a26a14b3-d157-4fd8-9be0-ee6af673087e",
+            "timelineHash": "b0f3243f1a15e6eec09a26109a5d47788fdf6ad97beffe9308bed01e763a29c7",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 228,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+            "output": "piper-ljspeech-en.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 228,
+            "duration": 7.6,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.77,
+              "truePeakDbtp": -1.47,
+              "rangeLu": 2.4,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 7.5975056,
+              "frameCount": 228,
+              "version": 2
+            },
+            "elapsedMs": 7877,
+            "bytes": 552149,
+            "sha256": "80dabb563f109cd848ee047a30b816636802d66663212c7c527792195b2aa932",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        }
+      ],
+      "negativeDelayControl": {
+        "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+        "windows": [
+          {
+            "start": 0.55,
+            "end": 2.815,
+            "offsetMs": 80,
+            "correlation": 0.9818592191044434
+          },
+          {
+            "start": 2.916,
+            "end": 5.181,
+            "offsetMs": 80,
+            "correlation": 0.970642141762529
+          },
+          {
+            "start": 5.282,
+            "end": 7.547,
+            "offsetMs": 80,
+            "correlation": 0.9826423062709054
+          }
+        ],
+        "maximumOffsetFrames": 2.4,
+        "humanWordBoundariesValidated": false
+      },
+      "silence": [
+        {
+          "language": "uk",
+          "words": 0,
+          "cues": 0
+        },
+        {
+          "language": "en",
+          "words": 0,
+          "cues": 0
+        }
+      ]
+    },
+    {
+      "measuredAt": "2026-11-04T05:21:00.312Z",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v22.23.4",
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "actualSpeechExportAlignmentMeasured": true,
+        "humanWordBoundariesValidated": false
+      },
+      "cases": [
+        {
+          "model": "piper-lada-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "2e88092c4effc0ac07c1e3c88aa3c7f09d1ee5256858fecf1945864bdac2978c",
+            "bytes": 311340,
+            "duration": 9.728,
+            "warnings": [
+              "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+              "Missing phoneme from id map: ̪"
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Це українська майстерня Віда. Початку оберіть матеріали, потім додайте тий трий перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+            "words": 21,
+            "inferenceSeconds": 8.920366653999992,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 4,
+              "wer": 0.19047619047619047
+            }
+          },
+          "mappedWordCount": 21,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.964,
+                "offsetMs": 0,
+                "correlation": 0.9996278720594206
+              },
+              {
+                "start": 3.065,
+                "end": 5.478,
+                "offsetMs": 0,
+                "correlation": 0.9998031940260643
+              },
+              {
+                "start": 5.579,
+                "end": 7.992,
+                "offsetMs": 0,
+                "correlation": 0.9998502298368113
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769660312-piper-lada-uk-film",
+            "revision": 4,
+            "snapshotId": "fe8a05ba-5cfc-42bf-a01e-890e708903d8",
+            "timelineHash": "6d904fca71863303ed9faa13500e9c35291bcd04c35ad89b501405c6eb2c6214",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 242,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+            "output": "piper-lada-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 242,
+            "duration": 8.066667,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.01,
+              "truePeakDbtp": -2.99,
+              "rangeLu": 1.3,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 8.042399999999999,
+              "frameCount": 242,
+              "version": 2
+            },
+            "elapsedMs": 17120,
+            "bytes": 679590,
+            "sha256": "e1479bcd7a64d9511d55acbc350bbd259c8be33b1ae3df8ee4577356a97100ba",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-tetiana-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "b339a91250c2cc7a45a1172f715708fb8c01ce66261c04aeab10c1e1ddb207ab",
+            "bytes": 509484,
+            "duration": 11.551927,
+            "warnings": [
+              "Ukrainian Tetiana, one voice, 22.05 kHz. Trained by Roman Stasyshyn on Ukrainian TTS Datasets. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Це Окаїнська майстерня відео. Початку оберіть матеріали, потім додайте титрий «Перевірте звук». Готовий проєкт. Можна редагувати разом з агентом.",
+            "words": 20,
+            "inferenceSeconds": 9.106256393999985,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 4,
+              "wer": 0.19047619047619047
+            }
+          },
+          "mappedWordCount": 20,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 3.45,
+                "offsetMs": 0,
+                "correlation": 0.9993733326395121
+              },
+              {
+                "start": 3.551,
+                "end": 6.451,
+                "offsetMs": 0,
+                "correlation": 0.9993080271860689
+              },
+              {
+                "start": 6.552,
+                "end": 9.451,
+                "offsetMs": 0,
+                "correlation": 0.9994889125197194
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769660312-piper-tetiana-uk-film",
+            "revision": 4,
+            "snapshotId": "5d92059e-71ac-4527-8c22-7b18bd9bdfe2",
+            "timelineHash": "f20d9095abdc3ef4a02828638aa6e776bd91f7115fd2699990de12a39706f1b4",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 286,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+            "output": "piper-tetiana-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 286,
+            "duration": 9.533333,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -13.92,
+              "truePeakDbtp": -1.49,
+              "rangeLu": 1.6,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 9.5015416,
+              "frameCount": 286,
+              "version": 2
+            },
+            "elapsedMs": 17822,
+            "bytes": 795077,
+            "sha256": "a97811c67f2d467b285a5eb7983da86480403b977542c483718f8ece89293c55",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-ljspeech-en",
+          "language": "en",
+          "script": "Welcome to the video workshop. First, choose your footage, then add captions and check the sound. You can edit the finished project together with an agent.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "369f759dfeb35fbc9644f1333228c484b5869dc78fa0ef9f1657613999ecde1a",
+            "bytes": 421932,
+            "duration": 9.566621,
+            "warnings": [
+              "US English LJ Speech, one voice, 22.05 kHz; trained from scratch. Dataset by Keith Ito and Linda Johnson. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Welcome to the video workshop. First choose your footage, then add captions and check the sound. You can edit the finished project together with an agent.",
+            "words": 26,
+            "inferenceSeconds": 6.919859601000013,
+            "comparison": {
+              "referenceWords": 26,
+              "errors": 0,
+              "wer": 0
+            }
+          },
+          "mappedWordCount": 26,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.921,
+                "offsetMs": 0,
+                "correlation": 0.9711684874014314
+              },
+              {
+                "start": 3.022,
+                "end": 5.392,
+                "offsetMs": 0,
+                "correlation": 0.985741323575344
+              },
+              {
+                "start": 5.493,
+                "end": 7.863,
+                "offsetMs": 0,
+                "correlation": 0.9814090507231336
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769660312-piper-ljspeech-en-film",
+            "revision": 4,
+            "snapshotId": "ac1e45f4-80f9-4a46-863d-c5c94324e6ce",
+            "timelineHash": "d7e62f1df37ce46c010261db41af87586c12cb606d2bb4e7747d09c010ca7b91",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 238,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+            "output": "piper-ljspeech-en.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 238,
+            "duration": 7.933333,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.4,
+              "truePeakDbtp": -1.41,
+              "rangeLu": 1.1,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 7.9132967999999995,
+              "frameCount": 238,
+              "version": 2
+            },
+            "elapsedMs": 14673,
+            "bytes": 599316,
+            "sha256": "5ad1d8e54247d9250cda83981e997e70cf98e947adda9dcf10ce96c09b3365df",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        }
+      ],
+      "negativeDelayControl": {
+        "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+        "windows": [
+          {
+            "start": 0.55,
+            "end": 2.921,
+            "offsetMs": 80,
+            "correlation": 0.9708491465718461
+          },
+          {
+            "start": 3.022,
+            "end": 5.392,
+            "offsetMs": 80,
+            "correlation": 0.985202452880841
+          },
+          {
+            "start": 5.493,
+            "end": 7.863,
+            "offsetMs": 80,
+            "correlation": 0.9818709450810712
+          }
+        ],
+        "maximumOffsetFrames": 2.4,
+        "humanWordBoundariesValidated": false
+      },
+      "silence": [
+        {
+          "language": "uk",
+          "words": 0,
+          "cues": 0
+        },
+        {
+          "language": "en",
+          "words": 0,
+          "cues": 0
+        }
+      ]
+    },
+    {
+      "measuredAt": "2026-11-04T05:21:56.500Z",
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v22.23.4",
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "actualSpeechExportAlignmentMeasured": true,
+        "humanWordBoundariesValidated": false
+      },
+      "cases": [
+        {
+          "model": "piper-lada-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "c23e4118971b3fe5581c015ae652dde877fbe6ab644a21ec7f8cd9ece501852c",
+            "bytes": 314924,
+            "duration": 9.84,
+            "warnings": [
+              "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+              "Missing phoneme from id map: ̪"
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Реукраїнська майстерня відео. Вочатково беріть матеріали, почів додайте титри і перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+            "words": 20,
+            "inferenceSeconds": 7.3910000000000196,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 6,
+              "wer": 0.2857142857142857
+            }
+          },
+          "mappedWordCount": 20,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.994,
+                "offsetMs": 0,
+                "correlation": 0.9997462453928234
+              },
+              {
+                "start": 3.094,
+                "end": 5.537,
+                "offsetMs": 0,
+                "correlation": 0.9997115086003006
+              },
+              {
+                "start": 5.638,
+                "end": 8.081,
+                "offsetMs": 0,
+                "correlation": 0.9998440401071146
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769716500-piper-lada-uk-film",
+            "revision": 4,
+            "snapshotId": "84881331-9f09-4a62-b399-0fee4183217a",
+            "timelineHash": "2877deae427301deb96884b8832f33254ee2d42bc1f782225fb1b9376f13ceba",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 244,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+            "output": "piper-lada-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 244,
+            "duration": 8.133333,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.02,
+              "truePeakDbtp": -2.42,
+              "rangeLu": 0.9,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 8.132,
+              "frameCount": 244,
+              "version": 2
+            },
+            "elapsedMs": 13539,
+            "bytes": 683026,
+            "sha256": "b4924ad46bf56e7facee2413f43ed56ebf9e6b8580d7015665101c9c7b86197e",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-tetiana-uk",
+          "language": "uk",
+          "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "92a5efaf13913f4d31fd936b93de982a65a2c5c281547ba9bd3fd2f191a62153",
+            "bytes": 492076,
+            "duration": 11.157188,
+            "warnings": [
+              "Ukrainian Tetiana, one voice, 22.05 kHz. Trained by Roman Stasyshyn on Ukrainian TTS Datasets. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Вітаю! Це Окраїнська майстевна відео. Початку оберіть матеріали. Потім додайте титри і перевірте звук. Готовий проєкт. Можна редагувати разом з агентом.",
+            "words": 21,
+            "inferenceSeconds": 6.7660000000000196,
+            "comparison": {
+              "referenceWords": 21,
+              "errors": 4,
+              "wer": 0.19047619047619047
+            }
+          },
+          "mappedWordCount": 21,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 3.345,
+                "offsetMs": 0,
+                "correlation": 0.9992492549446458
+              },
+              {
+                "start": 3.446,
+                "end": 6.24,
+                "offsetMs": 0,
+                "correlation": 0.9993380230820527
+              },
+              {
+                "start": 6.341,
+                "end": 9.135,
+                "offsetMs": 0,
+                "correlation": 0.9991771967947668
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769716500-piper-tetiana-uk-film",
+            "revision": 4,
+            "snapshotId": "19f8222e-6c96-427d-8e29-321683155717",
+            "timelineHash": "79a40bd92e25d88b6f4f3688df3c97e984a771be66c46e785765728f0383c12c",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 276,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+            "output": "piper-tetiana-uk.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 276,
+            "duration": 9.2,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -13.9,
+              "truePeakDbtp": -1.49,
+              "rangeLu": 1.2,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 9.1857504,
+              "frameCount": 276,
+              "version": 2
+            },
+            "elapsedMs": 14597,
+            "bytes": 727034,
+            "sha256": "a1622be7993f780aa723a34fd25f50b9bc5cd01ec6418f7509504813da42cce9",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        },
+        {
+          "model": "piper-ljspeech-en",
+          "language": "en",
+          "script": "Welcome to the video workshop. First, choose your footage, then add captions and check the sound. You can edit the finished project together with an agent.",
+          "voice": {
+            "file": "voice.wav",
+            "sha256": "727f9391faea03cc077861bf7a92e65c822757fc52eb6b568d86c96994ae5238",
+            "bytes": 407084,
+            "duration": 9.229932,
+            "warnings": [
+              "US English LJ Speech, one voice, 22.05 kHz; trained from scratch. Dataset by Keith Ito and Linda Johnson. Listen and review names, numbers and pronunciation. No human quality certification."
+            ]
+          },
+          "transcript": {
+            "text": "Welcome to the video workshop. First, choose your footage. Then add captions and check the sound. You can edit the finished project together with an agent.",
+            "words": 26,
+            "inferenceSeconds": 5.406000000000006,
+            "comparison": {
+              "referenceWords": 26,
+              "errors": 0,
+              "wer": 0
+            }
+          },
+          "mappedWordCount": 26,
+          "omittedShortIntervals": [],
+          "alignment": {
+            "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+            "windows": [
+              {
+                "start": 0.55,
+                "end": 2.831,
+                "offsetMs": 0,
+                "correlation": 0.9934351792732447
+              },
+              {
+                "start": 2.932,
+                "end": 5.212,
+                "offsetMs": 0,
+                "correlation": 0.9768975102932866
+              },
+              {
+                "start": 5.313,
+                "end": 7.593,
+                "offsetMs": 0,
+                "correlation": 0.9782109816221471
+              }
+            ],
+            "maximumOffsetFrames": 0,
+            "humanWordBoundariesValidated": false
+          },
+          "video": {
+            "projectId": "languages-1793769716500-piper-ljspeech-en-film",
+            "revision": 4,
+            "snapshotId": "8dcae70a-682a-408c-b342-baa26a612271",
+            "timelineHash": "5950f4981a8725b8295fa4d2dbf24203d8787f317ba4f85126c97ff644f06116",
+            "engineVersion": "0.1.25",
+            "rendererSha256": "412c676c83202e09ea212874cd2cee561f2c452ddd094105f6ffd379944948fb",
+            "browserVersion": "145.0.7632.6",
+            "composition": {
+              "backend": "canvas",
+              "capturedFrames": 230,
+              "reusedFrames": 0
+            },
+            "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+            "output": "piper-ljspeech-en.mp4",
+            "format": "mp4",
+            "width": 1080,
+            "height": 1920,
+            "fps": 30,
+            "frames": 230,
+            "duration": 7.666667,
+            "hasAudio": true,
+            "loudness": {
+              "integratedLufs": -14.23,
+              "truePeakDbtp": -1.29,
+              "rangeLu": 0.6,
+              "silent": false
+            },
+            "audioProfile": "social--14LUFS",
+            "checks": {
+              "ok": true,
+              "issues": [],
+              "duration": 7.6439455999999995,
+              "frameCount": 230,
+              "version": 2
+            },
+            "elapsedMs": 11352,
+            "bytes": 532302,
+            "sha256": "225c6efcc1b0e71bb7644bfa64646189e868332beb331e088d99a5f1bb98b17f",
+            "fullDecodeVerified": true
+          },
+          "humanListening": false
+        }
+      ],
+      "negativeDelayControl": {
+        "method": "1 ms RMS-envelope Pearson cross-correlation, independent source-time resampling; three windows; ±150 ms search",
+        "windows": [
+          {
+            "start": 0.55,
+            "end": 2.831,
+            "offsetMs": 80,
+            "correlation": 0.9931543638102642
+          },
+          {
+            "start": 2.932,
+            "end": 5.212,
+            "offsetMs": 80,
+            "correlation": 0.9758259115991813
+          },
+          {
+            "start": 5.313,
+            "end": 7.593,
+            "offsetMs": 80,
+            "correlation": 0.9781126224777306
+          }
+        ],
+        "maximumOffsetFrames": 2.4,
+        "humanWordBoundariesValidated": false
+      },
+      "silence": [
+        {
+          "language": "uk",
+          "words": 0,
+          "cues": 0
+        },
+        {
+          "language": "en",
+          "words": 0,
+          "cues": 0
+        }
+      ]
+    }
+  ]
+}
