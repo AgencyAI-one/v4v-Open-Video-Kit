@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser } from "playwright";
-import { mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { get } from "node:http";
@@ -8,6 +8,7 @@ import { startStudio } from "../packages/local/studio-server.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 import { CAPTURE_BROWSER_ARGS } from "../packages/local/capture.js";
 import { openFrameSession } from "../packages/local/render-host.js";
+import { quietAudio } from "./fixtures/quiet-audio.js";
 
 let directory: string, alias: string | undefined, studio: Awaited<ReturnType<typeof startStudio>>, browser: Browser;
 beforeAll(async () => {
@@ -24,6 +25,33 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("reviews measured pauses, explicitly ripples synchronized tracks, undoes and persists after reload", async () => {
+    const file = path.join(directory, "silence-ui.wav"); await writeFile(file, quietAudio());
+    let project = await studio.store.create({ ...emptyTimeline(), width: 320, height: 320 }, "silence-ui"); project = (await studio.store.addAsset(project.id, project.revision, file, { id: "voice" })).project;
+    project = await studio.store.update(project.id, project.revision, { ...project.timeline, clips: [
+      clipSchema.parse({ id: "voice", trackId: "voice", kind: "audio", assetId: "voice", name: "Pause test voice", start: 0, duration: 3 }),
+      clipSchema.parse({ id: "caption", trackId: "titles", kind: "text", text: "До Після", start: 0, duration: 3, wordTimings: [{ text: "До", start: .1, end: .8 }, { text: "Після", start: 2.1, end: 2.8 }] }),
+    ] });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto(`${studio.url}/video-editor?project=${project.id}`);
+      await page.getByRole("button", { name: /^Pause test voice, / }).press("Enter"); await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click();
+      await page.getByRole("button", { name: "Propose quiet cuts", exact: true }).click();
+      const apply = page.getByRole("button", { name: "Apply 1 cut to all layers", exact: true }); await apply.waitFor();
+      expect((await studio.store.get(project.id)).timeline).toEqual(project.timeline);
+      if (process.env.TEST_SILENCE_SCREENSHOT) await page.screenshot({ path: `${process.env.TEST_SILENCE_SCREENSHOT}.proposal.png` });
+      await page.getByRole("button", { name: /^Review at / }).click();
+      expect(Number(await page.getByRole("slider", { name: "Seek video", exact: true }).inputValue())).toBeGreaterThan(.5);
+      await apply.click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(4);
+      const edited = await studio.store.get(project.id);
+      await page.getByRole("button", { name: "Undo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline, { timeout: 10000 }).toEqual(project.timeline);
+      await page.getByRole("button", { name: "Redo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline, { timeout: 10000 }).toEqual(edited.timeline);
+      await page.reload(); expect((await studio.store.get(project.id)).timeline).toEqual(edited.timeline);
+      if (process.env.TEST_SILENCE_SCREENSHOT) { await page.getByRole("button", { name: /^Pause test voice, / }).first().press("Enter"); await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click(); await page.screenshot({ path: process.env.TEST_SILENCE_SCREENSHOT }); }
+      const stale = await page.request.post(`${studio.url}/api/video-editor/${project.id}/silence`, { headers: { Origin: studio.url }, data: { revision: project.revision, clipId: "voice" } }); expect(stale.status()).toBe(409);
+      const foreign = await page.request.post(`${studio.url}/api/video-editor/${project.id}/silence`, { headers: { Origin: "https://outside.invalid" }, data: { revision: edited.revision, clipId: "voice" } }); expect(foreign.status()).toBe(403);
+    } finally { await page.close(); }
+  }, 45000);
   it("plays the gallery film, filters packs and opens an editable example with original media", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     try {

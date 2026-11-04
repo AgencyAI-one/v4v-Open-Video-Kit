@@ -21,6 +21,8 @@ import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./
 import { captureOptionsSchema, type CapturePorts } from "./capture.js";
 import { captureCapability } from "./capture-host.js";
 import { captureProjectSources } from "./capture-project.js";
+import { inspectProjectSilence } from "./silence.js";
+import { silenceOptionsSchema } from "../core/silence.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
 import { studioCloud } from "../cloud/studio.js";
@@ -133,6 +135,13 @@ export async function startStudio(root: string, options: { port?: number; captur
       }
       let match = route.match(/^\/api\/assets\/([a-f0-9]{64})$/);
       if (match && ["GET", "HEAD"].includes(method)) { const item = await resolveAsset(`sha:${match[1]}`); await serveFile(req, res, item.file, item.asset.mimeType); return; }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/silence$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), clipId: z.string().min(1).max(100), options: silenceOptionsSchema.optional() }).strict().parse(await inputJson(req));
+        const abort = new AbortController(), cancel = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", cancel);
+        try { json(res, await inspectProjectSilence(store, match[1], input.revision, input.clipId, input.options, abort.signal)); return; }
+        finally { res.off("close", cancel); }
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/bundle$/);
       if (match && method === "GET") {
         const revision = z.coerce.number().int().positive().parse(url.searchParams.get("revision"));

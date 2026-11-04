@@ -1,6 +1,6 @@
 {
   "name": "@v4v/open-video-kit",
-  "version": "0.1.28",
+  "version": "0.1.29",
   "description": "An editable timeline for people and agents. Local video studio, renderer, CLI and MCP.",
   "license": "Apache-2.0",
   "type": "module",

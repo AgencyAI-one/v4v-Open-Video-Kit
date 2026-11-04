@@ -27,7 +27,8 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [x] Technical aspect/fps/offline/A-V matrix: 96 actual exports on three OS, ≤0.54 measured frames; disconnected runtime and current M2 full-resolution benchmark verified.
 - [x] Versioned destination safe-area guides and sampled native/motion/HTML text measurement. Official platform overlays and baked-in media text still require frame review.
 - [x] Explicit backward-compatible scene content layout and regenerated/reviewed 30 style examples: 392 measured combinations pass; see [audit](scene-layout-audit-uk.md). Human viewing remains a separate gate.
-- [ ] Plan §8 `/edit`: measured silence-cut suggestions with reviewable operations. Manual trim/split and source word timings exist, but they do not prove this requirement. Audit music-under-voice handling alongside this work; fixed per-clip volume is not evidence of dynamic ducking.
+- [x] Plan §8 `/edit`: measured silence-cut suggestions and explicit all-track ripple edits; source PCM, revisions, locks, source speed, captions and ZIP covered. See [pause contract](silence-cuts.md).
+- [ ] Plan §9: measured music-under-voice handling and dynamic ducking. Fixed per-clip volume does not implement this requirement.
 - [ ] Human beta, pronunciation/phonetic word-boundary acceptance and final editorial review. Technical evidence does not replace these checks.
 - [x] Technical implementation commits, V4V integration and verification reports. External beta and paid-provider acceptance remain explicitly open above.
 
@@ -278,3 +279,14 @@ All three 18-second / 30 fps MP4s pass full decode: **1,620 frames**, at 1080×1
 The private V4V workspace contains `tmp/ai-video-factory/beta-candidate-0.1.28.zip`: the exact tested tarball, Ukrainian first-run instructions/protocol, three editable product examples, three original historical speech WAVs with source text/metadata and empty session/review sheets. All 62 ZIP entries passed CRC checks and embedded file-hash verification. A fresh npm directory installed the archive with zero audit vulnerabilities; CLI created/rendered a 20 s 540p project (600 fully decoded frames, 13.883 s), and the installed stdio MCP read the same revision. Only PATH/HOME were passed to those CLI/MCP processes. The host already had FFmpeg/Chromium: this is a package smoke, not a clean-OS or human-beta session. The candidate has not been distributed and records zero participants.
 
 The same audit found a still-open functional requirement: plan §8 asks `/edit` to propose silence cuts. Current trim/split and manual volume controls do not implement measured pause proposals. This remains development work, independently of the external beta and budget gates; no all-technical-work-complete claim is made.
+
+
+## 0.1.29 — measured pause proposals (2026-11-04)
+
+Shared `remove_time_ranges` closes reviewed, frame-aligned intervals across all tracks atomically. Source audio/video trims, playback speed, word timestamps, motion time offsets and geometry-animation offsets survive slicing. Locked affected layers reject the operation. Intersected transitions and changed fades are reported for review. An entirely quiet source does not receive an applicable proposal. No clip schema change or paid inference is required.
+
+Streaming source measurement preserves up to eight separate channels, uses 20 ms PCM windows, per-channel RMS and a peak guard, and retains configurable padding. Local Studio, CLI and actual stdio MCP use the same proposal. The V4V adapter uses project/media ACL, bounded private storage reads, rate limits and a revision/access recheck after analysis. The shared Audio panel supports interval selection, seek for listening, explicit apply and Undo/Redo. [English/Ukrainian contract](silence-cuts.md).
+
+The first complete Linux suite passed 115 tests in 23 files (193.80 s). Further actual MP4 inspection exposed an extra final frame caused by accumulated fractional time arithmetic after a ripple cut. The operation now derives segment durations from their mapped end boundaries, with a dedicated regression assertion. A final synthetic source uses red/tone → blue/silence → green/tone, `trimStart=1` and `speed=1.25`. The edited MP4 fully decodes to exactly **80 frames**; green and tone resume at **1.066667 s**, with **0 ms measured difference**, and source bytes/timeline round-trip through ZIP exactly. This measures one synthetic boundary, not human speech quality. Reproduce with `node scripts/verify-silence.mjs NEW_DIRECTORY`; the three-OS workflow now runs this check and retains its artifacts.
+
+Final platform CI and V4V production-browser validation are tracked separately in the private V4V acceptance report. The earlier 0.1.28 beta ZIP remains an immutable historical candidate; it does not contain this feature. Dynamic ducking, human beta/pronunciation and separately authorized provider examples remain open.

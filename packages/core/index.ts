@@ -1,5 +1,7 @@
 export * from "./schema.js";
 export * from "./operations.js";
+export * from "./time-removal.js";
+export * from "./silence.js";
 export * from "./audio-settings.js";
 export * from "./text-style.js";
 export * from "./fonts.js";

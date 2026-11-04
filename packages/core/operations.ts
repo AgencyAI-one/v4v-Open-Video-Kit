@@ -6,6 +6,7 @@ import { creativeStyle } from "./library.js";
 import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
+import { removeTimeRanges, removalRangesSchema } from "./time-removal.js";
 import {
   addCaptions,
   reflowCaptionLayer,
@@ -28,6 +29,7 @@ function patchSchema<Shape extends Record<string, z.ZodType>>(schema: z.ZodObjec
 }
 
 export const editorOperationSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("remove_time_ranges"), ranges: removalRangesSchema }).strict(),
   z.object({ type: z.literal("set_safe_area_profile"), profile: safeAreaProfileSchema.nullable() }).strict(),
   z.object({ type: z.literal("set_scene_layout"), clipId: z.string(), layout: sceneLayoutSchema.nullable() }).strict(),
   z.object({ type: z.literal("add_style_profile"), profile: styleProfileSchema }).strict(),
@@ -97,6 +99,9 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         throw new Error("Unlock the clip's layer first.");
     }
     switch (op.type) {
+      case "remove_time_ranges":
+        timeline = removeTimeRanges(timeline, op.ranges).timeline;
+        break;
       case "set_safe_area_profile": {
         if (op.profile) { timeline.version = 2; timeline.safeAreaProfile = op.profile; }
         else delete timeline.safeAreaProfile;

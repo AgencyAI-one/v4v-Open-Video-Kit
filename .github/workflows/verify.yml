@@ -41,6 +41,20 @@ jobs:
           TEST_TECHNIQUE_DIAGNOSTIC: .cache/technique-poster-failure
       - name: Measure authored scene layouts with actual platform fonts
         run: node scripts/audit-scene-layout.mjs --output .cache/scene-layout-audit
+      - name: Verify silence cuts against actual decoded audio and video
+        run: node scripts/verify-silence.mjs .cache/silence-acceptance
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: silence-${{ matrix.os }}
+          path: |
+            .cache/silence-acceptance/report.json
+            .cache/silence-acceptance/edited.mp4
+            .cache/silence-acceptance/project.v4v.zip
+            .cache/silence-acceptance/sequence.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

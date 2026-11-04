@@ -15,6 +15,8 @@ import { checkTimeline } from "../core/check.js";
 import { getSafeAreaGuide, safeAreaProfileSchema } from "../core/safe-area.js";
 import { layoutOptionsSchema } from "../core/layout.js";
 import { inspectProjectText } from "../local/text-layout.js";
+import { inspectProjectSilence } from "../local/silence.js";
+import { silenceOptionsSchema } from "../core/silence.js";
 import { ProjectStore } from "../local/project-store.js";
 import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
@@ -69,6 +71,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   check-text --project ID --revision N [--file options.json]
   fit-scene CLIP --project ID --revision N   scene content proposal; saved guide
   fit-text CLIP --project ID --revision N [--file options.json]   proposal only
+  silence-cuts CLIP --project ID --revision N [--file options.json]   measure & propose; no edit
   snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
   export --project ID --revision N [--format mp4|webm]   background render
@@ -241,6 +244,7 @@ async function main() {
     return inspectProjectText(store, projectId(), revision(), {}, positional(), "scene");
   }
   if (command === "check-text" || command === "fit-text") return inspectProjectText(store, projectId(), revision(), arg("file") ? layoutOptionsSchema.parse(await readJson(path.resolve(arg("file")!))) : {}, command === "fit-text" ? positional() : undefined);
+  if (command === "silence-cuts") return inspectProjectSilence(store, projectId(), revision(), positional(), arg("file") ? silenceOptionsSchema.parse(await readJson(path.resolve(arg("file")!))) : {});
   if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });
   if (command === "render") {
     const selected = format();

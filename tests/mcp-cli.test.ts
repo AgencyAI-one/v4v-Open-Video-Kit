@@ -8,6 +8,7 @@ import { runProcess } from "../packages/local/process.js";
 import { getExport, startExport } from "../packages/local/jobs.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+import { quietAudio } from "./fixtures/quiet-audio.js";
 
 let directory: string, client: Client, transport: StdioClientTransport;
 const cli = path.resolve("dist/cli/index.js");
@@ -21,6 +22,18 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("measures the same source through CLI and actual MCP, then applies only the reviewed revision", async () => {
+    const store = new ProjectStore(directory), file = path.join(directory, "quiet-source.wav"); await writeFile(file, quietAudio());
+    let project = await store.create(emptyTimeline(), "silence-parity"); project = (await store.addAsset(project.id, project.revision, file, { id: "voice" })).project;
+    project = await store.update(project.id, project.revision, { ...project.timeline, clips: [clipSchema.parse({ id: "speech", trackId: "voice", kind: "audio", assetId: "voice", start: 0, duration: 3 })] });
+    const proposal = await tool("propose_editor_silence_cuts", { project_id: project.id, revision: project.revision, clip_id: "speech" });
+    expect(proposal.result.isError, JSON.stringify(proposal.data)).not.toBe(true); expect(proposal.data.applicable).toBe(true);
+    expect(await command(["silence-cuts", "speech", "--project", project.id, "--revision", String(project.revision)])).toEqual(proposal.data);
+    expect((await store.get(project.id)).timeline).toEqual(project.timeline);
+    const applied = await tool("edit_editor_project", { project_id: project.id, revision: project.revision, operations: proposal.data.operations });
+    expect(applied.result.isError).not.toBe(true); expect((await store.get(project.id)).timeline.clips).toHaveLength(2);
+    expect((await tool("edit_editor_project", { project_id: project.id, revision: project.revision, operations: proposal.data.operations })).result.isError).toBe(true);
+  }, 30000);
   it("proposes scene content through CLI/MCP without writing, then preserves the explicit edit in ZIP", async () => {
     const store = new ProjectStore(directory), project = await store.create({ ...emptyTimeline(), version: 2, width: 540, height: 960, safeAreaProfile: { id: "spec-portrait-1080", version: 1 }, clips: [clipSchema.parse({ id: "scene", kind: "motion", trackId: "visual", start: 0, duration: .5, motion: { blockId: "title", htmlPackageId: "type-poster", props: { title: "ЙЇЄ · Власне відео", subtitle: "Проста наступна дія", label: "ПІДПИС" }, timeOffset: 2, sourceDuration: 3 } })] }, "scene-layout-parity");
     const proposed = await tool("propose_editor_scene_layout", { project_id: project.id, revision: project.revision, clip_id: "scene" });

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import VideoEditor from "./VideoEditor.js";
 import { editorRequest } from "./client.js";
-import { httpPortableBundles, httpCapture, type EditorHost } from "./host.js";
+import { httpPortableBundles, httpCapture, httpSilenceAnalysis, type EditorHost } from "./host.js";
 import { loadEditorFont } from "../core/fonts.js";
 import "./studio.css";
 import { LibraryPage } from "./LibraryPage.js";
@@ -22,6 +22,7 @@ async function start() {
     cloudGeneration: config.cloud.configured ? { apiBase: "/api/kit/cloud" } : undefined,
     transcriptionDescription: "Recognize speech locally with Whisper. Word timings are estimates; review the words and timing before publishing. No credits are used.",
     portableBundles: httpPortableBundles,
+    silenceAnalysis: httpSilenceAnalysis,
     capture: config.capture.available ? httpCapture : undefined,
     exportVideo: async (projectId, revision, _timeline, _media, options) => {
       let job = await editorRequest<Job>(`/api/video-editor/${projectId}/render`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, format: options.format || "mp4", retryFailed: true }) });
