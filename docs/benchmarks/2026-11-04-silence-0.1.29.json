@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-04",
+  "engineVersion": "0.1.29",
+  "commit": "dd0c005134ca409025c122cd0a6f8c4b76a857a7",
+  "ci": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41808621679",
+  "fixture": "original synthetic colors and tone; trimStart=1, speed=1.25",
+  "notHumanSpeechAcceptance": true,
+  "platforms": [
+    {
+      "platform": "macos-15",
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 1032,
+      "outputSha256": "1061c0dacbe4f2b0b5a347c0dee0435c9189f2bed33846574ab316f5bcab5a50"
+    },
+    {
+      "platform": "ubuntu-24.04",
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2107,
+      "outputSha256": "217f543821ff8fe8d437d0f03a074af984e5500e9f07fcd19b71c5521c8003f0"
+    },
+    {
+      "platform": "windows-2022",
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2414,
+      "outputSha256": "5273c5cd7c167547e6b853a5aea80faf31d0a4eceabb4873abafb02338ea8a59"
+    }
+  ]
+}
