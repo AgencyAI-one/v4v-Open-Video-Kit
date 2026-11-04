@@ -8,6 +8,7 @@ export * from "./creative-schema.js";
 export * from "./animation.js";
 export * from "./library.js";
 export * from "./check.js";
+export * from "./layout.js";
 export * from "./templates.js";
 export { z } from "zod";
 export * from "./motion-blocks.js";

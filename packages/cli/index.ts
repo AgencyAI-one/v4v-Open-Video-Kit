@@ -12,6 +12,8 @@ import { emptyTimeline, parseCaptionImport, timelineSchema } from "../core/schem
 import { ASPECTS, demoTimeline } from "../core/templates.js";
 import { creativeLibrary, creativeStyle, searchCreativeLibrary } from "../core/library.js";
 import { checkTimeline } from "../core/check.js";
+import { layoutOptionsSchema } from "../core/layout.js";
+import { inspectProjectText } from "../local/text-layout.js";
 import { ProjectStore } from "../local/project-store.js";
 import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
@@ -51,6 +53,8 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   library [query]                   discover built-in creative capabilities
   capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
   check --project ID
+  check-text --project ID --revision N [--file options.json]
+  fit-text CLIP --project ID --revision N [--file options.json]   proposal only
   snapshot --project ID --revision N --output DIR [--times 0,1.5,3]
   render --project ID --revision N --output film.mp4 [--format mp4|webm]
   export --project ID --revision N [--format mp4|webm]   background render
@@ -193,6 +197,7 @@ async function main() {
     for (const asset of project.assets) try { await store.assetPath(project, asset.id, true); } catch (error) { report.ok = false; report.issues.push({ severity: "P0", code: "MISSING_ASSET", message: String(error), path: asset.id }); }
     if (!report.ok) process.exitCode = 1; return report;
   }
+  if (command === "check-text" || command === "fit-text") return inspectProjectText(store, projectId(), revision(), arg("file") ? layoutOptionsSchema.parse(await readJson(path.resolve(arg("file")!))) : {}, command === "fit-text" ? positional() : undefined);
   if (command === "snapshot") return snapshotProject(store, projectId(), revision(), path.resolve(output()), { times: arg("times")?.split(",").map(Number) });
   if (command === "render") {
     const selected = format();

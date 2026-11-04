@@ -47,6 +47,7 @@ import { EditorLibrary } from "./EditorLibrary.js";
 import { EditorAudioPanel } from "./EditorAudioPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
 import { CreativePanel } from "./CreativePanel.js";
+import { safeAreaSchema } from "../core/layout.js";
 import { CapturePanel } from "./CapturePanel.js";
 import { audioSettingsSchema } from "../core/audio-settings.js";
 import s from "./editor.module.css";
@@ -88,6 +89,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   >("preview");
   const [panel, setPanel] = useState<Panel>("media");
   const [time, setTime] = useState(0);
+  const [safeArea, setSafeArea] = useState(() => safeAreaSchema.parse({})), [safeGuides, setSafeGuides] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [seekVersion, setSeekVersion] = useState(0);
   const [ready, setReady] = useState(false);
@@ -1550,7 +1552,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               />
               </>
             ) : null}
-            {panel === "creative" ? <CreativePanel timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} /> : null}
+            {panel === "creative" ? <CreativePanel timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} safeArea={safeArea} onSafeArea={setSafeArea} guides={safeGuides} onGuides={setSafeGuides} onSeek={seek} /> : null}
             {panel === "audio" ? <>{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
@@ -1790,6 +1792,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             </button>
           </div>
           <EditorPreview
+            safeArea={safeGuides ? safeArea : undefined}
             timeline={timeline}
             media={media}
             time={time}

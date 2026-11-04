@@ -21,6 +21,16 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("measures actual text and returns fit operations without a write through CLI and MCP", async () => {
+    const store = new ProjectStore(directory), p = await store.create({ ...emptyTimeline(), width: 640, height: 360, clips: [clipSchema.parse({ id: "words", trackId: "titles", kind: "text", start: 0, duration: 1, x: .2, y: .4, width: .6, height: .16, fontSize: 100, text: "Довгий заголовок про відео майстерню", textBackground: false, textShadow: false })] }, "text-parity");
+    const args = { project_id: p.id, revision: p.revision }, checked = await tool("inspect_editor_text", args);
+    expect(checked.result.isError, JSON.stringify(checked.data)).not.toBe(true);
+    expect(await command(["check-text", "--project", p.id, "--revision", String(p.revision)])).toEqual(checked.data);
+    const fit = await tool("propose_editor_text_fit", { ...args, clip_id: "words" }); expect(fit.result.isError, JSON.stringify(fit.data)).not.toBe(true); expect(fit.data.changed).toBe(true);
+    expect(await command(["fit-text", "words", "--project", p.id, "--revision", String(p.revision)])).toEqual(fit.data);
+    expect((await store.get(p.id)).revision).toBe(p.revision); expect((await store.get(p.id)).timeline).toEqual(p.timeline);
+    expect((await tool("inspect_editor_text", { ...args, revision: p.revision + 1 })).result.isError).toBe(true);
+  }, 45000);
   it("discovers techniques and creates the same editable study and prompt through actual MCP and CLI", async () => {
     const item = await tool("get_creative_item", { kind: "technique", id: "dolly-zoom" });
     expect(await command(["item", "dolly-zoom", "--kind", "technique"])).toEqual(item.data);

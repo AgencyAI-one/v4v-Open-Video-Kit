@@ -13,6 +13,7 @@ import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { CreativeGallery } from "./CreativeGallery.js";
 import { useEditorHost } from "./host.js";
+import { TextLayoutPanel, type TextGuideControls } from "./TextLayoutPanel.js";
 import { drawEditorFrame, EditorResources } from "../renderer/render.js";
 import s from "./editor.module.css";
 import c from "./creative.module.css";
@@ -34,7 +35,7 @@ function StylePreview({ style }: { style: CreativeStyle }) {
 }
 const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1] };
 const labels = { x: "Horizontal position", y: "Vertical position", width: "Width", height: "Height", rotation: "Rotation", opacity: "Opacity", scale: "Scale" };
-export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError }: { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
+export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError, ...guides }: TextGuideControls & { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
   const host = useEditorHost(), [previewStyle, setPreviewStyle] = useState<string | null>(null), dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (previewStyle) dialog.current?.showModal(); }, [previewStyle]);
   const [tab, setTab] = useState<"styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
@@ -106,5 +107,6 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
       {nextClip ? <><label className={s.field}><span>Transition to next clip</span><select value={transition?.kind || "none"} onChange={e => e.target.value === "none" ? transition && apply([{ type: "remove_transition", transitionId: transition.id }]) : apply([{ type: "set_transition", transition: { id: transition?.id || newId(), fromClipId: clip.id, toClipId: nextClip.id, kind: e.target.value, duration: transition?.duration || Math.min(0.5, clip.duration, nextClip.duration) } }])}><option value="none">Cut (no transition)</option>{TRANSITION_IDS.map(id => <option key={id} value={id}>{id.replaceAll("-", " ")}</option>)}</select></label>{transition ? <label className={s.field}><span>Duration, seconds</span><input key={transition.duration} type="number" min="0.04" max={Math.min(3, clip.duration * 2, nextClip.duration * 2)} step="0.05" defaultValue={transition.duration} onBlur={e => apply([{ type: "set_transition", transition: { ...transition, duration: Number(e.target.value) } }])} /></label> : null}<p className={s.mutedHint}>Held frame handles preserve clip positions and the film’s duration.</p></> : null}
     </> : null}
     {tab === "check" && report ? <><p className={c.checkState}>{report.ok ? "Ready for a render review" : "Resolve these issues before rendering"}</p><p className={s.mutedHint}>{report.duration.toFixed(1)} seconds · {report.frameCount} frames. Review the actual motion and sound after export.</p>{report.issues.length ? <ul className={c.issues}>{report.issues.map((issue, i) => <li key={i}><strong>{issue.severity}</strong><span>{issue.message}</span>{issue.clipId ? <button onClick={() => onSelect(issue.clipId!)}>Select clip</button> : null}</li>)}</ul> : <p className={s.mutedHint}>No structural issues found.</p>}</> : null}
+    {tab === "check" ? <TextLayoutPanel {...guides} timeline={timeline} selectedId={clip?.id} onTimeline={onTimeline} onSelect={onSelect} onError={onError} /> : null}
   </div>;
 }

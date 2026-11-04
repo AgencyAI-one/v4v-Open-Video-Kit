@@ -27,3 +27,7 @@ Never automatically rerun paid transcription after a successful transcript, or b
 Trim вимірюється в секундах джерела, duration — у секундах таймлайна. Субтитри мають відповідати реальним таймінгам і швидкості. Не втрачай motion timeOffset після split. Дев'ять ролей проходять лише доречні для правки перевірки: обсяг, джерела, текст, послідовність, стиль, монтаж, технічна якість, ясність, приймання.
 
 Перевір кадри до/після зміни, звук і технічний звіт. Виконай не більше двох циклів виправлень. Якщо потрібен експорт, дочекайся його завершення та вкажи фактичну ревізію. Не запускай повторно успішну платну транскрипцію й не публікуй результат без доручення.
+
+### Measured text review
+
+When `creative.textLayout` is available, run `inspect_editor_text` with the current saved revision after text changes. Review actual glyph bounds, box overflow, simultaneous text overlap, scaled size and the selected editorial safe margins. These are sampled native-text measurements, not proof about motion/HTML scene text or platform overlays. For static text, `propose_editor_text_fit` returns a dry-run; inspect its operations before applying them through `edit_editor_project` at the same revision. Never shrink below the selected readability floor or change wording/timing silently. Transparent/media backdrops and audio-reactive motion still need real frame review.

@@ -2,6 +2,18 @@ import { editorFontCss } from "../core/fonts.js";
 import type { EditorClip } from "../core/schema.js";
 import { activeWordMotion, mixTextColor, textMotion } from "../core/text-style.js";
 
+export type TextPaint = {
+  kind: "glyph" | "background";
+  points: { x: number; y: number }[];
+  color: string;
+  alpha: number;
+  fontSize: number;
+  lineFit: number;
+  /** Shadows are deliberately excluded from ink bounds. */
+  marker?: boolean;
+};
+export type TextPaintObserver = (paint: TextPaint) => void;
+
 const envelopes = new WeakMap<AudioBuffer, Float32Array>();
 /** RMS envelope at 50 Hz, cached per decoded source; silence remains zero. */
 export function audioEnvelopeLevel(buffer: AudioBuffer, sourceTime: number) {
@@ -32,7 +44,7 @@ function roundedBox(ctx: CanvasRenderingContext2D, x: number, y: number, width: 
   } else ctx.fillRect(x, y, width, height);
 }
 
-export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, local: number, width: number, pixelScale: number, audioLevel: number) {
+export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, local: number, width: number, pixelScale: number, audioLevel: number, observe?: TextPaintObserver) {
   const size = clip.fontSize * pixelScale;
   const motion = textMotion(clip, local, clip.duration, audioLevel);
   ctx.globalAlpha *= motion.alpha;
@@ -44,6 +56,17 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.miterLimit = 2;
+  let currentFit = 1;
+  const record = (kind: TextPaint["kind"], x: number, y: number, w: number, h: number, color: string, marker = false) => {
+    if (!observe || ctx.globalAlpha < 0.05 || w <= 0 || h <= 0) return;
+    const m = ctx.getTransform();
+    observe({ kind, color, alpha: ctx.globalAlpha, fontSize: size * Math.hypot(m.a, m.b), lineFit: currentFit, marker,
+      points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([px, py]) => ({ x: m.a * px + m.c * py + m.e, y: m.b * px + m.d * py + m.f })) });
+  };
+  const box = (x: number, y: number, w: number, h: number, radius: number, marker = false) => {
+    record("background", x, y, w, h, String(ctx.fillStyle), marker);
+    roundedBox(ctx, x, y, w, h, radius);
+  };
   const effect = clip.activeWordEffect === "none" && clip.textAnimation === "karaoke" ? "color" : clip.activeWordEffect;
   const animatedWords = ["pop", "shake", "swing", "spin", "box"].includes(effect);
   const displayedWords = clip.text.trim().split(/\s+/);
@@ -78,13 +101,19 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
     if (clip.backgroundFit === "text") {
       lines.forEach((line, i) => {
         const w = Math.min(width, lineWidth(line) + size * 0.45);
-        roundedBox(ctx, -w / 2, (i - (lines.length - 1) / 2) * lineHeight - size * 0.62, w, size * 1.24, clip.backgroundRadius * pixelScale);
+        box(-w / 2, (i - (lines.length - 1) / 2) * lineHeight - size * 0.62, w, size * 1.24, clip.backgroundRadius * pixelScale);
       });
-    } else roundedBox(ctx, -width / 2, -lines.length * lineHeight / 2 - size * 0.2, width, lines.length * lineHeight + size * 0.4, clip.backgroundRadius * pixelScale);
+    } else box(-width / 2, -lines.length * lineHeight / 2 - size * 0.2, width, lines.length * lineHeight + size * 0.4, clip.backgroundRadius * pixelScale);
     ctx.globalAlpha = alpha;
   }
   const baseColor = mixTextColor(clip.color, clip.accentColor, motion.colorMix);
   const draw = (value: string, x: number, y: number, color: string, glow = false, marker = false) => {
+    if (observe && value.trim()) {
+      const metrics = ctx.measureText(value), stroke = clip.strokeWidth * pixelScale / 2;
+      record("glyph", x - metrics.actualBoundingBoxLeft - stroke, y - metrics.actualBoundingBoxAscent - stroke,
+        metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight + stroke * 2,
+        metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + stroke * 2, color, marker);
+    }
     const shadow = clip.textShadow && !marker;
     ctx.shadowColor = glow ? clip.accentColor : shadow ? clip.shadowColor : "transparent";
     ctx.shadowBlur = glow ? size * 0.22 : shadow ? clip.shadowBlur * pixelScale : 0;
@@ -102,6 +131,7 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
     const w = lineWidth(line);
     ctx.save();
     const fit = Math.min(1, width * 0.92 / Math.max(1, w));
+    currentFit = fit;
     ctx.translate(0, y); ctx.scale(fit, fit);
     if (!timed) {
       draw(line.map(token => token.text).join(" "), 0, 0, baseColor);
@@ -120,10 +150,10 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
           }
           if (effect === "box") {
             ctx.fillStyle = clip.accentColor;
-            roundedBox(ctx, -token.width / 2 - padding, -size * 0.58, token.width + padding * 2, size * 1.16, size * 0.14);
+            box(-token.width / 2 - padding, -size * 0.58, token.width + padding * 2, size * 1.16, size * 0.14, true);
           } else if (effect === "underline") {
             ctx.fillStyle = clip.accentColor;
-            roundedBox(ctx, -token.width / 2, size * 0.49, token.width, size * 0.065, size * 0.025);
+            box(-token.width / 2, size * 0.49, token.width, size * 0.065, size * 0.025, true);
           }
           draw(token.text, 0, 0, effect === "box" ? clip.activeWordColor : effect === "underline" ? baseColor : clip.accentColor, effect === "glow", effect === "box");
           ctx.restore();

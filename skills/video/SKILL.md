@@ -39,3 +39,7 @@ For factory audio, `prepare_factory_review` records the actual mixed WAV and rej
 For shot direction, search the registered `technique` library and read `get_technique_guide`. Use `build_technique_prompt` for explicit variables and put the chosen ID in storyboard/shot metadata. The 150 bundled studies illustrate principles; do not present them as generated model footage or claim their existence proves model adherence. A technique ID alone does not rewrite a shot's prompt or buy generation.
 
 Для режисури кадру знайди прийом через каталог і перевір його rubric. Навчальний етюд показує принцип; фактичний AI-кадр перевіряється окремо. Передай відомий technique ID у storyboard/shot, а потрібну дію явно опиши в промпті.
+
+### Measured text review
+
+When `creative.textLayout` is available, run `inspect_editor_text` with the current saved revision after text changes. Review actual glyph bounds, box overflow, simultaneous text overlap, scaled size and the selected editorial safe margins. These are sampled native-text measurements, not proof about motion/HTML scene text or platform overlays. For static text, `propose_editor_text_fit` returns a dry-run; inspect its operations before applying them through `edit_editor_project` at the same revision. Never shrink below the selected readability floor or change wording/timing silently. Transparent/media backdrops and audio-reactive motion still need real frame review.

@@ -25,8 +25,8 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
     if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) issues.push({ ...at, severity: "P1", code: "SHOT_PLACEHOLDER", message: "This shot is a labelled placeholder. Generate it or replace it with your own video." });
     if (clip.kind === "text") {
       if (!clip.text.trim()) issues.push({ ...at, severity: "P1", code: "EMPTY_TEXT", message: "This text clip has no visible text." });
-      if (clip.fontSize / timeline.height * 1920 < 28) issues.push({ ...at, severity: "P1", code: "SMALL_TEXT", message: "Text is smaller than 28 px at the equivalent 1920 px canvas height." });
-      if (clip.x < 0.04 || clip.x + clip.width > 0.96 || clip.y < 0.06 || clip.y + clip.height > 0.92) issues.push({ ...at, severity: "P1", code: "SAFE_AREA", message: "Text extends outside the conservative safe area (4% sides, 6% top, 8% bottom). Review platform overlays." });
+      if (clip.fontSize / Math.min(timeline.width, timeline.height) * 1080 < 28) issues.push({ ...at, severity: "P1", code: "SMALL_TEXT", message: "Base font size is below 28 px per 1080-pixel short edge. Measure text layout for actual scaled size." });
+      if (clip.x < 0.04 || clip.x + clip.width > 0.96 || clip.y < 0.06 || clip.y + clip.height > 0.92) issues.push({ ...at, severity: "P1", code: "SAFE_AREA", message: "The text clip's box crosses editorial margins (4% sides, 6% top, 8% bottom). Measure actual text layout and review destination overlays." });
       if (clip.wordTimings.some(w => w.end > clip.duration + 0.001)) issues.push({ ...at, severity: "P0", code: "WORD_TIMING", message: "Caption words extend beyond the clip." });
       if (clip.wordTimings.length && clip.wordTimings.map(w => w.text).join(" ") !== clip.text.trim().replace(/\s+/g, " ")) issues.push({ ...at, severity: "P1", code: "CAPTION_TEXT_CHANGED", message: "Words no longer match the caption. Word highlighting will be disabled." });
     }

@@ -84,3 +84,5 @@ The [150-technique catalogue](docs/technique-library.md) adds camera, framing, c
 Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-enforced shared budgets and durable shot generation/resolution through Studio, CLI and MCP. Configure credentials only in the process environment. A key never triggers generation; paid attempts require an explicit request and approved ceiling.
 
 Optional [local speech](docs/speech.md) adds Ukrainian Piper voiceover and uk/en Whisper transcription in Studio, CLI and MCP. Install runtimes and pinned weights explicitly with `v4v speech setup` and `v4v speech install`; inference does not download models or spend credits. Read the documented pronunciation and timing limits. Own recordings and SRT remain supported.
+
+Text layout: [actual-font measurements, safe-area guides and explicit fit proposals](docs/text-layout.md) are shared by Studio, V4V, CLI and MCP.

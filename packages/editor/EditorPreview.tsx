@@ -16,8 +16,10 @@ import { streamEditorAudio } from "../renderer/audio-preview.js";
 import s from "./editor.module.css";
 import { useEditorHost } from "./host.js";
 import { CompositionHost, hasHtmlMotion } from "../renderer/composition-host.js";
+import type { SafeArea } from "../core/layout.js";
 
 export function EditorPreview({
+  safeArea,
   timeline,
   media,
   time,
@@ -29,6 +31,7 @@ export function EditorPreview({
   onError,
   onTransform,
 }: {
+  safeArea?: SafeArea;
   timeline: Timeline;
   media: EditorMedia[];
   time: number;
@@ -180,6 +183,7 @@ export function EditorPreview({
           style={html ? { visibility: "hidden" } : undefined}
         />
         {html ? <div ref={compositionMount} role="img" aria-label="Video composition preview" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }} /> : null}
+        {safeArea ? <div aria-label="Editorial safe-area guide" style={{ position: "absolute", pointerEvents: "none", left: `${safeArea.left * 100}%`, right: `${safeArea.right * 100}%`, top: `${safeArea.top * 100}%`, bottom: `${safeArea.bottom * 100}%`, border: "1px dashed #fff", boxShadow: "0 0 0 1px #0008", zIndex: 2 }} /> : null}
         {!timeline.clips.length ? (
           <div className={s.emptyCanvas}>
             <Icon name="video" size={38} />
