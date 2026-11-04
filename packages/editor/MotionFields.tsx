@@ -7,6 +7,9 @@ export function MotionFields({ clip, media, onChange }: { clip: EditorClip; medi
   if (!clip.motion) return null;
   const motion = clip.motion, definition = MOTION_BLOCK_DEFINITIONS.find(b => b.id === motion.blockId)!;
   const set = (field: MotionField, raw: string) => {
+    const current = motion.props[field.key];
+    const displayed = Array.isArray(current) ? current.join(field.type === "values" ? ", " : "\n") : String(current ?? "");
+    if (raw === displayed) return;
     const value = field.type === "number" ? Number(raw) : field.type === "items" ? raw.split("\n").filter(Boolean) : field.type === "values" ? raw.split(",").filter(s => s.trim()).map(Number) : raw;
     onChange({ motion: { ...motion, props: { ...motion.props, [field.key]: value } } });
   };

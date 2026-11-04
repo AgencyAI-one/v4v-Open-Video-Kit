@@ -37,11 +37,17 @@ it("shares editable HyperFrames scenes between Studio and actual MCP, including 
     await page.getByRole("button", { name: "Redo", exact: true }).click();
     await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(1);
     saved = await studio.store.get(project.id);
-    const changed = await client.callTool({ name: "edit_editor_project", arguments: { project_id: saved.id, revision: saved.revision, operations: [{ type: "update_clip", clipId: saved.timeline.clips[0].id, changes: { motion: { ...saved.timeline.clips[0].motion, props: { title: "Оновлено через MCP", subtitle: "Один проєкт для людини й агента" } } } }] } });
+    const changed = await client.callTool({ name: "edit_editor_project", arguments: { project_id: saved.id, revision: saved.revision, operations: [{ type: "update_clip", clipId: saved.timeline.clips[0].id, changes: { motion: { ...saved.timeline.clips[0].motion, props: { title: "Оновлено через MCP" } } } }] } });
     expect(changed.isError).not.toBe(true);
     await page.reload();
     await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].motion?.props.title).toBe("Оновлено через MCP");
     await page.getByRole("button", { name: /^Kinetic headline · HyperFrames, / }).press("Enter");
+    // Blurring an untouched optional field must not consume the next Undo.
+    await page.getByLabel("Heading", { exact: true }).fill("Змінено вручну");
+    await page.getByLabel("Heading", { exact: true }).press("Tab");
+    await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].motion?.props.title, { timeout: 10000 }).toBe("Змінено вручну");
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips[0].motion?.props.title, { timeout: 10000 }).toBe("Оновлено через MCP");
     const seek = page.getByRole("slider", { name: "Seek video", exact: true }); await seek.press("End"); await seek.press("ArrowLeft");
     await expect.poll(async () => {
       const frame = page.frames().find(frame => frame.url().endsWith("/hyperframes/runner.html"));
