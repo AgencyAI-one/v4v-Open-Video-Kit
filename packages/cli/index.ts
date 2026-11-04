@@ -85,7 +85,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   speech guide | models | status
   speech setup [--python python3]    explicitly install isolated Python dependencies
   speech install MODEL              explicitly download pinned model weights
-  speech voice --file request.json  start local Ukrainian TTS; no credits
+  speech voice --file request.json  start local Ukrainian/English TTS; no credits
   speech transcribe --file request.json --project ID --asset-id ID
   speech get RUN | cancel RUN        durable local CPU inference
   speech attach RUN --project ID --revision N

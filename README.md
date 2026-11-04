@@ -2,7 +2,7 @@
 
 An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
 
-**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian TTS and uk/en transcription have process adapters and actual native-model runs on all three operating systems. The original 150-technique teaching catalogue is implemented; speech quality/language coverage and the full acceptance matrix remain in progress. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
+**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian/English TTS and uk/en transcription have process adapters. The original Lada/Whisper pair has actual native-model runs on all three operating systems; expanded voice evidence is tracked separately in the speech documentation. The original 150-technique teaching catalogue is implemented; speech quality/language coverage and the full acceptance matrix remain in progress. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
 
 ## Run from source
 
@@ -84,6 +84,6 @@ The [150-technique catalogue](docs/technique-library.md) adds camera, framing, c
 
 Optional [V4V Cloud](docs/cloud.md) adds model discovery, exact quotes, server-enforced shared budgets and durable shot generation/resolution through Studio, CLI and MCP. Configure credentials only in the process environment. A key never triggers generation; paid attempts require an explicit request and approved ceiling.
 
-Optional [local speech](docs/speech.md) adds Ukrainian Piper voiceover and uk/en Whisper transcription in Studio, CLI and MCP. Install runtimes and pinned weights explicitly with `v4v speech setup` and `v4v speech install`; inference does not download models or spend credits. Read the documented pronunciation and timing limits. Own recordings and SRT remain supported.
+Optional [local speech](docs/speech.md) adds Ukrainian/English Piper voiceover and uk/en Whisper transcription in Studio, CLI and MCP. Install runtimes and pinned weights explicitly with `v4v speech setup` and `v4v speech install`; inference does not download models or spend credits. Read the documented pronunciation and timing limits. Own recordings and SRT remain supported.
 
 Text layout: [actual-font measurements, safe-area guides and explicit fit proposals](docs/text-layout.md) are shared by Studio, V4V, CLI and MCP.

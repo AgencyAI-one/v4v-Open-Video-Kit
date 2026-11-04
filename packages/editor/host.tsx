@@ -21,7 +21,7 @@ export type EditorHost = {
   defaultGenerationModule: string;
   backgroundExportDescription?: string;
   backgroundExportOwnerOnly?: boolean;
-  localSpeech?: { voice: boolean };
+  localSpeech?: { voice: boolean; voices?: Array<{ model: string; name: string; language: "uk" | "en" }> };
   cloudGeneration?: { apiBase: string; ownerOnly?: boolean };
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;

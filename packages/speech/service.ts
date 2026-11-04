@@ -3,7 +3,7 @@ import { copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { SPEECH_MODELS } from "./catalog.js";
-import { compareTranscript, speechId, speechJobSchema, transcriptSchema, transcribeRequestSchema, voiceRequestSchema, type SpeechJob } from "./schema.js";
+import { compareTranscript, parseVoiceRequest, speechId, speechJobSchema, transcriptSchema, transcribeRequestSchema, type SpeechJob } from "./schema.js";
 import { hashFile, speechEnvironment, speechModel, speechProcess, speechPython, verifySpeechModel } from "./runtime.js";
 import { atomicWrite, fileLock, hashBytes, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
@@ -33,11 +33,12 @@ export class SpeechService {
     const models = await Promise.all(SPEECH_MODELS.map(async model => { let installed = false; try { await verifySpeechModel(this.root, model.id); installed = true; } catch { /* optional */ } return { ...model, installed }; }));
     let runtime = false;
     try { const result = await speechProcess(speechPython(this.root), ["-c", "import importlib.metadata as m; print(m.version('piper-tts')+' '+m.version('faster-whisper'))"], { timeout: 15000 }); runtime = result.stdout.trim() === "1.8.0 1.2.1"; } catch { /* optional */ }
-    return { runtime, models, voice: runtime && models.some(m => m.engine === "piper" && m.installed), transcription: runtime && models.some(m => m.engine === "faster-whisper" && m.installed), spendsCredits: false };
+    const voices = runtime ? models.filter(m => m.engine === "piper" && m.installed).map(m => ({ model: m.id, name: m.name, language: m.languages[0] })) : [];
+    return { runtime, models, voices, voice: voices.length > 0, transcription: runtime && models.some(m => m.engine === "faster-whisper" && m.installed), spendsCredits: false };
   }
-  async voice(raw: unknown) { const input = voiceRequestSchema.parse(raw); return this.start("voice", input); }
+  async voice(raw: unknown) { const input = parseVoiceRequest(raw); return this.start("voice", input); }
   async transcribe(raw: unknown, source: ResolvedAsset) { const input = transcribeRequestSchema.parse(raw); return this.start("transcribe", input, source); }
-  private async start(kind: "voice" | "transcribe", input: z.infer<typeof voiceRequestSchema> | z.infer<typeof transcribeRequestSchema>, source?: ResolvedAsset) {
+  private async start(kind: "voice" | "transcribe", input: ReturnType<typeof parseVoiceRequest> | z.infer<typeof transcribeRequestSchema>, source?: ResolvedAsset) {
     const id = input.operation_id, directory = await this.directory(id), requestHash = hashBytes(jsonBytes({ kind, input, source: source ? { sha256: source.asset.sha256, assetId: source.asset.id } : null }));
     const runs = await inside(this.root, "speech/runs"); await mkdir(runs, { recursive: true });
     return fileLock(path.join(runs, ".queue.lock"), async () => {
@@ -77,7 +78,7 @@ export class SpeechService {
     try {
       if (job.cancelRequested) abort.abort();
       const model = speechModel(job.model), modelDir = await verifySpeechModel(this.root, job.model), input = await readJson(await inside(directory, "request.json"));
-      const request = job.kind === "voice" ? voiceRequestSchema.parse(input) : transcribeRequestSchema.parse(input);
+      const request = job.kind === "voice" ? parseVoiceRequest(input) : transcribeRequestSchema.parse(input);
       if (hashBytes(jsonBytes({ kind: job.kind, input: request, source: job.source ? { sha256: job.source.sha256, assetId: job.source.assetId } : null })) !== job.requestHash) throw new KitError("INVALID_INPUT", "Speech request changed after it was queued.");
       const output = await inside(directory, "voice.wav"), prepared = await inside(directory, "source.wav");
       if (job.kind === "transcribe") {

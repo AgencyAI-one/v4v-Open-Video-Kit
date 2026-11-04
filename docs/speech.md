@@ -1,6 +1,6 @@
 # Локальна озвучка та субтитри
 
-Open Video Kit має необов'язкові процесні адаптери Piper для української озвучки та faster-whisper для розпізнавання української/англійської мови. Вони використовують CPU користувача без акаунта й кредитів. Python, залежності та ваги встановлюються окремо; npm-пакет їх не містить.
+Open Video Kit має необов'язкові процесні адаптери Piper для української та англійської озвучки та faster-whisper для розпізнавання української/англійської мови. Вони використовують CPU користувача без акаунта й кредитів. Python, залежності та ваги встановлюються окремо; npm-пакет їх не містить.
 
 ## Встановлення
 
@@ -8,7 +8,8 @@ Open Video Kit має необов'язкові процесні адаптер�
 
 ```sh
 v4v speech setup --root ./workspace
-v4v speech install piper-lada-uk --root ./workspace
+v4v speech install piper-tetiana-uk --root ./workspace
+v4v speech install piper-ljspeech-en --root ./workspace
 v4v speech install whisper-small --root ./workspace
 v4v speech status --root ./workspace
 ```
@@ -22,16 +23,20 @@ v4v speech status --root ./workspace
 | ID | Мови / властивості | Джерело та ліцензії |
 | --- | --- | --- |
 | `piper-lada-uk` | Українська, один голос, mono 16 kHz; 20,6 MB | [Model card Lada](https://huggingface.co/rhasspy/piper-voices/blob/e7229f7d33a10e145e109b886d661984201ac3c4/uk/uk_UA/lada/x_low/MODEL_CARD): Apache-2.0 для датасету; метадані репозиторію моделі — MIT. Зовнішній [Piper runtime](https://github.com/OHF-Voice/piper1-gpl) — GPL-3.0-or-later. |
+| `piper-tetiana-uk` | Українська, один голос, mono 22,05 kHz; 114,2 MB | [Зафіксована картка](https://huggingface.co/rhasspy/piper-voices/blob/e7229f7d33a10e145e109b886d661984201ac3c4/uk/uk_UA/tetiana/high/MODEL_CARD) посилається на [автора Roman Stasyshyn](https://huggingface.co/RomanStasyshyn/uk_UA-tetiana-high) і [Ukrainian TTS Datasets](https://github.com/egorsmkv/ukrainian-tts-datasets): Apache-2.0 для моделі автора й датасету; метадані дзеркала — MIT. Зовнішній Piper — GPL-3.0-or-later. |
+| `piper-ljspeech-en` | Англійська США, один голос, mono 22,05 kHz; 63,5 MB | [Зафіксована картка](https://huggingface.co/rhasspy/piper-voices/blob/e7229f7d33a10e145e109b886d661984201ac3c4/en/en_US/ljspeech/medium/MODEL_CARD): навчання з нуля на [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) Keith Ito / Linda Johnson, який автор описує як public domain. Метадані репозиторію моделі — MIT; зовнішній Piper — GPL-3.0-or-later. |
 | `whisper-small` | Українська / англійська у цьому адаптері; CPU int8, 4 потоки, beam 5, VAD, оцінки таймінгів слів; приблизно 486 MB | [Зафіксована CTranslate2-модель](https://huggingface.co/Systran/faster-whisper-small/blob/536b0662742c02347bc0e980a01041f333bce120/README.md) та [faster-whisper](https://github.com/SYSTRAN/faster-whisper): MIT. |
 
-Точні URL, ревізії та хеші доступні через `v4v speech models`, `get_speech_guide` та файл установленої моделі `MODEL.json`. Apache-2.0 цього репозиторію не змінює ліцензій зовнішніх runtime/моделей. Англійський TTS у цьому наборі ще не реалізовано; можна імпортувати власний запис. Kokoro не позначено як український голос.
+Точні URL, ревізії та хеші доступні через `v4v speech models`, `get_speech_guide` та файл установленої моделі `MODEL.json`. Apache-2.0 цього репозиторію не змінює ліцензій зовнішніх runtime/моделей. Studio показує лише встановлені й перевірені голоси. Tetiana обирається початково, якщо встановлена; інакше — перший доступний голос. API/CLI/MCP вимагають узгоджених `model` і `language`. Якщо `model` пропущено, український запит зберігає старий default `piper-lada-uk`, а англійський обирає `piper-ljspeech-en`. Відсутня модель повертає помилку без прихованого завантаження або заміни голосу. Lada можна окремо встановити командою `v4v speech install piper-lada-uk`.
+
+Модель `ukrainian_tts/medium` із трьома голосами не включена: її картка називає CC0 та посилається на OHF Voice Datasets, але відповідні українські голоси в цьому джерелі не знайдено. Tetiana має конкретне посилання на автора й набір даних. Назва upstream-категорії `high` не є нашим схваленням вимови.
 
 ## Керування через CLI та MCP
 
 У `voice.json`:
 
 ```json
-{"operation_id":"voice-take-1","language":"uk","text":"Вітаю! Це моя відеоісторія."}
+{"operation_id":"voice-take-1","language":"uk","model":"piper-tetiana-uk","text":"Вітаю! Це моя відеоісторія."}
 ```
 
 ```sh
@@ -39,6 +44,8 @@ v4v speech voice --file voice.json --root ./workspace
 v4v speech get voice-take-1 --root ./workspace
 v4v speech attach voice-take-1 --project FILM --revision 1 --root ./workspace
 ```
+
+Для англійської використайте `"language":"en","model":"piper-ljspeech-en"` і англійський текст. `get_speech_capabilities` повертає `voices` із ID, назвою й мовою лише готових голосів.
 
 Перша команда одразу повертає збережене фонове завдання. Опитуйте його щонайменше через 5 секунд до `completed`, `failed` або `cancelled`. `attach` імпортує фактичний WAV у проєкт, не змінюючи монтаж. Додайте audio-кліп із повернутим asset ID, реальною тривалістю й потрібним початком. Повторний import того самого результату не дублює файл.
 
@@ -93,3 +100,12 @@ MCP-еквіваленти: `get_speech_guide`, `get_speech_capabilities`, `synt
 | Windows 2022 x64 | 9,280 | 21 | 4/21 | 9,63 | −14,04 / −2,92 |
 
 Кожна ОС створила окремий стохастичний дубль; таблиця не порівнює якість ОС за однаковим аудіо. Усі три перевірки тиші повернули нуль слів. Переглянуто по три кадри кожного MP4: текст уміщається, титр і субтитри розділені. **Український голос ще не пройшов приймання вимови:** лексичні помилки залишилися у субтитрах, людського прослуховування не було. Технічний статус `completed` не дозволяє автоматично схвалити ролик.
+
+
+## Розширена перевірка мовлення
+
+`scripts/speech-languages.mjs` виконує три окремі реальні дубля: Lada (uk), Tetiana (uk), LJ Speech (en). Для кожного зберігає WAV, транскрипт, 1080×1920 MP4, редагований ZIP, три PNG та хеші. Застосовує `start=0.5`, `trimStart=0.15`, `speed=1.25`; звіряє кожен застосований таймінг слова з незалежно обчисленим перенесенням часу джерела. Поточна зміна швидкості також змінює висоту голосу; збереження висоти не заявляється.
+
+Окреме вимірювання порівнює огинаючу справжнього вихідного WAV із декодованим звуком MP4 у трьох часових вікнах, з кроком 1 мс і пошуком ±150 мс. Допуск зсуву — один кадр. Негативний контроль додає 80 мс затримки й повинен її виявити; цифрова тиша перевіряється обома мовами. Весь MP4 декодується без помилок, гучність і піки вимірюються після кодування.
+
+Це перевірка збереження часу мовлення в експорті та математичного перенесення ASR-таймінгів. Вона **не встановлює правильність фонетичних меж слів**, не вимірює синхрон губ і не замінює людське прослуховування. WER не використовується як автоматичний дозвіл публікації.

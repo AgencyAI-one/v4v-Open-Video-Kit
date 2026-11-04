@@ -34,8 +34,10 @@ jobs:
       - run: npm run build
       - run: node dist/cli/index.js speech setup --root .cache/speech-native --python python
       - run: node dist/cli/index.js speech install piper-lada-uk --root .cache/speech-native
+      - run: node dist/cli/index.js speech install piper-tetiana-uk --root .cache/speech-native
+      - run: node dist/cli/index.js speech install piper-ljspeech-en --root .cache/speech-native
       - run: node dist/cli/index.js speech install whisper-small --root .cache/speech-native
-      - run: node scripts/speech-native.mjs
+      - run: node scripts/speech-languages.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

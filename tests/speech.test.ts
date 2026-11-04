@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { SpeechService, compareTranscript, voiceRequestSchema } from "../packages/speech/index.js";
+import { SpeechService, compareTranscript, parseVoiceRequest, voiceRequestSchema } from "../packages/speech/index.js";
 import { registerSpeechTools } from "../packages/speech/mcp.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
 import { runProcess } from "../packages/local/process.js";
-import { hashBytes } from "../packages/local/files.js";
+import { hashBytes, jsonBytes } from "../packages/local/files.js";
 import { exportProjectArchive, importProjectArchive } from "../packages/local/bundle.js";
 import { startStudio } from "../packages/local/studio-server.js";
 import { chromium } from "playwright";
@@ -82,7 +82,24 @@ describe("speech lifecycle with controlled inference fixtures (not voice quality
     await new Promise(resolve => setTimeout(resolve, 100)); await speech.cancel("a"); await running; expect((await speech.get("a")).status).toBe("cancelled"); ports.block = false;
     await writeFile(path.join(await speech.directory("b"), "request.json"), JSON.stringify({ ...input, operation_id: "b", text: "tampered", model: "piper-lada-uk" })); await speech.execute("b"); expect((await speech.get("b")).error?.message).toContain("changed");
     ports.modelReady = false; await expect(speech.voice({ ...input, operation_id: "missing" })).rejects.toThrow("missing");
-    expect(voiceRequestSchema.safeParse({ ...input, language: "en" }).success).toBe(false);
+    expect(voiceRequestSchema.safeParse({ ...input, language: "en", model: "piper-lada-uk" }).success).toBe(false);
+  });
+  it("selects language defaults without changing legacy receipts and rejects mismatched voices", async () => {
+    const old = { operation_id: "legacy", text: "Власний тест", language: "uk" };
+    expect(jsonBytes(parseVoiceRequest(old))).toEqual(jsonBytes({ ...old, model: "piper-lada-uk" }));
+    const legacy = await speech.voice(old);
+    expect(legacy.requestHash).toBe(hashBytes(jsonBytes({ kind: "voice", input: { ...old, model: "piper-lada-uk" }, source: null })));
+    expect(await speech.voice({ ...old, model: "piper-lada-uk" })).toEqual(legacy);
+    await speech.execute(legacy.id);
+    const english = await speech.voice({ operation_id: "english", language: "en", text: "Actual English request" });
+    expect(english.model).toBe("piper-ljspeech-en"); await speech.execute(english.id);
+    expect(JSON.parse(await readFile(path.join(await speech.directory(english.id), "inference.json"), "utf8"))).toMatchObject({ language: "en", model: expect.stringContaining("en_US-ljspeech-medium.onnx") });
+    const tetiana = await speech.voice({ operation_id: "tetiana", language: "uk", model: "piper-tetiana-uk", text: "Інший голос" });
+    await speech.execute(tetiana.id); expect((await speech.get(tetiana.id)).status).toBe("completed");
+    await expect(speech.voice({ ...old, model: "piper-ljspeech-en" })).rejects.toThrow("language");
+    await expect(speech.voice({ operation_id: "english", language: "en", text: "Changed" })).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((await speech.status()).voices.map(v => v.model)).toEqual(["piper-lada-uk", "piper-tetiana-uk", "piper-ljspeech-en"]);
+    ports.modelReady = false; expect((await speech.status()).voices).toEqual([]);
   });
   it("exposes free discovery and background speech through the MCP protocol", async () => {
     const server = new McpServer({ name: "speech-test", version: "1" }); registerSpeechTools(server, store);
@@ -94,6 +111,8 @@ describe("speech lifecycle with controlled inference fixtures (not voice quality
       const started = await client.callTool({ name: "synthesize_editor_voice", arguments: { operation_id: "mcp-voice", language: "uk", text: "Перевірка MCP" } }); expect(started.isError).not.toBe(true);
       await speech.execute("mcp-voice"); const result = await client.callTool({ name: "get_speech_run", arguments: { run_id: "mcp-voice" } }); expect(result.structuredContent).toMatchObject({ status: "completed" });
       const bad = await client.callTool({ name: "synthesize_editor_voice", arguments: { operation_id: "mcp-voice", language: "uk", text: "Інший текст" } }); expect(bad.isError).toBe(true);
+      const mismatch = await client.callTool({ name: "synthesize_editor_voice", arguments: { operation_id: "bad-language", language: "en", model: "piper-tetiana-uk", text: "Mismatch" } }); expect(mismatch.isError).toBe(true);
+      const english = await client.callTool({ name: "synthesize_editor_voice", arguments: { operation_id: "mcp-english", language: "en", text: "English voice" } }); expect(english.structuredContent).toMatchObject({ model: "piper-ljspeech-en", language: "en" });
     } finally { await client.close(); await server.close(); }
   });
   it("reports normalized lexical differences without claiming phonetic alignment", () => {
@@ -106,20 +125,22 @@ describe("speech lifecycle with controlled inference fixtures (not voice quality
       const p = await store.create({ ...emptyTimeline(), version: 2, width: 320, height: 320, clips: [clipSchema.parse({ id: "intro", kind: "motion", trackId: "visual", start: 0, duration: 3, motion: { blockId: "title", props: { title: "Власний тест" } } })] }, "studio-speech");
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
       await page.goto(`${studio.url}/video-editor?project=${p.id}`);
-      await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click(); await page.getByText("Ukrainian voiceover", { exact: true }).click();
-      await page.getByLabel("Voiceover script · Ukrainian").fill("Вітаю друже");
+      await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click(); await page.getByText("Local voiceover", { exact: true }).click();
+      await page.getByLabel("Voice", { exact: true }).selectOption("piper-ljspeech-en");
+      await page.getByLabel("Voiceover script · English").fill("Hello friend");
       const response = page.waitForResponse(r => r.url().endsWith("/api/kit/speech") && r.request().method() === "POST");
-      await page.getByRole("button", { name: "Create voice · local", exact: true }).click(); const voice = await (await response).json(); expect(voice.status).toBe("queued");
+      await page.getByRole("button", { name: "Create voice · local", exact: true }).click(); const voice = await (await response).json(); expect(voice.status).toBe("queued"); expect(voice).toMatchObject({ model: "piper-ljspeech-en", language: "en" });
       await speech.execute(voice.id); await page.getByRole("button", { name: "Add voice to timeline", exact: true }).waitFor();
       await page.getByRole("button", { name: "Add voice to timeline", exact: true }).click();
       await page.getByLabel("Editor tools").getByRole("button", { name: "Captions", exact: true }).click();
       await page.getByText("Recognize speech locally with Whisper.", { exact: false }).waitFor();
+      await page.getByRole("combobox", { name: /^Language/ }).selectOption("en");
       const transcribed = page.waitForResponse(r => r.url().endsWith("/api/video-editor/captions") && r.request().method() === "POST");
-      await page.getByRole("button", { name: "Generate captions · 0 credits", exact: true }).click(); const request = await (await transcribed).json();
+      await page.getByRole("button", { name: "Generate captions · 0 credits", exact: true }).click(); const request = await (await transcribed).json(); expect((await speech.get(request.runId)).language).toBe("en");
       await speech.execute(request.runId); await page.getByText("Captions added", { exact: true }).waitFor();
       await expect.poll(async () => (await store.get(p.id)).timeline.clips.filter(c => c.wordTimings.length).length, { timeout: 10000 }).toBe(1);
       const saved = await store.get(p.id); expect(saved.assets).toHaveLength(1); expect(saved.timeline.clips.find(c => c.kind === "audio")?.duration).toBe(2);
-      await page.reload(); await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click(); await page.getByText("Ukrainian voiceover", { exact: true }).click(); await page.getByRole("button", { name: "Add voice to timeline", exact: true }).waitFor();
+      await page.reload(); await page.getByLabel("Editor tools").getByRole("button", { name: "Audio", exact: true }).click(); await page.getByText("Local voiceover", { exact: true }).click(); await page.getByRole("button", { name: "Add voice to timeline", exact: true }).waitFor();
     } finally { await browser.close(); await studio.close(); }
   }, 60000);
 });
