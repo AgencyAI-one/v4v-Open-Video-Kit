@@ -1,0 +1,239 @@
+{
+  "commit": "dd907f9f0809fe6a8d6d95b9e91d7c023caebfaa",
+  "ci": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41745299457",
+  "script": "Вітаю! Це українська майстерня відео. Спочатку оберіть матеріали, потім додайте титри й перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+  "note": "One stochastic synthesized take per OS; not an OS quality comparison. Actual pinned runtimes and model weights. No human listening; TTS and ASR errors are not separated. No paid providers.",
+  "runs": [
+    {
+      "platform": "darwin",
+      "arch": "arm64",
+      "node": "v22.23.4",
+      "measuredAt": "2026-11-04T00:15:47.553Z",
+      "voice": {
+        "file": "voice.wav",
+        "sha256": "a5a22525611e46bb22f51bb3e26ff2225a573e4ccdf5774010ad0747c0814773",
+        "bytes": 319532,
+        "duration": 9.984,
+        "warnings": [
+          "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+          "Missing phoneme from id map: ̪"
+        ]
+      },
+      "transcript": {
+        "text": "Війтаю! Це українська майстерня відео. Початку оберіч матеріали, потім додайте титрий перевірте звук. Ротовий проєкт можна редагувати разом загендом.",
+        "words": 19,
+        "inferenceSeconds": 5.496379582999992,
+        "comparison": {
+          "referenceWords": 21,
+          "errors": 8,
+          "wer": 0.38095238095238093
+        }
+      },
+      "silence": {
+        "words": 0,
+        "cues": 0
+      },
+      "video": {
+        "projectId": "native-1793751322269-film",
+        "revision": 4,
+        "snapshotId": "49ab00d6-0e6f-48b0-b0d5-887c5f7a82b0",
+        "timelineHash": "0dc9d29067a7bb93b4343a24977335822f5beb3661393661ed89a0ec5051c1c6",
+        "engineVersion": "0.1.16",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "composition": {
+          "backend": "canvas",
+          "capturedFrames": 300,
+          "reusedFrames": 0
+        },
+        "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+        "output": "speech.mp4",
+        "format": "mp4",
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "frames": 300,
+        "duration": 10,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -14.04,
+          "truePeakDbtp": -3.31,
+          "rangeLu": 2,
+          "silent": false
+        },
+        "audioProfile": "social--14LUFS",
+        "checks": {
+          "ok": true,
+          "issues": [],
+          "duration": 9.984,
+          "frameCount": 300,
+          "version": 2
+        },
+        "elapsedMs": 4152,
+        "bytes": 582358,
+        "sha256": "d657495dc0062feb30339c54cc267890f46e0a987466d7cd16658aaa02b614e7"
+      },
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "audioVideoOffsetMeasured": false,
+        "lexicalDifferencesRequireReview": true
+      }
+    },
+    {
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v22.23.4",
+      "measuredAt": "2026-11-04T00:16:26.635Z",
+      "voice": {
+        "file": "voice.wav",
+        "sha256": "a0aa30178b3cfbb066780d2cd8b79a4e47523868e3277910399b06e3ab0c205d",
+        "bytes": 302124,
+        "duration": 9.44,
+        "warnings": [
+          "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+          "Missing phoneme from id map: ̪"
+        ]
+      },
+      "transcript": {
+        "text": "Вітаю! Ту українська майстерня Віда. Тут чатко оберіть матеріали, потім додайте титрий перевір та звук. Готовий проєкт можна редагувати разом з агентом.",
+        "words": 22,
+        "inferenceSeconds": 9.030333000999988,
+        "comparison": {
+          "referenceWords": 21,
+          "errors": 7,
+          "wer": 0.3333333333333333
+        }
+      },
+      "silence": {
+        "words": 0,
+        "cues": 0
+      },
+      "video": {
+        "projectId": "native-1793751352908-film",
+        "revision": 4,
+        "snapshotId": "f288da64-3b17-43c3-aac6-1e34ddb34627",
+        "timelineHash": "4ccb93f70bd116fd9e7d52f21c30bd2a7a74b37e1532f5063dd4d5873a835eba",
+        "engineVersion": "0.1.16",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "composition": {
+          "backend": "canvas",
+          "capturedFrames": 284,
+          "reusedFrames": 0
+        },
+        "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+        "output": "speech.mp4",
+        "format": "mp4",
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "frames": 284,
+        "duration": 9.466667,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -14.01,
+          "truePeakDbtp": -2.44,
+          "rangeLu": 1.6,
+          "silent": false
+        },
+        "audioProfile": "social--14LUFS",
+        "checks": {
+          "ok": true,
+          "issues": [],
+          "duration": 9.44,
+          "frameCount": 284,
+          "version": 2
+        },
+        "elapsedMs": 7252,
+        "bytes": 524785,
+        "sha256": "aaa1e091d952fd7671142bc53b4b994843dc220492ac008501e927eb9e62ca27"
+      },
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "audioVideoOffsetMeasured": false,
+        "lexicalDifferencesRequireReview": true
+      }
+    },
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v22.23.4",
+      "measuredAt": "2026-11-04T00:18:08.134Z",
+      "voice": {
+        "file": "voice.wav",
+        "sha256": "824c686a3da75e88f9fbb6203a0d9087c9f66499784978a52a39b734a7d37884",
+        "bytes": 297004,
+        "duration": 9.28,
+        "warnings": [
+          "Ukrainian Lada, one voice, 16 kHz. Piper 1.8 can report missing combining dental phonemes; warnings are retained. Listen and review names, numbers and pronunciation. No human quality certification.",
+          "Missing phoneme from id map: ̪"
+        ]
+      },
+      "transcript": {
+        "text": "Вітаю, то українська майстерня відео. Пощадку оберіч матеріали, потім додайте титри і перевірте звук. Готовий проєкт можна редагувати разом з агентом.",
+        "words": 21,
+        "inferenceSeconds": 9.625,
+        "comparison": {
+          "referenceWords": 21,
+          "errors": 4,
+          "wer": 0.19047619047619047
+        }
+      },
+      "silence": {
+        "words": 0,
+        "cues": 0
+      },
+      "video": {
+        "projectId": "native-1793751445727-film",
+        "revision": 4,
+        "snapshotId": "76d2ca83-12ef-4d28-b69c-d04eacc20c8e",
+        "timelineHash": "934ad68a23d5e63ec1680e6be36928aa05b45f1cdde9dff5365b467dc4806f1e",
+        "engineVersion": "0.1.16",
+        "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+        "browserVersion": "145.0.7632.6",
+        "composition": {
+          "backend": "canvas",
+          "capturedFrames": 279,
+          "reusedFrames": 0
+        },
+        "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+        "output": "speech.mp4",
+        "format": "mp4",
+        "width": 540,
+        "height": 960,
+        "fps": 30,
+        "frames": 279,
+        "duration": 9.3,
+        "hasAudio": true,
+        "loudness": {
+          "integratedLufs": -14.04,
+          "truePeakDbtp": -2.92,
+          "rangeLu": 1.2,
+          "silent": false
+        },
+        "audioProfile": "social--14LUFS",
+        "checks": {
+          "ok": true,
+          "issues": [],
+          "duration": 9.28,
+          "frameCount": 279,
+          "version": 2
+        },
+        "elapsedMs": 9002,
+        "bytes": 514372,
+        "sha256": "f7655dbf4027ff92d5dd354bada93e9d0e030c198cfa65a7f243c0c57b31f551"
+      },
+      "quality": {
+        "nativeModelsExecuted": true,
+        "humanListening": false,
+        "pronunciationAccepted": false,
+        "audioVideoOffsetMeasured": false,
+        "lexicalDifferencesRequireReview": true
+      }
+    }
+  ]
+}
