@@ -1,0 +1,212 @@
+{
+  "run": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41814839678",
+  "headSha": "7ee6f8479fa359e22cd09ad4e57b93176e8a5ea3",
+  "status": "success",
+  "artifacts": [
+    {
+      "name": "silence-windows-2022",
+      "digest": "sha256:a41e50415d461261d6c9aeac3d19462342bf8228c3e61e0eddbc4c4dcb9f8c68",
+      "bytes": 103598,
+      "frames": 80,
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2307
+    },
+    {
+      "name": "ducking-windows-2022",
+      "digest": "sha256:3ac55d69ac3d827d4bf04f4a6fa7163ff7a8d9eb5e5bdf4a0ec046f247fddd2e",
+      "bytes": 300100,
+      "frames": 120,
+      "verification": {
+        "fullDecode": true,
+        "decodedFrames": 120,
+        "voiceMarginsDb": [
+          11.980829622821707,
+          11.98587427370505
+        ],
+        "recoveryDb": [
+          20.006921477491296,
+          20.01126934570927
+        ],
+        "measured": [
+          {
+            "start": 0.8,
+            "voice": 0.20455244419606858,
+            "music": 0.05149477822712485
+          },
+          {
+            "start": 2.1,
+            "voice": 0.001405786305221195,
+            "music": 0.5153582894388665
+          },
+          {
+            "start": 2.8,
+            "voice": 0.2045688540654307,
+            "music": 0.05146900809974128
+          }
+        ],
+        "repeatedProposalUnchanged": true,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2616
+    },
+    {
+      "name": "silence-macos-15",
+      "digest": "sha256:c2023130afa018fc9dfe302713fc3070996c3aa4a46f4cb7ff8b6f94058de7a7",
+      "bytes": 103581,
+      "frames": 80,
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 1421
+    },
+    {
+      "name": "ducking-macos-15",
+      "digest": "sha256:c444afdb88050ee7ac32238cbaaf84cabfb7a0b15a74dd0a7701950132202bae",
+      "bytes": 300135,
+      "frames": 120,
+      "verification": {
+        "fullDecode": true,
+        "decodedFrames": 120,
+        "voiceMarginsDb": [
+          11.92708865489815,
+          11.980258647833972
+        ],
+        "recoveryDb": [
+          19.97959621913442,
+          19.99312748344446
+        ],
+        "measured": [
+          {
+            "start": 0.8,
+            "voice": 0.20351403676511376,
+            "music": 0.051551337316842125
+          },
+          {
+            "start": 2.1,
+            "voice": 0.0013998174808880026,
+            "music": 0.514303816319374
+          },
+          {
+            "start": 2.8,
+            "voice": 0.20444491124311226,
+            "music": 0.05147109087796676
+          }
+        ],
+        "repeatedProposalUnchanged": true,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 1455
+    },
+    {
+      "name": "scene-layout-macos-15",
+      "digest": "sha256:7eac9e6b7f423ad938efb64a0086146b6534d4072797b251aff95dc565734730",
+      "bytes": 90503,
+      "cases": 392
+    },
+    {
+      "name": "silence-ubuntu-24.04",
+      "digest": "sha256:7b81553be3389bbad488772933a35d802c22af6dfb131d39e315dbad3287bbb2",
+      "bytes": 104301,
+      "frames": 80,
+      "verification": {
+        "expectedBoundarySeconds": 1.0666666666666667,
+        "actualGreenBoundarySeconds": 1.0666666666666667,
+        "actualToneBoundarySeconds": 1.0666666666666667,
+        "differenceSeconds": 0,
+        "fullDecode": true,
+        "decodedFrames": 80,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2304
+    },
+    {
+      "name": "ducking-ubuntu-24.04",
+      "digest": "sha256:3f4cf50ac46354fb01264fe8ca1ae627d8d630dad62616d2ad9c97e7d5c1a138",
+      "bytes": 300111,
+      "frames": 120,
+      "verification": {
+        "fullDecode": true,
+        "decodedFrames": 120,
+        "voiceMarginsDb": [
+          11.98083035700435,
+          11.98587437723176
+        ],
+        "recoveryDb": [
+          20.006921889808055,
+          20.011269458556235
+        ],
+        "measured": [
+          {
+            "start": 0.8,
+            "voice": 0.20455245175918993,
+            "music": 0.051494775778450116
+          },
+          {
+            "start": 2.1,
+            "voice": 0.0014057903607824188,
+            "music": 0.5153582893965125
+          },
+          {
+            "start": 2.8,
+            "voice": 0.20456885382910917,
+            "music": 0.05146900742682669
+          }
+        ],
+        "repeatedProposalUnchanged": true,
+        "zipTimelineEqual": true,
+        "zipSourceHashEqual": true
+      },
+      "renderMs": 2094
+    },
+    {
+      "name": "scene-layout-ubuntu-24.04",
+      "digest": "sha256:01817e687a68710e7024f3aa637acfeafdf253141bc9dea196e2e41a1b528db2",
+      "bytes": 74225,
+      "cases": 392
+    },
+    {
+      "name": "scene-layout-windows-2022",
+      "digest": "sha256:28c133df923f6713121ab16eb03fb27431c786690058a2dfd536220c15c10efd",
+      "bytes": 82698,
+      "cases": 392
+    }
+  ],
+  "local": {
+    "fullTests": 122,
+    "testFiles": 25,
+    "seconds": 205.17,
+    "finalMcpTests": 13,
+    "finalMcpSeconds": 69.55
+  },
+  "v4v": {
+    "targetedTests": 106,
+    "testFiles": 13,
+    "seconds": 87.43,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserTests": 3,
+    "browserSeconds": 67.29,
+    "actualHttpMcp": "passed",
+    "auditVulnerabilities": 0
+  },
+  "humanSessions": 0
+}
