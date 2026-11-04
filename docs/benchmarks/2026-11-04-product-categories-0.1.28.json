@@ -1,0 +1,254 @@
+{
+  "engineVersion": "0.1.28",
+  "date": "2026-11-04",
+  "requirement": "Approved plan §9: product advertisements in three categories",
+  "platform": "linux x64",
+  "categories": 3,
+  "totalDecodedFrames": 1620,
+  "agentReviewedDecodedSequenceFrames": 108,
+  "cases": [
+    {
+      "id": "rytm-notebook",
+      "category": "stationery",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "duration": 18,
+      "frames": 540,
+      "hasAudio": false,
+      "videoSha256": "23677c45e27e045c38a5e038969af6dd51b3f336bf5a785b4b5444ddc67d1c29",
+      "bundleSha256": "9bc69e325173e4de9e9544a597f83f1131647103f752921707231f40ff79a3f1",
+      "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+      "elapsedMs": 42266,
+      "fullDecode": {
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "540"
+      },
+      "roundtrip": {
+        "timelineEqual": true,
+        "assetHashesEqual": true
+      },
+      "layoutCodes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "review": {
+        "reviewer": "Coding agent",
+        "reviewedAt": "2026-11-04",
+        "decision": "technical-category-benchmark-passed",
+        "P0": [],
+        "scope": {
+          "decodedSequenceFrames": 36,
+          "sampling": "2 fps across 18 seconds; actual decoded MP4",
+          "fullResolutionDetailFrame": 180,
+          "previewSceneFrames": 4
+        },
+        "visualObservation": "Блокнот, край кремових сторінок, закладка й олівець видимі. Детальний кадр показує обкладинку та закладку; нижню зону вертикального кадру зарезервовано профілем ТЗ.",
+        "text": "Measured text has no actionable geometry/size issues; decoded sampled text inspected. All text remains editable.",
+        "facts": "Only authored design observations. Fictional concept is disclosed in each scene.",
+        "audio": "Intentionally silent, confirmed no audio stream.",
+        "humanBeta": false,
+        "limitations": [
+          "Not a real product or paid AI result.",
+          "Sampled frame review is not real-time human playback or market/creative acceptance."
+        ]
+      },
+      "decodedSheet": {
+        "file": "decoded-sequence.png",
+        "sha256": "87a675fa2197eac21d667945241ee6e125b88b21c6ef6afae474921a438c83e2",
+        "sampling": "2 fps, 36 frames across the complete 18-second output; not human real-time playback."
+      },
+      "decodedScenes": [
+        {
+          "frame": 45,
+          "time": 1.5,
+          "file": "decoded-scene-1.png",
+          "sha256": "ebc505a64d533306f33d50bb33b77ef12e28ebb18233e06d2e67c29ab954259a"
+        },
+        {
+          "frame": 180,
+          "time": 6,
+          "file": "decoded-scene-2.png",
+          "sha256": "9a4557adbfbc94033e103294d121b60990d34156ae1350cffd60237d5b58cdf7"
+        },
+        {
+          "frame": 315,
+          "time": 10.5,
+          "file": "decoded-scene-3.png",
+          "sha256": "54bba20cbdd48fe6239ec7a58a0fe382dd516429c6492c9f5cc78ef2a7f7b335"
+        },
+        {
+          "frame": 450,
+          "time": 15,
+          "file": "decoded-scene-4.png",
+          "sha256": "6d4a7d98a01b762f571128f555f42853482e6a6aba7c8a3e91b9ac4a7929fb22"
+        }
+      ]
+    },
+    {
+      "id": "lyst-tea",
+      "category": "food-and-drink",
+      "width": 1080,
+      "height": 1080,
+      "fps": 30,
+      "duration": 18,
+      "frames": 540,
+      "hasAudio": false,
+      "videoSha256": "1b20b499151224a11719d0379b65a384d4e8662544b5df83e9cecd8ce5b268e2",
+      "bundleSha256": "4c0d15fc88b2cad8f3744e1bbb88f2ec5b14c9e96c07b340c847ecc6a845f543",
+      "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+      "elapsedMs": 24487,
+      "fullDecode": {
+        "width": 1080,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "540"
+      },
+      "roundtrip": {
+        "timelineEqual": true,
+        "assetHashesEqual": true
+      },
+      "layoutCodes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "review": {
+        "reviewer": "Coding agent",
+        "reviewedAt": "2026-11-04",
+        "decision": "technical-category-benchmark-passed",
+        "P0": [],
+        "scope": {
+          "decodedSequenceFrames": 36,
+          "sampling": "2 fps across 18 seconds; actual decoded MP4",
+          "fullResolutionDetailFrame": 180,
+          "previewSceneFrames": 4
+        },
+        "visualObservation": "Упаковка та чашка впізнавані; оливковий корпус і мідний акцент відповідають власній ілюстрації. Сітка та serif-текст утворюють єдиний стиль.",
+        "text": "Measured text has no actionable geometry/size issues; decoded sampled text inspected. All text remains editable.",
+        "facts": "Only authored design observations. Fictional concept is disclosed in each scene.",
+        "audio": "Intentionally silent, confirmed no audio stream.",
+        "humanBeta": false,
+        "limitations": [
+          "Not a real product or paid AI result.",
+          "Sampled frame review is not real-time human playback or market/creative acceptance."
+        ]
+      },
+      "decodedSheet": {
+        "file": "decoded-sequence.png",
+        "sha256": "3ab8f93b2e00cd858e71073035e96900f5ce09df5c02c7fdd08ea403eb81bb62",
+        "sampling": "2 fps, 36 frames across the complete 18-second output; not human real-time playback."
+      },
+      "decodedScenes": [
+        {
+          "frame": 45,
+          "time": 1.5,
+          "file": "decoded-scene-1.png",
+          "sha256": "b4fa2f985d5c4a563c571ea081a4b54fab6f3b559eea0483ae3947c03b092918"
+        },
+        {
+          "frame": 180,
+          "time": 6,
+          "file": "decoded-scene-2.png",
+          "sha256": "f52866115ccb59cafd8b5114778bae8877afb6c646fce0b43a529a25c12d73bd"
+        },
+        {
+          "frame": 315,
+          "time": 10.5,
+          "file": "decoded-scene-3.png",
+          "sha256": "e84fe69508fbc9cfae2569fab6cdf55de08a50d41e97443c477b6fb3835e41d5"
+        },
+        {
+          "frame": 450,
+          "time": 15,
+          "file": "decoded-scene-4.png",
+          "sha256": "64f2119a8abcdb061efa97f8e9ef0b5277d03bee1baa722d2aafe8c2e847316b"
+        }
+      ]
+    },
+    {
+      "id": "kolo-lamp",
+      "category": "home-lighting",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 18,
+      "frames": 540,
+      "hasAudio": false,
+      "videoSha256": "b2855b108d08c80a209d030dfe6ef97b86e0e6d156bf0849fd2ed95511227cf0",
+      "bundleSha256": "e85659719a3fff7b0a02d46445eaff9a0728234cd38665cd90e059fa34508514",
+      "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
+      "elapsedMs": 43311,
+      "fullDecode": {
+        "width": 1920,
+        "height": 1080,
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "540"
+      },
+      "roundtrip": {
+        "timelineEqual": true,
+        "assetHashesEqual": true
+      },
+      "layoutCodes": [
+        "TEXT_CONTRAST_REVIEW"
+      ],
+      "review": {
+        "reviewer": "Coding agent",
+        "reviewedAt": "2026-11-04",
+        "decision": "technical-category-benchmark-passed",
+        "P0": [],
+        "scope": {
+          "decodedSequenceFrames": 36,
+          "sampling": "2 fps across 18 seconds; actual decoded MP4",
+          "fullResolutionDetailFrame": 180,
+          "previewSceneFrames": 4
+        },
+        "visualObservation": "Плафон, вертикальна опора й основа впізнавані. Детальний кадр навмисно обрізає низ основи; підпис не заявляє фізичних характеристик чи сертифікації.",
+        "text": "Measured text has no actionable geometry/size issues; decoded sampled text inspected. All text remains editable.",
+        "facts": "Only authored design observations. Fictional concept is disclosed in each scene.",
+        "audio": "Intentionally silent, confirmed no audio stream.",
+        "humanBeta": false,
+        "limitations": [
+          "Not a real product or paid AI result.",
+          "Sampled frame review is not real-time human playback or market/creative acceptance."
+        ]
+      },
+      "decodedSheet": {
+        "file": "decoded-sequence.png",
+        "sha256": "42768cc4c1570fcef999330a73a5821e8d83e74e7e03b27fc9d9736ece7ea097",
+        "sampling": "2 fps, 36 frames across the complete 18-second output; not human real-time playback."
+      },
+      "decodedScenes": [
+        {
+          "frame": 45,
+          "time": 1.5,
+          "file": "decoded-scene-1.png",
+          "sha256": "b5405477cd894a7ccb9746905582f267eb16f63abb61444ee84f3c19853c1ab9"
+        },
+        {
+          "frame": 180,
+          "time": 6,
+          "file": "decoded-scene-2.png",
+          "sha256": "4eef79a6577ab671387f85e19796479963ccb2edce1a0f62c485a10c9c4877f5"
+        },
+        {
+          "frame": 315,
+          "time": 10.5,
+          "file": "decoded-scene-3.png",
+          "sha256": "fe01fb9a169c23124b96ac136c0fb36774a08c2a94cb1c55748c37aa9258ce8b"
+        },
+        {
+          "frame": 450,
+          "time": 15,
+          "file": "decoded-scene-4.png",
+          "sha256": "f35e00a161838c88ed205677e4321f72d21712fcd845e92a61f459d3d0deee73"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Original fictional product illustrations, not real commercial products or AI-provider results.",
+    "These are intentionally silent films; no audio or pronunciation claim.",
+    "Technical render times on this Linux host are not the Mac performance acceptance benchmark.",
+    "Human creative acceptance and the 10–20-person beta remain open."
+  ]
+}

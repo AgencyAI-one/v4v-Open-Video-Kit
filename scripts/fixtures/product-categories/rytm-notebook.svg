@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
+  <defs>
+    <linearGradient id="cover-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#464a47"/><stop offset="1" stop-color="#202726"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#e1d6bd"/></linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <ellipse cx="590" cy="814" rx="357" ry="44" fill="#282b2c" opacity=".17" filter="url(#shadow)"/>
+  <g transform="translate(600 500) rotate(-10) translate(-600 -500)">
+    <path id="pages" d="M302 204 Q286 204 286 224 L286 764 Q286 792 316 796 L824 796 Q847 796 847 772 L847 238 Z" fill="url(#paper)"/>
+    <g stroke="#b9ae96" stroke-width="2" opacity=".48"><path d="M307 768 H830"/><path d="M307 776 H830"/><path d="M307 784 H830"/><path d="M310 744 H836"/><path d="M310 752 H836"/><path d="M310 760 H836"/></g>
+    <path id="cover" d="M293 183 H809 Q839 183 839 213 V742 Q839 765 813 765 H303 Q275 765 275 737 V211 Q275 183 293 183" fill="url(#cover-gradient)"/>
+    <path d="M310 184 V764" fill="none" stroke="#677069" stroke-width="4" opacity=".6"/>
+    <path d="M327 204 H810 V740 H327" fill="none" stroke="#69736a" stroke-width="1.5" opacity=".36"/>
+    <path id="ribbon" d="M708 192 H737 V848 L723 834 L708 848Z" fill="#ac634b"/>
+    <path d="M708 192 H714 V840" fill="none" stroke="#d58b67" stroke-width="2" opacity=".65"/>
+    <g stroke="#c6b593" fill="none" stroke-width="3"><circle cx="558" cy="424" r="52"/><path d="M532 423 H584 M558 397 V449"/><path d="M493 520 H624 M513 540 H604"/></g>
+    <rect x="365" y="666" width="90" height="5" rx="2.5" fill="#b8a989" opacity=".7"/>
+  </g>
+  <g transform="translate(925 360) rotate(18)"><rect width="19" height="400" rx="7" fill="#b58955"/><rect x="2" width="5" height="378" rx="2" fill="#d4ac75"/><path d="M0 400 H19 L9.5 440Z" fill="#e9d9b9"/><path d="M6 428 H13 L9.5 440Z" fill="#30342f"/></g>
+</svg>

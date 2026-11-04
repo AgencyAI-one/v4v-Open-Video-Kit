@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rytm-notebook",
+    "category": "stationery",
+    "categoryUk": "Канцелярія",
+    "brand": "РИТМ",
+    "product": "Блокнот для думок",
+    "aspect": "9:16",
+    "styleId": "product-focus",
+    "font": "manrope",
+    "background": "#eee8dc",
+    "foreground": "#282b2c",
+    "accent": "#984b39",
+    "heroViewBox": "0 0 1200 1000",
+    "detailViewBox": "340 230 560 480",
+    "scenes": [
+      { "blockId": "product", "title": "Залиште місце\nдля думок.", "price": "РИТМ · блокнот", "asset": "hero" },
+      { "blockId": "callout", "title": "Графіт. Кремові сторінки.\nТеракотова закладка.", "asset": "detail" },
+      { "blockId": "product", "title": "Одна сторінка.\nВаш наступний крок.", "price": "Почніть із головного", "asset": "hero" },
+      { "blockId": "end-card", "title": "Знайдіть\nсвій ритм.", "cta": "Запишіть першу думку" }
+    ],
+    "claims": [
+      { "text": "Графітова обкладинка, кремові сторінки та теракотова закладка", "evidence": "Власна SVG-ілюстрація концепту: cover, pages, ribbon. Це опис намальованого дизайну, не властивостей виробленого товару." }
+    ]
+  },
+  {
+    "id": "lyst-tea",
+    "category": "food-and-drink",
+    "categoryUk": "Їжа та напої",
+    "brand": "ТЕПЛИЙ ЛИСТ",
+    "product": "Концепт чайної упаковки",
+    "aspect": "1:1",
+    "styleId": "catalog-pages",
+    "font": "playfair-display",
+    "background": "#f1eadc",
+    "foreground": "#2e3b30",
+    "accent": "#895237",
+    "heroViewBox": "0 0 1200 1000",
+    "detailViewBox": "245 180 700 570",
+    "scenes": [
+      { "blockId": "product", "title": "Пауза у вашому ритмі.", "price": "ТЕПЛИЙ ЛИСТ", "asset": "hero" },
+      { "blockId": "callout", "title": "Оливкова пачка.\nМідний акцент.", "asset": "detail" },
+      { "blockId": "product", "title": "Час для тихої розмови.", "price": "Залиште місце для паузи", "asset": "hero" },
+      { "blockId": "end-card", "title": "Побудьте\nв моменті.", "cta": "Зробіть час для паузи" }
+    ],
+    "claims": [
+      { "text": "Оливкова пачка з мідним акцентом", "evidence": "Власна SVG-ілюстрація: pouch і copper-band. Не заявляємо склад чаю, походження, смак або користь для здоров'я." }
+    ]
+  },
+  {
+    "id": "kolo-lamp",
+    "category": "home-lighting",
+    "categoryUk": "Освітлення дому",
+    "brand": "КОЛО",
+    "product": "Концепт настільної лампи",
+    "aspect": "16:9",
+    "styleId": "silver-shadow",
+    "font": "inter",
+    "background": "#e7e7e1",
+    "foreground": "#242827",
+    "accent": "#6a5039",
+    "heroViewBox": "0 0 1200 1000",
+    "detailViewBox": "180 140 840 620",
+    "scenes": [
+      { "blockId": "product", "title": "Зберіть затишок\nнавколо себе.", "price": "КОЛО · світло й форма", "asset": "hero" },
+      { "blockId": "callout", "title": "Круглий плафон.\nМідна лінія опори.", "asset": "detail" },
+      { "blockId": "product", "title": "Місце для вашого\nвечірнього ритуалу.", "price": "Одна проста форма", "asset": "hero" },
+      { "blockId": "end-card", "title": "Знайдіть\nсвій куточок.", "cta": "Почніть із настрою" }
+    ],
+    "claims": [
+      { "text": "Круглий плафон і мідна лінія опори", "evidence": "Власна SVG-ілюстрація: shade і stem. Не заявляємо потужність, температуру світла, матеріал виробу або сертифікацію." }
+    ]
+  }
+]

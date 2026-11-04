@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000">
+  <defs>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3e5140"/><stop offset=".3" stop-color="#65755a"/><stop offset=".7" stop-color="#53674e"/><stop offset="1" stop-color="#354a38"/></linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d3a77d"/><stop offset=".5" stop-color="#a86e4d"/><stop offset="1" stop-color="#83533a"/></linearGradient>
+    <radialGradient id="tea"><stop stop-color="#b27637"/><stop offset="1" stop-color="#714523"/></radialGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <ellipse cx="568" cy="820" rx="370" ry="45" fill="#45513b" opacity=".18" filter="url(#shadow)"/>
+  <path id="pouch" d="M300 182 H723 L696 232 L735 766 Q736 817 679 822 H336 Q281 816 285 764 L322 232Z" fill="url(#bag)"/>
+  <path d="M300 182 H723 L709 211 H314Z" fill="#758367"/>
+  <path d="M322 232 H696" stroke="#283c2c" stroke-width="5" opacity=".5"/>
+  <path d="M333 253 L309 756 Q301 791 338 800 M680 253 L709 756 Q715 791 679 800" stroke="#9ca78c" stroke-width="2" fill="none" opacity=".35"/>
+  <path id="copper-band" d="M302 580 Q512 546 720 580 L731 734 Q512 699 290 734Z" fill="url(#copper)"/>
+  <g stroke="#e2d6b7" fill="none" stroke-width="5" stroke-linecap="round"><path d="M510 512 V342"/><path d="M510 444 Q440 441 441 384 Q493 383 510 444Z"/><path d="M510 402 Q575 397 575 341 Q521 344 510 402Z"/></g>
+  <circle cx="511" cy="640" r="26" fill="none" stroke="#eee2bf" stroke-width="3" opacity=".8"/>
+  <g id="cup"><ellipse cx="880" cy="785" rx="158" ry="40" fill="#d8ccb5"/><path d="M776 629 Q780 783 879 786 Q982 783 986 629Z" fill="#e9deca"/><path d="M982 653 Q1075 637 1052 710 Q1028 758 975 736" fill="none" stroke="#d8cbb2" stroke-width="22"/><ellipse cx="881" cy="631" rx="107" ry="41" fill="#f6ead3"/><ellipse cx="881" cy="633" rx="90" ry="29" fill="url(#tea)"/><path d="M822 624 Q875 607 931 626" fill="none" stroke="#d9aa62" stroke-width="5" opacity=".55"/></g>
+  <g fill="#7d875b" opacity=".8"><ellipse cx="213" cy="741" rx="38" ry="10" transform="rotate(-28 213 741)"/><ellipse cx="215" cy="782" rx="31" ry="9" transform="rotate(20 215 782)"/></g>
+</svg>
