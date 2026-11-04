@@ -161,3 +161,9 @@ Each pack contains a four-second silent 640×360/24 fps MP4, editable timeline, 
 Local validation passed **84 tests across 18 files** in 136.90 seconds: all installed packs and real probes, altered files/symlinks/unlisted code, every poster against the actual renderer, exact seek/split phase, measured camera behavior, four-aspect rendering, real stdio MCP/CLI parity, and the Studio gallery-to-editable-project path. The first focused browser test used a one-second poll shorter than the editor's existing 1.4-second autosave debounce; its bounded wait now matches the other Studio tests. Full library validation and static gallery build pass. A separately served `/kit/` gallery played its real video, built a custom prompt and fit 390-pixel width without JavaScript errors; screenshots were inspected. Video/style skills validate.
 
 The exact new three-OS matrix and V4V package/route/MCP integration are tracked next. No paid model, external publishing or human beta is claimed by this checkpoint.
+
+## Next.js package boundary (0.1.20)
+
+The V4V production build caught an import preceding `"use client"` in the new CreativePanel. Local Studio/esbuild accepted the file, but Next correctly rejected the emitted ESM module. The directive now comes first. The package build checks emitted client modules for misplaced directives before bundling browser assets, so the same packaging regression fails locally and in CI. This patch does not change the reviewed 0.1.19 technique media; their original renderer hashes remain accurate. Updated host/browser checks are recorded after execution.
+
+All 25 affected Studio, Cloud, style-library and technique tests pass on 0.1.20 in 79.37 seconds. A deliberately malformed emitted client module is rejected by the new build guard before bundling. The prior 0.1.19 full suite passed locally and on Ubuntu/macOS; the exact 0.1.20 three-OS run is the acceptance target for the package patch.

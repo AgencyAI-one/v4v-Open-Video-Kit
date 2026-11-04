@@ -1,8 +1,17 @@
-import { mkdir, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, writeFile, copyFile, readdir, readFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { z } from "zod";
 import { timelineSchema } from "../dist/core/schema.js";
 import { editorOperationSchema } from "../dist/core/operations.js";
+// Next consumes these emitted ESM files directly. A misplaced directive can work
+// in local esbuild/Studio but fail the host's React Server Component build.
+for (const file of (await readdir("dist/editor")).filter(name => name.endsWith(".js"))) {
+  const source = await readFile(`dist/editor/${file}`, "utf8"), directive = source.match(/^[ \t]*["']use client["'];?$/m);
+  if (directive) {
+    const prefix = source.slice(0, directive.index).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "").trim();
+    if (prefix) throw new Error(`dist/editor/${file}: use client must precede imports and expressions for Next.js.`);
+  }
+}
 await mkdir("dist/browser", { recursive: true });
 await mkdir("public/schemas", { recursive: true });
 await copyFile("packages/speech/infer.py", "dist/speech/infer.py");

@@ -1,5 +1,5 @@
-import { techniqueExampleTimeline } from "../core/technique-example.js";
 "use client";
+import { techniqueExampleTimeline } from "../core/technique-example.js";
 import { useEffect, useRef, useState } from "react";
 import { CREATIVE_STYLES, type CreativeStyle } from "../core/library.js";
 import { applyEditorOperations } from "../core/operations.js";
