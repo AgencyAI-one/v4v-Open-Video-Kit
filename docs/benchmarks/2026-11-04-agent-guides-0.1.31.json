@@ -1,0 +1,226 @@
+{
+  "version": "0.1.31",
+  "date": "2026-11-04",
+  "runtimeCommit": "45295c79d60cc01d227a0e9974bb0c5bb9794285",
+  "ci": {
+    "run": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41818400943",
+    "headSha": "45295c79d60cc01d227a0e9974bb0c5bb9794285",
+    "status": "success",
+    "artifacts": [
+      {
+        "name": "scene-layout-ubuntu-24.04",
+        "digest": "sha256:363b9b2ebc731b17b5b11c122330de8d2b9e727e415dc9c0c4fdd74cf40f2077",
+        "bytes": 74226,
+        "cases": 392
+      },
+      {
+        "name": "ducking-ubuntu-24.04",
+        "digest": "sha256:7127db0af0f350d9856c27029592bd77f2c78579ebbe9980b0859c2eeef10c09",
+        "bytes": 300106,
+        "frames": 120,
+        "verification": {
+          "fullDecode": true,
+          "decodedFrames": 120,
+          "voiceMarginsDb": [
+            11.98083035700435,
+            11.98587437723176
+          ],
+          "recoveryDb": [
+            20.006921889808055,
+            20.011269458556235
+          ],
+          "measured": [
+            {
+              "start": 0.8,
+              "voice": 0.20455245175918993,
+              "music": 0.051494775778450116
+            },
+            {
+              "start": 2.1,
+              "voice": 0.0014057903607824188,
+              "music": 0.5153582893965125
+            },
+            {
+              "start": 2.8,
+              "voice": 0.20456885382910917,
+              "music": 0.05146900742682669
+            }
+          ],
+          "repeatedProposalUnchanged": true,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 1329
+      },
+      {
+        "name": "ducking-windows-2022",
+        "digest": "sha256:20be6d54fa4671f845ecb28e9c0bccbdbf05ecdd43b4f81e3a4d4c2fe2951049",
+        "bytes": 300104,
+        "frames": 120,
+        "verification": {
+          "fullDecode": true,
+          "decodedFrames": 120,
+          "voiceMarginsDb": [
+            11.980829622821707,
+            11.98587427370505
+          ],
+          "recoveryDb": [
+            20.006921477491296,
+            20.01126934570927
+          ],
+          "measured": [
+            {
+              "start": 0.8,
+              "voice": 0.20455244419606858,
+              "music": 0.05149477822712485
+            },
+            {
+              "start": 2.1,
+              "voice": 0.001405786305221195,
+              "music": 0.5153582894388665
+            },
+            {
+              "start": 2.8,
+              "voice": 0.2045688540654307,
+              "music": 0.05146900809974128
+            }
+          ],
+          "repeatedProposalUnchanged": true,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 2076
+      },
+      {
+        "name": "scene-layout-windows-2022",
+        "digest": "sha256:49f8e40c38d01282d76d37561e8d885b6614b8644f4ccfd8d65a7ab1ca01e961",
+        "bytes": 82699,
+        "cases": 392
+      },
+      {
+        "name": "silence-ubuntu-24.04",
+        "digest": "sha256:fe4bc4557ed1423fb5f42abe28dbc042fef0f5cfb191bbd39aa869072e88811f",
+        "bytes": 104306,
+        "frames": 80,
+        "verification": {
+          "expectedBoundarySeconds": 1.0666666666666667,
+          "actualGreenBoundarySeconds": 1.0666666666666667,
+          "actualToneBoundarySeconds": 1.0666666666666667,
+          "differenceSeconds": 0,
+          "fullDecode": true,
+          "decodedFrames": 80,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 1464
+      },
+      {
+        "name": "silence-windows-2022",
+        "digest": "sha256:1661eaa379e272a7f4a1a2f63e3fc026ceb2df028fb62f3b3212acb79807c959",
+        "bytes": 103591,
+        "frames": 80,
+        "verification": {
+          "expectedBoundarySeconds": 1.0666666666666667,
+          "actualGreenBoundarySeconds": 1.0666666666666667,
+          "actualToneBoundarySeconds": 1.0666666666666667,
+          "differenceSeconds": 0,
+          "fullDecode": true,
+          "decodedFrames": 80,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 2362
+      },
+      {
+        "name": "ducking-macos-15",
+        "digest": "sha256:0d3d68331a50e1b3b72654592c6372a7fa4447e7610ea87a1ed85c172377a2bb",
+        "bytes": 300138,
+        "frames": 120,
+        "verification": {
+          "fullDecode": true,
+          "decodedFrames": 120,
+          "voiceMarginsDb": [
+            11.92708865489815,
+            11.980258647833972
+          ],
+          "recoveryDb": [
+            19.97959621913442,
+            19.99312748344446
+          ],
+          "measured": [
+            {
+              "start": 0.8,
+              "voice": 0.20351403676511376,
+              "music": 0.051551337316842125
+            },
+            {
+              "start": 2.1,
+              "voice": 0.0013998174808880026,
+              "music": 0.514303816319374
+            },
+            {
+              "start": 2.8,
+              "voice": 0.20444491124311226,
+              "music": 0.05147109087796676
+            }
+          ],
+          "repeatedProposalUnchanged": true,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 1326
+      },
+      {
+        "name": "scene-layout-macos-15",
+        "digest": "sha256:270b9baa3ec7bfdf0f2abab1dac47bdb95d1e64dc1eb7b998a3080160676b223",
+        "bytes": 90501,
+        "cases": 392
+      },
+      {
+        "name": "silence-macos-15",
+        "digest": "sha256:2515dde769177db9e51a2e4f200e5443f84b9f867512a27351a2ac4254474d62",
+        "bytes": 103584,
+        "frames": 80,
+        "verification": {
+          "expectedBoundarySeconds": 1.0666666666666667,
+          "actualGreenBoundarySeconds": 1.0666666666666667,
+          "actualToneBoundarySeconds": 1.0666666666666667,
+          "differenceSeconds": 0,
+          "fullDecode": true,
+          "decodedFrames": 80,
+          "zipTimelineEqual": true,
+          "zipSourceHashEqual": true
+        },
+        "renderMs": 1114
+      }
+    ]
+  },
+  "local": {
+    "scope": "Real stdio MCP/CLI including native/HTML examples",
+    "tests": 14,
+    "seconds": 72.32
+  },
+  "v4v": {
+    "mcpOAuthTests": 56,
+    "seconds": 21.65,
+    "productionHttpTests": 1,
+    "httpSeconds": 10.68,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "knownNpmVulnerabilities": 0
+  },
+  "threeOsSuite": {
+    "passedPerOs": 122,
+    "rootOnlySkippedPerOs": 1,
+    "files": 25,
+    "seconds": {
+      "Linux": 139.26,
+      "macOS": 92.97,
+      "Windows": 242.37
+    }
+  },
+  "rendererAndStudioByteIdenticalTo030": true,
+  "humanSessions": 0,
+  "paidGenerations": 0,
+  "goalComplete": false
+}
