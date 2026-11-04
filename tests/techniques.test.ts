@@ -120,7 +120,7 @@ describe("150 original technique studies", () => {
       await page.getByRole("button", { name: "Відкрити етюд у Studio ↗", exact: true }).click(); await page.waitForURL(/video-editor\?project=/);
       const id = new URL(page.url()).searchParams.get("project")!; expect((await studio.store.get(id)).timeline.clips[0].motion?.props.techniqueId).toBe("fog");
       await page.setViewportSize({ width: 1440, height: 1000 }); await page.getByRole("button", { name: "Design", exact: true }).click();
-      await page.getByRole("button", { name: "Browse 150 techniques", exact: true }).click(); await page.getByLabel("Find a technique").fill("rack-focus");
+      await page.getByRole("button", { name: "Learn: 150 techniques", exact: true }).click(); await page.getByLabel("Find a technique").fill("rack-focus");
       await page.getByRole("button", { name: "Preview technique Rack focus", exact: true }).click(); await page.getByRole("button", { name: "Додати навчальну сцену", exact: true }).click();
       await expect.poll(async () => (await studio.store.get(id)).timeline.clips.length, { timeout: 10000 }).toBe(2);
       expect((await studio.store.get(id)).timeline.clips[1].motion?.props.techniqueId).toBe("rack-focus"); expect(errors).toEqual([]);

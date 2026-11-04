@@ -1,6 +1,6 @@
 {
   "name": "@v4v/open-video-kit",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "description": "An editable timeline for people and agents. Local video studio, renderer, CLI and MCP.",
   "license": "Apache-2.0",
   "type": "module",
@@ -19,7 +19,12 @@
     "docs",
     "README.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "START-HERE.uk.md",
+    "scripts/setup.mjs",
+    "scripts/agent-mcp.mjs"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -73,7 +78,10 @@
     "prepack": "npm run build",
     "benchmark": "npm run build && node scripts/benchmark.mjs",
     "library:check": "npm run build && node scripts/check-library.mjs",
-    "gallery:build": "npm run build && node scripts/build-gallery.mjs"
+    "gallery:build": "npm run build && node scripts/build-gallery.mjs",
+    "setup": "node scripts/setup.mjs",
+    "studio": "node dist/cli/index.js studio",
+    "mcp": "node scripts/agent-mcp.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

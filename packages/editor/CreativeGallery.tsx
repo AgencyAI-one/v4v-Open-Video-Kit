@@ -13,9 +13,9 @@ export function CreativeGallery(props: GalleryProps) {
 }
 
 /** One selected film, original source and a clear path into the editable timeline. */
-function StyleGallery({ initialId = "signal-type", assetUrl, onOpenExample, onApply, applySummary, onClose, studioHref = "/video-editor" }: {
+function StyleGallery({ initialId = "signal-type", assetUrl, onOpenExample, onApply, applySummary, onCreateScene, applyLabel, onClose, studioHref = "/video-editor" }: {
   initialId?: string; assetUrl: (file: string) => string; onOpenExample?: (id: string) => Promise<void>;
-  onApply?: (id: string) => void; applySummary?: (id: string) => string; onClose?: () => void; studioHref?: string;
+  onApply?: (id: string) => void; onCreateScene?: (id: string) => void; applyLabel?: (id: string) => string; applySummary?: (id: string) => string; onClose?: () => void; studioHref?: string;
 }) {
   const [id, setId] = useState(initialId), [query, setQuery] = useState(""), [category, setCategory] = useState("all");
   const [tab, setTab] = useState<"use" | "code" | "prompt">("use"), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
@@ -41,7 +41,9 @@ function StyleGallery({ initialId = "signal-type", assetUrl, onOpenExample, onAp
         <div className={s.palette} aria-label="Style palette">{["background", "foreground", "accent"].map(key => { const hex = style.tokens[key as "background" | "foreground" | "accent"]; return <span key={key}><i style={{ background: hex }} /><code>{hex}</code></span>; })}</div>
         <p className={s.font}>{style.tokens.font} · {style.tokens.transition}</p>
         {applySummary ? <p className={s.summary}>{applySummary(style.id)}</p> : null}
-        {onApply ? <button className={s.primary} onClick={() => onApply(style.id)} aria-label={`Apply ${style.name}`}>Застосувати стиль ↗</button> : null}
+        {onApply ? <button className={s.primary} onClick={() => onApply(style.id)} aria-label={`Apply ${style.name}`}>{applyLabel?.(style.id) || "Застосувати оформлення"}</button> : null}
+        {onCreateScene ? <button className={s.primary} onClick={() => onCreateScene(style.id)}>Створити власну сцену</button> : null}
+        {onApply ? <p className={s.summary}>Відео зліва показує приклад оформлення. Застосування змінює ваші сцени й текст; приклад не додається до монтажу.</p> : null}
         {onOpenExample ? <button className={s.primary} disabled={busy} onClick={async () => { setBusy(true); setMessage(""); try { await onOpenExample(style.id); } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } finally { setBusy(false); } }}>{busy ? "Відкриваємо…" : "Відкрити приклад у Studio ↗"}</button> : null}
         {!onOpenExample && !onApply ? <p className={s.summary}>Відкрийте приклад у встановленому Kit:<br /><code>v4v style-example {style.id}</code></p> : null}
         <div className={s.tabs} role="tablist" aria-label="Style information">{([["use", "Правила"], ["prompt", "Промпт"], ["code", "JSON"]] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>{label}</button>)}</div>

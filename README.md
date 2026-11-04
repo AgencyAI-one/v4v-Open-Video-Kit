@@ -4,6 +4,10 @@ An editable video timeline for people and agents. Local rendering works without 
 
 **Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian/English TTS and uk/en transcription have process adapters and actual three-voice native-model runs on Linux, macOS and Windows, including measured speech timing after trim/speed. Human pronunciation acceptance remains open. The original 150-technique teaching catalogue is implemented; technical uk/en and A/V matrices have recorded results; human pronunciation, editorial review, external beta and separately budgeted provider examples remain open. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
 
+## Open the folder with an agent
+
+Read [Почніть тут](START-HERE.uk.md). Claude Code reads `CLAUDE.md`; Codex reads `AGENTS.md`. A local agent with shell access can prepare this checkout and create films through CLI without registering MCP. First-run installation is real: with Node 22+ and FFmpeg available, run `npm run setup`, then `npm run studio`. A file-only chat cannot render on your computer. [Agent connection and optional V4V voice/transcription](docs/agent-start-uk.md).
+
 ## Run from source
 
 Requirements: Node.js 22+, FFmpeg/FFprobe with H.264/AAC and VP9/Opus encoders, and Playwright Chromium. Dependencies and browser installation need network access once; rendering a prepared project does not.

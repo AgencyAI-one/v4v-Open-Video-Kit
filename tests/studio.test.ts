@@ -25,6 +25,63 @@ beforeAll(async () => {
 afterAll(async () => { await browser?.close(); await studio?.close(); if (alias) await rm(alias, { force: true }); await rm(directory, { recursive: true, force: true }); });
 
 describe("local Studio", () => {
+  it("creates the user's scene without importing a demo and shows the actual added or restyled frame", async () => {
+    let project = await studio.store.create({ ...emptyTimeline(), width: 540, height: 960 }, "own-scenes");
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      await page.goto(`${studio.url}/video-editor?project=${project.id}`);
+      await page.getByRole("button", { name: "Design", exact: true }).click();
+      await page.getByRole("button", { name: "Review Paper Notes", exact: true }).click();
+      expect(await page.getByRole("button", { name: "Apply Paper Notes", exact: true }).innerText()).toBe("Вибрати для нових сцен");
+      await page.getByRole("button", { name: "Apply Paper Notes", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.style?.id, { timeout: 10000 }).toBe("paper-notes");
+      project = await studio.store.get(project.id); expect(project.timeline.clips).toEqual([]); expect(project.assets).toEqual([]);
+      await page.getByText("Paper Notes selected for new scenes.", { exact: false }).waitFor();
+      await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Opening title/ }).click();
+      const form = page.getByRole("form", { name: "Create your scene" });
+      expect(await form.getByLabel("Heading", { exact: true }).inputValue()).toBe("");
+      await page.getByRole("button", { name: "Add scene", exact: true }).click();
+      expect((await studio.store.get(project.id)).timeline.clips).toEqual([]);
+      await form.getByLabel("Heading", { exact: true }).fill("Моя власна історія"); await form.getByLabel("Supporting text", { exact: true }).fill("Жодних чужих демонстрацій");
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      expect((await studio.store.get(project.id)).timeline.clips).toEqual([]);
+      await page.getByRole("button", { name: /^Opening title/ }).click();
+      await form.getByLabel("Heading", { exact: true }).fill("Моя власна історія"); await form.getByLabel("Supporting text", { exact: true }).fill("Мій текст і мій монтаж");
+      await page.getByRole("button", { name: "Add scene", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(1);
+      project = await studio.store.get(project.id); const first = project.timeline.clips[0];
+      expect(first.motion).toMatchObject({ styleId: "paper-notes", props: { title: "Моя власна історія", subtitle: "Мій текст і мій монтаж" } }); expect(project.assets).toEqual([]);
+      expect(Number(await page.getByRole("slider", { name: "Seek video", exact: true }).inputValue())).toBeCloseTo(.8);
+      await expect.poll(() => page.getByLabel("Video preview", { exact: true }).evaluate((canvas: HTMLCanvasElement) => {
+        const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data; let dark = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i] < 100 && data[i + 1] < 100 && data[i + 2] < 100 && data[i + 3] > 200) dark++;
+        return dark;
+      })).toBeGreaterThan(100);
+      await page.getByRole("button", { name: /^Type poster/ }).click();
+      await form.getByLabel("Heading", { exact: true }).fill("Друга власна сцена"); await page.getByRole("button", { name: "Add scene", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(2);
+      project = await studio.store.get(project.id); expect(project.timeline.clips[1].motion?.htmlPackageId).toBe("type-poster");
+      expect(Number(await page.getByRole("slider", { name: "Seek video", exact: true }).inputValue())).toBeCloseTo(5.8);
+      await page.getByRole("button", { name: "Undo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(1);
+      await page.getByRole("button", { name: "Redo", exact: true }).click(); await expect.poll(async () => (await studio.store.get(project.id)).timeline.clips.length, { timeout: 10000 }).toBe(2);
+      await page.getByRole("tab", { name: "Styles", exact: true }).click(); await page.getByRole("button", { name: "Review Signal Type", exact: true }).click(); await page.getByRole("button", { name: "Apply Signal Type", exact: true }).click();
+      await expect.poll(async () => (await studio.store.get(project.id)).timeline.style?.id, { timeout: 10000 }).toBe("signal-type");
+      expect(Number(await page.getByRole("slider", { name: "Seek video", exact: true }).inputValue())).toBeCloseTo(.8);
+      project = await studio.store.get(project.id); expect(project.timeline.clips[0].motion?.props).toEqual(first.motion!.props); expect(project.assets).toEqual([]);
+      await page.reload(); await page.getByRole("button", { name: /^Opening title, / }).press("Enter");
+      expect(await page.getByLabel("Heading", { exact: true }).inputValue()).toBe("Моя власна історія");
+      if (process.env.TEST_SCENE_ARTIFACTS) {
+        await page.getByRole("button", { name: "Design", exact: true }).click();
+        await page.getByRole("button", { name: "Review Paper Notes", exact: true }).click(); await page.getByRole("button", { name: "Apply Paper Notes", exact: true }).click();
+        await page.getByText("Preparing preview…", { exact: true }).waitFor({ state: "hidden" });
+        await page.screenshot({ path: `${process.env.TEST_SCENE_ARTIFACTS}.png` });
+        await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Product focus/ }).click();
+        await form.getByLabel("Heading", { exact: true }).fill("Мій продукт"); await page.screenshot({ path: `${process.env.TEST_SCENE_ARTIFACTS}-compose.png` });
+      }
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
   it("edits masks, undoes/redoes and persists their geometry through reload and ZIP", async () => {
     const project = await studio.store.create({ ...emptyTimeline(), version: 2, width: 480, height: 320, clips: [clipSchema.parse({ id: "masked-ui", kind: "motion", trackId: "visual", name: "Masked scene", start: 0, duration: 4, motion: { blockId: "title", htmlPackageId: "type-poster", props: { title: "Маски у Studio" } } })] }, "mask-ui");
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -147,6 +204,7 @@ describe("local Studio", () => {
       await page.goto(`${studio.url}/video-editor?project=html-ui`);
       await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Scenes", exact: true }).click();
       await page.getByRole("button", { name: /^Type poster/ }).click();
+      await page.getByRole("form", { name: "Create your scene" }).getByLabel("Heading", { exact: true }).fill("Від ідеї до кадру"); await page.getByRole("button", { name: "Add scene", exact: true }).click();
       await page.getByLabel("Heading", { exact: true }).fill("Від ідеї до кадру"); await page.getByLabel("Heading", { exact: true }).press("Tab");
       await page.getByText("Timing & audio", { exact: true }).click();
       await page.getByLabel("Duration (s)", { exact: true }).fill("1"); await page.getByLabel("Duration (s)", { exact: true }).press("Tab");
@@ -227,7 +285,9 @@ describe("local Studio", () => {
         await route.fetch(); await route.abort("connectionfailed");
       });
       await page.getByRole("tab", { name: "Scenes", exact: true }).click(); await page.getByRole("button", { name: /^Step list/ }).click();
+      await page.getByRole("form", { name: "Create your scene" }).getByLabel("Heading", { exact: true }).fill("Власні кроки"); await page.getByRole("button", { name: "Add scene", exact: true }).click();
       await expect.poll(async () => (await studio.store.get("ui")).timeline.clips.length, { timeout: 10000 }).toBe(3);
+      expect((await studio.store.get("ui")).timeline.clips[2].motion?.props.items).toEqual([]);
       // The server saved the edit, but its acknowledgement was lost on the network.
       await page.getByText("Saved locally · sync needed", { exact: true }).waitFor();
       await page.unroute("**/api/video-editor/ui");

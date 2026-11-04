@@ -35,3 +35,9 @@
 .issues button { grid-column: 2; justify-self: start; background: transparent; border: 0; color: var(--accent); padding: 0; }
 .galleryDialog { width: min(1480px, calc(100vw - 36px)); max-width: none; max-height: calc(100vh - 36px); padding: 0; border: 0; border-radius: 5px; color: #242624; box-shadow: 0 30px 100px #0005; }
 .galleryDialog::backdrop { background: #111a17a6; }
+
+.feedback { border-left: 2px solid var(--accent); padding: 8px 12px; font-size: 12px; line-height: 1.5; color: var(--ink); }
+.composer h3 { margin: 4px 0 8px; font-size: 16px; }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+
+.styleActions { display: grid; gap: 8px; margin: 16px 0; }

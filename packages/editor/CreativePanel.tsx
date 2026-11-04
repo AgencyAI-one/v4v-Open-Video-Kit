@@ -6,12 +6,13 @@ import { styleProfileSchema, type StyleProfile } from "../core/style-profile.js"
 import { applyEditorOperations } from "../core/operations.js";
 import { clipSchema, emptyTimeline, newId, timelineDuration, timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
 import { ANIMATION_PROPERTIES, EASING_IDS, EFFECT_IDS, TRANSITION_IDS, type ClipEffect, type ClipAnimation } from "../core/creative-schema.js";
-import { MOTION_BLOCK_DEFINITIONS, motionBlockDefaults } from "../core/motion-blocks.js";
+import { MOTION_BLOCK_DEFINITIONS } from "../core/motion-blocks.js";
 import { EDITOR_FONT_CATALOG } from "../core/fonts.js";
 import { clipAtTime } from "../core/animation.js";
 import { checkTimeline } from "../core/check.js";
 import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
 import { planStyleApplication } from "../core/style-pack.js";
+import { SceneComposer, type SceneChoice } from "./SceneComposer.js";
 import { ClipMaskControls } from "./ClipMaskControls.js";
 import { CreativeGallery } from "./CreativeGallery.js";
 import { useEditorHost } from "./host.js";
@@ -43,9 +44,22 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
   const [tab, setTab] = useState<"styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
   const [scope, setScope] = useState<"project" | "selection">("project"), [query, setQuery] = useState("");
   const [category, setCategory] = useState("all"), [property, setProperty] = useState<typeof ANIMATION_PROPERTIES[number]>("opacity");
+  const [sceneChoice, setSceneChoice] = useState<SceneChoice | null>(null), [sceneStyle, setSceneStyle] = useState<string>();
+  const [feedback, setFeedback] = useState("");
   const clip = selectedIds.length === 1 ? timeline.clips.find(c => c.id === selectedIds[0]) : undefined;
   const locked = clip && timeline.tracks.find(t => t.id === clip.trackId)?.locked, visual = clip && clip.kind !== "audio";
-  const apply = (operations: unknown) => { try { onTimeline(applyEditorOperations(timeline, operations)); } catch (error) { onError(error instanceof Error ? error.message : String(error)); } };
+  const apply = (operations: unknown) => { try { const next = applyEditorOperations(timeline, operations); return onTimeline(next) === false ? undefined : next; } catch (error) { onError(error instanceof Error ? error.message : String(error)); return undefined; } };
+  const showClip = (id: string, next: Timeline) => { const target = next.clips.find(item => item.id === id); if (target) { onSelect(id); guides.onSeek(target.start + Math.min(.8, target.duration / 2)); } };
+  const stylePlan = (id: string) => planStyleApplication(timeline, id, scope === "selection" ? { clipIds: selectedIds } : {});
+  const applyStyle = (id: string) => {
+    const plan = stylePlan(id), next = apply([{ type: "apply_style", styleId: id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }]); if (!next) return;
+    const visible = plan.changedClipIds.find(id => { const item = next.clips.find(clip => clip.id === id)!; return !next.tracks.find(track => track.id === item.trackId)?.hidden; });
+    if (visible) showClip(visible, next);
+    setFeedback(plan.changedClipIds.length || plan.transitions.length ? `${plan.style.name} applied: ${plan.changedClipIds.length} scenes or text clips, ${plan.transitions.length} transitions. Review the preview; Undo restores the previous look.` : scope === "project" ? `${plan.style.name} selected for new scenes. Add your content in Scenes. Existing photos and videos keep their appearance.` : "No visual changes. The selected clips may already use this style or have a locked appearance.");
+    setPreviewStyle(null);
+  };
+  const startScene = (styleId?: string) => { setSceneStyle(styleId); setSceneChoice({ blockId: "title", name: "Opening title" }); setPreviewStyle(null); setTab("scenes"); };
+  const addScene = (scene: ReturnType<typeof clipSchema.parse>) => { const next = apply([{ type: "add_clip", clip: scene }]); if (!next) return; showClip(scene.id, next); setSceneChoice(null); setFeedback(`${scene.name} added. Edit Scene content in the inspector; press Play to review the motion.`); };
   const animation = clip?.animations?.find(a => a.property === property), localTime = clip ? Math.max(0, Math.min(clip.duration, time - clip.start)) : 0;
   const updateAnimation = (next: ClipAnimation | undefined) => { if (!clip) return; apply([{ type: "set_animations", clipId: clip.id, animations: [...(clip.animations || []).filter(a => a.property !== property), ...(next ? [next] : [])] }]); };
   const setKey = () => {
@@ -59,19 +73,21 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
   const report = tab === "check" ? checkTimeline(timeline, media.map(m => m.id)) : undefined;
   return <div className={c.panel}>
     <div className={s.panelHeading}><h2>Design your film</h2></div>
+    {feedback ? <p role="status" className={c.feedback}>{feedback}</p> : null}
     <div className={c.tabs} role="tablist" aria-label="Creative tools">{(["styles", "scenes", "effects", "animate", "transitions", "check"] as const).map(item => <button key={item} role="tab" aria-selected={tab === item} className={tab === item ? c.active : ""} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
     {tab === "styles" ? <>
       <label className={s.field}><span>Apply to</span><select value={scope} onChange={e => setScope(e.target.value as typeof scope)}><option value="project">Entire project</option><option value="selection" disabled={!selectedIds.length}>Selected clips ({selectedIds.length})</option></select></label>
-      <p className={s.mutedHint}>Style changes preserve your words, media and edit timing.</p>
-      <button className={s.secondaryButton} onClick={() => setPreviewStyle("technique:dolly-in")}>Browse 150 techniques</button>
+      <p className={s.mutedHint}>Styles format editable scenes and text. Add your content in Scenes; photos and videos keep their appearance.</p>
+      <div className={c.styleActions}><button className={s.primaryButton} onClick={() => startScene()}>Create your scene</button>
+      <button className={s.secondaryButton} onClick={() => setPreviewStyle("technique:dolly-in")}>Learn: 150 techniques</button></div>
       <label className={s.field}><span>Find a style</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Product, paper, cinematic…" /></label>
       <div className={c.filters}>{["all", "motion", "product", "era"].map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
       <div className={c.styles}>{CREATIVE_STYLES.filter(style => (category === "all" || style.category === category) && `${style.name} ${style.nameUk} ${style.descriptionUk} ${style.description}`.toLowerCase().includes(query.toLowerCase())).map(style => <button key={style.id} className={c.style} aria-label={`Review ${style.name}`} aria-pressed={timeline.style?.id === style.id} disabled={scope === "selection" && !selectedIds.length} title={style.description} onClick={() => setPreviewStyle(style.id)}><StylePreview style={style} /><span>{style.name}</span><small>{style.category}</small></button>)}</div>
       {previewStyle ? <dialog ref={dialog} className={c.galleryDialog} aria-label={previewStyle.startsWith("technique:") ? "Technique preview and application plan" : "Style preview and application plan"} onCancel={() => setPreviewStyle(null)} onClose={() => setPreviewStyle(null)}><CreativeGallery initialId={previewStyle.startsWith("technique:") ? undefined : previewStyle} initialTechniqueId={previewStyle.startsWith("technique:") ? previewStyle.slice(10) : undefined} onAddStudy={techniqueId => {
         const track = timeline.tracks.find(track => track.kind === "visual" && !track.locked && !track.hidden); if (!track) { onError("Choose an unlocked visible visual layer."); return; }
         const id = newId(), study = techniqueExampleTimeline(techniqueId).clips[0];
-        apply([{ type: "add_clip", clip: { ...study, id, trackId: track.id, start: timelineDuration(timeline) } }]); onSelect(id); setPreviewStyle(null);
-      }} onUseForShot={clip?.kind === "shot" && clip.shot && ["planned", "failed"].includes(clip.shot.status) && !locked ? techniqueId => { apply([{ type: "update_clip", clipId: clip.id, changes: { shot: { ...clip.shot!, techniqueId } } }]); setPreviewStyle(null); } : undefined} assetUrl={host.creativeAssetUrl} onClose={() => setPreviewStyle(null)} applySummary={id => { const plan = planStyleApplication(timeline, id, scope === "selection" ? { clipIds: selectedIds } : {}); return `План: ${plan.changedClipIds.length} кліпів, ${plan.transitions.length} переходів. Заблоковано: ${plan.preservedClipIds.length}; медіа без автоматичного перефарбування: ${plan.unsupportedClipIds.length}. Текст, джерела, монтаж і звук зберігаються. Бренд і ручні перевизначення мають пріоритет.`; }} onApply={id => { apply([{ type: "apply_style", styleId: id, ...(scope === "selection" ? { clipIds: selectedIds } : {}) }]); setPreviewStyle(null); }} /></dialog> : null}
+        const next = apply([{ type: "add_clip", clip: { ...study, id, trackId: track.id, start: timelineDuration(timeline) } }]); if (next) { showClip(id, next); setFeedback("Learning example added. This illustrates a technique; replace it with your own scene for a finished film."); setPreviewStyle(null); }
+      }} onUseForShot={clip?.kind === "shot" && clip.shot && ["planned", "failed"].includes(clip.shot.status) && !locked ? techniqueId => { apply([{ type: "update_clip", clipId: clip.id, changes: { shot: { ...clip.shot!, techniqueId } } }]); setPreviewStyle(null); } : undefined} assetUrl={host.creativeAssetUrl} onClose={() => setPreviewStyle(null)} applySummary={id => { const plan = planStyleApplication(timeline, id, scope === "selection" ? { clipIds: selectedIds } : {}); return `План: ${plan.changedClipIds.length} кліпів, ${plan.transitions.length} переходів. Заблоковано: ${plan.preservedClipIds.length}; медіа без автоматичного перефарбування: ${plan.unsupportedClipIds.length}. Текст, джерела, монтаж і звук зберігаються. Бренд і ручні перевизначення мають пріоритет.`; }} onApply={applyStyle} onCreateScene={startScene} applyLabel={id => scope === "project" && !stylePlan(id).changedClipIds.length && !stylePlan(id).transitions.length ? "Вибрати для нових сцен" : "Застосувати оформлення"} /></dialog> : null}
       <details className={c.section}><summary>Your style profiles</summary><p className={s.mutedHint}>Import a reviewed profile, then apply it to your film or selection. Your text, sources and timing stay editable.</p>
         <label className={s.field}><span>Import style profile</span><input type="file" accept="application/json,.json" onChange={async event => {
           const input = event.currentTarget, file = input.files?.[0]; input.value = ""; if (!file) return;
@@ -90,15 +106,14 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
         <label className={s.field}><span>Font</span><select value={timeline.brand?.font || ""} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, font: e.target.value || undefined } }])}><option value="">Style font</option>{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>
       </details>
     </> : null}
-    {tab === "scenes" ? <><p className={s.panelIntro}>Add an editable scene at the end of your film. Select it to change its content.</p><div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.map(block => <button key={block.id} className={c.scene} onClick={() => {
-      const track = timeline.tracks.find(t => t.kind === "visual" && !t.locked); if (!track) { onError("Add an unlocked visual layer first."); return; }
-      const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: block.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: block.id, styleId: timeline.style?.id, props: motionBlockDefaults(block.id) } }) }]); onSelect(id);
-    }}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">＋</span></button>)}</div>
-    <p className={s.panelIntro}>HTML scenes · preview here, export with the local Studio or V4V background worker.</p>
-    <div className={c.sceneList}>{HTML_MOTION_PACKAGES.map(pack => <button key={pack.id} className={c.scene} onClick={() => {
-      const track = timeline.tracks.find(t => t.kind === "visual" && !t.locked); if (!track) { onError("Add an unlocked visual layer first."); return; }
-      const id = newId(); apply([{ type: "add_clip", clip: clipSchema.parse({ id, trackId: track.id, kind: "motion", name: pack.name, start: timelineDuration(timeline), duration: 5, motion: { blockId: pack.blockId, htmlPackageId: pack.id, styleId: timeline.style?.id, props: motionBlockDefaults(pack.blockId) } }) }]); onSelect(id);
-    }}><strong>{pack.name}</strong><span>{pack.description}</span><span aria-hidden="true">＋</span></button>)}</div></> : null}
+    {tab === "scenes" ? <>
+      {sceneChoice ? <SceneComposer key={`${sceneChoice.htmlPackageId || sceneChoice.blockId}:${sceneStyle || "project"}`} choice={sceneChoice} timeline={timeline} media={media} styleId={sceneStyle} onAdd={addScene} onCancel={() => setSceneChoice(null)} /> : <>
+        <p className={s.panelIntro}>Choose a layout, write your content, then add it to your film.</p>
+        <div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.filter(block => block.id !== "technique").map(block => <button key={block.id} className={c.scene} onClick={() => setSceneChoice({ blockId: block.id, name: block.name })}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">→</span></button>)}</div>
+        <p className={s.panelIntro}>More animated layouts</p>
+        <div className={c.sceneList}>{HTML_MOTION_PACKAGES.map(pack => <button key={pack.id} className={c.scene} onClick={() => setSceneChoice({ blockId: pack.blockId, name: pack.name, htmlPackageId: pack.id })}><strong>{pack.name}</strong><span>{pack.description}</span><span aria-hidden="true">→</span></button>)}</div>
+      </>}
+    </> : null}
     {["effects", "animate", "transitions"].includes(tab) && (!visual || locked) ? <p className={s.panelMessage}>{locked ? "Unlock this layer to edit its visual treatment." : "Select one visual or text clip on the timeline."}</p> : null}
     {tab === "effects" && visual && !locked ? <><p className={s.panelIntro}>{clip.name}</p><ClipMaskControls clip={clip} apply={apply} />{EFFECT_IDS.map(id => {
       const effect = clip.effects?.find(e => e.id === id), [min, max, step, initial] = effectRanges[id];
