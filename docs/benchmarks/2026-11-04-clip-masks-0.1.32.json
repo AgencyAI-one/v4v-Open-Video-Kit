@@ -1,0 +1,96 @@
+{
+  "version": "0.1.32",
+  "date": "2026-11-04",
+  "kitRuntimeCommit": "34b9e10ade4a3bf70fc06cb2a215c53268fe968a",
+  "v4vRuntimeCommit": "d33ea828216632b57da53ff54b26f3194b4a5eb2",
+  "localTests": {
+    "passed": 128,
+    "files": 26,
+    "seconds": 244.15
+  },
+  "ci": {
+    "url": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41826879844",
+    "passedPerOs": 127,
+    "rootOnlySkipPerOs": 1,
+    "rootOnlyPassedLocally": true,
+    "seconds": {
+      "linux": 222.65,
+      "macos": 115.81,
+      "windows": 273.08
+    },
+    "verifiedArtifacts": 12,
+    "fullyDecodedMp4s": 12
+  },
+  "v4vTests": {
+    "passed": 100,
+    "files": 7,
+    "seconds": 36.32,
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "npmAuditVulnerabilities": 0,
+    "browserMcp": {
+      "passed": 1,
+      "seconds": 15.95,
+      "decodedFrames": 120,
+      "libraryAssets": 1,
+      "credits": 0
+    },
+    "otherHttpTestsPassed": [
+      "versioned guides",
+      "binary ZIP transfers"
+    ],
+    "initialHttpFailure": "Incorrect test-only capabilities.engineVersion expectation corrected to the actual capabilities.engine contract; guide/render checks identify engine version."
+  },
+  "masks": {
+    "shapeEffectHostCombinations": 18,
+    "sourceAndDomRasterChecks": "passed",
+    "seekSplitRippleZip": "passed",
+    "maskTextReviewFlag": "passed"
+  },
+  "parallax": {
+    "times": [
+      1,
+      3
+    ],
+    "canvasWidth": 500,
+    "foregroundPixels": 40,
+    "backgroundPixels": 10,
+    "actualDecodedMoviesOnThreeOs": true
+  },
+  "package": {
+    "filename": "v4v-open-video-kit-0.1.32.tgz",
+    "size": 38658512,
+    "shasum": "7d051418d1ed26f1616f7c334219c812a703eacb",
+    "integrity": "sha512-XrfMk90FCURVaEBj5OK5b1hOOLW7FLOCUaTOzuc1O0vEVag4QxiVBAcdshQLEqoCzY5SpxNTTl0AXdySAQYhMQ==",
+    "sha256": "f26a8d3937ce5573142c8ee0def61e00ec3c496877f4ebdc61cd187bc9d029f6"
+  },
+  "installedSmoke": {
+    "frames": 600,
+    "renderSeconds": 14.086,
+    "freshNpmDirectory": true,
+    "existingFfmpegChromium": true,
+    "mcpMasksAndGuides": true,
+    "credentials": "PATH/HOME only for CLI/MCP"
+  },
+  "humanSessions": 0,
+  "paidCalls": 0,
+  "publicRelease": false,
+  "existingV4vDeployment": false,
+  "openAcceptance": [
+    "10–20 human beta sessions on three OS and real MCP clients",
+    "human speech, pronunciation and editorial review",
+    "authorized provider examples after deployed budget verification"
+  ],
+  "beta": {
+    "file": "beta-candidate-0.1.32.zip",
+    "bytes": 49180554,
+    "sha256": "b2cca02d210d11ad0b943400ee1c0e1eb3af084fa8e94b283117fc6c6636d2bd",
+    "entries": 85,
+    "crc": "passed",
+    "allEntryHashes": "passed",
+    "participants": 0,
+    "distributed": false
+  },
+  "studio": "http://127.0.0.1:4260",
+  "v4vStandalone": "http://127.0.0.1:4147"
+}
