@@ -647,12 +647,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     }
   }
   async function saveForCloud(): Promise<SavedCloudProject> {
+    if (host.cloudGeneration?.ownerOnly && current.current.access !== "owner") throw new Error("Only the project owner can generate and attach Cloud shots.");
     if (current.current.access === "read") throw new Error("This project is read-only.");
     await saveCurrent(); if (dirty.current && !current.current.conflict) await saveCurrent();
     if (dirty.current || current.current.conflict || !current.current.projectId) throw new Error("Save the current project and resolve any editing conflict first.");
     return { id: current.current.projectId, revision: current.current.revision };
   }
   async function createCloudShot() {
+    if (host.cloudGeneration?.ownerOnly && current.current.access !== "owner") throw new Error("Only the project owner can generate and attach Cloud shots.");
     if (current.current.access === "read") throw new Error("This project is read-only.");
     const timeline = current.current.timeline, track = timeline.tracks.find(track => track.kind === "visual" && !track.locked && !track.hidden);
     if (!track || timeline.mode === "audiobook") throw new Error("Choose an unlocked visual track in a video project.");
@@ -660,12 +662,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     if (!commit({ ...timeline, version: 2, clips: [...timeline.clips, clipSchema.parse({ id, trackId: track.id, kind: "shot", name: "Planned Cloud shot", start: timelineDuration(timeline), duration: 5, shot: { prompt: "Describe the scene you want to create." } })] })) throw new Error("The shot could not be added.");
     setSelectedId(id); await saveForCloud(); return id;
   }
-  async function saveCloudShot(id: string, prompt: string, model: string) {
+  async function saveCloudShot(id: string, prompt: string, model: string, failedTaskId?: string) {
+    if (host.cloudGeneration?.ownerOnly && current.current.access !== "owner") throw new Error("Only the project owner can generate and attach Cloud shots.");
     const timeline = current.current.timeline, clip = timeline.clips.find(clip => clip.id === id);
     if (current.current.access === "read" || !clip?.shot || clip.kind !== "shot" || timeline.tracks.find(track => track.id === clip.trackId)?.locked) throw new Error("Choose an unlocked planned shot.");
-    if (!["planned", "failed"].includes(clip.shot.status)) throw new Error("This shot already has a take. Recover it or add a new planned shot.");
-    if (clip.shot.prompt !== prompt || clip.shot.model !== model) {
-      if (!commit({ ...timeline, clips: timeline.clips.map(item => item.id === id ? { ...item, shot: { ...clip.shot!, prompt, model } } : item) })) throw new Error("The scene could not be saved.");
+    const failedTake = Boolean(failedTaskId && failedTaskId === clip.shot.taskId && clip.shot.status !== "completed" && !clip.shot.resultAssetId);
+    if (!["planned", "failed"].includes(clip.shot.status) && !failedTake) throw new Error("This shot already has a take. Recover it or add a new planned shot.");
+    if (clip.shot.prompt !== prompt || clip.shot.model !== model || failedTake) {
+      if (!commit({ ...timeline, clips: timeline.clips.map(item => item.id === id ? { ...item, shot: { ...clip.shot!, prompt, model, ...(failedTake ? { status: "failed" as const, taskId: undefined } : {}) } } : item) })) throw new Error("The scene could not be saved.");
     }
     return saveForCloud();
   }
@@ -1556,7 +1560,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             {panel === "audio" ? <>{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
-            {panel === "generate" ? host.cloudGeneration ? <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (
+            {panel === "generate" ? host.cloudGeneration ? host.cloudGeneration.ownerOnly && access !== "owner" ? <section><h2>Cloud shots</h2><p>Only the project owner can generate and attach Cloud shots.</p></section> : <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (
               <>
                 <div className={s.panelHeading}>
                   <h2>Make something new</h2>

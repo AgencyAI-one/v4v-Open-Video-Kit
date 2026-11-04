@@ -62,6 +62,34 @@ async function fixture(id = "one-shot", duration = 2): Promise<ShotSubmission> {
 }
 
 describe("optional Cloud with durable, bounded media attempts", () => {
+  it("stores a new budget under the saved project and explicitly prepares a failed queued take without charging", async () => {
+    const studio = await startStudio(store.root, { port: 0, cloudClient: client });
+    const browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+      await page.goto(`${studio.url}/video-editor`); await page.getByRole("button", { name: "Generate", exact: true }).click();
+      await page.getByText("Generation budget", { exact: true }).click();
+      const budgetButton = page.getByRole("button", { name: "Set credit ceiling · no charge", exact: true });
+      expect(await budgetButton.isDisabled()).toBe(true);
+      await page.getByRole("button", { name: "Add a planned shot", exact: true }).click();
+      await expect.poll(() => new URL(page.url()).searchParams.get("project")).toBeTruthy();
+      const projectId = new URL(page.url()).searchParams.get("project")!;
+      await page.getByText("Generation budget", { exact: true }).click();
+      await expect.poll(() => budgetButton.isEnabled()).toBe(true); await budgetButton.click();
+      await page.getByText(/Approved: 0 used/).waitFor();
+      const storage = await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("cloud:")));
+      expect(storage.some(key => key.endsWith(`:${projectId}:budget`))).toBe(true); expect(storage.some(key => key.includes(":new:"))).toBe(false); expect(paidCalls).toBe(0);
+      const input = await fixture("failed-queued-ui"), receipt = await attempts.submit(input);
+      await page.route("**/api/kit/cloud/shots?*", route => route.fulfill({ json: { attempts: [{ ...receipt, status: "failed", creditsUsed: 0, error: { message: "Controlled failure" } }] } }));
+      await page.goto(`${studio.url}/video-editor?project=${input.project_id}`); await page.getByRole("button", { name: "Generate", exact: true }).click();
+      await page.getByText(/Take: failed/).waitFor();
+      expect((await store.get(input.project_id)).timeline.clips[0].shot!.status).toBe("queued");
+      await page.getByRole("button", { name: "Save scene and estimate · no charge", exact: true }).click();
+      await page.getByText(/Estimated 10 credits/).waitFor();
+      expect((await store.get(input.project_id)).timeline.clips[0].shot).toMatchObject({ status: "failed" });
+      expect((await store.get(input.project_id)).timeline.clips[0].shot!.taskId).toBeUndefined(); expect(paidCalls).toBe(1);
+    } finally { await browser.close(); await studio.close(); }
+  }, 60000);
   it("reviews a price in Studio, recovers a lost paid acknowledgement after reload and attaches the real result", async () => {
     const input = await fixture("browser-receipt"), studio = await startStudio(store.root, { port: 0, cloudClient: client });
     const browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });

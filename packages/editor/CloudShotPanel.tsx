@@ -15,7 +15,7 @@ type Props = {
   projectId: string | null; timeline: Timeline;
   onCreate: () => Promise<string>;
   onSave: () => Promise<SavedCloudProject>;
-  onSaveShot: (clipId: string, prompt: string, model: string) => Promise<SavedCloudProject>;
+  onSaveShot: (clipId: string, prompt: string, model: string, failedTaskId?: string) => Promise<SavedCloudProject>;
   onUpdated: (project: EditorProject, base: SavedCloudProject) => Promise<void>;
 };
 export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveShot, onUpdated }: Props) {
@@ -96,7 +96,7 @@ export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveSh
     }} onSubmit={event => {
       event.preventDefault(); if (!model || active || unresolvedIntent) return;
       run(async () => {
-        await onSaveShot(clipId, prompt, model.id);
+        await onSaveShot(clipId, prompt, model.id, receipt && ["failed", "cancelled"].includes(receipt.status) ? receipt.taskId : undefined);
         const exact: GenerationRequest = { source: "lab", model: model.id, input: { ...input, prompt }, parameters };
         const value = await request<Quote>("quote", exact); setQuote({ value, request: exact, clipId });
       });
@@ -111,11 +111,12 @@ export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveSh
       <summary>Generation budget</summary>
       {budget ? <><p className={s.mutedHint}>{budget.name}: {budget.credits_used} used, {budget.credits_committed} committed, {budget.credits_available} available of {budget.max_credits} credits. {budget.closed ? "Closed." : "Open."}</p><button disabled={busy} onClick={() => run(() => loadBudget(budget.budget_id))}>Refresh budget</button>{!budget.closed ? <button disabled={busy} onClick={() => run(async () => { setBudget(await request<Budget>(`budgets/${budget.budget_id}/close`, {})); })}>Close to new charges</button> : null}</> : null}
       <label className={s.field}><span>Total credit ceiling</span><input aria-label="Total credit ceiling" type="number" min="0.01" max="1000000" step="0.01" value={limit} disabled={busy || Boolean(budgetIntent)} onChange={e => setLimit(e.target.value)} /></label>
-      <button disabled={busy || Boolean(budget && !budget.closed)} onClick={() => run(async () => {
+      <button disabled={busy || !projectId || Boolean(budget && !budget.closed)} onClick={() => run(async () => {
         await onSave(); const exact = budgetIntent || { name: timeline.title, max_credits: cloudCredits.parse(Number(limit)), operation_id: crypto.randomUUID() };
         remember("budget-intent", exact); setBudgetIntent(exact);
         const value = await request<Budget>("budgets", exact); remember("budget", value.budget_id); setBudget(value); setBudgetId(value.budget_id); remember("budget-intent", undefined); setBudgetIntent(undefined);
       })}>{budgetIntent ? "Recover this budget" : "Set credit ceiling · no charge"}</button>
+      {!projectId ? <p className={s.mutedHint}>Save a planned scene before setting its budget.</p> : null}
       <label className={s.field}><span>Use an existing budget ID</span><input aria-label="Use an existing budget ID" value={budgetId} disabled={busy} onChange={e => setBudgetId(e.target.value)} /></label><button disabled={busy || !budgetId} onClick={() => run(() => loadBudget(budgetId))}>Load budget</button>
     </details>
     {quoteValid && !active && !unresolvedIntent && shot?.shot?.status !== "completed" ? <button className={s.uploadButton} disabled={busy || !budget || budget.closed || budget.credits_available < attemptLimit} onClick={() => run(async () => {
