@@ -10,6 +10,8 @@
 
 ## MCP за бажанням
 
+Для **Claude web** використовуйте [віддалений сервер Studio + MCP](remote-studio-uk.md): HTTPS endpoint, OAuth і спільний серверний workspace. Інструкції `stdio` нижче призначені для локальних клієнтів.
+
 Після успішного setup вкажіть абсолютний шлях до цього checkout. Не копіюйте приклад `/absolute/path` буквально:
 
 ```sh

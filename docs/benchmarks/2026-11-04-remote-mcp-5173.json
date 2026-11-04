@@ -1,0 +1,36 @@
+{
+  "url": "https://h5173.kitpes.com",
+  "actualHttps": true,
+  "actualBrowserConsent": true,
+  "pkce": true,
+  "actualMcpClient": true,
+  "tools": 75,
+  "projectId": "f1a6848b-ec3e-4ae6-9832-7b7862240ea1",
+  "editorUrl": "https://h5173.kitpes.com/video-editor?project=f1a6848b-ec3e-4ae6-9832-7b7862240ea1",
+  "downloadUrl": "https://h5173.kitpes.com/api/exports/9dcbea2b-2728-46a8-8ff3-afe6e3f9773c?download=1",
+  "preview": true,
+  "fullDecode": true,
+  "movie": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "duration": "3.000000",
+    "nb_frames": "90"
+  },
+  "actualClaudeAccount": false,
+  "paidCalls": 0,
+  "actualUiLoaded": true,
+  "browserEditVisibleInMcp": true,
+  "undoSaved": true,
+  "previewDarkPixels": 8592,
+  "focusedTests": 5,
+  "typecheck": true,
+  "service": "v4v-open-video-kit-test.service",
+  "serviceUser": "ovk-kit-test",
+  "engineVersion": "0.1.33",
+  "runtimeScriptsSha256": {
+    "remote-auth.mjs": "7b0d312899ff3665fbdf3704e0f09f33982fe5d9e649880a65e110c0fe12cd7d",
+    "remote-server.mjs": "257c24f33268c69837387075506f0ec9469e3a9b74b31e117377453600f783c2",
+    "serve-remote.mjs": "5abf3f6c2a35ecd3a773e8180b1fe636964f42df5d844837e13bc21b6f4f701e"
+  }
+}
