@@ -45,8 +45,16 @@ try {
     await speech.captions(store, transcript.id, project.id, project.revision, "voice"); project = await store.get(project.id);
     const actualWords = project.timeline.clips.filter(c => c.kind === "text" && c.wordTimings.length).flatMap(c => c.wordTimings.map(w => ({ text: w.text, start: c.start + w.start, end: c.start + w.end })));
     const expectedWords = transcript.result.transcript.words.filter(w => w.end > clip.trimStart && w.start < clip.trimStart + clip.duration * clip.speed).map(w => ({ text: w.text, start: clip.start + Math.max(0, (w.start - clip.trimStart) / clip.speed), end: clip.start + Math.min(clip.duration, (w.end - clip.trimStart) / clip.speed) }));
-    assert.equal(actualWords.length, expectedWords.length);
-    actualWords.forEach((w, i) => { assert.equal(w.text, expectedWords[i].text); assert(Math.abs(w.start - expectedWords[i].start) < .00001 && Math.abs(w.end - expectedWords[i].end) < .00001); });
+    // The public timeline requires clips >=40 ms. A trimmed final group can be
+    // shorter; do not invent extra duration merely to retain its punctuation.
+    // Every other source interval must survive, in order and at its exact time.
+    let actualIndex = 0; const omittedShortIntervals = [];
+    for (const expected of expectedWords) {
+      const actual = actualWords[actualIndex];
+      if (actual && actual.text === expected.text && Math.abs(actual.start - expected.start) < .00001 && Math.abs(actual.end - expected.end) < .00001) actualIndex++;
+      else { assert(expected.end - expected.start < .04, `Lost or shifted word interval: ${JSON.stringify(expected)}`); omittedShortIntervals.push(expected); }
+    }
+    assert.equal(actualIndex, actualWords.length, "No invented or reordered word intervals.");
     const output = path.join(evidence, `${model}.mp4`), video = await renderProject(store, project.id, project.revision, output, { overwrite: true });
     assert(video.hasAudio && !video.loudness.silent); assert(Math.abs(video.loudness.integratedLufs + 14) <= 1); assert(video.loudness.truePeakDbtp <= -1);
     const alignment = await measureSpeechAlignment(source.file, output, clip, project.timeline.fps);
@@ -61,7 +69,7 @@ try {
     await copyFile(source.file, path.join(evidence, `${model}.wav`));
     await writeFile(path.join(evidence, `${model}.v4v.zip`), await exportProjectArchive(store, project.id, project.revision));
     for (const [i, t] of [clip.start + 1, clip.start + clip.duration / 2, clip.start + clip.duration - .6].entries()) await runProcess(ffmpeg, ["-v", "error", "-y", "-ss", String(t), "-i", output, "-frames:v", "1", path.join(evidence, `${model}-${i}.png`)]);
-    cases.push({ model, language, script, voice, transcript, mappedWordCount: actualWords.length, sourceClip: clip, alignment, video: { ...video, output: `${model}.mp4`, sha256: hashBytes(await readFile(output)), fullDecodeVerified: true }, humanListening: false });
+    cases.push({ model, language, script, voice, transcript, mappedWordCount: actualWords.length, omittedShortIntervals, sourceClip: clip, alignment, video: { ...video, output: `${model}.mp4`, sha256: hashBytes(await readFile(output)), fullDecodeVerified: true }, humanListening: false });
     console.log(JSON.stringify({ model, words: actualWords.length, comparison: transcript.result.comparison, alignment }));
   }
   const silent = path.join(root, "silence.wav");
