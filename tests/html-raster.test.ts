@@ -19,7 +19,7 @@ it("rasterizes all reviewed HTML packs with bundled Ukrainian fonts, preserves s
     await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=160x90:duration=0.1", "-frames:v", "1", source]);
     const base = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 480, height: 320, fps: 24, background: "#19436a", clips: [clipSchema.parse({ id: "html", kind: "motion", trackId: "visual", start: 0, duration: 2, motion: { blockId: "title", htmlPackageId: "type-poster", styleId: "paper-notes", mediaAssetId: "screen", props: { label: "Власний приклад", title: "Їжак Ґалаґан · Idea", subtitle: "Історія, 123 ₴ — €!" } } })] });
     let project = await store.create(base); project = (await store.addAsset(project.id, project.revision, source, { id: "screen" })).project;
-    const helper = await build({ entryPoints: ["tests/fixtures/html-raster.ts"], bundle: true, write: false, format: "iife", target: "chrome120" });
+    const helper = await build({ entryPoints: ["tests/fixtures/html-raster.ts"], bundle: true, write: false, format: "iife", target: "chrome120", alias: { os: "./packages/renderer/browser-os.ts" } });
     const bundle = await readFile("dist/browser/renderer.js", "utf8") + "\n" + helper.outputFiles[0].text;
     const session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
     try {
@@ -59,8 +59,8 @@ it("rasterizes all reviewed HTML packs with bundled Ukrainian fonts, preserves s
       const first = await session.frame(.8); await session.frame(1.4); expect(hashBytes(await session.frame(.8))).toBe(hashBytes(first));
       await session.page.evaluate(({ timeline, media }) => window.__v4vKit.prepare(timeline, media), { timeline: splitClip(effected, "html", .5, "right"), media });
       expect(hashBytes(await session.frame(.8))).toBe(hashBytes(first));
-      for (const format of ["mp4", "webm"] as const) {
-        const timeline = { ...base, clips: [{ ...base.clips[0], duration: .5 }] };
+      for (const format of ["mp4", "webm"] as const) for (const id of ["type-poster", "hf-orbit-card"]) {
+        const timeline = { ...base, clips: [{ ...base.clips[0], duration: .5, motion: { ...base.clips[0].motion!, htmlPackageId: id, blockId: id === "hf-orbit-card" ? "product" as const : "title" as const } }] };
         const bytes = await session.page.evaluate(({ timeline, media, format }) => window.__htmlRaster.encode(timeline, media, format), { timeline, media, format });
         const output = path.join(directory, `browser.${format}`); await writeFile(output, Buffer.from(bytes, "base64"));
         const probe = JSON.parse((await runProcess("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", output])).stdout);

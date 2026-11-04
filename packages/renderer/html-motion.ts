@@ -3,6 +3,8 @@ import { creativeStyle } from "../core/library.js";
 import { resolveSceneLayout } from "../core/scene-layout.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
 import { htmlMotionPackage } from "../core/html-motion.js";
+import { isHyperframesPackage } from "../core/hyperframes.js";
+import { createHyperframesMotion } from "./hyperframes-motion.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
 import type { EditorResources } from "./render.js";
 
@@ -15,6 +17,7 @@ const element = (tag: "div" | "span", parent: HTMLElement, text = "", style: Par
 export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get">, options: { textLayoutOnly?: boolean } = {}): HtmlMotionInstance {
   const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
   if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
+  if (isHyperframesPackage(pack.id)) return createHyperframesMotion(mount, clip, timeline, resources, Boolean(options.textLayoutOnly));
   const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
   const background = brand.background || style.tokens.background, foreground = brand.foreground || style.tokens.foreground, accent = brand.accent || style.tokens.accent, font = brand.font || style.tokens.font;
   const profile = timeline.styleProfiles?.find(item => item.id === style.id), intensity = profile ? style.tokens.intensity : 1;

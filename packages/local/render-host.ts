@@ -30,7 +30,8 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
     try {
       if (!req.url || !["GET", "HEAD"].includes(req.method || "")) { res.writeHead(405).end(); return; }
       const url = new URL(req.url, "http://localhost"), pathname = decodeURIComponent(url.pathname);
-      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><div id="composition"></div><script src="/${token}/renderer.js"></script></body></html>`); return; }
+      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; frame-src 'self'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><div id="composition"></div><script src="/${token}/renderer.js"></script></body></html>`); return; }
+      if (/^\/hyperframes\/(runner\.html|runner\.js|runtime\.js)$/.test(pathname)) { await serveFile(req, res, path.join(packageRoot, "public", pathname.slice(1)), pathname.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript"); return; }
       if (pathname === `/${token}/renderer.js`) { await serveFile(req, res, path.join(packageRoot, "dist/browser/renderer.js"), "text/javascript"); return; }
       if (pathname.startsWith(`/${token}/assets/`)) { const asset = assets.get(pathname.slice(`/${token}/assets/`.length)); if (asset) { await serveFile(req, res, asset.path, asset.mime); return; } }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(pathname)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), pathname.slice(1)), "font/woff2"); return; }
@@ -48,7 +49,10 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
     if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
     browser = await chromium.launch({ headless: true, executablePath: process.env.V4V_CHROMIUM || undefined, args: ["--disable-dev-shm-usage", "--force-color-profile=srgb", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
     if (closed || signal?.aborted) { await browser.close(); throw new KitError("CANCELLED", "Render cancelled.", 499); }
-    const context = await browser.newContext({ viewport: { width: snapshot.timeline.width, height: snapshot.timeline.height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "UTC", serviceWorkers: "block" });
+    const context = await browser.newContext({ viewport: { width: snapshot.timeline.width, height: snapshot.timeline.height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "UTC" });
+    // Playwright's built-in blocker reads a forbidden getter inside opaque frames.
+    // Block registration in ordinary frames too, while respecting the sandbox's own prohibition.
+    await context.addInitScript(() => { try { if (navigator.serviceWorker) navigator.serviceWorker.register = async () => { throw new Error("Service workers are disabled in render sessions."); }; } catch { /* Opaque-origin sandbox already forbids service workers. */ } });
     await context.route("**/*", route => { const url = new URL(route.request().url()); return url.origin === origin ? route.continue() : route.abort("blockedbyclient"); });
     const page = await context.newPage(); page.setDefaultTimeout(30000);
     await page.goto(`${origin}/${token}/`, { waitUntil: "load" });

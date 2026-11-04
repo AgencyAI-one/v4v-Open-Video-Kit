@@ -1,5 +1,6 @@
 import { mkdir, writeFile, copyFile, readdir, readFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { getHyperframeRuntimeScript } from "@hyperframes/core/runtime-script";
 import { z } from "zod";
 import { timelineSchema } from "../dist/core/schema.js";
 import { editorOperationSchema } from "../dist/core/operations.js";
@@ -15,10 +16,15 @@ for (const file of (await readdir("dist/editor")).filter(name => name.endsWith("
   }
 }
 await mkdir("dist/browser", { recursive: true });
+await mkdir("public/hyperframes", { recursive: true });
+await writeFile("public/hyperframes/runtime.js", getHyperframeRuntimeScript());
+await writeFile("public/hyperframes/runner.html", `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"></head><body style="margin:0;overflow:hidden"><script src="./runner.js"></script></body></html>`);
+await build({ entryPoints: ["packages/renderer/hyperframes-runner.ts"], bundle: true, outfile: "public/hyperframes/runner.js", format: "iife", target: "chrome120", minify: true, legalComments: "eof" });
 await mkdir("public/schemas", { recursive: true });
 await copyFile("packages/speech/infer.py", "dist/speech/infer.py");
-await build({ entryPoints: ["packages/renderer/browser.ts"], bundle: true, outfile: "dist/browser/renderer.js", format: "iife", target: "chrome120", sourcemap: true });
-await build({ entryPoints: ["packages/editor/studio-entry.tsx"], bundle: true, outfile: "dist/browser/studio.js", format: "esm", target: "chrome120", sourcemap: true });
+const browserAliases = { os: "./packages/renderer/browser-os.ts" };
+await build({ entryPoints: ["packages/renderer/browser.ts"], bundle: true, outfile: "dist/browser/renderer.js", format: "iife", target: "chrome120", sourcemap: true, alias: browserAliases });
+await build({ entryPoints: ["packages/editor/studio-entry.tsx"], bundle: true, outfile: "dist/browser/studio.js", format: "esm", target: "chrome120", sourcemap: true, alias: browserAliases });
 for (const file of ["editor.module.css", "creative.module.css", "gallery.module.css", "studio.css"]) await copyFile(`packages/editor/${file}`, `dist/editor/${file}`);
 for (const [name, schema] of [["timeline", timelineSchema], ["operation", editorOperationSchema], ["style-profile", styleProfileSchema], ["reference-analysis", referenceAnalysisSchema], ["reference-review", referenceReviewSchema]]) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-7" });

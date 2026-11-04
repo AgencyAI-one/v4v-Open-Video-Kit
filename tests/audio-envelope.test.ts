@@ -62,7 +62,7 @@ it("multiplies real PCM fades and automation consistently in browser/native mixe
     const store = new ProjectStore(path.join(directory, "workspace")); let project = await store.create(baseline); project = (await store.addAsset(project.id, project.revision, source, { id: "tone" })).project;
     const session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
     try {
-      const helper = await build({ entryPoints: ["tests/fixtures/audio-automation.ts"], bundle: true, write: false, format: "iife", target: "chrome120" });
+      const helper = await build({ entryPoints: ["tests/fixtures/audio-automation.ts"], bundle: true, write: false, format: "iife", target: "chrome120", alias: { os: "./packages/renderer/browser-os.ts" } });
       const bundle = await readFile("dist/browser/renderer.js", "utf8") + "\n" + helper.outputFiles[0].text;
       await session.page.route("**/renderer.js", route => route.fulfill({ contentType: "text/javascript", body: bundle })); await session.page.reload();
       const media = [{ id: "tone", name: "Original tone", kind: "audio" as const, duration: 34, url: `${session.page.url()}assets/tone` }];

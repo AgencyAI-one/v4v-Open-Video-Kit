@@ -16,7 +16,7 @@ for (const item of TECHNIQUES) {
 await mkdir(output, { recursive: true });
 await cp("library", path.join(output, "library"), { recursive: true });
 await cp("public/fonts", path.join(output, "fonts"), { recursive: true });
-await build({ entryPoints: ["packages/editor/gallery-entry.tsx"], bundle: true, outfile: path.join(output, "gallery.js"), format: "esm", target: "chrome120", minify: true });
+await build({ entryPoints: ["packages/editor/gallery-entry.tsx"], bundle: true, outfile: path.join(output, "gallery.js"), format: "esm", target: "chrome120", alias: { os: "./packages/renderer/browser-os.ts" }, minify: true });
 const font = manifest.find(f => f.id === "inter");
 await writeFile(path.join(output, "fonts.css"), font.faces.map(face => `@font-face{font-family:Inter;src:url(.${face.path}) format('woff2');font-weight:${font.weights.join(" ")};unicode-range:${face.unicodeRange};font-display:swap}`).join("\n") + "\nbody{margin:0}\n");
 await writeFile(path.join(output, "index.html"), '<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'self\';script-src \'self\';style-src \'self\' \'unsafe-inline\';img-src \'self\';media-src \'self\';font-src \'self\'"><title>Open Video Kit — стилі та прийоми</title><link rel="stylesheet" href="./fonts.css"><link rel="stylesheet" href="./gallery.css"></head><body><div id="root"></div><script type="module" src="./gallery.js"></script></body></html>');

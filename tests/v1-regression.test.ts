@@ -13,7 +13,7 @@ import type {} from "./fixtures/v1-render.js";
 it("matches the pre-extraction V4V v1 compositor pixel for pixel", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "v4v-v1-")), store = new ProjectStore(directory);
   try {
-    const baseline = await build({ entryPoints: ["tests/fixtures/v1-render.ts"], bundle: true, write: false, format: "iife", target: "chrome120" });
+    const baseline = await build({ entryPoints: ["tests/fixtures/v1-render.ts"], bundle: true, write: false, format: "iife", target: "chrome120", alias: { os: "./packages/renderer/browser-os.ts" } });
     const bundle = await readFile("dist/browser/renderer.js", "utf8") + "\n" + baseline.outputFiles[0].text;
     const timeline = timelineSchema.parse({ ...emptyTimeline(), width: 320, height: 320, clips: [
       clipSchema.parse({ id: "title", trackId: "titles", kind: "text", start: 0, duration: 3, text: "Справжня історія", fontSize: 30, x: 0.07, y: 0.12, width: 0.86, height: 0.3, rotation: 7, opacity: 0.72, ...textPreset("title-magazine") }),

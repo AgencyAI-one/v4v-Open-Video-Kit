@@ -5,3 +5,7 @@ The timeline, caption renderer and editing primitives originate from the V4V Vid
 Bundled fonts retain their original license files and source/hash manifest: SIL Open Font License 1.1 for eleven families and Apache License 2.0 for Roboto Slab.
 No code, prompts or media from the purchased AI Video Factory kit are distributed.
 Optional speech runtimes and model weights are installed separately under their upstream licenses; see docs/speech.md and docs/THIRD_PARTY.md. They are not included in this Apache-2.0 package.
+
+This product includes the HyperFrames runtime and SDK, copyright their upstream contributors, under Apache License 2.0 (https://github.com/heygen-com/hyperframes).
+Three.js is included under its MIT License, copyright the three.js authors (https://github.com/mrdoob/three.js).
+The three HyperFrames-compatible Kit scene templates are original V4V work. See docs/licenses and docs/hyperframes-uk.md.

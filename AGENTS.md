@@ -15,6 +15,8 @@ Opening the folder gives you instructions and code, not preinstalled tools. Do n
 3. Preserve revisions and manual edits. Use atomic CLI operations or the equivalent local MCP tools. Styles, Scenes, Effects and Animate share the same timeline. Scenes are editable blocks, not MP4 previews.
 4. Inspect actual preview frames, check text/layout and listen to requested speech. Export the saved revision, poll a background job to completion and inspect the actual output. Return the MP4/WebM, editable project and relevant review. Do not substitute passing tests for viewing the requested film.
 
+HyperFrames scenes: read `docs/hyperframes-uk.md` or MCP `get_hyperframes_guide`. Three original bundled scenes use the actual HyperFrames runtime and SDK. Keep `motion.htmlPackageId` when editing props; use the existing revisioned operations. The 3D scene is a textured card, not a generated or imported 3D model. Arbitrary upstream HTML/JS and the full upstream catalogue are not installed. No HeyGen account or HyperFrames CLI is required for these local scenes.
+
 ## Optional V4V and speech
 
 Local montage/render requires no V4V credentials. If the user chooses V4V for voice, transcription, images or video, use their connected V4V MCP: discover the current model/tool schema, quote, use the approved budget and reuse successful results. Import generated media or timed transcript into the local project; source words use source-time coordinates. Do not imply that local Piper/Whisper is mandatory. `docs/agent-start-uk.md` describes the two-server workflow and current limits. Keys belong in the environment, never in project JSON or chat.

@@ -47,7 +47,7 @@ it("clips native and HTML after blur/pixelate, preserves seek/split/ZIP and matc
     const base = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 480, height: 320, background: "#07111b", clips: [clipSchema.parse({ id: "masked", kind: "motion", trackId: "visual", start: 0, duration: 4, x: .1, y: .1, width: .8, height: .8, motion: { blockId: "title", htmlPackageId: "type-poster", styleId: "paper-notes", props: { title: "Маска", subtitle: "Editable shape" } } })] });
     const project = await store.create(base), session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
     try {
-      const helper = await build({ entryPoints: ["tests/fixtures/html-raster.ts"], bundle: true, write: false, format: "iife", target: "chrome120" });
+      const helper = await build({ entryPoints: ["tests/fixtures/html-raster.ts"], bundle: true, write: false, format: "iife", target: "chrome120", alias: { os: "./packages/renderer/browser-os.ts" } });
       const bundle = await readFile("dist/browser/renderer.js", "utf8") + "\n" + helper.outputFiles[0].text;
       await session.page.route("**/renderer.js", route => route.fulfill({ contentType: "text/javascript", body: bundle })); await session.page.reload();
       const results = [];

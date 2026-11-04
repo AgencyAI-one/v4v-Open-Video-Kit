@@ -22,6 +22,7 @@ export { z } from "zod";
 export * from "./motion-blocks.js";
 export * from "./version.js";
 export * from "./html-motion.js";
+export * from "./hyperframes.js";
 export * from "./factory-schema.js";
 export * from "./factory-guide.js";
 export * from "./style-pack.js";

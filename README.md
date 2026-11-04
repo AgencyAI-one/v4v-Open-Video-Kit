@@ -65,6 +65,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `assets/<sha256>`: local, content-addressed media with provenance.
 - `revisions/`: revision journal; direct JSON edits are detected on the next read.
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
+- [HyperFrames scenes (українською)](docs/hyperframes-uk.md): three editable compositions, actual upstream runtime, SDK, Three.js and MCP.
 - [HTML motion](docs/html-motion.md): editable DOM scenes mixed with native layers, deterministic seek and local/server exports.
 - [Product capture](docs/capture.md): real screenshots, source images, palette/font observations and unverified facts, available through Studio/CLI/MCP.
 - [Reference styles](docs/reference-styles.md): actual frame/palette/rhythm measurements, reviewed original private profiles, shared editor import/apply/undo and portable projects.
