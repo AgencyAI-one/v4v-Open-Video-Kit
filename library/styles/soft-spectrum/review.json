@@ -8,13 +8,13 @@
     "width": 540,
     "height": 960,
     "hasAudio": false,
-    "sha256": "b80ad12df7bd8cfce0b75817af97ba7786ad249815fabba2109c8e904761ba3a",
+    "sha256": "f482930064e73ab068f7aa007b3ea3a6f8a5374d251c3746e47c9b3fcc307299",
     "browserVersion": "145.0.7632.6"
   },
   "frameEvidence": [
     {
       "time": 1.2,
-      "sha256": "351cbde0dff22fe3b00f6fe0494489bce83c95d58ca191b6d34d754cb20b994d"
+      "sha256": "29dcd05c315f62f9153501ab57239deca3e2bad3fe0c143b2230b35e76e40c95"
     },
     {
       "time": 3.6,
@@ -33,7 +33,7 @@
       "sha256": "ce36f9b326638dbc92f9619e33c9bfc87cd14136e5d8cbe44262b6ce1d2f0193"
     }
   ],
-  "visual": "Reviewed all five composited scene frames at 1.2, 3.6, 6, 8.4 and 10.8 seconds after explicit content reflow. Ukrainian headings, lists, labelled authored illustrations, counters and CTA are visible without clipping; text/background contrast and native composition remain clear in these frames. The bottom region is deliberately reserved by the specification guide.",
+  "visual": "Reviewed all five composited scene frames at 1.2, 3.6, 6, 8.4 and 10.8 seconds after explicit content reflow. Ukrainian headings, lists, labelled authored illustrations, counters and CTA are visible without clipping; text/background contrast and native composition remain clear in these frames. The bottom region is deliberately reserved by the specification guide. Headline line breaks are explicit to preserve the authored two-line composition across platform font metrics; the new frames were reviewed after that change.",
   "audio": "Intentionally silent; no voice-quality claim.",
   "p0": [],
   "acceptedP1": [
@@ -122,7 +122,7 @@
   },
   "fullDecode": {
     "id": "soft-spectrum",
-    "sha256": "b80ad12df7bd8cfce0b75817af97ba7786ad249815fabba2109c8e904761ba3a",
+    "sha256": "f482930064e73ab068f7aa007b3ea3a6f8a5374d251c3746e47c9b3fcc307299",
     "frames": 360,
     "width": 540,
     "height": 960,

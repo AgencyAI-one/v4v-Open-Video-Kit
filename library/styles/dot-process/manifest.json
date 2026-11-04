@@ -87,8 +87,8 @@
     },
     {
       "path": "blocks/title.json",
-      "sha256": "d8edb5c5baf60c7436ef9dbac9971cec7c1f79c0fa60843c3d80a8668011168b",
-      "bytes": 1484
+      "sha256": "ee2c99f585019bfad1243bc7c30ea0f02dd0bab3647f422ef327c37d38bb0f47",
+      "bytes": 1485
     },
     {
       "path": "blocks/transition.json",
@@ -102,8 +102,8 @@
     },
     {
       "path": "example.json",
-      "sha256": "14a362b359b1e90c66426da7acf9571de67f9d39227340fd4cd66a86426cf5f2",
-      "bytes": 10985
+      "sha256": "dbe3cf75a3871850914e0603d0fc4d7e26559950c8c563c0a806906f78bc9323",
+      "bytes": 10986
     },
     {
       "path": "poster.png",
@@ -117,7 +117,7 @@
     },
     {
       "path": "prompt.md",
-      "sha256": "f8f7bba595d7ca5548ecb51d10f159f7d89fc82fcb80057411428a36e6484340",
+      "sha256": "01eaefb4efb14e4e703b51afa2d7f4c88586283d279cbbc4a7086cffe8243d6b",
       "bytes": 1104
     },
     {
@@ -127,8 +127,8 @@
     },
     {
       "path": "review.json",
-      "sha256": "4af70ec18518ab206dacf71025a76be9a8d3ab5b22270618711837882ac46c99",
-      "bytes": 4039
+      "sha256": "4df86f28bf428dd39a1e58529fadef2e863d1ac38286c6f4b2bff981c6104732",
+      "bytes": 4197
     },
     {
       "path": "rubric.md",
@@ -144,7 +144,7 @@
   "verification": {
     "review": "review.json",
     "rendererVersion": "0.1.28",
-    "rendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+    "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
     "source": "original editable fixture; no AI generation or third-party media"
   }
 }

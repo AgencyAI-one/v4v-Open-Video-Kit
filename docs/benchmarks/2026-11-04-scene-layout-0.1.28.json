@@ -1,8 +1,8 @@
 {
   "engineVersion": "0.1.28",
-  "rendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+  "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
   "browserVersion": "145.0.7632.6",
-  "fullReportSha256": "39a9e74bca342a67b70b271a8899f1717ed1bf8f4edf22ec8df8531039432645",
+  "fullReportSha256": "e197ee89bbfcb1c6edb165d81f25a5d6654c8700596d64eaa5b8cc1c5f8cd34e",
   "cases": 392,
   "passed": 392,
   "limits": [
@@ -4718,10 +4718,10 @@
   "legacy": {
     "baselineVersion": "0.1.27",
     "baselineRendererSha256": "a4727adcff6717e16f95048fd9c9c04c16e0ecd1bdf64a3a32b1f0b7de126c9e",
-    "candidateRendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+    "candidateRendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
     "frames": 168,
     "allIdentical": true,
-    "fullReportSha256": "9cc6d5a8872833def9d5a938cdca0b3819d283cb51a2c50563c88d16a7b6c18e"
+    "fullReportSha256": "973968bce067c6c1d73c48406a41508e6f2f635b78d5c4e61151db94a7c6d837"
   },
   "stylePreviews": {
     "cases": 30,
@@ -5004,7 +5004,7 @@
       },
       {
         "id": "soft-spectrum",
-        "sha256": "b80ad12df7bd8cfce0b75817af97ba7786ad249815fabba2109c8e904761ba3a",
+        "sha256": "f482930064e73ab068f7aa007b3ea3a6f8a5374d251c3746e47c9b3fcc307299",
         "frames": 360,
         "width": 540,
         "height": 960,
@@ -5058,5 +5058,14 @@
         "fullDecode": "passed"
       }
     ]
+  },
+  "crossPlatformHeadlineFix": {
+    "ids": [
+      "soft-spectrum",
+      "dot-process"
+    ],
+    "change": "Explicit authored line breaks, preserving words; no renderer or comparison-threshold changes.",
+    "initialCi": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41797018676",
+    "reason": "Whole-line widths 422/423 px are near the 422.28 px box; platform font metrics selected different wrapping."
   }
 }

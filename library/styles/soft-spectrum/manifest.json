@@ -87,8 +87,8 @@
     },
     {
       "path": "blocks/title.json",
-      "sha256": "25e8da54ae4243709b4bd40b3fe98a3b0404cd46c6a43063b60dd84acfb761e2",
-      "bytes": 1481
+      "sha256": "3e92fa7bdedf99978c4147d9bfe23f1227260600990fa8a110f5ab5b50ec6689",
+      "bytes": 1482
     },
     {
       "path": "blocks/transition.json",
@@ -97,27 +97,27 @@
     },
     {
       "path": "contact-sheet.png",
-      "sha256": "eb7cf9f6c863e68d2916cebc6b94318ee09915b83d779f7db88817d115bcb943",
-      "bytes": 281018
+      "sha256": "381595fb435427b93b9ec395d5c215e237be65456bd3d0265fae004acd2bf480",
+      "bytes": 281281
     },
     {
       "path": "example.json",
-      "sha256": "a138f22ed75065f1ede2ccf5d606575fb1bc4840be86ed195a6ff30be6d545d7",
-      "bytes": 10982
+      "sha256": "c5ed1681263dc6dd2b37d7bb317c1f3e43f356736d4859094777cb1a56a643ba",
+      "bytes": 10983
     },
     {
       "path": "poster.png",
-      "sha256": "351cbde0dff22fe3b00f6fe0494489bce83c95d58ca191b6d34d754cb20b994d",
-      "bytes": 574885
+      "sha256": "29dcd05c315f62f9153501ab57239deca3e2bad3fe0c143b2230b35e76e40c95",
+      "bytes": 575835
     },
     {
       "path": "preview.mp4",
-      "sha256": "b80ad12df7bd8cfce0b75817af97ba7786ad249815fabba2109c8e904761ba3a",
-      "bytes": 422205
+      "sha256": "f482930064e73ab068f7aa007b3ea3a6f8a5374d251c3746e47c9b3fcc307299",
+      "bytes": 422228
     },
     {
       "path": "prompt.md",
-      "sha256": "1877dd841880b75317133466f7e829e63ea1b88b7e2cac1ee19c50154cc9224b",
+      "sha256": "49cc5e0852fbb9f312ed5bf1be711b6b4942d5bc63ad6653b4404c1473e33453",
       "bytes": 1101
     },
     {
@@ -127,8 +127,8 @@
     },
     {
       "path": "review.json",
-      "sha256": "902b46c2bc7121455d9d0018d8974c8a9a37b6e07524a178db888a6830ab0a0f",
-      "bytes": 4041
+      "sha256": "f0ef0192919f736d5e51a5845b6836aed3b6481eab5dc7dc88eaaac82b2e6f2d",
+      "bytes": 4199
     },
     {
       "path": "rubric.md",
@@ -144,7 +144,7 @@
   "verification": {
     "review": "review.json",
     "rendererVersion": "0.1.28",
-    "rendererSha256": "2f844ab3c916aa419b0c64cdfbc293b996d0d46dbf8f13ac0b61d6017e4157cc",
+    "rendererSha256": "ef243691ad490a42e98ffe9b0597f2a4192ee8d448191e211f6cc34066acdbc5",
     "source": "original editable fixture; no AI generation or third-party media"
   }
 }
