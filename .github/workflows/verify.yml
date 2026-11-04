@@ -32,7 +32,7 @@ jobs:
         run: brew install ffmpeg
       - name: Install FFmpeg (Windows)
         if: runner.os == 'Windows'
-        run: choco install ffmpeg --no-progress -y
+        run: ./.github/scripts/install-ffmpeg.ps1
       - run: npx playwright install --with-deps chromium
       - run: npm test
         env:
