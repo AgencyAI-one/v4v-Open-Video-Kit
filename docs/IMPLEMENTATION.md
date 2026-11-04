@@ -25,6 +25,7 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 - [ ] Speech adapters and verified language/model/license coverage.
   - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Actual native inference passes on all three operating systems. Language/voice quality remains open; see [speech evidence](speech.md).
 - [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
+  - The four-aspect × four-fps × two-codec A/V matrix now passes on all three OS runners (96 actual exports, ≤0.54 measured frames). Full-resolution performance, speech word alignment, platform-safe-area review and human beta remain separate gates.
 - [ ] Final commits, integration and verification report after remaining workstreams.
 
 ## Verification evidence
@@ -136,3 +137,5 @@ Factory tests exercise digital silence, a real sound file, tampering, stale revi
 A separate `scripts/av-matrix.mjs` and manual three-OS workflow encode 32 files: four aspects × four frame rates × MP4/WebM. The authored source includes three synchronized flashes/tones, trim, speed 1.25, nonzero start and a split. Measurements use decoded samples and video presentation times; a deliberately delayed control must fail. Small canvases keep this correctness matrix practical; full-resolution performance, word alignment and platform-safe-area review are separate gates. See [A/V matrix](av-matrix.md).
 
 The full local suite passed 75 tests with one failing new fixture argument (`-t .5`, unsupported by the installed FFmpeg). Changing that literal to `0.5` made all six real MCP/CLI tests pass. After adding sample-energy detection for sub-R128-window sounds, all twelve affected factory/MCP/audio tests passed, including a real 150 ms tone and digital silence; the suite now contains 76 tests. The video skill validates. The final Linux A/V matrix passed all 32 encodes with a maximum 0.588-frame difference; its 80 ms delayed control measured 4.95 frames. Three-OS results for this checkpoint are tracked independently.
+
+All **76 tests** then passed on Ubuntu, macOS and Windows in [CI 41748085131](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41748085131), commit `c6c3397`. The separate [A/V CI 41748102766](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41748102766) passed all 96 encodes, with maximum measured difference 0.54 frames and 4.95-frame delayed controls. Downloaded reports and twelve inspected actual frames support this checkpoint; no human listening or beta acceptance is implied.

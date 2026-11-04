@@ -1,0 +1,4685 @@
+{
+  "ci": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41748102766",
+  "criteria": {
+    "maximumOffsetFrames": 1,
+    "measurementUncertaintyMs": 3,
+    "normalizedLufs": [
+      -15,
+      -13
+    ],
+    "maximumTruePeakDbtp": -1
+  },
+  "fixture": {
+    "sourceSha256": "2219fa3d961f6aeba6a906301decc482e4cbf444cd91f785036146c4c1c961da",
+    "sourcePulses": [
+      0.75,
+      1.75,
+      2.75
+    ],
+    "sourceFps": 120,
+    "sourceDuration": 3.9,
+    "trimStart": 0.25,
+    "speed": 1.25,
+    "start": 0.2,
+    "duration": 2.8,
+    "splitAt": 1.2,
+    "expectedPulses": [
+      0.6000000000000001,
+      1.4,
+      2.2
+    ],
+    "synthetic": true
+  },
+  "quality": {
+    "actualEncodedFiles": true,
+    "humanListening": false,
+    "speechAlignmentMeasured": false,
+    "fullResolutionMatrix": false
+  },
+  "runs": [
+    {
+      "platform": "darwin",
+      "arch": "arm64",
+      "measuredAt": "2026-11-04T00:37:09.411Z",
+      "commit": "c6c33970f60edbd8838295a4f4258bce4e0e8ab4",
+      "node": "v22.23.4",
+      "ffmpegVersion": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+      "engineVersion": "0.1.17",
+      "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+      "browserVersion": "145.0.7632.6",
+      "passed": true,
+      "cases": [
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "mp4",
+          "output": "270x480-24.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "5adff15ae321fa2fb259118bd184adc67effd9c2900aae825ba1bfeecdc684af",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "webm",
+          "output": "270x480-24.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "347f9f22f8f09d52f8b32583b3fd0bf1244dc055cff4389aa29996312cf2157f",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "mp4",
+          "output": "270x480-25.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "b9eae687fea5fe5252f39b6c43f7fc081f296b00cd8bd841de5b3f1db41199e5",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "webm",
+          "output": "270x480-25.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "667a718b32f1509bd0f4cc80ca328da2ac6ddee7cbcc1a1710100cad45c7dcd3",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "mp4",
+          "output": "270x480-30.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "efe7cc0c9ba970bf15d20c180d3896c78d1003d0ba78fdddbe686fe340c22ad8",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "webm",
+          "output": "270x480-30.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "cc52db8f6e35d4945e82c0e4de7947d5ffd36a718cd270db6e2caed0d7a6cbc5",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "mp4",
+          "output": "270x480-60.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "32c010bc68f981f6dc34f1eeff3dd6520e6a0f185f6d4ff4a1b300820b84001c",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "webm",
+          "output": "270x480-60.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "b0e70e548a3d1c97c07f31b569aa88b9359340ef0e9262ca75374468a3e67f9b",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "mp4",
+          "output": "480x270-24.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "92583b963cd3c91bff1eda897b8d6913e144e57b2a795c76cfc1d80c0dbae94d",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "webm",
+          "output": "480x270-24.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "37f0eb59b4416cd3265754dc48fe1bb1e13563d7a1ed2c6651e7ef6c6fc2b646",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "mp4",
+          "output": "480x270-25.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "a7ae59b2b2a815114643c62712bb66656d657b3db4ac99de5ee0264fafed991d",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "webm",
+          "output": "480x270-25.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "454b3d8c9effaeee0872b6dc59ea9002d5c65039d77d0dbccdf17201935f92ab",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "mp4",
+          "output": "480x270-30.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "7715ac1641f9dbbed62c84b0a5dbef092bae7c65ea463f6f346d7f733ae1a2e2",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "webm",
+          "output": "480x270-30.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "d612491d93540b0d1866cd415a162d6db3420fca257f25af35bfc0e4f94f9c4e",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "mp4",
+          "output": "480x270-60.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "619b19fd11c2d1c430bb5dd643b58f5792a31b9ffdad42629c0399843a9971f9",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "webm",
+          "output": "480x270-60.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "02b4fa2c9061a7140544fd0f8a4f767c775044c8470d0f661d87d5a74882b803",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x320-24.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "a4b2f45dc73cc0efa0012aa135cbfea4c8a727997e8848d354eb3c6094966fb9",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x320-24.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4e5917dee4537d6a2f2567f7857c8caedd8a66ba6c44688ac6ee083f5614e8e1",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x320-25.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "e8f6bd65f27aa61f3bb258eff773613b1a1e82ff365c2c5fa59e919f1e3a2f23",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x320-25.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "52f29256b7a6e69e2e6830d27391ca80d05d51774923cd57348ba33d448e4346",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x320-30.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "45718a22f2646c00250bd52f6831d86b97e21175c989b66f2beeb7ccb2727891",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x320-30.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "2814c24f87fbbb91372c948e110dae6c9c439299c08bf2e04cc552faf2893c59",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x320-60.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "7e2bf65800f8c60c4942d081411829a6e40b73a6001cb8a89da91edd0c1394d0",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x320-60.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "7c66f44bb25dfb1e027bd5aa7cfbf5f204570e8e6dc44b6e4cf2d830811cffd0",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x400-24.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "10037ed7f39d569087d33addf4ed862649abe443eeaddccddaab03bb04482809",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x400-24.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "2c537b28614184a875e7629e7fe4d9bb430d589af69e426a32c36adc69c7fbaf",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x400-25.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "9e8d567b612909567aff9a6bb18d7f2eeda2a62edc47d5dfe66083337f264dcc",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x400-25.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "06eaa3f1e237084fe76800a1b218729eb81731a8452a3bd9e68581bd4eebe66a",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x400-30.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "cee0c74015cf673d3d31372552ef41bbd70c49df9a8f2a8128e8717222c8769f",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x400-30.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "64f4904647472a3294f51631ec8393f6aaa48262e05695772edd342481e6a086",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x400-60.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "02c44a44268c6845c815c6160827281b4cc7c3328e9af6dbdf164cb3904e3812",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x400-60.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.73,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "83a5ae0e287b1176690441e5665d67b8d92c366e7ff9570a8530bfef0dfa645a",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        }
+      ],
+      "negativeControl": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6825,
+            "videoTime": 0.6,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4825,
+            "videoTime": 1.4,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2825,
+            "videoTime": 2.2,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          }
+        ],
+        "maximumFrameFraction": 4.950000000000001,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "platform": "linux",
+      "arch": "x64",
+      "measuredAt": "2026-11-04T00:37:27.531Z",
+      "commit": "c6c33970f60edbd8838295a4f4258bce4e0e8ab4",
+      "node": "v22.23.4",
+      "ffmpegVersion": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "engineVersion": "0.1.17",
+      "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+      "browserVersion": "145.0.7632.6",
+      "passed": true,
+      "cases": [
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "mp4",
+          "output": "270x480-24.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "cbddf5fd8254c727ce4f5d5d239cfd76f99230832a13e193672be14e822d1dc2",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "webm",
+          "output": "270x480-24.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "d1145d8a6ce6fa82d43afd9fc7f72328073cc95bc79802e2eba2049e77051477",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.625,
+                "offsetMs": 17.49999999999996,
+                "frameFraction": 0.41999999999999904
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.417,
+                "offsetMs": 9.500000000000064,
+                "frameFraction": 0.22800000000000153
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.208,
+                "offsetMs": 0.500000000000167,
+                "frameFraction": 0.012000000000004007
+              }
+            ],
+            "maximumFrameFraction": 0.41999999999999904,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "mp4",
+          "output": "270x480-25.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "fa4e2c2c864a79305bf9f584594639b7b69c1ba27b20d992e27667578ffef826",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "webm",
+          "output": "270x480-25.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4413ad9972584c477a90982dc5f656b2e843fafc115d8b80c3d0d2b1e5a22bc2",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.187499999999996
+              }
+            ],
+            "maximumFrameFraction": 0.18750000000000155,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "mp4",
+          "output": "270x480-30.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "a740d6a37600d46383644b8eaeac3dd33ebf147c4c980e24ec9bd12ea6bedf90",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "webm",
+          "output": "270x480-30.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "2f53a5dcfea7fb253f499557fe16d0f146700cd50aa698382d9e123e2708bd6c",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.2249999999999952
+              }
+            ],
+            "maximumFrameFraction": 0.22500000000000187,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "mp4",
+          "output": "270x480-60.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "c632647f45086667140df6d6eb2165ddcb82c85868d2d50f50e7c1cce9d4bdb4",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "webm",
+          "output": "270x480-60.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4ec25bc64b66a85092b55736f4c4564d97df8b1e1d50e5bcaf249bc17723ac9b",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.4499999999999904
+              }
+            ],
+            "maximumFrameFraction": 0.45000000000000373,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "mp4",
+          "output": "480x270-24.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "7e8c4a618d70ef88f53ab5cf5e94b5dacd3079f63aded92e9e7d7aa1fc013d64",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "webm",
+          "output": "480x270-24.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "da6c1e9239af698ca0b1db8ae1355008051ccbaa3cb4d84e9b6b1ddc86deecb5",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.625,
+                "offsetMs": 17.49999999999996,
+                "frameFraction": 0.41999999999999904
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.417,
+                "offsetMs": 9.500000000000064,
+                "frameFraction": 0.22800000000000153
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.208,
+                "offsetMs": 0.500000000000167,
+                "frameFraction": 0.012000000000004007
+              }
+            ],
+            "maximumFrameFraction": 0.41999999999999904,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "mp4",
+          "output": "480x270-25.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "53dae07a496554a1a15b3e56bf16b39701e360c1fc337889fd3963f52f498599",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "webm",
+          "output": "480x270-25.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "0b3989d1ef118dca628f8294e51f90958ed82f8949e586e8e6707a0f9a60c789",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.187499999999996
+              }
+            ],
+            "maximumFrameFraction": 0.18750000000000155,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "mp4",
+          "output": "480x270-30.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "bbed0fe24263c3e4dc55824e26feb7f71b0fd28ccbef0be0e8a020512adebd69",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "webm",
+          "output": "480x270-30.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4a4bfa1c66d5add7e404d5c10501ead82579c3b9a96894da4432ba9a715ae7e0",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.2249999999999952
+              }
+            ],
+            "maximumFrameFraction": 0.22500000000000187,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "mp4",
+          "output": "480x270-60.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "157e565d05a97fb7307681a7798d654cc79f50e841d64ce9eae3c3bad4881060",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "webm",
+          "output": "480x270-60.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "0bd4305a4d285064842c3908fb3787d41d7588abce4c201c991cb5653b4f3332",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.4499999999999904
+              }
+            ],
+            "maximumFrameFraction": 0.45000000000000373,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x320-24.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "7d0df4c7a6c8c38ee287d41906a1335e8f00098971745e93edecdb8718ae55ad",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x320-24.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "b8e51c5fa3036212f425f5656de337249b5d532e7cb9b27fc916967f92be6282",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.625,
+                "offsetMs": 17.49999999999996,
+                "frameFraction": 0.41999999999999904
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.417,
+                "offsetMs": 9.500000000000064,
+                "frameFraction": 0.22800000000000153
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.208,
+                "offsetMs": 0.500000000000167,
+                "frameFraction": 0.012000000000004007
+              }
+            ],
+            "maximumFrameFraction": 0.41999999999999904,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x320-25.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "ec0b6be178d91d8238b76596a1d5375cecf973b3325d098cd8769055ef832d42",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x320-25.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "6d0169b36f79da43130b617f3085d9af5eedc13d2d60f4cd60c691cee4e7543a",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.187499999999996
+              }
+            ],
+            "maximumFrameFraction": 0.18750000000000155,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x320-30.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "b5d12d7adb4b3a0e558027d3cabe1b9ec6da7d8fd0c3f6d0819960ff6ee5c033",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x320-30.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "750389640a4109a9ad34c2c9d18417b17280dad8f16321cc9585a1f56444ffe9",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.2249999999999952
+              }
+            ],
+            "maximumFrameFraction": 0.22500000000000187,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x320-60.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "595d7b00698cc2611e94499bea9addac97a0486e251dc51eb5c38b98fac5e723",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x320-60.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4e88600d9f94a3ee1ae951bf154ebb1bb07ea98eeeebda01690767388bd67343",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.4499999999999904
+              }
+            ],
+            "maximumFrameFraction": 0.45000000000000373,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x400-24.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4d50ef85aa06ee90cfdc04966c2c2d2e3658c1556e9ddd9082635e1932383032",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x400-24.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "36ce0eac402a5f7a94fb6394ea3a40e019f05cb3331d79dadf71bf856abfc878",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.625,
+                "offsetMs": 17.49999999999996,
+                "frameFraction": 0.41999999999999904
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.417,
+                "offsetMs": 9.500000000000064,
+                "frameFraction": 0.22800000000000153
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.208,
+                "offsetMs": 0.500000000000167,
+                "frameFraction": 0.012000000000004007
+              }
+            ],
+            "maximumFrameFraction": 0.41999999999999904,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x400-25.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "966f62d0f03ee193cb968ac3bee83d4774e26881faadbab4f83f126362c0f3e3",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x400-25.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "1a97f2c550f04af8e2a8d1791489e56e05a2a0ed09eadfce9b378242886bd82f",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.18750000000000155
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.187499999999996
+              }
+            ],
+            "maximumFrameFraction": 0.18750000000000155,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x400-30.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4d7b35929a62404aa0ff3611ca3a80cd31f45607c52bc58c43fb1ee7182beb5e",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x400-30.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "2051db5c9dea556bcdd202ac69b36f9e7272cc89aecdf8d6abc2cce122502d1e",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.22500000000000187
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.2249999999999952
+              }
+            ],
+            "maximumFrameFraction": 0.22500000000000187,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x400-60.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.76,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "5ee68ae655433d52c784f44a503d9942e2d77d1158baf9a598d1ed3e90a95eed",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x400-60.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.71,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "83b4217af8cc8e4407a56a7737b66ed2f87df877458a436feb657c4645c3730c",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6075,
+                "videoTime": 0.6,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4075,
+                "videoTime": 1.4,
+                "offsetMs": -7.500000000000062,
+                "frameFraction": 0.45000000000000373
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2075,
+                "videoTime": 2.2,
+                "offsetMs": -7.49999999999984,
+                "frameFraction": 0.4499999999999904
+              }
+            ],
+            "maximumFrameFraction": 0.45000000000000373,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        }
+      ],
+      "negativeControl": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6825,
+            "videoTime": 0.6,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4825,
+            "videoTime": 1.4,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2825,
+            "videoTime": 2.2,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          }
+        ],
+        "maximumFrameFraction": 4.950000000000001,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    },
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "measuredAt": "2026-11-04T00:38:36.816Z",
+      "commit": "c6c33970f60edbd8838295a4f4258bce4e0e8ab4",
+      "node": "v22.23.4",
+      "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+      "engineVersion": "0.1.17",
+      "rendererSha256": "b02bd877c17f612c9ed3aa0b17056247f6dc3551d3124cb5d6d4300e292beb25",
+      "browserVersion": "145.0.7632.6",
+      "passed": true,
+      "cases": [
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "mp4",
+          "output": "270x480-24.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "e5263c488bdb2d06d2e5a77c4cff6044c271c2eac9e09461a8e29226b9aaf357",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 24,
+          "format": "webm",
+          "output": "270x480-24.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "c2b6c0490d90a2fc002c38eb9a52e6caedc7590d0f9c10db6d7bf6e6425e4040",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "mp4",
+          "output": "270x480-25.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "3e89b92081125b5ec4b4eb8360957a3d5b19ed45c12becb6880cc2b0e485c7eb",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 25,
+          "format": "webm",
+          "output": "270x480-25.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "3245c1fb67e6e0c518dc7f7e39e729cde862eee9cb432b882a3fda2098eb9dac",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "mp4",
+          "output": "270x480-30.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "091577dd27d561a6db7ebe7d73d2bf6987de29c6d9a8a78710a2854cc8958ffd",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 30,
+          "format": "webm",
+          "output": "270x480-30.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "8b5a158700f91488506fecb42627ca90fb80dc6037d54351a00c0f6668c8c66e",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "mp4",
+          "output": "270x480-60.mp4",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "515e968a4aeef8750c01e799c40d03436bd1f60b1439c7e3cbef8b402ffd0ef3",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "9:16",
+          "fps": 60,
+          "format": "webm",
+          "output": "270x480-60.webm",
+          "width": 270,
+          "height": 480,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "bb0a7a85c7caea6a5c05bb5b7e375dd52aa5f667a02a1726bf0cee0646b811a9",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "mp4",
+          "output": "480x270-24.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "10d1438cd2bec309a713711fcfc4942a3b902ffdfe1b9ac5e7fba6cd77c1a02d",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 24,
+          "format": "webm",
+          "output": "480x270-24.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "f2185d7b05bde5d84296c309291f42ae2beb16deeb8e465c8596c61b5ce68966",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "mp4",
+          "output": "480x270-25.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "f92e9e753f1a8041fbd2ab4d4bd10116bf534a373c9a4b78115e67d958620f3f",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 25,
+          "format": "webm",
+          "output": "480x270-25.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4918fe8c763758003f6039efbb2a72205f4ebbad406307a119f4e44fd08fd1bd",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "mp4",
+          "output": "480x270-30.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "51a4415abfd66c733d28f3051bc94269ae8c241774540dd2e1146fbd930b75c1",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 30,
+          "format": "webm",
+          "output": "480x270-30.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "8c2ad1ed83ab4047822674cd4523923e4235938e897db1365000ad5248d893e8",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "mp4",
+          "output": "480x270-60.mp4",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "2567c10c570fc1885b2b459b3a4c0934fe0254c9119ce21f42184dd0f7365173",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "16:9",
+          "fps": 60,
+          "format": "webm",
+          "output": "480x270-60.webm",
+          "width": 480,
+          "height": 270,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "4b1addfc785611bc0e8f2bd55a2d182a4bc100c0b18fa92e6dfdd94c2089f866",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x320-24.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "bc918892fda3a4ad555b1c7d880df57d76a86c73a6896f80cf1c2bf1324ea2a2",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x320-24.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "a4e9eb6c9edd735f03bb022f2ea57e7b9edd2e4a3ee7155c15233b3781578f72",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x320-25.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "b7440866717d2f6df64f2802190f54a161246f840c7b546b9a0f10cc95d4b97e",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x320-25.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "d11c1c9ccd80f1e84013cad8af849a0bdd97ee326fb1d4d4b9855c53c0f32fd1",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x320-30.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "005781ff0e9464986537e70e3f50b7338815dbf0be417ffa05dcf0e75ada6300",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x320-30.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "eafde6d3ad3abad022723f83d0c9c3b0967a1d83bcb44e7a0b1d06ba33f3976b",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x320-60.mp4",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "14241c75d5dc7dcef06d6fc5a246af6e630dc2bee0d7876ce2413ff21738dbe3",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "1:1",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x320-60.webm",
+          "width": 320,
+          "height": 320,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "c29ab5e34f283b28dc4a1e268ab3fe0ada353cbb14aec97f9bfd43dcbbc99cca",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "mp4",
+          "output": "320x400-24.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "bccd3b0ba0f32ccf3d3f52e410ae73ae8eb58bb298478fd1d5ea7ac655498384",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.416667,
+                "offsetMs": 14.166999999999819,
+                "frameFraction": 0.34000799999999565
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208333,
+                "offsetMs": 5.832999999999977,
+                "frameFraction": 0.13999199999999945
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 24,
+          "format": "webm",
+          "output": "320x400-24.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 72,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "0edf856696b31eec5b83c3a84553fce14447b5ea2c0973cb88eb3b449777af0a",
+          "sync": {
+            "decodedFrames": 72,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.625,
+                "offsetMs": 22.499999999999964,
+                "frameFraction": 0.5399999999999991
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.417,
+                "offsetMs": 14.499999999999957,
+                "frameFraction": 0.347999999999999
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.208,
+                "offsetMs": 5.50000000000006,
+                "frameFraction": 0.13200000000000145
+              }
+            ],
+            "maximumFrameFraction": 0.5399999999999991,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "mp4",
+          "output": "320x400-25.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "335f5e7d9ef4ae1c99ed489e4388346b8820324e5237f95cabf95fa3126696b3",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 25,
+          "format": "webm",
+          "output": "320x400-25.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 75,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "3f6856ee258b622c3772846d3e86a874211342397422cb143c1438bdaba63e2d",
+          "sync": {
+            "decodedFrames": 75,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.06250000000000144
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.06250000000000422
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.06249999999999867
+              }
+            ],
+            "maximumFrameFraction": 0.06250000000000422,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "mp4",
+          "output": "320x400-30.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "606bb33b8a157ac3672f4a35de7ab13cdd8f53b7970721e826561a7b7e1d0f3a",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 30,
+          "format": "webm",
+          "output": "320x400-30.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 90,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "44c4e3e9ce94beb9e020f7f4d0c45e2733fbf6694ce2265cb13ff677d63a7cbc",
+          "sync": {
+            "decodedFrames": 90,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.07500000000000173
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.07500000000000506
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.0749999999999984
+              }
+            ],
+            "maximumFrameFraction": 0.07500000000000506,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "mp4",
+          "output": "320x400-60.mp4",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3,
+          "loudness": {
+            "integratedLufs": -14.02,
+            "truePeakDbtp": -7.74,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "131430a242da407f1c0592004cc8cfae9bf281da4638899d1b5c353160e60b29",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        },
+        {
+          "aspect": "4:5",
+          "fps": 60,
+          "format": "webm",
+          "output": "320x400-60.webm",
+          "width": 320,
+          "height": 400,
+          "frames": 180,
+          "duration": 3.008,
+          "loudness": {
+            "integratedLufs": -14.05,
+            "truePeakDbtp": -7.7,
+            "rangeLu": 0,
+            "silent": false
+          },
+          "sha256": "bb0de5d9b917c210343d95cb59e97c87211d62f88b9020484a3c86c6238abdfe",
+          "sync": {
+            "decodedFrames": 180,
+            "pulses": [
+              {
+                "expectedTime": 0.6000000000000001,
+                "audioTime": 0.6025,
+                "videoTime": 0.6,
+                "offsetMs": -2.5000000000000577,
+                "frameFraction": 0.15000000000000346
+              },
+              {
+                "expectedTime": 1.4,
+                "audioTime": 1.4025,
+                "videoTime": 1.4,
+                "offsetMs": -2.5000000000001688,
+                "frameFraction": 0.15000000000001013
+              },
+              {
+                "expectedTime": 2.2,
+                "audioTime": 2.2025,
+                "videoTime": 2.2,
+                "offsetMs": -2.4999999999999467,
+                "frameFraction": 0.1499999999999968
+              }
+            ],
+            "maximumFrameFraction": 0.15000000000001013,
+            "sampleWindowMs": 5,
+            "blackFramesAtProbe": 0,
+            "flashGroups": 3
+          }
+        }
+      ],
+      "negativeControl": {
+        "decodedFrames": 180,
+        "pulses": [
+          {
+            "expectedTime": 0.6000000000000001,
+            "audioTime": 0.6825,
+            "videoTime": 0.6,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 1.4,
+            "audioTime": 1.4825,
+            "videoTime": 1.4,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          },
+          {
+            "expectedTime": 2.2,
+            "audioTime": 2.2825,
+            "videoTime": 2.2,
+            "offsetMs": -82.50000000000001,
+            "frameFraction": 4.950000000000001
+          }
+        ],
+        "maximumFrameFraction": 4.950000000000001,
+        "sampleWindowMs": 5,
+        "blackFramesAtProbe": 0,
+        "flashGroups": 3
+      }
+    }
+  ]
+}
