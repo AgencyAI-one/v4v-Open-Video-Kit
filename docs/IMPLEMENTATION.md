@@ -16,15 +16,14 @@ Source specifications: `/opt/projects/VideoModelProduct/docs/v4v-open-video-kit-
 
 - [x] Shared core extraction, v1 regression, v2 schema, operations, JSON Schema, validators.
 - [x] Deterministic native + motion rendering, HTML host/proxies, local MP4/WebM, audio, snapshots.
-- [x] Local project/asset store, atomic revisions, portable bundles and product capture. Reference-video style analysis remains open.
+- [x] Local project/asset store, atomic revisions, portable bundles, sandboxed product capture and reviewed private reference-style profiles.
 - [x] Shared React editor, local Studio, V4V integration and creative panels.
 - [x] CLI and local MCP parity, editor capability/library discovery, resumable nine-role factory.
-- [ ] Complete the V4V shot-generation convenience wrapper. Local Cloud discovery, exact quotes, cumulative budgets, durable submission/resolution and Studio controls pass three-OS tests; the V4V server enforces budgets.
+- [x] V4V shot-generation host integration, discovery, quotes, cumulative budgets and durable submission/resolution. Deployed bounded-provider acceptance remains separate from the tested local/server implementation.
 - [x] Original 30 style packs, 150 technique teaching studies, 20 transitions, previews, gallery and data-pack validation.
 - [ ] Separate AI-provider example quality and editorial/human acceptance. Teaching studies do not substitute for paid model evidence.
 - [x] Original UA/EN skills, structured role pipeline, evidence and review artifacts.
-- [ ] Speech adapters and verified language/model/license coverage.
-  - Process adapters, pinned installation, durable runs, CLI/MCP and local Studio are implemented for Ukrainian Piper Lada and uk/en Whisper. Actual native inference passes on all three operating systems. Language/voice quality remains open; see [speech evidence](speech.md).
+- [x] Speech adapters and verified language/model/license coverage: Ukrainian Piper Lada/Tetiana, English LJSpeech, uk/en Whisper; actual inference on three OS. Human pronunciation and word-boundary acceptance remain open; see [speech evidence](speech.md).
 - [ ] Complete aspect/fps/offline/A-V-sync quality matrix and human beta; existing browser/render/MCP/platform checks remain required.
   - The four-aspect × four-fps × two-codec A/V matrix now passes on all three OS runners (96 actual exports, ≤0.54 measured frames). Full-resolution performance, speech word alignment, platform-safe-area review and human beta remain separate gates.
 - [ ] Final commits, integration and verification report after remaining workstreams.
@@ -223,3 +222,15 @@ The first expanded macOS probe exposed a 24 ms punctuation remainder after trimm
 
 
 The final expanded [native CI 41778494793](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41778494793) passed on all three OSes at `8aa5dd5`: nine real 1080×1920 speech videos, full decodes, ZIPs, 27 measured speech windows at 0 ms offset, three detected 80 ms delay controls, and six no-speech controls. Downloaded MP4/WAV hashes match all 18 report values. Lada had 4–6/21 lexical differences; Tetiana 4/21; LJ Speech 0/26. [Durable measurements](benchmarks/2026-11-04-speech-languages-three-os.json) retain the actual transcripts and no-human-review flags. Standard [CI 41778055376](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41778055376) passed 97 tests plus one conditional root-only skip per OS (20 files); the skipped case passed locally under root. This is technical acceptance, not completion of the human beta or pronunciation review.
+
+## 0.1.26 — agent acceptance and nested portable exports (2026-11-04)
+
+Three actual agent-led stdio MCP scenarios reached all nine Factory stages and `completed`: original 35 s portrait idea/UI film, 20 s landscape product-page film from a real sandboxed V4V capture, and a 12 s square 60 fps montage of owned MP4/PNG files. Every recorded Factory frame was inspected; 168 decoded frames around cuts were reviewed, with full decode/timestamp checks for all 2,270 main-output frames. This is a disclosed decoded-sequence review, not human real-time playback or beta. The file montage needed one recorded typography/safe-inset repair. All three have MP4/ZIP/cover/REVIEW and source/fact/storyboard artifacts. See [Ukrainian acceptance report](agent-acceptance-uk.md) and [machine evidence](benchmarks/2026-11-04-agent-acceptance.json).
+
+Three applied styles preserve timeline timing, copy, media and the actual Studio subtitle edit. Local ZIP → isolated V4V production UI → local MCP preserves both media hashes and every timeline field except the intentionally changed heading. The returned project has a new 720-frame MP4. 103 actual MCP calls, including four rejected requests, have verified response hashes. The raw evidence and deliverables are kept privately under `VideoModelProduct/tmp/ai-video-factory/acceptance-2026-11-04/`.
+
+The walkthrough found a real ZIP export ENOENT for missing parent directories. MCP/CLI now create those directories; exclusive file creation and MCP root checks remain. A regression first reproduced the failure, then verified nested export/import, no overwrite and symlink escape refusal. Runtime commit `679296d`: **99 local tests in 20 files**, 158.73 s; [three-OS CI 41782390851](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41782390851) succeeds with **98 passed + one root-only skip** per OS. The root case passed locally. Ubuntu 171.33 s, macOS 82.58 s, Windows 139.54 s.
+
+Fresh [M2 Pro benchmark 41783037177](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41783037177) on 0.1.26: **24.974 s at 1080×1920**, **13.928 s at 540×960** for the 35 s mixed HTML/native fixture; both targets pass. Apple M2 Pro (Virtual), 5 CPUs, 14 GiB; setup excluded, OS caches not cleared. Both actual downloaded videos match their hashes and decode to 1,050 frames. [Full measurements](benchmarks/2026-11-04-m2-pro-0.1.26.json).
+
+A prepared 35 s project also rendered in a Linux network namespace with only loopback and no routes, without Cloud credentials. Its MP4 is byte-identical to the connected export. This confirms offline rendering after dependency/media preparation; capture/setup are separate. Remaining implementation work includes versioned safe-area profiles with an explicit reference size, beyond existing normalized custom margins. Human beta/pronunciation, full editorial acceptance and the separately budgeted AI-provider examples remain open. Stage 6 publication is not included.

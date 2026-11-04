@@ -7,7 +7,7 @@ v4v bundle export --project demo --output demo.v4v.zip --revision 3 --json
 v4v bundle import demo.v4v.zip --id imported --json
 ```
 
-`export_editor_bundle` and `import_editor_bundle` accept a `.zip` path in their existing `directory` argument. MCP paths remain confined to the configured workspace. CLI file exports refuse to replace a file unless `--overwrite` is supplied.
+`export_editor_bundle` and `import_editor_bundle` accept a `.zip` path in their existing `directory` argument. MCP paths remain confined to the configured workspace. MCP and CLI ZIP exports create missing parent directories. MCP never replaces an existing file; CLI file exports refuse to replace one unless `--overwrite` is supplied.
 
 A ZIP contains `bundle.json` (the versioned disk project manifest) and `assets/<sha256>` files. Media paths are content hashes; renewable playback URLs, credentials and host filesystem paths are absent. Provenance may contain the original public source URL. Import verifies hashes, declared sizes, media types, durations and dimensions before creating the project. V4V assigns account-local media IDs and remaps every reference, including nested motion/shot media, logos and covers.
 

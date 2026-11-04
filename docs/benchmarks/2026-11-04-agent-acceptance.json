@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-04",
+  "kind": "agent-led-acceptance",
+  "humanBeta": false,
+  "publicRelease": false,
+  "cloudCreditsSpent": 0,
+  "root": "/opt/projects/VideoModelProduct/tmp/ai-video-factory/acceptance-2026-11-04",
+  "cases": [
+    {
+      "id": "idea",
+      "runId": "accept-idea",
+      "projectId": "cf962eab-54d2-40aa-a7a1-d10fff5591ba",
+      "revision": 8,
+      "status": "completed",
+      "repairs": 0,
+      "engineVersion": "0.1.25",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "frames": 1050,
+      "duration": 35,
+      "sha256": "d5fb4ba5096c074f7481f867a8d3d20a48cf33860821df2f0840be11e552a25a",
+      "bytes": 661480,
+      "renderMs": 67020,
+      "fullDecodeVerified": true,
+      "video": "idea/video.mp4",
+      "bundle": "idea/project.v4v.zip",
+      "cover": "idea/cover.png",
+      "review": "idea/REVIEW.md"
+    },
+    {
+      "id": "product",
+      "runId": "accept-product",
+      "projectId": "9c079568-a143-4763-835e-a381b927c976",
+      "revision": 3,
+      "status": "completed",
+      "repairs": 0,
+      "engineVersion": "0.1.25",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 25,
+      "frames": 500,
+      "duration": 20,
+      "sha256": "8b8f870075fb00488de65226678ff612d0b11bdfbc088cd311d541c70991aa85",
+      "bytes": 568906,
+      "renderMs": 38224,
+      "fullDecodeVerified": true,
+      "video": "product/video.mp4",
+      "bundle": "product/project.v4v.zip",
+      "cover": "product/cover.png",
+      "review": "product/REVIEW.md"
+    },
+    {
+      "id": "files",
+      "runId": "accept-files",
+      "projectId": "bcef0474-eca3-401b-a99d-f025ce270289",
+      "revision": 6,
+      "status": "completed",
+      "repairs": 1,
+      "engineVersion": "0.1.25",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "fps": 60,
+      "frames": 720,
+      "duration": 12,
+      "sha256": "c8b3256cd600040f884a4e54279f7664a6de7ee2a22387b779071ff9b4bc1e8e",
+      "bytes": 294273,
+      "renderMs": 140186,
+      "fullDecodeVerified": true,
+      "video": "files/video.mp4",
+      "bundle": "files/project.v4v.zip",
+      "cover": "files/cover.png",
+      "review": "files/REVIEW.md"
+    }
+  ],
+  "roundtrip": {
+    "verifiedAt": "2026-11-04T05:57:22.135Z",
+    "localProjectId": "9ce9b9c6-c682-40fd-9c74-d56b4c10dd55",
+    "v4vProjectId": "6aeac8efb3d59ca744f2e4db",
+    "mediaSha256": [
+      "37cea7ba811eaea706da1c2a6e36d9146d14a695bf2785bed299bfc7a23477f8",
+      "d613f993bc9018a074ac271d8b8cdd9d607c75647e3e70877c74ff4f67bb38d2"
+    ],
+    "onlyIntendedTextChanged": true,
+    "allOtherTimelineFieldsPreserved": true,
+    "localTimelineEqualsV4V": true,
+    "engineVersion": "0.1.26",
+    "sha256": "af6b414539e4201660d888aecaffd4b78f9320dcd7ba3de9b39f7607451e7036",
+    "bytes": 295278,
+    "decode": {
+      "width": 1080,
+      "height": 1080,
+      "r_frame_rate": "60/1",
+      "duration": "12.000000",
+      "nb_read_frames": "720"
+    },
+    "video": "roundtrip/video-after-v4v.mp4"
+  },
+  "mcp": {
+    "calls": 103,
+    "errors": 4,
+    "allResponseHashesVerified": true,
+    "transport": "stdio; fresh connection per call"
+  },
+  "review": {
+    "frames": 168,
+    "method": "Decoded 10 fps sequences around cuts plus every Factory PNG; not human real-time playback",
+    "audio": "intentional silence; separate speech evidence"
+  },
+  "limits": [
+    "Human beta and pronunciation acceptance pending.",
+    "Paid 150-provider-example set pending budget and bounded deployed API.",
+    "Social platform safe-area profile acceptance not implied by these internal demos."
+  ],
+  "nestedZipFix": {
+    "version": "0.1.26",
+    "commit": "679296dec88cc7bb4d1bd23f17606a438bb15a6e"
+  },
+  "offline": {
+    "engineVersion": "0.1.26",
+    "sha256": "d5fb4ba5096c074f7481f867a8d3d20a48cf33860821df2f0840be11e552a25a",
+    "bytes": 661480,
+    "frames": 1050,
+    "duration": 35,
+    "renderMs": 63773,
+    "onlyLoopback": true,
+    "routes": [],
+    "bitIdenticalToConnectedExport": true
+  },
+  "macBenchmark": {
+    "ci": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit/actions/runs/41783037177",
+    "engineVersion": "0.1.26",
+    "cpu": "Apple M2 Pro (Virtual)",
+    "cpuCount": 5,
+    "memoryGiB": 14,
+    "render1080Ms": 24974,
+    "render540Ms": 13928
+  }
+}
