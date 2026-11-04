@@ -22,3 +22,5 @@ export * from "./creative-item.js";
 
 export * from "./techniques.js";
 export * from "./technique-example.js";
+
+export * from "./factory-rules.js";

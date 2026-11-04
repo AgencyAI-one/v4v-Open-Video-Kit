@@ -1,25 +1,21 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, copyFile, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { FACTORY_ROLES, FACTORY_STAGES, factoryRunSchema, factorySubmissionSchema, factoryBriefSchema, factorySourcesSchema, factoryScriptSchema, factoryFactsSchema, factoryStoryboardSchema, factoryAssemblySchema, factoryFrameReviewSchema, factoryJudgementSchema, type FactoryRun, type FactorySubmission } from "../core/factory-schema.js";
-import { creativeStyle } from "../core/library.js";
-import { timelineDuration } from "../core/schema.js";
-import { checkTimeline } from "../core/check.js";
-import { ProjectStore, type DiskProject } from "./project-store.js";
+import { FACTORY_ROLES, FACTORY_STAGES, factoryRunSchema, factorySubmissionSchema, factoryBriefSchema, factoryFactsSchema, factoryAssemblySchema, factoryJudgementSchema, type FactoryRun, type FactorySubmission } from "../core/factory-schema.js";
+import { validateFactoryStage } from "../core/factory-rules.js";
+import { ProjectStore } from "./project-store.js";
 import { atomicWrite, fileLock, hashBytes, inside, jsonBytes, readJson, safeId } from "./files.js";
 import { KitError } from "./errors.js";
-import { snapshotProject } from "./render.js";
+import { prepareFactoryReviewEvidence } from "./factory-review.js";
+import { inspectFactoryExport } from "./factory-export.js";
 import { getExport, startExport } from "./jobs.js";
 import { exportProjectArchive } from "./bundle.js";
-import { probeMedia } from "./probe.js";
-import { audibleClips, mixAudio, measureLoudness, measureAudioSignal, ffmpegPath, type AudioSource } from "./audio.js";
+import { ffmpegPath } from "./audio.js";
 import { runProcess } from "./process.js";
 
 const invalid = (message: string): never => { throw new KitError("INVALID_INPUT", message); };
-const unique = (values: string[], label: string) => { if (new Set(values).size !== values.length) invalid(`Duplicate ${label}.`); };
-const refs = (values: string[], known: Set<string>, label: string) => { for (const value of values) if (!known.has(value)) invalid(`Unknown ${label}: ${value}.`); };
-const audible = (project: Pick<DiskProject, "timeline" | "assets">) => project.timeline.clips.some(clip => ["audio", "video", "shot"].includes(clip.kind) && clip.volume > 0 && !project.timeline.tracks.find(track => track.id === clip.trackId)?.muted && !project.timeline.tracks.find(track => track.id === clip.trackId)?.hidden && project.assets.some(asset => asset.hasAudio && asset.id === (clip.assetId || clip.shot?.resultAssetId)));
+
 
 /** A resumable coordinator. Creative decisions are supplied by an agent/person, never fabricated by this store. */
 export class FactoryStore {
@@ -93,55 +89,12 @@ export class FactoryStore {
     }
   }
   private async validate(run: FactoryRun, submission: FactorySubmission) {
-    if (submission.stage === "brief") { for (const style of submission.artifact.styles) creativeStyle(style); return; }
-    if (submission.stage === "sources") { unique(submission.artifact.sources.map(source => source.id), "source IDs"); return; }
-    const sources = factorySourcesSchema.parse(await this.artifact(run, "sources")), sourceIds = new Set(sources.sources.map(source => source.id));
-    const checkScript = (script: z.infer<typeof factoryScriptSchema>) => { unique(script.scenes.map(scene => scene.id), "scene IDs"); for (const scene of script.scenes) refs(scene.sourceIds, sourceIds, "script source"); };
-    if (submission.stage === "script") { checkScript(submission.artifact); return; }
-    if (submission.stage === "facts") {
-      const facts = submission.artifact; unique(facts.claims.map(claim => claim.id), "claim IDs"); checkScript(facts.approvedScript);
-      for (const claim of facts.claims) { refs(claim.sourceIds, sourceIds, "claim source"); if (claim.status === "verified" && !claim.sourceIds.length) invalid("A verified claim needs a source."); }
-      const verified = new Set(facts.claims.filter(claim => claim.status === "verified").map(claim => claim.id)); for (const scene of facts.approvedScript.scenes) refs(scene.claimIds, verified, "verified claim");
-      return;
-    }
-    const brief = factoryBriefSchema.parse(await this.artifact(run, "brief")), facts = factoryFactsSchema.parse(await this.artifact(run, "facts"));
-    if (submission.stage === "storyboard") {
-      const board = submission.artifact; creativeStyle(board.styleId); if (!brief.styles.includes(board.styleId)) invalid("Storyboard style must come from the brief.");
-      unique(board.scenes.map(scene => scene.id), "storyboard scene IDs"); const scriptIds = facts.approvedScript.scenes.map(scene => scene.id);
-      if (jsonBytes(scriptIds) !== jsonBytes(board.scenes.map(scene => scene.id))) invalid("Storyboard scenes must match the approved script in order.");
-      let end = 0; for (const scene of board.scenes) { if (Math.abs(scene.start - end) > 1 / brief.fps) invalid("Storyboard timing must be contiguous."); end = scene.start + scene.duration; refs(scene.sourceIds, sourceIds, "storyboard source"); }
-      if (Math.abs(end - brief.duration) > 1 / brief.fps) invalid("Storyboard duration differs from the brief."); return;
-    }
-    if (submission.stage === "assembly") {
-      const { projectId, revision, sceneClips } = submission.artifact, snapshot = await this.projects.snapshot(projectId, revision), board = factoryStoryboardSchema.parse(await this.artifact(run, "storyboard"));
-      const [w, h] = brief.aspect.split(":").map(Number);
-      if (Math.abs(snapshot.timeline.width / snapshot.timeline.height - w / h) > .01 || snapshot.timeline.fps !== brief.fps || Math.abs(timelineDuration(snapshot.timeline) - brief.duration) > 1 / brief.fps) invalid("Montage format, fps or duration differs from the approved brief.");
-      if (audible(snapshot) !== (brief.audio !== "silent")) invalid("Montage audio differs from the approved brief. Supply the requested sound or explicitly revise the brief.");
-      unique(sceneClips.map(scene => scene.sceneId), "assembly scene IDs");
-      if (sceneClips.length !== board.scenes.length) invalid("Map every storyboard scene to editable clips.");
-      for (const scene of board.scenes) {
-        const mapping = sceneClips.find(item => item.sceneId === scene.id); if (!mapping) invalid(`Missing scene ${scene.id}.`);
-        refs(mapping!.clipIds, new Set(snapshot.timeline.clips.map(clip => clip.id)), "montage clip");
-        if (!snapshot.timeline.clips.some(clip => mapping!.clipIds.includes(clip.id) && clip.kind !== "audio" && !snapshot.timeline.tracks.find(track => track.id === clip.trackId)?.hidden && clip.start < scene.start + scene.duration && clip.start + clip.duration > scene.start)) invalid(`Scene ${scene.id} has no visible clip in its time range.`);
-      }
-      run.evidence = undefined; run.exportId = undefined; return;
-    }
-    const { project } = await this.assembly(run);
-    if (!run.evidence || run.evidence.iteration !== run.iteration || run.evidence.timelineHash !== hashBytes(jsonBytes(project.timeline))) invalid("Prepare actual preview evidence before reviewing this revision.");
-    await this.verifyEvidence(run);
-    if (submission.stage === "frame-review") {
-      const review = submission.artifact; unique(review.findings.map(finding => finding.id), "finding IDs");
-      for (const time of review.inspectedTimes) if (!run.evidence!.frames.some(frame => Math.abs(frame.time - time) < .000001)) invalid("A reviewed frame must exist in the recorded evidence.");
-      for (const finding of review.findings) { if (finding.time >= timelineDuration(project.timeline)) invalid("Review finding is outside the movie."); if (finding.clipId) refs([finding.clipId], new Set(project.timeline.clips.map(clip => clip.id)), "review clip"); }
-      return;
-    }
-    if (submission.stage === "judgement" && submission.artifact.decision === "accept") {
-      const judge = submission.artifact, review = factoryFrameReviewSchema.parse(await this.artifact(run, "frame-review")), checks = checkTimeline(project.timeline, project.assets.map(asset => asset.id));
-      if (!checks.ok || review.findings.some(finding => finding.severity === "P0") || judge.criteria.some(criterion => !criterion.passed)) invalid("Blocking findings or failed criteria cannot be accepted.");
-      const warnings = new Set(judge.acceptedWarnings.map(warning => warning.code)); for (const issue of [...checks.issues, ...review.findings]) if (!warnings.has(issue.code)) invalid(`Review or repair warning ${issue.code} explicitly.`);
-      if (!judge.motionReviewed || audible(project) && !judge.audioReviewed) invalid("Acceptance needs a recorded motion review and an audio review for audible sources.");
-      if (brief.audio !== "silent" && (!run.evidence?.audio || run.evidence.audio.silent)) invalid("Acceptance needs a measured, non-silent audio mix for this revision. Prepare fresh review evidence.");
-    }
+    await validateFactoryStage(run, submission, {
+      artifact: stage => this.artifact(run, stage), project: (id, revision) => this.projects.snapshot(id, revision),
+      assembly: () => this.assembly(run), verifyEvidence: () => this.verifyEvidence(run),
+      timelineHash: timeline => hashBytes(jsonBytes(timeline)), invalid,
+    });
+    if (submission.stage === "assembly") { run.evidence = undefined; run.exportId = undefined; }
   }
   async prepareReview(id: string, revision: number, operationId: string) {
     safeId(operationId);
@@ -149,25 +102,9 @@ export class FactoryStore {
       if (run.evidence?.operationId === operationId) { await this.verifyEvidence(run); return run; }
       this.expected(run, revision); if (run.stage !== "frame-review" || run.status !== "active") invalid("Submit an assembly before preparing review frames.");
       const { assembly } = await this.assembly(run), directory = await this.directory(id), output = await inside(directory, `previews/${run.iteration}-${randomUUID()}`);
-      const report = await snapshotProject(this.projects, assembly.projectId, assembly.revision, output, { limit: 6 });
-      const snapshot = await this.projects.snapshot(assembly.projectId, assembly.revision), sources = new Map<string, AudioSource>();
-      let audio: NonNullable<FactoryRun["evidence"]>["audio"];
-      if (audible(snapshot)) {
-        for (const clip of audibleClips(snapshot.timeline)) {
-          const assetId = (clip.assetId || clip.shot?.resultAssetId)!;
-          if (!sources.has(assetId)) { const file = await this.projects.assetPath(snapshot, assetId, true), probe = await probeMedia(file); sources.set(assetId, { path: file, hasAudio: probe.hasAudio, duration: probe.duration }); }
-        }
-        const temporary = await mkdtemp(path.join(output, ".audio-"));
-        try {
-          const mixed = await mixAudio(snapshot.timeline, sources, temporary, { normalize: true });
-          if (!mixed) invalid("The requested audio mix is missing.");
-          const measured = await measureLoudness(mixed!), signal = await measureAudioSignal(mixed!);
-          if (signal.silent) invalid("The requested audio mix contains silence. Supply actual sound and review the new revision.");
-          const file = path.join(output, "audio.wav"); await copyFile(mixed!, file);
-          audio = { file: path.relative(directory, file), sha256: hashBytes(await readFile(file)), duration: timelineDuration(snapshot.timeline), integratedLufs: measured.integratedLufs, truePeakDbtp: measured.truePeakDbtp, ...signal };
-        } finally { await rm(temporary, { recursive: true, force: true }); }
-      }
-      run.evidence = { iteration: run.iteration, operationId, projectId: assembly.projectId, revision: assembly.revision, timelineHash: report.timelineHash, frames: report.frames.map(frame => ({ time: frame.time, file: path.relative(directory, frame.path), sha256: frame.sha256 })), contactSheet: path.relative(directory, report.contactSheet), contactSheetSha256: hashBytes(await readFile(report.contactSheet)), ...(audio ? { audio } : {}), checks: report.checks };
+      const report = await prepareFactoryReviewEvidence(this.projects, assembly.projectId, assembly.revision, output);
+      const audio = report.audio ? { ...report.audio, file: path.relative(directory, report.audio.file) } : undefined;
+      run.evidence = { iteration: run.iteration, operationId, projectId: assembly.projectId, revision: assembly.revision, timelineHash: report.timelineHash, frames: report.frames.map(frame => ({ time: frame.time, file: path.relative(directory, frame.path), sha256: frame.sha256 })), contactSheet: path.relative(directory, report.contactSheet), contactSheetSha256: report.contactSheetSha256, ...(audio ? { audio } : {}), checks: report.checks };
       return this.save(run);
     });
   }
@@ -208,9 +145,8 @@ export class FactoryStore {
       if (job.status !== "completed") throw new KitError("RENDER_FAILED", job.error?.message || `Export ${job.status}. Repair explicitly before another attempt.`);
       const output = await inside(this.projects.root, job.output), bytes = await readFile(output);
       if (job.report?.sha256 !== hashBytes(bytes) || job.report?.timelineHash !== hashBytes(jsonBytes(project.timeline))) invalid("Export bytes or revision no longer match their report.");
-      const probe = await probeMedia(output); if (Math.abs(probe.duration - timelineDuration(project.timeline)) > 1 / project.timeline.fps + .05) invalid("Export duration differs from the reviewed montage.");
       const brief = factoryBriefSchema.parse(await this.artifact(run, "brief"));
-      if (brief.audio !== "silent" && (!probe.hasAudio || (await measureAudioSignal(output)).silent)) invalid("The final export does not contain the requested non-silent audio.");
+      const probe = await inspectFactoryExport(output, project.timeline, brief.audio !== "silent");
       const directory = await this.directory(id), bundleFile = `release/project.v4v.zip`, coverFile = `release/cover.png`, reviewFile = `release/REVIEW.md`;
       const cover = run.evidence!.frames.find(frame => frame.time > 0) || run.evidence!.frames[0], coverBytes = await readFile(await inside(directory, cover.file)); if (hashBytes(coverBytes) !== cover.sha256) invalid("Cover evidence changed after review.");
       await atomicWrite(await inside(directory, bundleFile), await exportProjectArchive(this.projects, assembly.projectId, assembly.revision));
@@ -220,7 +156,7 @@ export class FactoryStore {
         ? `# Звіт про перевірку\n\nПроцес: ${run.id}; проєкт: ${assembly.projectId}; ревізія: ${assembly.revision}; цикли виправлень: ${run.iteration}/2.\n\nЕкспорт технічно перевірено: ${probe.duration} с, ${probe.width}×${probe.height}. SHA-256: ${job.report!.sha256}.\n\nТворчі та фактологічні рішення є записаними висновками рев'юера. Рев'юер: ${judge.reviewer}. Перегляд руху: ${judge.motionReviewed ? "підтверджено рев'юером" : "не підтверджено"}; прослуховування: ${judge.audioReviewed ? "підтверджено рев'юером" : "не підтверджено / тихий ролик"}.\n\n${judge.reviewEvidence}\n\n${judge.criteria.map(item => `- ${item.criterion}: ${item.passed ? "пройдено" : "не пройдено"}. ${item.evidence}`).join("\n")}\n\nПрийняті зауваження:\n${judge.acceptedWarnings.map(item => `- ${item.code}: ${item.reason}`).join("\n") || "Немає."}\n\nЦей локальний процес не виконував платних генерацій і не публікував відео.\n`
         : `# REVIEW\n\nRun: ${run.id}; project: ${assembly.projectId}; revision: ${assembly.revision}; repairs: ${run.iteration}/2.\n\nTechnical export verified: ${probe.duration}s, ${probe.width}×${probe.height}. SHA-256: ${job.report!.sha256}.\n\nCreative and factual decisions are reviewer-reported evidence. Reviewer: ${judge.reviewer}. Motion reviewed: ${judge.motionReviewed}; audio reviewed: ${judge.audioReviewed}.\n\n${judge.reviewEvidence}\n\n${judge.criteria.map(item => `- ${item.criterion}: ${item.passed ? "pass" : "fail"}. ${item.evidence}`).join("\n")}\n\nAccepted warnings:\n${judge.acceptedWarnings.map(item => `- ${item.code}: ${item.reason}`).join("\n") || "None."}\n\nThis local run made no paid generation calls and did not publish the film.\n`;
       await atomicWrite(await inside(directory, reviewFile), report);
-      const artifact = { output, exportId: job.export_id, report: job.report, bundle: path.join(directory, bundleFile), cover: path.join(directory, coverFile), review: path.join(directory, reviewFile) };
+      const artifact = { output, exportId: job.export_id, report: job.report, decode: probe, bundle: path.join(directory, bundleFile), cover: path.join(directory, coverFile), review: path.join(directory, reviewFile) };
       await this.record(run, "release", artifact, randomUUID(), hashBytes(jsonBytes({ exportId: job.export_id, format }))); run.status = "completed"; return this.save(run);
     });
   }

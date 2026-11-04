@@ -8,6 +8,7 @@ import { ProjectStore } from "../packages/local/project-store.js";
 import { clipSchema, emptyTimeline, timelineSchema } from "../packages/core/schema.js";
 import type { FactoryRun, FactorySubmission } from "../packages/core/factory-schema.js";
 import { runProcess } from "../packages/local/process.js";
+import { inspectFactoryExport } from "../packages/local/factory-export.js";
 
 let root: string, projects: ProjectStore, factory: FactoryStore;
 beforeAll(async () => { root = await mkdtemp(path.join(tmpdir(), "v4v-factory-")); projects = new ProjectStore(root); factory = new FactoryStore(projects); });
@@ -32,6 +33,7 @@ it("resumes nine roles, captures actual evidence and releases a real video with 
   await expect(submit(run, "frame-review", { reviewer: "test fixture", inspectedTimes: [0], findings: [], notes: "Uncaptured frame" })).rejects.toThrow(/actual preview/);
   run = await factory.prepareReview(run.id, run.revision, "capture-evidence");
   expect(run.evidence!.frames.length).toBeGreaterThan(1);
+  await expect(submit(run, "frame-review", { reviewer: "fixture", inspectedTimes: [run.evidence!.frames[0].time], findings: [], notes: "Only one frame inspected" })).rejects.toThrow(/every recorded/);
   run = await submit(run, "frame-review", { reviewer: "automated workflow fixture", inspectedTimes: run.evidence!.frames.map(frame => frame.time), findings: [], notes: "The fixture submits a reviewer response; it does not prove human review." });
   run = await submit(run, "judgement", { reviewer: "automated workflow fixture", decision: "accept", criteria: [{ criterion: "Власний приклад", passed: true, evidence: "Source and approved title refer to the authored fixture." }], motionReviewed: true, audioReviewed: false, reviewEvidence: "Simulated review input for workflow acceptance testing, not a human beta result.", acceptedWarnings: [] });
   run = await factory.release(run.id, run.revision); const exportId = run.exportId;
@@ -42,6 +44,17 @@ it("resumes nine roles, captures actual evidence and releases a real video with 
   expect(await readFile(release.review, "utf8")).toContain("записаними висновками рев'юера");
   expect((await factory.release(run.id, 1)).exportId).toBe(exportId);
 }, 60000);
+
+it("decodes every export frame and rejects incorrect geometry and truncated video", async () => {
+  const file = path.join(root, "decode.mp4"), damaged = path.join(root, "damaged.mp4");
+  await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x320:r=24:d=0.5", "-c:v", "libx264", "-movflags", "+faststart", file]);
+  const timeline = timelineSchema.parse({ ...emptyTimeline(), width: 320, height: 320, fps: 24, clips: [clipSchema.parse({ id: "fixture", trackId: "titles", kind: "text", text: "Own fixture", start: 0, duration: .5 })] });
+  expect(await inspectFactoryExport(file, timeline, false)).toMatchObject({ decodedFrames: 12, fullDecodeVerified: true });
+  await expect(inspectFactoryExport(file, { ...timeline, width: 640 }, false)).rejects.toThrow(/format, fps or duration/);
+  await expect(inspectFactoryExport(file, timeline, true)).rejects.toThrow(/non-silent audio/);
+  const bytes = await readFile(file); await writeFile(damaged, bytes.subarray(0, Math.floor(bytes.length * .7)));
+  await expect(inspectFactoryExport(damaged, timeline, false)).rejects.toThrow();
+});
 
 it("rejects unverified claims, detects artifact tampering and makes retries idempotent", async () => {
   let run = await factory.create("Validate factual gates", "facts");
