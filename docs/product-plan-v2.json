@@ -28,10 +28,11 @@
       "id": "recipe-format",
       "requirement": "One portable recipe format for library and references",
       "acceptance": "Versioned strict schema with normalized beats, scene roles, visual types, owned text templates, transitions, style and source hashes; no source media, OCR or transcript in portable recipe.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
-        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
       ]
     },
     {
@@ -51,17 +52,19 @@
       "status": "in_progress",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
-        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
       ]
     },
     {
       "id": "recipe-commands",
       "requirement": "CLI and MCP reference/remix commands",
       "acceptance": "v4v recipe from FILE, recipe get, remix --recipe ID --project P --dry-run; analyze_reference_video, get_reference_recipe, remix_from_recipe with dry run default, persisted recipes and revision safety.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
-        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
       ]
     },
     {
@@ -72,7 +75,8 @@
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
         "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
-        "2026-11-05: applied remix returns explicit sceneClipIds; new CLI/MCP comparison maps each recipe beat to the actual result clip midpoint and renders a private two-column contact sheet. Typecheck/build and 8 recipe/reference tests passed, including real MCP image output, private provenance separation and fully decoded MP4. Comparison image visually inspected."
+        "2026-11-05: applied remix returns explicit sceneClipIds; new CLI/MCP comparison maps each recipe beat to the actual result clip midpoint and renders a private two-column contact sheet. Typecheck/build and 8 recipe/reference tests passed, including real MCP image output, private provenance separation and fully decoded MP4. Comparison image visually inspected.",
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
       ]
     },
     {
@@ -81,7 +85,8 @@
       "acceptance": "Working create_upload_link phone flow, source link retained privately; no Instagram/TikTok post scraping.",
       "status": "in_progress",
       "evidence": [
-        "Local analysis now retains an optional HTTP(S) social source link privately, without fetching it. Stable reference IDs reject conflicting provenance. Private reviewed OCR/transcript/provenance can be retrieved separately; portable recipes exclude all three. Hosted phone-upload acceptance remains pending."
+        "Local analysis now retains an optional HTTP(S) social source link privately, without fetching it. Stable reference IDs reject conflicting provenance. Private reviewed OCR/transcript/provenance can be retrieved separately; portable recipes exclude all three. Hosted phone-upload acceptance remains pending.",
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
       ]
     },
     {
@@ -118,7 +123,8 @@
       "status": "in_progress",
       "evidence": [
         "Shared get_started supports product/reference/recording starts, actual local readiness, available-only examples, missing-context questions and free/quote-required price states. Hosted capability/balance adapter and full first-film acceptance remain pending.",
-        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
       ]
     },
     {
@@ -130,7 +136,8 @@
         "Local get_started, make-video/remix/hooks/improve prompts and next_suggestions on creation/remix/hooks/completed export. Original start skill plus Codex/Claude repository entries validated and included in npm pack. Persistent review rounds, saved brand kit and hosted tools remain pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
         "Added begin_video_guide, offer_video_improvements, choose_video_improvements, get_video_guide_metrics and save/list/get/import/apply_brand_kit plus equivalent CLI commands. Brand kits embed hash-verified logo/font bytes, preserve provenance and apply atomically with dry-run/revision safety.",
-        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
       ]
     },
     {
@@ -140,7 +147,9 @@
       "status": "in_progress",
       "evidence": [
         "Guided runs reuse the existing original factory: actual hashed frame/audio evidence, finding-linked suggestions, computed free/quote-required prices, durable choices, user-done stop and at most three reviews (initial plus two repairs). Final release now includes a reusable brand kit alongside MP4/ZIP/review. Hosted persistence and end-user acceptance remain pending.",
-        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
+        "Hosted portable brand kits passed 3 tests: encrypted logo/font persistence, explicit transfer to another account, actual image probe, default dry run, locked-style preservation, revision/hash/identity/ownership/OAuth guards, concurrent retry and portable ZIP. Typecheck passed; 29 provider privacy regression tests passed. Full production build/browser and manual production deployment are separate acceptance gates."
       ]
     },
     {
@@ -150,18 +159,20 @@
       "status": "in_progress",
       "evidence": [
         "Aggregate local guided-run preview/export latency, export conversion, offered/accepted suggestions and stop reasons implemented. Output contains no user identifiers, request copy or media; explicitly reports runs rather than people. No real beta participants are claimed.",
-        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
       ]
     },
     {
       "id": "music",
       "requirement": "Licensed music path with ducking",
       "acceptance": "Bundled licensed tracks or supported music generation with advance quote, user selection, attribution/provenance and measured ducking; no copied reference track.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Three original V4V compositions/recordings (60–80s) under Apache-2.0; actual MP3 files, manifests with hashes/loudness, licenses and original source synthesizer included. No external samples or reference music.",
         "Studio audio preview/add, CLI and MCP discovery/default-dry-run import, atomic revision/overlap guards, portable ZIP provenance and existing measured ducking are connected. Core planning is shared with the hosted adapter.",
-        "2026-11-05: Kit build/typecheck and 7 tests passed across music, onboarding and ducking. Tests decode and measure all tracks, play an actual Studio MP3, add/reload saved media, round-trip ZIP and measure ducking. Studio screenshot inspected; musical taste acceptance and hosted acceptance remain separate."
+        "2026-11-05: Kit build/typecheck and 7 tests passed across music, onboarding and ducking. Tests decode and measure all tracks, play an actual Studio MP3, add/reload saved media, round-trip ZIP and measure ducking. Studio screenshot inspected; musical taste acceptance and hosted acceptance remain separate.",
+        "Hosted music adapter and HTTP/MCP tools passed 3 integration tests: actual owned MP3 import at revision zero, cross-account ZIP provenance, immutable revisions/range guards, public allowlisted byte-range previews, OAuth and origin checks; no generation or credit transactions."
       ]
     },
     {
@@ -192,8 +203,10 @@
       "id": "hosted-parity",
       "requirement": "Hosted editor and connector acceptance",
       "acceptance": "Actual staging parity checks for War Era/Cal AI when available; production deployment remains manual per user instruction; Claude/Codex and conditional ChatGPT connector acceptance.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Recipe/remix, music, guide/metrics and reusable-brand adapters implemented and integration-tested in isolated app worktree. Hosted shared-body hook exports, paid deep analysis, full app/browser acceptance and public deployment remain pending. Synthetic fixture tests are not War Era/Cal AI partner acceptance or human beta."
+      ]
     },
     {
       "id": "release-gates",
