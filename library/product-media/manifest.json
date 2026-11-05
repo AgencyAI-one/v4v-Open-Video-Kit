@@ -7,12 +7,6 @@
   "source": "Open Video Kit Studio; authored local project, no customer content",
   "files": [
     {
-      "file": "workspace.png",
-      "sha256": "66cd4c9472244f6f8bcdfb2859d18bb53066c3060ca1a360f1602d421d38ac81",
-      "bytes": 81130,
-      "kind": "actual Studio screenshot"
-    },
-    {
       "file": "music.png",
       "sha256": "9867c5ba5a46c0767d0d2e77d509ba0fa794bb507c36e028210538d7083b38f2",
       "bytes": 92156,
@@ -47,6 +41,12 @@
       "sha256": "59aafb0c9c0236bd711d7ce66811e82b30176e2c0f96083d682652c0ea9d7420",
       "bytes": 26477,
       "kind": "Actual completed Studio hook batch: rendered videos and editable projects; direct viewport/element screenshot"
+    },
+    {
+      "file": "workspace.png",
+      "sha256": "339ab9e3286ec0da5c221a4901b7b2566b0e8e7c564e512b4cc9a85b8e6b8b2e",
+      "bytes": 83228,
+      "kind": "actual Studio screenshot"
     }
   ]
 }

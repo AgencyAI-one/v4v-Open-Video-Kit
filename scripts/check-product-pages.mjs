@@ -40,7 +40,24 @@ try {
       if (element.videoWidth !== 720 || element.currentTime < 8.9) throw new Error("Incomplete recipe playback");
     })));
   }
+  const pairs = page.getByRole("region", { name: "Owned reference and remix examples", exact: true });
+  assert.equal(await pairs.getByRole("group").count(), 3);
+  const pairVideos = await pairs.locator("video").all(); assert.equal(pairVideos.length, 6);
+  for (let offset = 0; offset < pairVideos.length; offset += 2) {
+    await Promise.all(pairVideos.slice(offset, offset + 2).map(video => video.evaluate(async element => {
+      element.muted = true; element.loop = false; element.currentTime = 0;
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error("Reference-pair playback timed out")), 30000);
+        element.addEventListener("ended", () => { clearTimeout(timeout); resolve(null); }, { once: true });
+        element.addEventListener("error", () => { clearTimeout(timeout); reject(new Error("Reference-pair playback failed")); }, { once: true });
+        element.play().catch(reject);
+      });
+      if (element.videoWidth !== 720 || element.currentTime < 8.9) throw new Error("Incomplete reference-pair playback");
+    })));
+  }
+  await pairs.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${output}/reference-pairs-mobile.png`, animations: "disabled" });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []); assert.deepEqual(failed, []);
-  await writeFile(`${output}/browser.json`, JSON.stringify({ hooks: 40, playedHookVideos: 40, availableRecipes: recipes, playedFullRecipeVideos: recipes, filters: "passed", bilingual: "passed", clipboard: "passed", zipDownload: "passed", mobileOverflow: false, reducedMotion: "passed", errors }, null, 2));
+  await writeFile(`${output}/browser.json`, JSON.stringify({ hooks: 40, playedHookVideos: 40, availableRecipes: recipes, playedFullRecipeVideos: recipes, playedReferencePairVideos: pairVideos.length, filters: "passed", bilingual: "passed", clipboard: "passed", zipDownload: "passed", mobileOverflow: false, reducedMotion: "passed", errors }, null, 2));
   console.log(`40 hook videos played; filters, bilingual copy, ZIP, mobile layout and reduced motion passed. ${recipes} recipe previews currently available.`);
 } finally { await browser.close(); }

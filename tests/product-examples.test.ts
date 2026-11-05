@@ -4,12 +4,14 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { listProductExamples, bundledProductExampleDirectory } from "../packages/local/product-examples.js";
+import { chromium } from "playwright";
+import { listProductExamples, bundledProductExampleDirectory, listReferencePairs, bundledReferencePairDirectory, bundledReferencePairFile } from "../packages/local/product-examples.js";
 import { readProjectArchive } from "../packages/local/bundle.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { runProcess } from "../packages/local/process.js";
 import { startStudio } from "../packages/local/studio-server.js";
 import { createLocalMcpServer } from "../packages/mcp-local/server.js";
+import { productRecipeSchema } from "../packages/core/product-recipe.js";
 
 let root: string;
 beforeAll(async () => { root = await mkdtemp(path.join(tmpdir(), "ovk-examples-")); });
@@ -36,6 +38,28 @@ it("ships 52 reviewed films with complete, portable editable media and measured 
   }
 }, 60000);
 
+it("keeps three owned reference pairs portable, uses new copy/music and excludes the reference movie from remixes", async () => {
+  const pairs = await listReferencePairs({ verify: true }); expect(pairs).toHaveLength(3);
+  for (const pair of pairs) {
+    const directory = bundledReferencePairDirectory(pair.id);
+    const reference = readProjectArchive(await readFile(bundledReferencePairFile(pair.id, "reference-project.zip"))).project;
+    const remix = readProjectArchive(await readFile(path.join(directory, "remix-project.zip"))).project;
+    const recipe = productRecipeSchema.parse(JSON.parse(await readFile(path.join(directory, "recipe.json"), "utf8")));
+    expect(recipe.origin.kind).toBe("reviewed-reference");
+    if (recipe.origin.kind !== "reviewed-reference") throw new Error("Expected a real reference review");
+    expect(remix.assets.some(a => a.sha256 === recipe.origin.referenceSha256)).toBe(false);
+    const referenceAudio = reference.assets.filter(a => a.kind === "audio").map(a => a.sha256);
+    expect(referenceAudio.length).toBeGreaterThan(0);
+    expect(remix.assets.filter(a => a.kind === "audio").every(a => !referenceAudio.includes(a.sha256))).toBe(true);
+    const originalScenes = reference.timeline.clips.filter(c => c.kind === "motion"), remixScenes = remix.timeline.clips.filter(c => c.kind === "motion");
+    expect(remixScenes).toHaveLength(recipe.beats.length); expect(remixScenes[0].motion?.props.title).not.toBe(originalScenes[0].motion?.props.title);
+    for (const [index, clip] of remixScenes.entries()) expect(Math.abs(clip.start - recipe.beats[index].start * 9)).toBeLessThanOrEqual(1 / 30);
+    expect(JSON.stringify(recipe)).not.toMatch(/onScreenText|speech|sourceUrl|data:|\/tmp\//);
+    expect(JSON.stringify(remix)).not.toMatch(/\/tmp\/|file:\/\//);
+    await runProcess("ffmpeg", ["-v", "error", "-xerror", "-i", path.join(directory, "remix.mp4"), "-f", "null", "-"]);
+  }
+}, 30000);
+
 it("imports examples through CLI/MCP into independent projects and serves bounded public media", async () => {
   const cli = JSON.parse((await runProcess(process.execPath, ["dist/cli/index.js", "examples", "create", "ui-explainer", "--kind", "recipes", "--root", root, "--json"])).stdout);
   const store = new ProjectStore(root), first = await store.get(cli.id);
@@ -56,6 +80,12 @@ it("imports examples through CLI/MCP into independent projects and serves bounde
     const publicVideo = await fetch(`${studio.url}/creative-assets/recipes/ui-explainer/preview.mp4`, { headers: { Range: "bytes=0-31" } });
     expect(publicVideo.status).toBe(206); expect((await publicVideo.arrayBuffer()).byteLength).toBe(32);
     expect((await fetch(`${studio.url}/creative-assets/recipes/ui-explainer/source-project.json`)).status).toBe(404);
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.goto(`${studio.url}/hooks`); await page.locator("article").first().waitFor(); expect(await page.locator("article").count()).toBe(40);
+      await page.goto(`${studio.url}/product-videos`); await page.locator("article").first().waitFor(); expect(await page.locator("article").count()).toBe(12);
+    } finally { await browser.close(); }
     const invalid = await client.callTool({ name: "create_product_example", arguments: { kind: "recipes", id: "not-installed" } });
     expect(invalid.isError).toBe(true);
     expect(await store.list()).toHaveLength(2);

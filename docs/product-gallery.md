@@ -32,3 +32,18 @@ node scripts/build-product-pages.mjs --draft
 ```
 
 The output is `.cache/product-pages`. Serve it over HTTP and open `/hooks/` or `/product-videos/`. A draft has a visible label and `noindex`. Neither command publishes a site. V4V uses the same React component with its allowlisted, range-enabled public library route.
+
+## Owned reference/remix pairs
+
+`library/remixes/definitions.json` records three original demonstrations. Each starts with a reviewed V4V film and its authored project. The measured reference and actual frame review produce a portable recipe; the remix uses new copy, independently supplied Studio captures and a different original music track. Both editable projects, both MP4s, the abstract recipe and the actual comparison sheet are included.
+
+The source MP4/poster/ZIP are stored once under their original recipe. `bundledReferencePairFile` resolves the allowlisted gallery URLs to those same hash-verified bytes; remixes keep their own files. This keeps the installed package smaller without dropping either editable project.
+
+```sh
+node scripts/build-reference-pairs.mjs prepare
+# Inspect every inspection-*.png in .cache/reference-pairs/references/gallery-*/.
+# Record inspection.json with accepted=true, reviewer, sourceSha256 and frameHashes.
+node scripts/build-reference-pairs.mjs render
+```
+
+Inspect the resulting comparison sheets and play both films. Record the result in each pair's `review.json` before marking its manifest reviewed. The ordinary reference tool keeps comparisons private; this build script prepares only the explicitly owned, licensed demonstration sources for the gallery. It is not a publishing path for customer or third-party references. These examples document the free agent-review workflow; they are not a paid-model or speech-timing benchmark.

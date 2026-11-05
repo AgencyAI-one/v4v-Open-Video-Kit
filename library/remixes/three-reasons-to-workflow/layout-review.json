@@ -1,0 +1,185 @@
+{
+  "projectId": "a19ca46c-e67a-4fcd-bda3-aa9b21366cdd",
+  "revision": 8,
+  "timelineHash": "cff289fbed51f11247cb007bbc1bebdc7474877e0bdf2a0ab4e03431124390f7",
+  "browserVersion": "145.0.7632.6",
+  "needsReview": true,
+  "options": {
+    "minFontSize": 28,
+    "minContrast": 4.5,
+    "maxSamples": 600,
+    "safeArea": {
+      "left": 0.04,
+      "right": 0.04,
+      "top": 0.06,
+      "bottom": 0.08
+    }
+  },
+  "profile": {
+    "id": "legacy",
+    "version": 1,
+    "name": "Default editorial margins",
+    "destination": "Current canvas",
+    "reference": {
+      "width": 720,
+      "height": 1280
+    },
+    "safeArea": {
+      "left": 0.04,
+      "right": 0.04,
+      "top": 0.06,
+      "bottom": 0.08
+    },
+    "minFontSize": 28,
+    "basis": "Unchanged defaults for projects without a saved profile.",
+    "aspectMatches": true
+  },
+  "units": "canvas-pixels",
+  "scope": "editable-text-clips",
+  "coverage": {
+    "sampledFrames": 73,
+    "candidateFrames": 73,
+    "clipMeasurements": 73,
+    "limited": false,
+    "unmeasuredClipIds": []
+  },
+  "clips": [
+    {
+      "clipId": "1e157a03-35bf-4d04-a325-f21bb07a3801",
+      "measurement": "dom-line-boxes",
+      "samples": 10,
+      "bounds": {
+        "left": 116.984375,
+        "top": 397,
+        "right": 603,
+        "bottom": 771.4833984375
+      },
+      "minFontSize": 99.000036,
+      "minLineFit": 1
+    },
+    {
+      "clipId": "42ccde48-90c2-441b-87f4-2bd4e8b67d2d",
+      "measurement": "dom-line-boxes",
+      "samples": 15,
+      "bounds": {
+        "left": 111.34375,
+        "top": 123,
+        "right": 608.65625,
+        "bottom": 278.875
+      },
+      "minFontSize": 68.4,
+      "minLineFit": 1
+    },
+    {
+      "clipId": "5ee2ea83-5cf6-4361-9a68-4c5fa45f3dd2",
+      "measurement": "dom-line-boxes",
+      "samples": 16,
+      "bounds": {
+        "left": 174.96875,
+        "top": 123,
+        "right": 545.03125,
+        "bottom": 278.875
+      },
+      "minFontSize": 68.4,
+      "minLineFit": 1
+    },
+    {
+      "clipId": "05c09417-54bb-43b4-b82c-c2c8a8dcfd87",
+      "measurement": "dom-line-boxes",
+      "samples": 16,
+      "bounds": {
+        "left": 109.390625,
+        "top": 453.5,
+        "right": 610.59375,
+        "bottom": 697.890625
+      },
+      "minFontSize": 100.622196,
+      "minLineFit": 1
+    },
+    {
+      "clipId": "3da39553-b908-4c52-9565-b2066ace15be",
+      "measurement": "dom-line-boxes",
+      "samples": 16,
+      "bounds": {
+        "left": 63.453125,
+        "top": 464,
+        "right": 656.546875,
+        "bottom": 998.390625
+      },
+      "minFontSize": 28.8,
+      "minLineFit": 1
+    }
+  ],
+  "issues": [
+    {
+      "severity": "P1",
+      "clipId": "1e157a03-35bf-4d04-a325-f21bb07a3801",
+      "time": 0.03333333333333333,
+      "bounds": {
+        "left": 126.44140625,
+        "top": 425.00091552734375,
+        "right": 346.41796875,
+        "bottom": 545.6300048828125
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    },
+    {
+      "severity": "P1",
+      "clipId": "42ccde48-90c2-441b-87f4-2bd4e8b67d2d",
+      "time": 0.7666666666666667,
+      "bounds": {
+        "left": 111.34375,
+        "top": 123,
+        "right": 608.65625,
+        "bottom": 278.875
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    },
+    {
+      "severity": "P1",
+      "clipId": "5ee2ea83-5cf6-4361-9a68-4c5fa45f3dd2",
+      "time": 2.8,
+      "bounds": {
+        "left": 174.96875,
+        "top": 123,
+        "right": 545.03125,
+        "bottom": 278.875
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    },
+    {
+      "severity": "P1",
+      "clipId": "05c09417-54bb-43b4-b82c-c2c8a8dcfd87",
+      "time": 4.9,
+      "bounds": {
+        "left": 126.509765625,
+        "top": 461.8608703613281,
+        "right": 593.474609375,
+        "bottom": 689.5564575195312
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    },
+    {
+      "severity": "P1",
+      "clipId": "3da39553-b908-4c52-9565-b2066ace15be",
+      "time": 6.966666666666667,
+      "bounds": {
+        "left": 63.453125,
+        "top": 464,
+        "right": 656.546875,
+        "bottom": 998.390625
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    }
+  ],
+  "limitations": [
+    "Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.",
+    "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Fully opaque, untransformed built-in hook layers exclude covered lower-layer text from measurements. Other occlusion, scene contrast, rotated clipping and transitions require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.",
+    "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."
+  ]
+}

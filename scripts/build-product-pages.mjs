@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, cp } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
 import { PRODUCT_HOOKS, PRODUCT_RECIPES } from "../dist/core/index.js";
-import { hashBytes } from "../dist/local/index.js";
+import { hashBytes, listReferencePairs, bundledReferencePairDirectory, bundledReferencePairFile } from "../dist/local/index.js";
 import fonts from "../dist/core/font-manifest.js";
 const draft = process.argv.includes("--draft"), output = path.resolve(process.argv.find((value, index) => index > 1 && !value.startsWith("--")) || ".cache/product-pages"), examples = [];
 for (const [kind, definitions] of [["hooks", PRODUCT_HOOKS], ["recipes", PRODUCT_RECIPES]]) for (const definition of definitions) {
@@ -18,6 +18,13 @@ for (const [kind, definitions] of [["hooks", PRODUCT_HOOKS], ["recipes", PRODUCT
 await mkdir(output, { recursive: true }); await cp("public/fonts", path.join(output, "fonts"), { recursive: true });
 await build({ entryPoints: ["packages/editor/product-gallery-entry.tsx"], bundle: true, outfile: path.join(output, "product-gallery.js"), format: "esm", target: "chrome120", minify: true });
 await writeFile(path.join(output, "examples.json"), JSON.stringify(examples));
+const pairs = await listReferencePairs({ includeUnreviewed: draft, verify: true });
+for (const pair of pairs) {
+  const directory = path.join(output, "library/remixes", pair.id);
+  await cp(bundledReferencePairDirectory(pair.id), directory, { recursive: true });
+  for (const name of ["reference.mp4", "reference-poster.png", "reference-project.zip"]) await cp(bundledReferencePairFile(pair.id, name), path.join(directory, name));
+}
+await writeFile(path.join(output, "reference-pairs.json"), JSON.stringify(pairs.map(pair => ({ id: pair.id }))));
 const font = fonts.find(font => font.id === "inter");
 await writeFile(path.join(output, "fonts.css"), font.faces.map(face => `@font-face{font-family:Inter;src:url(.${face.path}) format('woff2');font-weight:${font.weights.join(" ")};unicode-range:${face.unicodeRange};font-display:swap}`).join("\n") + "\nbody{margin:0}");
 for (const [route, mode, title] of [["hooks", "hooks", "40 product-video hooks · V4V"], ["product-videos", "recipes", "12 editable product films · V4V"]]) {

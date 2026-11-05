@@ -1,0 +1,82 @@
+{
+  "format": "v4v-owned-reference-pair-review",
+  "version": 1,
+  "reviewer": "Codex",
+  "reviewedAt": "2026-11-05T22:25:32.059897+00:00",
+  "accepted": true,
+  "visualEvidence": [
+    "comparison.png",
+    "reference-poster.png",
+    "remix-poster.png",
+    "layout-review.json"
+  ],
+  "observations": [
+    "Actual source evidence frames and scene midpoints inspected before recipe creation.",
+    "Comparison sheet confirms the same scene roles and cut positions with original replacement copy and permitted Studio media.",
+    "Source music is not extracted; the different original Clear Step track uses the editable speed control to match the known 112 BPM reference score.",
+    "The workspace capture waits for a ready preview. No loading indicator is used as a product result."
+  ],
+  "validation": {
+    "fullDecode": true,
+    "chromiumFullPlaybackBothFilms": true,
+    "layoutMinimumPixels": 28,
+    "loudness": {
+      "integratedLufs": -14.12,
+      "truePeakDbtp": -1.53,
+      "rangeLu": 0.6,
+      "silent": false
+    },
+    "portableProjects": true
+  },
+  "limitations": [
+    "Free agent review corroborated by our authored source project; not an automatic-model benchmark or a human listening review.",
+    "No real customer testimonial, narration, speech-timing benchmark or advertising performance claim."
+  ],
+  "files": [
+    {
+      "name": "reference.mp4",
+      "sha256": "0a1c7f9d9d71e5888f6a77d63bbd0ec8fa1551fc78074e846387f980e53aebb1",
+      "bytes": 539159
+    },
+    {
+      "name": "remix.mp4",
+      "sha256": "45a1f5e65764ce672264699ec52bbaf03e29cd8e20ac17dd5acba26260b9ee6a",
+      "bytes": 546142
+    },
+    {
+      "name": "reference-poster.png",
+      "sha256": "3b81ae9e53128df108ade643457f636fc29e1fd244d3f6f68f59db43256a5eb5",
+      "bytes": 108108
+    },
+    {
+      "name": "remix-poster.png",
+      "sha256": "305643004a85e209802ff8a3377804621d3f21127b6a1505aa74f70c78a6aa1d",
+      "bytes": 117188
+    },
+    {
+      "name": "reference-project.zip",
+      "sha256": "f6936f6efb235adb47be55f1d5bc73cc85906e280bf1636c487cab4a7e32bb85",
+      "bytes": 1630448
+    },
+    {
+      "name": "remix-project.zip",
+      "sha256": "c28512b4c7b17a0f07cff35018e283936ba6406d4d39935ccd6dc7ae93e8211d",
+      "bytes": 1707030
+    },
+    {
+      "name": "comparison.png",
+      "sha256": "0a1ca75ad25723450067462a38be438a4183a89ec26f2f7ecb1eec15cd402381",
+      "bytes": 357828
+    },
+    {
+      "name": "recipe.json",
+      "sha256": "315c1c82bb0c7d1e84f01de70d986808c821e48913c43c4cb50860cfd6d2b1cd",
+      "bytes": 2421
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "6bd266b6e03f421350c4414f9825f15692aa925ac2d28474ac07fb92bc76f5c0",
+      "bytes": 5217
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { PRODUCT_HOOKS } from "../core/product-hooks.js";
 import { PRODUCT_RECIPES } from "../core/product-recipes.js";
+import { OWNED_REFERENCE_PAIRS } from "../core/reference-pairs.js";
 import { packageRoot } from "./render-host.js";
 import { hashBytes } from "./files.js";
 import { KitError } from "./errors.js";
@@ -42,4 +43,35 @@ export async function createProductExample(store: ProjectStore, kind: ProductExa
   const bytes = await readFile(path.join(directory, "project.zip")), expected = manifest.files.find(file => file.name === "project.zip");
   if (!expected || bytes.length !== expected.bytes || hashBytes(bytes) !== expected.sha256) throw new KitError("INVALID_INPUT", "The example project failed its integrity check.", 422);
   return importProjectArchive(store, bytes);
+}
+
+export const REFERENCE_PAIR_FILES = ["reference.mp4", "remix.mp4", "reference-poster.png", "remix-poster.png", "reference-project.zip", "remix-project.zip", "comparison.png", "recipe.json", "layout-review.json", "manifest.json", "review.json"] as const;
+const pairManifestSchema = z.object({ format: z.literal("v4v-owned-reference-pair"), version: z.literal(1), id: z.string(), status: z.enum(["rendered-awaiting-visual-review", "reviewed"]), author: z.literal("V4V"), license: z.literal("Apache-2.0"), files: z.array(fileSchema) });
+export function bundledReferencePairDirectory(id: string) {
+  if (!OWNED_REFERENCE_PAIRS.some(entry => entry.id === id)) throw new KitError("NOT_FOUND", "Owned reference example not found.", 404);
+  return path.join(packageRoot, "library", "remixes", id);
+}
+/** Reuse the same owned source bytes instead of shipping duplicate MP4s and ZIPs. */
+export function bundledReferencePairFile(id: string, name: string) {
+  const directory = bundledReferencePairDirectory(id), entry = OWNED_REFERENCE_PAIRS.find(pair => pair.id === id)!;
+  if (!(REFERENCE_PAIR_FILES as readonly string[]).includes(name)) throw new KitError("NOT_FOUND", "Reference example file not found.", 404);
+  const source = ({ "reference.mp4": "preview.mp4", "reference-poster.png": "poster.png", "reference-project.zip": "project.zip" } as Record<string, string>)[name];
+  return source ? path.join(bundledProductExampleDirectory("recipes", entry.sourceRecipeId), source) : path.join(directory, name);
+}
+export async function listReferencePairs(options: { verify?: boolean; includeUnreviewed?: boolean } = {}) {
+  const result: (typeof OWNED_REFERENCE_PAIRS)[number][] = [];
+  for (const entry of OWNED_REFERENCE_PAIRS) {
+    const directory = bundledReferencePairDirectory(entry.id);
+    try {
+      const manifest = pairManifestSchema.parse(JSON.parse(await readFile(path.join(directory, "manifest.json"), "utf8")));
+      if (manifest.id !== entry.id || !options.includeUnreviewed && manifest.status !== "reviewed") continue;
+      for (const name of REFERENCE_PAIR_FILES.slice(0, 9)) {
+        const file = manifest.files.find(file => file.name === name); if (!file) throw new Error("Missing reference example artifact");
+        const target = bundledReferencePairFile(entry.id, name); await access(target);
+        if (options.verify) { const bytes = await readFile(target); if (bytes.length !== file.bytes || hashBytes(bytes) !== file.sha256) throw new Error("Changed reference example artifact"); }
+      }
+      result.push(entry);
+    } catch (error) { if (options.verify && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+  }
+  return result;
 }

@@ -1,0 +1,10 @@
+{
+  "width": 720,
+  "height": 1280,
+  "duration": 21,
+  "playedSeconds": 21,
+  "error": null,
+  "editableProject": true,
+  "gifDecoded": true,
+  "audio": "Muted native playback; FFmpeg loudness is in manifest, no human listening claim."
+}

@@ -3,7 +3,7 @@
   "version": 1,
   "id": "before-after",
   "kind": "recipes",
-  "buildHash": "67461ca748eb7e9ba3e51bfa9b02c619c1b27921d4f4a43ee430a9b6d53522d5",
+  "buildHash": "f2d611314d1f963583701c46eaf6ac380cb928dc931dbd8cbd1a2ec34d92155d",
   "status": "reviewed",
   "author": "V4V",
   "license": "Apache-2.0",
@@ -20,36 +20,36 @@
     "rangeLu": 0.5,
     "silent": false
   },
-  "renderedAt": "2026-11-05T21:47:40.587Z",
+  "renderedAt": "2026-11-05T22:10:56.702Z",
   "files": [
     {
       "name": "preview.mp4",
-      "sha256": "a0c9abaf16e48b1d684d72e71e2f49b7ca56b5b84d2d8583a3ebf4593c340161",
-      "bytes": 543329
+      "sha256": "8f4d759c845c2a33266e1b770db60e8d8e65286bbc11115eb29ffd9fc8810ccf",
+      "bytes": 556413
     },
     {
       "name": "poster.png",
-      "sha256": "7c1332d84ddf383f4d8e812ac515de0954efd7a5f9c9f7cfbbcabd16aff2e1ee",
-      "bytes": 71695
+      "sha256": "272d9e12be9140aa8ccbd39193f6644dcc3d358577c6c71cf71a6937f55fea78",
+      "bytes": 74242
     },
     {
       "name": "contact-sheet.png",
-      "sha256": "c31a8fd39b966d13d59325cba2171965d90052b3e0201940f8851b11b54371aa",
-      "bytes": 79403
+      "sha256": "556911789512e87514fa3c11c2cea2742b672706ac73bf66895d45d91e8fcde1",
+      "bytes": 83049
     },
     {
       "name": "project.zip",
-      "sha256": "9e8f0319201c2d9af8922f545e2fcb0d4feb93d0efa4b4b5a04ad1110725b44e",
-      "bytes": 1530007
+      "sha256": "e8e08e6bc414d9b1665cd52c6b7226a2c90e38047aa7ca8acd5c671cade23d84",
+      "bytes": 1532105
     },
     {
       "name": "example.json",
-      "sha256": "7485c659e21f32aa3a31e8e54bf668077f6b75425b0a470d0efe50eff636a14c",
+      "sha256": "69091dd6b949670a18c39dcf837c743e1b279bf240567ad5bedc11e81899e093",
       "bytes": 10394
     },
     {
       "name": "layout-review.json",
-      "sha256": "4cd44b431ac4ec375a0e7d78a64ac62b076df9d7807272049509f06335f811f8",
+      "sha256": "1d747b547f1d3ba4f54aba216d7ee6c0367952011b6064899a03a0d7d9317eef",
       "bytes": 5253
     }
   ]

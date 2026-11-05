@@ -1,0 +1,97 @@
+{
+  "format": "v4v-product-recipe",
+  "version": 1,
+  "id": "reference-4d8294f6a09adb0e941d99ea23f910d4",
+  "name": {
+    "en": "From openings to original music",
+    "uk": "Від хуків до власної музики"
+  },
+  "description": {
+    "en": "Your own product and script, arranged using a reviewed reference structure.",
+    "uk": "Власний продукт і сценарій, складені за перевіреною структурою референсу."
+  },
+  "productTypes": [
+    "app",
+    "website",
+    "physical-product",
+    "service",
+    "personal-brand"
+  ],
+  "durationSeconds": 9,
+  "aspectRatios": [
+    "9:16"
+  ],
+  "beats": [
+    {
+      "id": "hook-1",
+      "start": 0,
+      "end": 0.1,
+      "role": "hook",
+      "visual": "image",
+      "sceneId": "hf-media-hook",
+      "textTemplate": "{{problem}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "demo-2",
+      "start": 0.1,
+      "end": 0.4,
+      "role": "demo",
+      "visual": "ui",
+      "sceneId": "hf-screen-focus",
+      "textTemplate": "{{action}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "demo-3",
+      "start": 0.4,
+      "end": 0.7,
+      "role": "demo",
+      "visual": "ui",
+      "sceneId": "hf-screen-focus",
+      "textTemplate": "{{benefit}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "cta-4",
+      "start": 0.7,
+      "end": 1,
+      "role": "cta",
+      "visual": "brand",
+      "sceneId": "hf-brand-outro",
+      "textTemplate": "{{cta}}",
+      "techniqueIds": [],
+      "presentation": {}
+    }
+  ],
+  "style": {
+    "background": "#151b24",
+    "foreground": "#ffffff",
+    "accent": "#c83229",
+    "muted": "#b7c1cf",
+    "font": "inter",
+    "motif": "plain",
+    "layout": "center",
+    "radius": 18,
+    "motion": "reveal",
+    "intensity": 0.7,
+    "transition": "cut",
+    "caption": "word-pop"
+  },
+  "hookCategory": "pain",
+  "music": {
+    "energy": "steady",
+    "bpm": 112,
+    "confidence": "high"
+  },
+  "origin": {
+    "kind": "reviewed-reference",
+    "referenceSha256": "0a1c7f9d9d71e5888f6a77d63bbd0ec8fa1551fc78074e846387f980e53aebb1",
+    "analysisSha256": "a152641c4cb6ea12970aa8f3b8e7d17e5604bdbcbb0cd70ff8eb433b827b29c6",
+    "reviewSha256": "4d8294f6a09adb0e941d99ea23f910d4304410182f30d00163e7ce043906c183",
+    "reviewedAt": "2026-11-05T22:07:18.277Z"
+  }
+}

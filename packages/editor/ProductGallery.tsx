@@ -3,13 +3,14 @@ import { useMemo, useState } from "react";
 import { PRODUCT_HOOKS, HOOK_CATEGORIES } from "../core/product-hooks.js";
 import { PRODUCT_RECIPES } from "../core/product-recipes.js";
 import { PRODUCT_TYPES } from "../core/product-recipe.js";
+import { OWNED_REFERENCE_PAIRS } from "../core/reference-pairs.js";
 import s from "./product-gallery.module.css";
 
-type Props = { mode: "hooks" | "recipes"; availableIds: string[]; assetUrl: (file: string) => string; editorHref: string; hooksHref: string; recipesHref: string };
+type Props = { mode: "hooks" | "recipes"; availableIds: string[]; referencePairIds?: string[]; assetUrl: (file: string) => string; editorHref: string; hooksHref: string; recipesHref: string };
 const categoryNames: Record<string, string> = { pain: "Pain", question: "Question", myth: "Myth", result: "Result", "before-after": "Before / after", price: "Price", pov: "POV", demo: "Demo", "social-proof": "Evidence", curiosity: "Curiosity", visual: "Visual" };
 
 /** Original, shared public library. Only supply IDs with reviewed, installed media. */
-export function ProductGallery({ mode, availableIds, assetUrl, editorHref, hooksHref, recipesHref }: Props) {
+export function ProductGallery({ mode, availableIds, referencePairIds = [], assetUrl, editorHref, hooksHref, recipesHref }: Props) {
   const [language, setLanguage] = useState<"en" | "uk">("en"), [query, setQuery] = useState(""), [category, setCategory] = useState(""), [product, setProduct] = useState(""), [copied, setCopied] = useState("");
   const uk = language === "uk", hooks = mode === "hooks";
   const entries = useMemo(() => (hooks ? PRODUCT_HOOKS : PRODUCT_RECIPES).filter(entry => availableIds.includes(entry.id) && (!product || entry.productTypes.some(type => type === product)) && (!category || ("category" in entry ? entry.category : entry.hookCategory) === category) && `${entry.name.en} ${entry.name.uk} ${"formula" in entry ? `${entry.formula.en} ${entry.formula.uk}` : entry.description[language]}`.toLowerCase().includes(query.toLowerCase())), [hooks, availableIds, product, category, query, language]);
@@ -46,6 +47,15 @@ export function ProductGallery({ mode, availableIds, assetUrl, editorHref, hooks
       </article>)}</div>
       {availableIds.length > 0 && !entries.length ? <p>{uk ? "Немає збігів. Спробуй інший фільтр." : "No matches. Try a different filter."}</p> : null}
     </section>
+    {!hooks && referencePairIds.length > 0 ? <section className={s.pairs} id="reference-pairs" aria-label="Owned reference and remix examples">
+      <p className={s.eyebrow}>{uk ? "ВЛАСНИЙ РЕФЕРЕНС → НОВИЙ РОЛИК" : "OWNED REFERENCE → A NEW FILM"}</p>
+      <h2>{uk ? "Збережи ритм. Розкажи своє." : "Keep the rhythm. Tell your story."}</h2>
+      <p className={s.pairIntro}>{uk ? "Три приклади на власних матеріалах V4V. Новий текст, окремий трек і редагований проєкт для кожного реміксу." : "Three examples using original V4V material. New copy, a different track and an editable project for each remix."}</p>
+      {OWNED_REFERENCE_PAIRS.filter(pair => referencePairIds.includes(pair.id)).map(pair => <div key={pair.id} className={s.pair} role="group" aria-labelledby={`pair-${pair.id}`}>
+        <div className={s.pairCopy}><h3 id={`pair-${pair.id}`}>{pair.name[language]}</h3><p>{pair.description[language]}</p><a href={assetUrl(`remixes/${pair.id}/comparison.png`)}>{uk ? "Порівняти кадри" : "Compare the frames"} ↗</a><a href={assetUrl(`remixes/${pair.id}/recipe.json`)} download>{uk ? "Зберегти структуру" : "Save the structure"} ↓</a></div>
+        {(["reference", "remix"] as const).map(side => <figure key={side}><figcaption>{side === "reference" ? uk ? "Наш референс" : "Our reference" : uk ? "Наш ремікс" : "Our remix"}</figcaption><video controls playsInline preload="none" poster={assetUrl(`remixes/${pair.id}/${side}-poster.png`)} src={assetUrl(`remixes/${pair.id}/${side}.mp4`)} aria-label={`${pair.name[language]} · ${side}`} /><a href={assetUrl(`remixes/${pair.id}/${side}-project.zip`)} download>{uk ? "Редагований проєкт" : "Editable project"} ↓</a></figure>)}
+      </div>)}
+    </section> : null}
     <section className={s.finish}><p className={s.eyebrow}>OPEN VIDEO KIT</p><h2>{uk ? "Тепер — про твій продукт." : "Now make it about your product."}</h2><p>{uk ? "Заміни текст і матеріали своїми. Перевір твердження. Подивись готовий ролик перед публікацією." : "Use your own copy and media. Check the claims. Watch the finished film before publishing."}</p><a className={s.primary} href={editorHref}>{uk ? "Зробити ролик" : "Make a film"} ↗</a><p className={s.license}>{uk ? "Оригінальні приклади V4V · Apache-2.0. Схеми для експериментів, без обіцянок рекламного результату." : "Original V4V examples · Apache-2.0. Starting points to test, with no promised advertising outcome."}</p></section>
   </main>;
 }

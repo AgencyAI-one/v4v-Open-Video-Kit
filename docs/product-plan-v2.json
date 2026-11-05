@@ -184,9 +184,10 @@
       "id": "gallery",
       "requirement": "Launch gallery and original reference pairs",
       "acceptance": "12 rendered product examples and 3 owned/permitted reference→remix pairs with source projects; no third-party gallery footage.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
-        "2026-11-05: 12 reviewed product films and 40 hook films with portable projects now ship in the installed library. Shared gallery works in Studio and is integrated into V4V. Three owned reference-to-remix pairs remain to be produced."
+        "2026-11-05: 12 reviewed product films and 40 hook films with portable projects now ship in the installed library. Shared gallery works in Studio and is integrated into V4V. Three owned reference-to-remix pairs remain to be produced.",
+        "2026-11-05: Three owned reference/remix pairs generated through real measured-evidence review and recipe dry-run/apply. All source evidence and comparison sheets inspected; six full films played in Chromium; original replacement copy and a different original track at matched tempo. Portable projects, 28 px layout audit, range/path guards and real Studio library tests passed. Hosted final package/browser verification remains a release gate."
       ]
     },
     {
@@ -205,9 +206,10 @@
       "id": "launch-assets",
       "requirement": "README, onboarding GIF and launch material",
       "acceptance": "Accurate product-link-to-editable-MP4 positioning, gallery/hooks links, original agent-made launch film and Product Hunt copy; prepare outreach material without sending it.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
-        "2026-11-05: README positioning updated for product/reference/recording starts, optional local install and honest hosted availability. Original onboarding GIF, launch film and outreach drafts remain pending."
+        "2026-11-05: README positioning updated for product/reference/recording starts, optional local install and honest hosted availability. Original onboarding GIF, launch film and outreach drafts remain pending.",
+        "2026-11-05: Original 21-second launch film, editable ZIP, real-capture onboarding GIF, Product Hunt/UK announcement/unsent outreach drafts and dated release calendar prepared. Contact sheet/GIF frames inspected; full browser playback, FFmpeg decode, text audit and artifact hashes passed. No publication, outreach, human beta or continuous elapsed-time claim."
       ]
     },
     {

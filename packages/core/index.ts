@@ -49,3 +49,4 @@ export * from "./agent-guide.js";
 export * from "./guide-progress.js";
 export * from "./brand-kit.js";
 export * from "./music.js";
+export * from "./reference-pairs.js";

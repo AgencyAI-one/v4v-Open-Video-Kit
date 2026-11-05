@@ -28,7 +28,7 @@ import { silenceOptionsSchema } from "../core/silence.js";
 import { duckingOptionsSchema, duckingSelectionSchema } from "../core/ducking.js";
 import { MUSIC_TRACKS, musicTrackIdSchema, addMusicInputSchema } from "../core/music.js";
 import { addLibraryMusic } from "./music.js";
-import { listProductExamples, bundledProductExampleDirectory, PRODUCT_EXAMPLE_FILES } from "./product-examples.js";
+import { listProductExamples, bundledProductExampleDirectory, PRODUCT_EXAMPLE_FILES, listReferencePairs, bundledReferencePairFile, REFERENCE_PAIR_FILES } from "./product-examples.js";
 import { inspectProjectDucking } from "./ducking.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
@@ -111,6 +111,8 @@ export async function startStudio(root: string, options: { port?: number; captur
         } finally { res.off("close", cancel); }
       }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/kit/product-examples" && method === "GET") { json(res, await listProductExamples()); return; }
+      if (route === "/api/kit/reference-pairs" && method === "GET") { json(res, await listReferencePairs()); return; }
       if (route === "/api/kit/technique-example" && method === "POST") { const input = z.object({ techniqueId: techniqueIdSchema }).strict().parse(await inputJson(req)); json(res, store.view(await store.create(techniqueExampleTimeline(input.techniqueId))), 201); return; }
       if (route === "/api/kit/style-example" && method === "POST") { const input = z.object({ styleId: z.string().max(100) }).strict().parse(await inputJson(req)); json(res, store.view(await createStyleExample(store, input.styleId)), 201); return; }
       if (route === "/api/video-editor/bundle" && method === "POST") {
@@ -223,7 +225,12 @@ export async function startStudio(root: string, options: { port?: number; captur
         const file = await inside(store.root, path.relative(store.root, selected)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, url.searchParams.get("poster") && url.searchParams.has("variant") ? "image/png" : job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
-      if (route === "/api/kit/product-examples" && method === "GET") { json(res, await listProductExamples()); return; }
+      const referencePair = route.match(/^\/creative-assets\/remixes\/([a-z0-9-]+)\/([a-z0-9.-]+)$/);
+      if (referencePair) {
+        const [, id, name] = referencePair;
+        if (!(REFERENCE_PAIR_FILES as readonly string[]).includes(name)) throw new KitError("NOT_FOUND", "Reference example file not found.", 404);
+        await serveFile(req, res, bundledReferencePairFile(id, name), name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".png") ? "image/png" : name.endsWith(".zip") ? "application/zip" : "application/json"); return;
+      }
       const productExample = route.match(/^\/creative-assets\/(hooks|recipes)\/([a-z0-9-]+)\/([a-z0-9.-]+)$/);
       if (productExample) {
         const [, kind, id, name] = productExample;

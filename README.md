@@ -4,7 +4,13 @@ Turn your product link, reference video or own recording into an editable film. 
 
 Local editing and rendering need no V4V account or API key. Optional voice and generated media use a connected service with a quote before spending. V4V Video Editor and MCP use the same engine through account-owned storage and server-render adapters; availability depends on the deployed version and its reported capabilities.
 
-**0.2 development:** original recipes, 40 bilingual hook formulas, three-opening exports, an agent guide, portable brand kits and three licensed music tracks are implemented. The new hosted hook/music/upload flows have local HTTP MCP and browser acceptance. The [product-plan tracker](docs/product-plan-v2.json) records remaining work, including paid deep reference analysis, final gallery/launch review, current cross-platform CI and real human beta. Public production deployment is separate. Earlier engine/platform evidence is in [implementation evidence](docs/IMPLEMENTATION.md).
+**0.2 development:** original recipes, 40 bilingual hook videos, three-opening exports, an agent guide, portable brand kits and three licensed music tracks are implemented. The gallery includes 12 editable films and three original reference/remix pairs. Hosted hook/music/upload flows have local HTTP MCP and browser acceptance. The [product-plan tracker](docs/product-plan-v2.json) records remaining release gates, including paid analysis benchmarking, current cross-platform CI and real human beta. Public production deployment is separate. Earlier engine/platform evidence is in [implementation evidence](docs/IMPLEMENTATION.md).
+
+[Watch the original 21-second launch film](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/raw/refs/heads/main/launch/open-video-kit.mp4) · [Download its editable project](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/raw/refs/heads/main/launch/project.zip)
+
+![Actual Studio workflow and three completed opening variants](https://github.com/AgencyAI-one/v4v-Open-Video-Kit/raw/refs/heads/main/launch/onboarding.gif)
+
+The GIF is an edited sequence of real Studio captures, not a continuous timing benchmark. [Launch copy and release calendar](docs/launch-plan-v2.md).
 
 ## Start with what you have
 

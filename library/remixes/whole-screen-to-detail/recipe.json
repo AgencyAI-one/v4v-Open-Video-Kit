@@ -1,0 +1,108 @@
+{
+  "format": "v4v-product-recipe",
+  "version": 1,
+  "id": "reference-708f467925805c6b2f573ffe62a3ee6f",
+  "name": {
+    "en": "From one action to a clear detail",
+    "uk": "Від однієї дії до зрозумілої деталі"
+  },
+  "description": {
+    "en": "Your own product and script, arranged using a reviewed reference structure.",
+    "uk": "Власний продукт і сценарій, складені за перевіреною структурою референсу."
+  },
+  "productTypes": [
+    "app",
+    "website",
+    "physical-product",
+    "service",
+    "personal-brand"
+  ],
+  "durationSeconds": 9,
+  "aspectRatios": [
+    "9:16"
+  ],
+  "beats": [
+    {
+      "id": "hook-1",
+      "start": 0,
+      "end": 0.1,
+      "role": "hook",
+      "visual": "image",
+      "sceneId": "hf-media-hook",
+      "textTemplate": "{{action}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "demo-2",
+      "start": 0.1,
+      "end": 0.3259259259259259,
+      "role": "demo",
+      "visual": "ui",
+      "sceneId": "hf-screen-focus",
+      "textTemplate": "{{action}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "demo-3",
+      "start": 0.3259259259259259,
+      "end": 0.5518518518518518,
+      "role": "demo",
+      "visual": "ui",
+      "sceneId": "hf-screen-focus",
+      "textTemplate": "{{after}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "benefit-4",
+      "start": 0.5518518518518518,
+      "end": 0.7740740740740741,
+      "role": "benefit",
+      "visual": "slogan",
+      "sceneId": "hf-color-card",
+      "textTemplate": "{{benefit}}",
+      "techniqueIds": [],
+      "presentation": {}
+    },
+    {
+      "id": "cta-5",
+      "start": 0.7740740740740741,
+      "end": 1,
+      "role": "cta",
+      "visual": "brand",
+      "sceneId": "hf-brand-outro",
+      "textTemplate": "{{cta}}",
+      "techniqueIds": [],
+      "presentation": {}
+    }
+  ],
+  "style": {
+    "background": "#151b24",
+    "foreground": "#ffffff",
+    "accent": "#c83229",
+    "muted": "#b7c1cf",
+    "font": "inter",
+    "motif": "plain",
+    "layout": "center",
+    "radius": 18,
+    "motion": "reveal",
+    "intensity": 0.7,
+    "transition": "cut",
+    "caption": "word-pop"
+  },
+  "hookCategory": "demo",
+  "music": {
+    "energy": "steady",
+    "bpm": 112,
+    "confidence": "high"
+  },
+  "origin": {
+    "kind": "reviewed-reference",
+    "referenceSha256": "9c4ebb38ed3f52068c67862bb2bd276638b5eb2afb53c587b98371641836e288",
+    "analysisSha256": "4cfb0d7605194c155b5705133e3a1f62678c422a23de9faaa4c331f36acad4c4",
+    "reviewSha256": "708f467925805c6b2f573ffe62a3ee6fb1122811161f66d61f7cb8e1120eff9c",
+    "reviewedAt": "2026-11-05T22:08:09.004Z"
+  }
+}

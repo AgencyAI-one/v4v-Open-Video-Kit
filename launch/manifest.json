@@ -1,0 +1,75 @@
+{
+  "format": "v4v-original-launch-media",
+  "version": 1,
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "duration": 21,
+  "width": 720,
+  "height": 1280,
+  "loudness": {
+    "integratedLufs": -14.03,
+    "truePeakDbtp": -1.42,
+    "rangeLu": 1.9,
+    "silent": false
+  },
+  "claims": {
+    "hooks": 40,
+    "recipes": 12,
+    "variants": 3
+  },
+  "limitations": [
+    "Original agent-authored film with instrumental music; no generated voice, customer testimonial or measured first-film time.",
+    "The GIF is an edited sequence of real Studio captures. It does not represent continuous elapsed time or a quoted customer session.",
+    "No public hosted availability or ChatGPT connector acceptance is claimed by this film."
+  ],
+  "files": [
+    {
+      "name": "open-video-kit.mp4",
+      "sha256": "9b2533f3d41009bd9123cb1a8d7ceaeebc091429e389c9f3844f1a626376aae3",
+      "bytes": 1525279
+    },
+    {
+      "name": "project.zip",
+      "sha256": "57aa403c5c0cdc6bd00c2d183e04d8b30c3a5aee5ebb70a9f7ae824b462c7682",
+      "bytes": 2418993
+    },
+    {
+      "name": "onboarding.gif",
+      "sha256": "dcae63ac412fe6c40a2d02835a7df19f3f8c023a57e68d012c1d69873abb0590",
+      "bytes": 640342
+    },
+    {
+      "name": "gallery.png",
+      "sha256": "7bb8b920e67394b1a21bcb0f23f32e775f0b641def26f1db96b5c2b62f043fe1",
+      "bytes": 74732
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "cc36fbb77be0d96189972a8431a9804898f9d7e7c2fdc8a737f7fd38de2bc2ee",
+      "bytes": 224113
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "17f63c24e601f188ac57489405a2544442b092647f4f160b37c9b433a206938e",
+      "bytes": 10496
+    }
+  ],
+  "review": {
+    "reviewer": "Codex",
+    "reviewedAt": "2026-11-05T22:37:23.274640+00:00",
+    "visualEvidence": [
+      "contact-sheet.png",
+      "gallery.png",
+      "onboarding.gif"
+    ],
+    "checks": [
+      "Actual 12-scene contact sheet inspected; UI crops enlarged and gallery captured after playback readiness.",
+      "Full 21-second native Chromium playback, GIF decode and hash-verified editable project passed.",
+      "Text layout minimum 28 and full FFmpeg decode passed; loudness measured separately."
+    ],
+    "limitations": [
+      "No human listening review, customer session or measured first-film time."
+    ]
+  }
+}
