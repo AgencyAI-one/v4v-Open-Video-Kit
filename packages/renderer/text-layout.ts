@@ -7,6 +7,7 @@ import { drawEditorText, type TextPaint } from "./text-render.js";
 import { resolveSafeArea } from "../core/safe-area.js";
 import { creativeStyle } from "../core/library.js";
 import { SceneTextMeasurer } from "./scene-text-layout.js";
+import { isOpaqueHookLayer } from "../core/hook-variants.js";
 import { planSceneLayout } from "../core/scene-layout.js";
 import { applyEditorOperations } from "../core/operations.js";
 
@@ -76,6 +77,8 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     const to = timeline.clips.find(clip => clip.id === transition.toClipId)!;
     return timeline.tracks.find(track => track.id === to.trackId)?.hidden ? [] : [{ start: to.start - transition.duration / 2, end: to.start + transition.duration / 2, ids: [transition.fromClipId, transition.toClipId] }];
   });
+  const layerOrder = new Map(timeline.tracks.map((track, index) => [track.id, index]));
+  const opaqueLayers = timeline.clips.filter(clip => isOpaqueHookLayer(clip) && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
   const samples = sampleFrames(timeline, clips, options.maxSamples); let measurements = 0, sampledFrames = 0, limited = samples.frames.length < samples.count;
   if (!profile.aspectMatches) add({ code: "SAFE_AREA_ASPECT", message: "The saved guide uses a different aspect ratio. Select a matching profile or define a custom destination guide." });
   try {
@@ -83,8 +86,13 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     signal?.throwIfAborted();
     const time = frame / timeline.fps, active: { clip: EditorClip; measure: ReturnType<typeof measureTextFrame> }[] = [];
     sampledFrames++;
+    const transitioning = new Set(transitionWindows.filter(window => time >= window.start && time < window.end).flatMap(window => window.ids));
+    const cover = opaqueLayers.filter(clip => time >= clip.start && time < clip.start + clip.duration && !transitioning.has(clip.id));
     for (const clip of clips) {
       if (time < clip.start || time >= clip.start + clip.duration) continue;
+      if (cover.some(top => (layerOrder.get(top.trackId) ?? -1) > (layerOrder.get(clip.trackId) ?? -1))) {
+        const stat = stats.get(clip.id)!; stat.occludedSamples = (stat.occludedSamples || 0) + 1; continue;
+      }
       if (++measurements > 40000) { limited = true; measurements--; break outer; }
       const measure = clip.motion ? await scenes.measure(clip, time) : measureTextFrame(ctx, clip, timeline, time), stat = stats.get(clip.id)!;
       stat.samples++;
@@ -132,7 +140,6 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     }
     // Scene measurement excludes transition transforms/held handles. Ignore overlap
     // involving those scenes during the exact compositor window; other layers still count.
-    const transitioning = new Set(transitionWindows.filter(window => time >= window.start && time < window.end).flatMap(window => window.ids));
     // Conservative glyph-rectangle overlap, excluding panels and their shadows.
     overlap: for (let a = 0; a < active.length; a++) for (let b = a + 1; b < active.length; b++) {
       if (overlapComparisons >= 200000) { limited = true; break overlap; }
@@ -146,16 +153,17 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     if (sampledFrames % 20 === 0) await new Promise(resolve => setTimeout(resolve, 0));
   }
   } finally { scenes.dispose(); }
-  const unmeasuredClipIds = [...stats.values()].filter(s => !s.samples).map(s => s.clipId);
+  const unmeasuredClipIds = [...stats.values()].filter(s => !s.samples && !s.occludedSamples).map(s => s.clipId);
   limited ||= truncated || overlapComparisons > 200000;
   if (limited || unmeasuredClipIds.length) issues.set("TEXT_SAMPLING_LIMIT", { severity: "P1", code: "TEXT_SAMPLING_LIMIT", message: "A bounded frame, comparison or report limit was reached. Inspect a shorter selection; this is not a full-frame proof." });
   for (const clip of clips) {
+    if (!stats.get(clip.id)!.samples && stats.get(clip.id)!.occludedSamples) continue;
     if (clip.mask) add({ code: "TEXT_MASK_REVIEW", clipId: clip.id, message: "A geometric mask can hide measured text. Inspect actual frames; automatic layout does not fit text inside a mask." });
     if (clip.motion?.htmlPackageId === "browser-stage" && !clip.motion.mediaAssetId) add({ code: "HTML_PLACEHOLDER_TEXT_REVIEW", clipId: clip.id, message: "The browser placeholder is Canvas text outside DOM line-box measurement. Supply the intended media and review the frame." });
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Fully opaque, untransformed built-in hook layers exclude covered lower-layer text from measurements. Other occlusion, scene contrast, rotated clipping and transitions require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */

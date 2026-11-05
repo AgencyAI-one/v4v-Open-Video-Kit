@@ -22,6 +22,7 @@ async function start() {
     cloudGeneration: config.cloud.configured ? { apiBase: "/api/kit/cloud" } : undefined,
     transcriptionDescription: "Recognize speech locally with Whisper. Word timings are estimates; review the words and timing before publishing. No credits are used.",
     portableBundles: httpPortableBundles,
+    hookVariants: true,
     silenceAnalysis: httpSilenceAnalysis,
     duckingAnalysis: httpDuckingAnalysis,
     capture: config.capture.available ? httpCapture : undefined,

@@ -15,7 +15,9 @@ import { ProjectStore, type DiskProject, type ResolvedAsset } from "./project-st
 import { packageRoot, serveFile } from "./render-host.js";
 import { inside, hashBytes } from "./files.js";
 import { errorResult, KitError } from "./errors.js";
-import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
+import { cancelExport, getExport, startExport, startHookExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
+import { buildHookVariants, getHookBatch, type HookBatch } from "./hook-variants.js";
+import { hookVariantsInputSchema } from "../core/hook-variants.js";
 import { localLibrary, importLibraryMedia } from "./library-store.js";
 import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./bundle.js";
 import { captureOptionsSchema, type CapturePorts } from "./capture.js";
@@ -54,7 +56,14 @@ export async function startStudio(root: string, options: { port?: number; captur
   const mediaView = (item: ResolvedAsset) => ({ id: item.asset.id, name: item.asset.name, kind: item.asset.kind, duration: item.asset.duration, width: item.asset.width, height: item.asset.height, url: `/api/assets/${item.asset.sha256}` });
   const projectView = (project: DiskProject) => ({ ...store.view(project), media: project.assets.map(asset => mediaView({ asset, file: "" })) });
   const cloud = studioCloud(store, projectView, options.cloudClient);
-  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
+  const hookOutputs = z.array(z.object({ file: z.string(), hookId: z.string(), poster: z.string().optional() }));
+  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => {
+    const outputs = job.hookBatchId ? hookOutputs.safeParse(job.report?.outputs) : undefined;
+    return { ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}`,
+      ...(outputs?.success ? { variants: outputs.data.map((output, index) => ({ hookId: output.hookId, ...(output.poster ? { posterUrl: `/api/exports/${job.export_id}?variant=${index}&poster=1` } : {}), playbackUrl: `/api/exports/${job.export_id}?variant=${index}`, downloadUrl: `/api/exports/${job.export_id}?variant=${index}&download=1` })) } : {}) } : {}) };
+  };
+  const hookView = (batch: HookBatch) => ({ id: batch.id, sourceProjectId: batch.source.projectId, sourceRevision: batch.source.revision, openingSeconds: batch.openingFrames / batch.source.timeline.fps, audio: batch.audio,
+    variants: batch.variants.map(v => ({ hookId: v.hookId, title: v.title, projectId: v.projectId, revision: v.snapshot?.revision || 1 })) });
   const server = createServer(async (req, res) => {
     try {
       const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
@@ -164,6 +173,20 @@ export async function startStudio(root: string, options: { port?: number; captur
         const resolved = await Promise.all(timelineMediaIds(input.timeline).map(id => resolveAsset(id, project)));
         json(res, projectView(await store.updateResolved(project.id, input.revision, input.timeline, resolved))); return;
       }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/hooks$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), batchId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/), input: hookVariantsInputSchema, dryRun: z.boolean().default(true) }).strict().parse(await inputJson(req));
+        const result = await buildHookVariants(store, match[1], input.revision, input.batchId, input.input, input.dryRun);
+        json(res, result.dryRun ? result : hookView(result.batch)); return;
+      }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/hooks\/([a-zA-Z0-9_-]+)(\/export)?$/);
+      if (match && (method === "GET" && !match[3] || method === "POST" && match[3])) {
+        const batch = await getHookBatch(store, match[2]);
+        if (batch.source.projectId !== match[1]) throw new KitError("NOT_FOUND", "Hook batch is not part of this project.", 404);
+        if (method === "GET") { json(res, hookView(batch)); return; }
+        const input = z.object({ retryFailed: z.boolean().default(false) }).strict().parse(await inputJson(req));
+        json(res, exportView(await startHookExport(store, batch.id, input.retryFailed)), 202); return;
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/render$/);
       if (match && method === "POST") { const input = z.object({ revision: z.number().int(), format: z.enum(LOCAL_EXPORT_FORMATS).default("mp4"), retryFailed: z.boolean().default(false) }).strict().parse(await inputJson(req)); json(res, exportView(await startExport(store, match[1], input.revision, input.format, input.retryFailed)), 202); return; }
       if (match && method === "GET") { const job = await getExport(store, url.searchParams.get("exportId") || ""); if (job.project_id !== match[1]) throw new KitError("NOT_FOUND", "Export is not part of this project.", 404); json(res, exportView(job)); return; }
@@ -178,7 +201,17 @@ export async function startStudio(root: string, options: { port?: number; captur
       }
       match = route.match(/^\/api\/exports\/([a-zA-Z0-9_-]+)$/);
       if (match && method === "DELETE") { json(res, await cancelExport(store, match[1])); return; }
-      if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); const file = await inside(store.root, path.relative(store.root, job.output)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
+      if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); let selected = job.output;
+        if (url.searchParams.has("variant")) {
+          const index = z.coerce.number().int().min(0).max(2).parse(url.searchParams.get("variant")), outputs = job.hookBatchId ? hookOutputs.safeParse(job.report?.outputs) : undefined;
+          if (!outputs?.success || !outputs.data[index]) throw new KitError("NOT_FOUND", "Hook output not found.", 404);
+          selected = outputs.data[index].file;
+          if (url.searchParams.get("poster")) {
+            if (!outputs.data[index].poster) throw new KitError("NOT_FOUND", "Hook poster not found.", 404);
+            selected = outputs.data[index].poster!;
+          }
+        }
+        const file = await inside(store.root, path.relative(store.root, selected)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, url.searchParams.get("poster") && url.searchParams.has("variant") ? "image/png" : job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
       if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }

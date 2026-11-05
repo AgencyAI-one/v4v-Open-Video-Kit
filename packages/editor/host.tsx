@@ -29,6 +29,7 @@ export type EditorHost = {
   cloudGeneration?: { apiBase: string; ownerOnly?: boolean };
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
+  hookVariants?: boolean;
   portableBundles?: {
     export: (projectId: string, revision: number) => Promise<Blob>;
     import: (file: File) => Promise<EditorProject>;

@@ -47,6 +47,7 @@ import { EditorLibrary } from "./EditorLibrary.js";
 import { EditorAudioPanel } from "./EditorAudioPanel.js";
 import { SilencePanel } from "./SilencePanel.js";
 import { AudioDuckingPanel } from "./AudioDuckingPanel.js";
+import { HookVariantsPanel } from "./HookVariantsPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
 import { CreativePanel } from "./CreativePanel.js";
 import { resolveSafeArea } from "../core/safe-area.js";
@@ -115,6 +116,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   >([]);
   const [projectCursor, setProjectCursor] = useState<number | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [hookOpen, setHookOpen] = useState(false);
   const [format, setFormat] = useState<"mp4" | "webm" | "mp3" | "mp4-cover">("mp4");
   const [audioTrack, setAudioTrack] = useState("voice");
   const [appendAudio, setAppendAudio] = useState(true);
@@ -1423,11 +1425,12 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               <span>Share project</span>
             </button>
           ) : null}
+          {host.hookVariants && timeline.mode !== "audiobook" ? <button className={s.secondaryButton} disabled={readOnly || !timeline.clips.length || !ready || Boolean(busy)} onClick={() => { setPlaying(false); setHookOpen(true); setExportOpen(true); }}>3 more hooks</button> : null}
           <button
             className={s.primaryButton}
             disabled={readOnly || !timeline.clips.length || !ready}
             onClick={() => {
-              setPlaying(false);
+              setPlaying(false); setHookOpen(false);
               if (timeline.mode === "audiobook" && (format === "mp4" || format === "webm")) setFormat("mp3");
               setExportOpen(true);
             }}
@@ -2122,7 +2125,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       {exportOpen ? (
         <div className={s.modalBackdrop}>
           <div
-            className={s.dialog}
+            className={`${s.dialog} ${hookOpen ? s.hookDialog : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label="Export video or audio"
@@ -2130,7 +2133,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           >
             <div className={s.modalHeader}>
               <h2>
-                {exported ? "Ready for the world" : "Give your story a home"}
+                {hookOpen ? "Three openings, one film" : exported ? "Ready for the world" : "Give your story a home"}
               </h2>
               <button
                 aria-label="Close export"
@@ -2141,6 +2144,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               </button>
             </div>
             <div className={s.dialogBody}>
+              {hookOpen ? <HookVariantsPanel timeline={timeline} media={media} projectId={projectId} revision={revision} prepare={saveForAudioAnalysis} /> : <>
               {exported ? (
                 <>
                   <video
@@ -2279,6 +2283,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                   {notice}
                 </p>
               ) : null}
+              </>}
             </div>
           </div>
         </div>

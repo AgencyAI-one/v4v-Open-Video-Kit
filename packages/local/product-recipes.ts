@@ -1,3 +1,4 @@
+import { nextSuggestions } from "../core/agent-guide.js";
 import { mkdir } from "node:fs/promises";
 import { productRecipeSchema, recipeIdSchema, type ProductRecipe } from "../core/product-recipe.js";
 import { getProductRecipe, PRODUCT_RECIPES } from "../core/product-recipes.js";
@@ -56,5 +57,5 @@ export async function remixProjectFromRecipe(projects: ProjectStore, projectId: 
   const project = await projects.get(projectId);
   if (project.revision !== revision) throw new KitError("CONFLICT", "Read the latest project revision before remixing.", 409);
   const plan = await planRecipeRemix(project.timeline, recipe, input, project.assets);
-  return { projectId, revision, dryRun, ...plan, ...(dryRun ? {} : { project: projects.view(await projects.edit(projectId, revision, plan.operations)) }) };
+  return { projectId, revision, dryRun, ...plan, next_suggestions: nextSuggestions("assembled", input.language), ...(dryRun ? {} : { project: projects.view(await projects.edit(projectId, revision, plan.operations)) }) };
 }

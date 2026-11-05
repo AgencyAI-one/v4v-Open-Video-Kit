@@ -1925,3 +1925,5 @@
 .capturePanel summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .capturePanel form { display: grid; gap: 10px; }
 .capturePanel input { min-width: 0; }
+
+.dialog.hookDialog { width: min(960px, calc(100vw - 32px)); max-width: 960px; }

@@ -24,3 +24,5 @@ export * from "./style-packs.js";
 export * from "./technique-packs.js";
 export * from "./product-scenes.js";
 export * from "./product-recipes.js";
+export * from "./hook-variants.js";
+export * from "./agent-guide.js";

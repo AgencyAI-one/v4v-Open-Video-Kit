@@ -92,29 +92,41 @@
       "id": "hooks",
       "requirement": "40 original bilingual hooks",
       "acceptance": "Each has category, EN/UK formula, first scene/settings, 0–1.5s beat timing, product fit, bad example, fact requirements and original 3s video example.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "40 original EN/UK hook formulas, product filters, fact bindings and first-frame/timing settings implemented. Public 3-second demo media still pending.",
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+      ]
     },
     {
       "id": "hook-variants",
       "requirement": "Three hook variants with shared body rendering",
       "acceptance": "build_hook_variants creates editable versions changing only the opening; render body once and reuse it; side-by-side previews, select one or export all three.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Local core/CLI/MCP and Studio create three editable projects with an identical body/audio. Durable export renders body once, concatenates all three MP4s, saves all to Library and provides preview posters/downloads. Hosted adapter remains pending.",
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+      ]
     },
     {
       "id": "onboarding",
       "requirement": "Agent guide for three starting paths",
       "acceptance": "Idea/product, reference or own recording; environment/capability/balance summary, up to three relevant questions/examples/concepts, first film and next actions.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Shared get_started supports product/reference/recording starts, actual local readiness, available-only examples, missing-context questions and free/quote-required price states. Hosted capability/balance adapter and full first-film acceptance remain pending.",
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+      ]
     },
     {
       "id": "agent-tools",
       "requirement": "Onboarding tools, prompts and skills",
       "acceptance": "get_started, next_suggestions with truthful cost state on key tool responses; make-video/remix/hooks/improve MCP prompts; Kit start skill for Claude/Codex; conversational first run instructions.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Local get_started, make-video/remix/hooks/improve prompts and next_suggestions on creation/remix/hooks/completed export. Original start skill plus Codex/Claude repository entries validated and included in npm pack. Persistent review rounds, saved brand kit and hosted tools remain pending.",
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+      ]
     },
     {
       "id": "improvement",
@@ -148,8 +160,11 @@
       "id": "hooks-page",
       "requirement": "Public 40 hooks page and editor entry",
       "acceptance": "Citable hook cards with actual demo videos; editor action for three more variants; frontend browser/accessibility and metadata validation.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Studio has 3 more hooks, editable fact-aware selection, three-video comparison, independent downloads and reconnect recovery. Public 40-hook page and hosted UI activation pending.",
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+      ]
     },
     {
       "id": "launch-assets",

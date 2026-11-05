@@ -24,7 +24,7 @@ import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
 import { renderAudioProject } from "../local/audio-export.js";
 import { renderProject, snapshotProject } from "../local/render.js";
-import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
+import { cancelExport, getExport, startExport, startHookExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
 import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
 import { startStudio } from "../local/studio-server.js";
@@ -40,6 +40,11 @@ import { installStylePack, validateStylePack, createStyleExample } from "../loca
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
+import { getLocalStarted } from "../local/agent-guide.js";
+import { getStartedInputSchema } from "../core/agent-guide.js";
+import { PRODUCT_HOOKS, getProductHook } from "../core/product-hooks.js";
+import { hookVariantsInputSchema } from "../core/hook-variants.js";
+import { buildHookVariants, getHookBatch } from "../local/hook-variants.js";
 import { ProductRecipeStore } from "../local/product-recipes.js";
 import { recipeRemixInputSchema } from "../core/recipe-remix.js";
 import { getReferenceVideoGuide } from "../core/reference-video.js";
@@ -47,6 +52,8 @@ import { getReferenceGuide } from "../core/reference-style.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
+  start [--kind app|website|physical-product|service|personal-brand]
+        [--source-type product|reference|recording] [--language en|uk]
   init [project-id] [--template product|reel|video] [--title text] [--language uk|en]
   list | get --project ID
   media FILE --project ID --revision N
@@ -62,6 +69,9 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
   style from FILE|URL --id ID [--source-type video|image|page]
+  hooks list | get ID                original bilingual hook library
+  hooks build --id BATCH --project ID --revision N --file hooks.json [--apply]
+  hooks get-batch BATCH | export BATCH [--retry-failed]
   recipe list | guide               original product structures and reference workflow
   recipe from FILE|DIRECT_URL --id ID collect evidence for an agent-reviewed video recipe
   recipe review REFERENCE --file review.json
@@ -153,6 +163,18 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "start") return getLocalStarted(store, getStartedInputSchema.parse({ product_type: arg("kind"), path: arg("source-type"), language: arg("language") }));
+  if (command === "hooks") {
+    if (first === "list") return { hooks: PRODUCT_HOOKS };
+    if (first === "get" && second) return getProductHook(second);
+    if (first === "get-batch" && second) return getHookBatch(store, second);
+    if (first === "export" && second) return startHookExport(store, second, flag("retry-failed"));
+    if (first === "build") {
+      if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+      return buildHookVariants(store, projectId(), revision(), arg("id", true)!, hookVariantsInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), !flag("apply"));
+    }
+    throw new KitError("INVALID_INPUT", "Use hooks list/get/build/get-batch/export.");
+  }
   if (command === "recipe") {
     const recipes = new ProductRecipeStore(root);
     if (first === "list") return { recipes: recipes.list() };

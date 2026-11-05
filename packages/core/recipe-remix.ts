@@ -24,7 +24,7 @@ export async function productRecipeHash(recipe: ProductRecipe) {
   const bytes = new TextEncoder().encode(JSON.stringify(productRecipeSchema.parse(recipe)));
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join("");
 }
-function sceneProps(beat: RecipeBeat, title: string, presentation: RecipeBeat["presentation"]) {
+export function recipeSceneProps(beat: Pick<RecipeBeat, "sceneId">, title: string, presentation: RecipeBeat["presentation"]) {
   const props: Record<string, string | number | number[]> = { title };
   if (presentation.crop) [props.cropX, props.cropY, props.cropWidth, props.cropHeight] = presentation.crop;
   if (presentation.highlight) [props.highlightX, props.highlightY, props.highlightWidth, props.highlightHeight] = presentation.highlight;
@@ -58,7 +58,7 @@ export async function planRecipeRemix(timeline: Timeline, rawRecipe: ProductReci
     if (["video", "presenter"].includes(beat.visual) && asset?.kind !== "video") throw new Error(`Beat ${beat.id} needs your actual video recording.`);
     // Validate overrides against both the recipe's controls and the real scene schema.
     const presentation = { ...beat.presentation, ...binding?.presentation };
-    const props = sceneProps(beat, title, presentation); hyperframesScene(beat.sceneId)!.schema.parse(props);
+    const props = recipeSceneProps(beat, title, presentation); hyperframesScene(beat.sceneId)!.schema.parse(props);
     return { beat, binding, props, mediaAssetId, asset };
   });
   let operations: Operation[], timing: string, warnings: string[] = [];

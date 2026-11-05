@@ -27,7 +27,9 @@
     "scripts/agent-mcp.mjs",
     "scripts/serve-remote.mjs",
     "scripts/remote-server.mjs",
-    "scripts/remote-auth.mjs"
+    "scripts/remote-auth.mjs",
+    ".agents/skills/start",
+    ".claude/skills/start"
   ],
   "exports": {
     "./package.json": "./package.json",
