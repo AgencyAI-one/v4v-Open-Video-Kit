@@ -2,6 +2,7 @@ import { inlineFont } from "./font-inline.js";
 import { FONT_PROBES } from "../core/font-probes.js";
 import { creativeStyle } from "../core/library.js";
 import { editorFontCss, type EditorFontId } from "../core/fonts.js";
+import type { BrandFont } from "../core/brand-font.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
 import { createHtmlMotion, type HtmlMotionInstance } from "./html-motion.js";
 import type { EditorResources } from "./render.js";
@@ -20,6 +21,7 @@ export class HtmlRasterProxy {
   private motion: HtmlMotionInstance;
   private font: Promise<string>;
   private fontId: EditorFontId;
+  private customFont?: BrandFont | null;
   private expectedFont?: Uint8ClampedArray;
   private fontTolerance = 0;
   private queue: Promise<void> = Promise.resolve();
@@ -34,14 +36,15 @@ export class HtmlRasterProxy {
     try { this.motion = createHtmlMotion(this.mount, clip, timeline, resources); }
     catch (error) { this.container.remove(); throw error; }
     const font = clip.motion!.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion!.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font;
-    this.fontId = font; this.font = inlineFont(font);
+    this.customFont = { ...timeline.brand, ...timeline.style?.overrides, ...clip.motion!.styleOverrides }.customFont;
+    this.fontId = font; this.font = inlineFont(font, this.customFont);
   }
   async prepare() {
     await Promise.all([this.font, this.motion.prepare()]);
     const canvas = document.createElement("canvas"); canvas.width = probeWidth; canvas.height = probeHeight;
     const c = canvas.getContext("2d")!;
     for (const [weight, y] of [[400, 24], [700, 56]]) {
-      c.font = editorFontCss(this.fontId, weight, 24);
+      c.font = editorFontCss(this.fontId, weight, 24, this.customFont);
       fontProbe(this.fontId).forEach((char, i) => c.fillText(char, i * 48, y));
     }
     this.expectedFont = c.getImageData(0, 0, probeWidth, probeHeight).data;
@@ -70,7 +73,7 @@ export class HtmlRasterProxy {
     const object = document.createElementNS(svg.namespaceURI, "foreignObject"); object.setAttribute("width", String(width)); object.setAttribute("height", String(height)); object.setAttribute("transform", `scale(${scale})`); object.append(clone); svg.append(object);
     for (const [weight, y] of [[400, 24], [700, 56]]) fontProbe(this.fontId).forEach((char, i) => {
       // Fixed glyph cells exclude Canvas/SVG differences in run spacing and kerning.
-      const text = document.createElementNS(svg.namespaceURI, "text"); text.setAttribute("x", String(i * 48)); text.setAttribute("y", String(pixelsHigh + y)); text.setAttribute("style", `font:${editorFontCss(this.fontId, weight, 24)}`); text.textContent = char; svg.append(text);
+      const text = document.createElementNS(svg.namespaceURI, "text"); text.setAttribute("x", String(i * 48)); text.setAttribute("y", String(pixelsHigh + y)); text.setAttribute("style", `font:${editorFontCss(this.fontId, weight, 24, this.customFont)}`); text.textContent = char; svg.append(text);
     });
     const xml = new XMLSerializer().serializeToString(svg);
     if (xml === this.previousXml && this.image) return this.image;

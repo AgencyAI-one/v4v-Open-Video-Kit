@@ -6,7 +6,32 @@ import { chromium } from "playwright";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { startStudio } from "../packages/local/studio-server.js";
-import { emptyTimeline } from "../packages/core/schema.js";
+import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+
+it("reports a blocked preview without claiming that available runtime assets are missing", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "ovk-hf-blocked-")), studio = await startStudio(root, { port: 0 });
+  const browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+  try {
+    const project = await studio.store.create({ ...emptyTimeline(), version: 2, width: 540, height: 960, clips: [clipSchema.parse({
+      id: "blocked-preview", kind: "motion", trackId: "visual", start: 0, duration: 3,
+      motion: { blockId: "title", htmlPackageId: "hf-type-reveal", props: { title: "Own scene" } },
+    })] });
+    const page = await browser.newPage(), errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    for (const file of ["runner.html", "runner.js", "runtime.js"]) expect((await page.request.get(`${studio.url}/hyperframes/${file}`)).status()).toBe(200);
+    // The response exists, but the browser refuses to embed it under this policy.
+    await page.route("**/hyperframes/runner.html", async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": "frame-ancestors 'none'" } });
+    });
+    await page.goto(`${studio.url}/video-editor?project=${project.id}`);
+    const message = page.getByText(/^HyperFrames preview did not start\./);
+    await message.waitFor({ state: "visible", timeout: 25000 });
+    expect(await message.textContent()).toContain("browser may be blocking the embedded preview");
+    expect(await message.textContent()).not.toMatch(/assets are unavailable|rebuild\/install/i);
+    expect(errors).toEqual([]);
+  } finally { await browser.close(); await studio.close(); await rm(root, { recursive: true, force: true }); }
+}, 45000);
 
 it("shares editable HyperFrames scenes between Studio and actual MCP, including undo, reload and saved previews", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "ovk-hf-studio-")), studio = await startStudio(root, { port: 0 });

@@ -1,4 +1,5 @@
 import manifest from "./font-manifest.js";
+import { customFontFamily, type BrandFont } from "./brand-font.js";
 
 export const EDITOR_FONT_IDS = ["sans", "impact", "serif", "mono", "inter", "montserrat", "manrope", "oswald", "rubik", "roboto-condensed", "unbounded", "nunito", "playfair-display", "roboto-slab", "jetbrains-mono", "comfortaa"] as const;
 export type EditorFontId = typeof EDITOR_FONT_IDS[number];
@@ -17,8 +18,8 @@ export function editorFontWeight(id: EditorFontId, weight: number) {
   const range = EDITOR_FONT_CATALOG.find(font => font.id === id)!.weights;
   return Math.max(range[0], Math.min(range[1], weight));
 }
-export function editorFontCss(id: EditorFontId, weight: number, size: number) {
-  return `${editorFontWeight(id, weight)} ${size}px ${TEXT_FONTS[id]}`;
+export function editorFontCss(id: EditorFontId, weight: number, size: number, custom?: BrandFont | null) {
+  return custom ? `${weight} ${size}px "${customFontFamily(custom)}"` : `${editorFontWeight(id, weight)} ${size}px ${TEXT_FONTS[id]}`;
 }
 
 const loaded = new Map<EditorFontId, Promise<void>>();

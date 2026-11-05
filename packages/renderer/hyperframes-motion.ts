@@ -1,6 +1,7 @@
 import { hyperframesDocument } from "../core/hyperframes-document.js";
 import { creativeStyle } from "../core/library.js";
 import { loadEditorFont, TEXT_FONTS } from "../core/fonts.js";
+import { customFontFamily } from "../core/brand-font.js";
 import { resolveSceneLayout } from "../core/scene-layout.js";
 import { clipAtTime } from "../core/animation.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
@@ -13,6 +14,9 @@ import { HF_BRIDGE, type FrameState, type SceneConfig } from "./hyperframes-prot
 export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get">, textOnly = false): HtmlMotionInstance {
   const motion = clip.motion!, design = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles);
   const brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides }, font = brand.font || design.tokens.font;
+  // Text insets must not turn a full-frame colour statement into an inset card.
+  const backdrop = motion.htmlPackageId === "hf-color-card" ? document.createElement("div") : undefined;
+  if (backdrop) { Object.assign(backdrop.style, { position: "absolute", inset: "0", background: brand.accent || design.tokens.accent }); mount.append(backdrop); }
   const mirror = document.createElement("div"); Object.assign(mirror.style, { position: "absolute", inset: "0", overflow: "hidden" }); mount.append(mirror);
   const iframe = document.createElement("iframe"); iframe.setAttribute("sandbox", "allow-scripts"); iframe.setAttribute("aria-hidden", "true"); iframe.title = "HyperFrames composition runtime";
   Object.assign(iframe.style, { position: "fixed", left: "-100000px", top: "0", width: "1080px", height: "1920px", border: "0", pointerEvents: "none" });
@@ -37,32 +41,35 @@ export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, ti
   }
   async function prepare() {
     if (disposed) throw new Error("HyperFrames scene was disposed.");
-    const [html, fontCss] = await Promise.all([hyperframesDocument(motion.htmlPackageId!, motion.props, motion.sourceDuration || clip.duration + (motion.timeOffset || 0)), inlineFont(font), loadEditorFont(font)]);
+    const [html, fontCss] = await Promise.all([hyperframesDocument(motion.htmlPackageId!, motion.props, motion.sourceDuration || clip.duration + (motion.timeOffset || 0)), inlineFont(font, brand.customFont), brand.customFont ? undefined : loadEditorFont(font)]);
     if (disposed) throw new Error("HyperFrames scene was disposed.");
     const parsed = new DOMParser().parseFromString(html, "text/html"); root = document.importNode(parsed.body.firstElementChild!, true) as HTMLElement; mirror.append(root);
     iframe.src = "/hyperframes/runner.html"; document.body.append(iframe);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try { await Promise.race([hello, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("HyperFrames assets are unavailable. Rebuild/install the Kit runtime assets.")), 15000); })]); }
+    try { await Promise.race([hello, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("HyperFrames preview did not start. The browser may be blocking the embedded preview, or its runtime files may have failed to load. Check the browser console for details.")), 15000); })]); }
     finally { clearTimeout(timer); }
-    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, fontCss, font: TEXT_FONTS[font], background: brand.background || design.tokens.background, foreground: brand.foreground || design.tokens.foreground, accent: brand.accent || design.tokens.accent, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
+    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, props: motion.props, fontCss, font: brand.customFont ? `"${customFontFamily(brand.customFont)}"` : TEXT_FONTS[font], background: brand.background || design.tokens.background, foreground: brand.foreground || design.tokens.foreground, accent: brand.accent || design.tokens.accent, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
     await call("init", config);
   }
   return {
     prepare() { return prepared ||= prepare(); },
     async renderAt(time, width, height) {
       await (prepared ||= prepare());
-      const layout = resolveSceneLayout(clipAtTime(clip, Math.max(0, time)), timeline, width, height);
+      const currentClip = clipAtTime(clip, Math.max(0, time)), layout = resolveSceneLayout(currentClip, timeline, width, height);
+      // Minimums use the full canvas short edge, independently of content insets.
+      const minFontSize = layout.minFontSize || 28 * Math.min(timeline.width, timeline.height) / 1080 / currentClip.scale;
       if (motion.layout) Object.assign(mirror.style, { left: `${layout.left}px`, top: `${layout.top}px`, width: `${layout.width}px`, height: `${layout.height}px` });
       const w = layout.width, h = layout.height; iframe.style.width = `${Math.max(1, w)}px`; iframe.style.height = `${Math.max(1, h)}px`;
       let media: string | undefined;
-      if (motion.mediaAssetId && !textOnly) {
-        const asset = await resources.get(motion.mediaAssetId), source = asset.image || (await asset.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), asset.duration - .001)))?.canvas;
+      const mediaAssetId = motion.mediaAssetId || (motion.htmlPackageId === "hf-brand-outro" ? brand.logoAssetId : undefined);
+      if (mediaAssetId && !textOnly) {
+        const asset = await resources.get(mediaAssetId), source = asset.image || (await asset.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), asset.duration - .001)))?.canvas;
         if (!source) throw new Error("HyperFrames media could not be decoded.");
         const scale = Math.min(1, 2048 / Math.max(source.width, source.height)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(source.width * scale)); canvas.height = Math.max(1, Math.round(source.height * scale));
         canvas.getContext("2d")!.drawImage(source, 0, 0, canvas.width, canvas.height); media = canvas.toDataURL("image/png");
         (root.querySelector("#hf-media") as HTMLImageElement).src = media;
       }
-      const states = await call("frame", { time: Math.max(0, time + (motion.timeOffset || 0)), width: w, height: h, media }) as FrameState[];
+      const states = await call("frame", { time: Math.max(0, time + (motion.timeOffset || 0)), width: w, height: h, minFontSize, media }) as FrameState[];
       if (disposed) throw new Error("HyperFrames scene was disposed.");
       for (const state of states) {
         const el = state.id === root.id ? root : root.querySelector<HTMLElement>(`#${CSS.escape(state.id)}`); if (!el) continue;
@@ -74,7 +81,7 @@ export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, ti
       const image = root.querySelector<HTMLImageElement>("#hf-media"); if (media && image) await image.decode();
     },
     dispose() {
-      disposed = true; window.removeEventListener("message", receive); iframe.remove(); mirror.remove(); helloResolve!();
+      disposed = true; window.removeEventListener("message", receive); iframe.remove(); mirror.remove(); backdrop?.remove(); helloResolve!();
       for (const call of calls.values()) { clearTimeout(call.timer); call.reject(new Error("HyperFrames scene was disposed.")); } calls.clear();
     },
   };

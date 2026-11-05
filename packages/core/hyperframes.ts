@@ -3,6 +3,11 @@ export const HYPERFRAMES_PACKAGES = [
   { id: "hf-type-reveal", version: 1, name: "Kinetic headline · HyperFrames", blockId: "title", description: "Your headline and supporting text, animated with HyperFrames and Web Animations." },
   { id: "hf-product-stage", version: 1, name: "Product reveal · HyperFrames", blockId: "product", description: "Your image or video, headline and price in an animated product composition." },
   { id: "hf-orbit-card", version: 1, name: "3D product card · HyperFrames", blockId: "product", description: "Your image or video on a rotating Three.js card. This is a 3D presentation surface, not a generated product model." },
+  { id: "hf-screen-focus", version: 1, name: "Screen detail · HyperFrames", blockId: "product", description: "Dim the real screen, lift a selected region into a floating card and outline the important UI." },
+  { id: "hf-image-camera", version: 1, name: "Point camera · HyperFrames", blockId: "product", description: "Pan and zoom across your image to a precise target, with a destination pin." },
+  { id: "hf-media-hook", version: 1, name: "Image or video hook · HyperFrames", blockId: "title", description: "Big centred words reveal over your dimmed image or video." },
+  { id: "hf-color-card", version: 1, name: "Colour statement · HyperFrames", blockId: "title", description: "A full-frame brand colour with a bold centred slogan or verified number." },
+  { id: "hf-brand-outro", version: 1, name: "Tags, logo & button · HyperFrames", blockId: "end-card", description: "Your tags, glowing logo and one clear call-to-action button." },
 ] as const;
 export const isHyperframesPackage = (id: string | undefined) => HYPERFRAMES_PACKAGES.some(pack => pack.id === id);
 export const HYPERFRAMES_CAPABILITIES = {
@@ -10,6 +15,8 @@ export const HYPERFRAMES_CAPABILITIES = {
   runtime: "HyperFrames runtime; Web Animations and Three.js", editing: "HyperFrames SDK; Kit revisioned operations and undo",
   preview: true, localExport: true, browserExport: true, bundledOnly: true,
   arbitraryHtmlImport: false, arbitraryScriptExecution: false, model3dImport: false,
+  screenDetail: true, imageTargetCamera: true, mediaHook: true, colorStatement: true, brandOutro: true,
+  portableBrandFonts: true, keywordSceneBuilder: "build_keyword_scenes",
   guide: "v4v://hyperframes",
 };
 
@@ -21,8 +28,11 @@ export function getHyperframesGuide() {
       "Add a motion clip with the package's htmlPackageId and matching blockId. Supply your own text and mediaAssetId; no demonstration film is inserted.",
       "Edit motion.props, motion.styleOverrides and mediaAssetId with revisioned editor operations. Keep htmlPackageId when updating the motion object.",
       "Use text/style/media controls in the shared editor, or the same operations through MCP. Kit owns persistence, undo and clip timing.",
+      "Show what is being said at each meaningful keyword: use hf-screen-focus for a real UI crop and outline, hf-image-camera for image-relative target coordinates, hf-media-hook for centred words over media, hf-color-card for supplied slogans/numbers, and hf-brand-outro for tags/logo/CTA.",
+      "For genuine word timings use build_keyword_scenes (dry_run first), selecting wordIndex for each beat. Source times are converted through narration trim/speed and rounded to frames. Review long-hold warnings; often 1–1.5 s per visual beat works for a short reel. The builder does not invent words or evidence.",
+      "Select a captured font in Studio or import a permitted WOFF2/WOFF/TTF/OTF (or captured fonts/font-N.json) with import_editor_brand_font. Font bytes travel with the project and ZIP; brand.accent accepts the actual brand hex colour.",
       "Inspect actual frames and text layout, then export the saved revision. 3D requires WebGL2; missing support fails explicitly.",
     ],
-    limits: ["Three reviewed original compositions; the upstream catalogue is not installed.", "The 3D card uses your image/video as its surface, not an imported GLB model.", "AI media and speech remain optional V4V/provider operations; no paid generation is performed by these scenes."],
+    limits: ["Eight bundled original compositions; the upstream catalogue is not installed.", "The 3D card uses your image/video as its surface, not an imported GLB model.", "Crop/target coordinates come from the actual supplied image, not automatic UI recognition or geocoding. Font capture cannot determine reuse rights; unsupported or unloaded fonts remain name observations.", "AI media and speech remain optional V4V/provider operations; no paid generation is performed by these scenes."],
   };
 }

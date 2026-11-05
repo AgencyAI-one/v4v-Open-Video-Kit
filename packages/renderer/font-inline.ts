@@ -1,7 +1,9 @@
 import manifest from "../core/font-manifest.js";
 import type { EditorFontId } from "../core/fonts.js";
+import { brandFontCss, loadBrandFont, type BrandFont } from "../core/brand-font.js";
 const fontStyles = new Map<EditorFontId, Promise<string>>();
-export async function inlineFont(id: EditorFontId) {
+export async function inlineFont(id: EditorFontId, custom?: BrandFont | null) {
+  if (custom) { await loadBrandFont(custom); return brandFontCss(custom); }
   let pending = fontStyles.get(id);
   if (!pending) {
     pending = (async () => {

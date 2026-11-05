@@ -6,7 +6,7 @@ import { ProjectStore, inspectProjectDucking, renderProject, exportProjectArchiv
 import { emptyTimeline, clipSchema } from "../dist/core/index.js";
 import { runProcess } from "../dist/local/process.js";
 
-const directory = path.resolve(process.argv[2] || `.cache/ducking-${Date.now()}`); await mkdir(directory);
+const directory = path.resolve(process.argv[2] || `.cache/ducking-${Date.now()}`); await mkdir(directory, { recursive: true });
 const rate = 48000;
 function tone(kind) {
   const frames = rate * (kind === "voice" ? 3 : 4), wav = Buffer.alloc(44 + frames * 2);

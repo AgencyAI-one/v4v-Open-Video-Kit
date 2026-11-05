@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { buildKeywordScenes } from "../packages/core/keyword-scenes.js";
+import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+import { applyEditorOperations } from "../packages/core/operations.js";
+
+const film = () => ({ ...emptyTimeline(), version: 2 as const, fps: 24 as const, clips: [clipSchema.parse({ id: "voice", kind: "audio", trackId: "voice", assetId: "narration", start: 2, trimStart: 1, speed: 2, duration: 3 })] });
+const plan = { voiceClipId: "voice", words: [{ text: "France", start: 1.2, end: 1.6 }, { text: "Sweden", start: 3.2, end: 3.8 }, { text: "France", start: 5.2, end: 5.8 }], beats: [
+  { wordIndex: 0, keyword: "France", sceneId: "hf-screen-focus", mediaAssetId: "screen", props: { title: "France", cropX: .1, cropY: .1, cropWidth: .5, cropHeight: .4 } },
+  { wordIndex: 1, keyword: "Sweden", sceneId: "hf-image-camera", mediaAssetId: "map", props: { title: "Sweden", fromX: .4, fromY: .6, targetX: .6, targetY: .2 } },
+  { wordIndex: 2, keyword: "France", sceneId: "hf-color-card", props: { title: "France" } },
+] };
+describe("keyword-timed assembly", () => {
+  it("converts genuine source timestamps through trim/speed into contiguous frame cuts and preserves narration", () => {
+    const timeline = film(), original = structuredClone(timeline), result = buildKeywordScenes(timeline, plan);
+    expect(result.beats.map(b => [b.startFrame, b.endFrame])).toEqual([[50, 74], [74, 98], [98, 120]]);
+    const assembled = applyEditorOperations(timeline, result.operations);
+    expect(assembled.clips[0]).toEqual(original.clips[0]); expect(timeline).toEqual(original);
+    expect(assembled.clips.slice(1).map(c => c.motion!.htmlPackageId)).toEqual(["hf-screen-focus", "hf-image-camera", "hf-color-card"]);
+    expect(assembled.clips[1].motion!.props.cropWidth).toBe(.5);
+  });
+  it("requires matching ordered word indices and rejects invented or unplayable timing", () => {
+    expect(() => buildKeywordScenes(film(), { ...plan, words: undefined })).toThrow("Genuine");
+    expect(() => buildKeywordScenes(film(), { ...plan, beats: [{ ...plan.beats[0], wordIndex: 1 }] })).toThrow("does not match");
+    expect(() => buildKeywordScenes(film(), { ...plan, words: [{ text: "France", start: .5, end: .8 }], beats: [plan.beats[0]] })).toThrow("outside");
+    expect(() => buildKeywordScenes(film(), { ...plan, beats: [plan.beats[1], plan.beats[0]] })).toThrow("increasing");
+    expect(() => buildKeywordScenes(film(), { ...plan, words: [{ text: "France", start: 1.2, end: 1.201 }, { text: "Sweden", start: 1.202, end: 1.22 }], beats: plan.beats.slice(0, 2) })).toThrow("too close");
+  });
+  it("preserves existing edits and locked layers; reports holds rather than fabricating keywords", () => {
+    const locked = film(); locked.tracks.find(t => t.id === "visual")!.locked = true;
+    expect(() => buildKeywordScenes(locked, plan)).toThrow("unlocked");
+    const occupied = film(); occupied.clips.push(clipSchema.parse({ id: "existing", kind: "image", trackId: "visual", start: 2, duration: 1, assetId: "own-image" }));
+    expect(() => buildKeywordScenes(occupied, plan)).toThrow("overlap");
+    const result = buildKeywordScenes(film(), { ...plan, beats: [plan.beats[0]] });
+    expect(result.warnings.some(w => w.includes("hold"))).toBe(true);
+    expect(result.operations).toHaveLength(1);
+  });
+});

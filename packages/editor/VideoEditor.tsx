@@ -51,6 +51,7 @@ import { EditorAudioExport } from "./EditorAudioExport.js";
 import { CreativePanel } from "./CreativePanel.js";
 import { resolveSafeArea } from "../core/safe-area.js";
 import { CapturePanel } from "./CapturePanel.js";
+import { applyEditorOperations } from "../core/operations.js";
 import { audioSettingsSchema } from "../core/audio-settings.js";
 import s from "./editor.module.css";
 
@@ -1544,7 +1545,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 <label className={s.checkField}><input type="checkbox" checked={appendAudio} onChange={event => setAppendAudio(event.target.checked)} />Append audio in sequence</label>
                 <p className={s.mutedHint}>{appendAudio ? "Files are added in selection order at the end of this layer." : "Audio is inserted at the playhead. Drag clips to overlap voices."}</p>
               </div> : null}
-              {host.capture && userId && timeline.mode !== "audiobook" ? <CapturePanel key={projectId || "draft"} onCapture={result => {
+              {host.capture && userId && timeline.mode !== "audiobook" ? <CapturePanel key={projectId || "draft"} onBrandFont={customFont => { commit(t => applyEditorOperations(t, [{ type: "set_brand", brand: { ...t.brand, customFont } }])); }} onCapture={result => {
                 if (current.current.access === "read") throw new Error("This project is read-only. Captured files remain in Library.");
                 const screen = result.media.find(item => item.id === result.screen.assetId);
                 if (!screen) throw new Error("Captured screen was not returned.");

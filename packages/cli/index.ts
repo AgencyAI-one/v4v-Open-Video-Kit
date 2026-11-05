@@ -31,6 +31,8 @@ import { startStudio } from "../local/studio-server.js";
 import { exportProjectArchive, importProjectArchive } from "../local/bundle.js";
 import { capturePageForHost } from "../local/capture-host.js";
 import { captureProjectSources } from "../local/capture-project.js";
+import { buildProjectKeywordScenes, importProjectBrandFont } from "../local/product-scenes.js";
+import { keywordScenePlanSchema } from "../core/keyword-scenes.js";
 import { randomUUID } from "node:crypto";
 import { FactoryStore } from "../local/factory.js";
 import { getFactoryGuide } from "../core/factory-guide.js";
@@ -65,6 +67,8 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   item ID --kind style|block|effect|transition|caption
   library [query]                   discover built-in creative capabilities
   capture URL [--output DIR] [--project ID --revision N] [--viewport 1280x800]
+  brand-font ID --revision N --file font.woff2|captured-font.json [--family NAME] [--license TEXT]
+  keyword-scenes ID --revision N --file plan.json [--dry-run]
   check --project ID
   safe-area profiles                discover versioned guides and custom schema
   safe-area set PROFILE --project ID --revision N
@@ -115,6 +119,7 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 `;
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
+stringOptions.push("family", "license", "font-weight");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -138,6 +143,8 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "brand-font") return importProjectBrandFont(store, positional(), revision(), path.resolve(arg("file", true)!), { family: arg("family"), license: arg("license"), weight: arg("font-weight") });
+  if (command === "keyword-scenes") return buildProjectKeywordScenes(store, positional(), revision(), keywordScenePlanSchema.parse(await readJson(path.resolve(arg("file", true)!))), flag("dry-run"));
   if (command === "style") {
     const references = new ReferenceStyleStore(root);
     if (first === "guide") return getReferenceGuide();

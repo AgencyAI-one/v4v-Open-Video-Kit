@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { HF_BRIDGE, type SceneConfig, type FrameRequest, type FrameState } from "./hyperframes-protocol.js";
+import { fitHyperframesText as fit, renderProductScene } from "./hyperframes-product-scenes.js";
 
 // This entry runs only in an opaque-origin sandbox. No project-supplied script is executed.
 const runtime = window as unknown as { __player?: { pause(): void; seek(time: number): Promise<void> | void }; __renderReady?: boolean; THREE?: typeof THREE; __hyperframes?: { registerFrameSource(source: { element: Element; render: (time: number) => void }): () => void } };
@@ -23,7 +24,7 @@ async function initialize(value: SceneConfig) {
   const animate = (id: string, frames: Keyframe[], delay = 0) => {
     const animation = node(id).animate(frames, { duration: 800, delay, fill: "both", easing: "cubic-bezier(.16,1,.3,1)" }); animation.pause();
   };
-  if (value.intensity > 0) {
+  if (value.intensity > 0 && ["hf-type-reveal", "hf-product-stage", "hf-orbit-card"].includes(value.packageId)) {
     animate("title", [{ opacity: 0, transform: `translateY(${36 * value.intensity}px)` }, { opacity: 1, transform: "translateY(0px)" }]);
     animate("subtitle", [{ opacity: 0 }, { opacity: 1 }], 160);
     animate("line", [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 80);
@@ -47,19 +48,16 @@ async function initialize(value: SceneConfig) {
   } });
 }
 
-function fit(id: string, size: number, height: number) {
-  const el = node(id); el.style.fontSize = `${size}px`;
-  for (let i = 0; i < 30 && (el.scrollHeight > height + 1 || el.scrollWidth > el.clientWidth + 1); i++) { size *= .92; el.style.fontSize = `${size}px`; }
-}
 async function frame(request: FrameRequest): Promise<FrameState[]> {
-  const { width: w, height: h, time, media } = request, u = Math.min(w, h), product = config.packageId !== "hf-type-reveal";
+  const { width: w, height: h, time, media, minFontSize } = request, u = Math.min(w, h), product = config.packageId !== "hf-type-reveal";
   Object.assign(stage.style, { width: `${w}px`, height: `${h}px` });
-  style("label", { left: `${w * .075}px`, top: `${h * .07}px`, width: `${w * .85}px`, fontSize: `${u * .025}px`, color: config.accent, letterSpacing: ".14em", textTransform: "uppercase" });
-  style("title", { left: `${w * .075}px`, top: `${h * .15}px`, width: `${w * .85}px` }); fit("title", u * (product ? .085 : .135), h * (product ? .22 : .5));
-  style("subtitle", { left: `${w * .075}px`, top: `${h * (product ? .83 : .76)}px`, width: `${w * .85}px` }); fit("subtitle", u * .037, h * .12);
+  style("label", { left: `${w * .075}px`, top: `${h * .07}px`, width: `${w * .85}px`, fontSize: `${Math.max(minFontSize, u * .04)}px`, color: config.accent, letterSpacing: ".14em", textTransform: "uppercase", textAlign: "center" });
+  style("title", { left: `${w * .075}px`, top: `${h * .15}px`, width: `${w * .85}px`, textAlign: "center", fontWeight: "900" }); fit("title", u * (product ? .1 : .17), h * (product ? .22 : .5), minFontSize);
+  if (!product) style("title", { top: `${h * .44 - node("title").offsetHeight / 2}px` });
+  style("subtitle", { left: `${w * .075}px`, top: `${h * (product ? .83 : .78)}px`, width: `${w * .85}px`, textAlign: "center" }); fit("subtitle", u * .048, h * .12, minFontSize);
   style("line", { left: `${w * .075}px`, top: `${h * (product ? .39 : .69)}px`, width: `${w * .22}px`, height: `${Math.max(2, u * .009)}px`, background: config.accent });
   style("media", { left: `${w * .12}px`, top: `${h * .43}px`, width: `${w * .76}px`, height: `${h * .35}px`, display: product && media && !renderer ? "block" : "none", borderRadius: `${u * .025}px` });
-  style("empty", { left: `${w * .12}px`, top: `${h * .56}px`, width: `${w * .76}px`, fontSize: `${u * .03}px`, display: product && !media ? "block" : "none", opacity: ".65" });
+  style("empty", { left: `${w * .12}px`, top: `${h * .56}px`, width: `${w * .76}px`, fontSize: `${Math.max(minFontSize, u * .03)}px`, display: product && !media ? "block" : "none", opacity: ".65" });
   if (media && media !== oldMedia) {
     const image = node("media") as HTMLImageElement; image.src = media; await image.decode(); oldMedia = media;
     if (renderer) {
@@ -69,6 +67,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
       card.material = [edge, edge, edge, edge, new THREE.MeshStandardMaterial({ map: imageTexture, roughness: .65 }), edge];
     }
   }
+  renderProductScene(config, request);
   if (renderer) {
     const cw = Math.max(1, Math.round(w * .9)), ch = Math.max(1, Math.round(h * .44));
     style("three", { left: `${w * .05}px`, top: `${h * .39}px`, width: `${cw}px`, height: `${ch}px`, display: media ? "block" : "none" });
@@ -77,7 +76,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
   await runtime.__player!.seek(time);
   return [stage, ...stage.querySelectorAll<HTMLElement>("[id]")].map(el => {
     const computed = getComputedStyle(el), copy = el.style.cssText + `;opacity:${computed.opacity};transform:${computed.transform};`;
-    return { id: el.id, style: copy, ...(el instanceof HTMLCanvasElement && renderer && media ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
+    return { id: el.id, style: copy, ...(el instanceof HTMLCanvasElement && media && (renderer && el.id === "hf-three" || config.packageId === "hf-screen-focus" && el.id === "hf-detail") ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
   });
 }
 let pending = Promise.resolve();

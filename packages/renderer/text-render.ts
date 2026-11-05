@@ -50,7 +50,7 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
   ctx.globalAlpha *= motion.alpha;
   ctx.translate(motion.x * size, motion.y * size);
   ctx.scale(motion.scale, motion.scale);
-  ctx.font = editorFontCss(clip.fontFamily, clip.fontWeight, size);
+  ctx.font = editorFontCss(clip.fontFamily, clip.fontWeight, size, clip.customFont);
   if ("letterSpacing" in ctx) ctx.letterSpacing = `${clip.letterSpacing * size}px`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

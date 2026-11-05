@@ -1,4 +1,5 @@
 import { loadEditorFonts } from "../core/fonts.js";
+import { loadTimelineBrandFonts } from "./brand-fonts.js";
 import { clipAtTime } from "../core/animation.js";
 import { clipGain, timelineSchema, type EditorClip, type Timeline } from "../core/schema.js";
 import { resolveLayoutOptions, textContrast, type LayoutBounds, type LayoutIssue, type LayoutOptions, type TextLayoutReport } from "../core/layout.js";
@@ -53,7 +54,7 @@ export function measureTextFrame(ctx: CanvasRenderingContext2D, raw: EditorClip,
   ctx.rotate(clip.rotation * Math.PI / 180); ctx.scale(clip.scale, clip.scale);
   // Assigned box follows geometry but not the text's own entrance/word animation.
   const m = ctx.getTransform(), box = { left: -clip.width * timeline.width / 2, right: clip.width * timeline.width / 2, top: -clip.height * timeline.height / 2, bottom: clip.height * timeline.height / 2 };
-  drawEditorText(ctx, clip, Math.max(0, local), clip.width * timeline.width, 1, audioLevel, paint => paints.push(paint)); ctx.restore();
+  drawEditorText(ctx, clip.useBrandFont ? { ...clip, customFont: timeline.brand?.customFont } : clip, Math.max(0, local), clip.width * timeline.width, 1, audioLevel, paint => paints.push(paint)); ctx.restore();
   const inverse = m.inverse(), outsideBox = paints.filter(p => p.kind === "glyph").some(p => !contains(box, boundsOf(p.points.map(v => ({ x: inverse.a * v.x + inverse.c * v.y + inverse.e, y: inverse.b * v.x + inverse.d * v.y + inverse.f })))));
   const glyphs = paints.filter(p => p.kind === "glyph"), bounds = paints.reduce<LayoutBounds | undefined>((b, p) => union(b, boundsOf(p.points)), undefined);
   return { paints, glyphs, bounds, outsideBox, minFontSize: glyphs.length ? Math.min(...glyphs.map(p => p.fontSize)) : undefined, minLineFit: glyphs.length ? Math.min(...glyphs.map(p => p.lineFit)) : undefined };
@@ -62,6 +63,7 @@ export function measureTextFrame(ctx: CanvasRenderingContext2D, raw: EditorClip,
 export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptions> = {}, signal?: AbortSignal): Promise<TextLayoutReport> {
   signal?.throwIfAborted();
   const timeline = timelineSchema.parse(raw), options = resolveLayoutOptions(timeline, input);
+  await loadTimelineBrandFonts(timeline);
   const clips = timeline.clips.filter(c => (c.kind === "text" && c.text.trim() || c.kind === "motion") && !timeline.tracks.find(t => t.id === c.trackId)?.hidden);
   await loadEditorFonts([...new Set(clips.map(c => c.motion ? c.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(c.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font : c.fontFamily))]);
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;

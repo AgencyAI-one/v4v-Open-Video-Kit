@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { EditorCaptureResult } from "./capture.js";
+import { loadBrandFont, type BrandFont } from "../core/brand-font.js";
 import { useEditorHost } from "./host.js";
 import { downloadBlob } from "./client.js";
 import s from "./editor.module.css";
 
-export function CapturePanel({ onCapture }: { onCapture: (result: EditorCaptureResult) => void }) {
+export function CapturePanel({ onCapture, onBrandFont }: { onCapture: (result: EditorCaptureResult) => void; onBrandFont?: (font: BrandFont) => void }) {
   const host = useEditorHost(), [url, setUrl] = useState(""), [viewport, setViewport] = useState("1280x800");
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [result, setResult] = useState<EditorCaptureResult>();
   const controller = useRef<AbortController>();
@@ -24,5 +25,8 @@ export function CapturePanel({ onCapture }: { onCapture: (result: EditorCaptureR
     </form>
     {error ? <p role="alert" className={s.mutedHint}>{error}</p> : null}
     {result ? <div role="status"><p className={s.mutedHint}>Captured {result.capture.title || result.capture.url}. {result.capture.facts.length} claim candidates need verification before use in a script.</p><button type="button" onClick={() => downloadBlob(new Blob([JSON.stringify(result.capture, null, 2)], { type: "application/json" }), "capture-report.json")}>Download source report</button></div> : null}
+    {onBrandFont && result?.capture.brandFonts?.map(font => <button key={font.family} type="button" onClick={async () => {
+      try { await loadBrandFont(font); onBrandFont(font); } catch (error) { setError(error instanceof Error ? error.message : String(error)); }
+    }}>Use captured font: {font.family}</button>)}
   </details>;
 }

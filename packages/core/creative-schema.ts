@@ -4,6 +4,8 @@ import { EDITOR_FONT_IDS } from "./fonts.js";
 import { MOTION_BLOCK_IDS, motionPropsSchemas } from "./motion-blocks.js";
 import { clipMaskSchema } from "./clip-mask.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
+import { hyperframesScene } from "./hyperframes-scenes.js";
+import { brandFontSchema } from "./brand-font.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
 export const STYLE_VERSION = "1.0.0";
@@ -48,9 +50,10 @@ export const brandSchema = z.object({
   name: z.string().max(160).default(""),
   background: hex.optional(), foreground: hex.optional(), accent: hex.optional(),
   font: z.enum(EDITOR_FONT_IDS).optional(), logoAssetId: identifier.optional(),
+  customFont: brandFontSchema.optional(),
 }).strict();
 // Overrides must not fill an omitted name with "" and erase the existing brand.
-export const brandOverrideSchema = brandSchema.extend({ name: z.string().max(160).optional() });
+export const brandOverrideSchema = brandSchema.extend({ name: z.string().max(160).optional(), customFont: brandFontSchema.nullable().optional() });
 
 export const motionSchema = z.object({
   blockId: z.enum(MOTION_BLOCK_IDS),
@@ -66,7 +69,7 @@ export const motionSchema = z.object({
   /** Installed, trusted HTML package, resolved by the host; never inline remote code. */
   htmlPackageId: identifier.optional(),
 }).strict().superRefine((motion, ctx) => {
-  const result = motionPropsSchemas[motion.blockId].safeParse(motion.props);
+  const result = (hyperframesScene(motion.htmlPackageId)?.schema || motionPropsSchemas[motion.blockId]).safeParse(motion.props);
   if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: "custom", message: `${motion.blockId}: ${issue.message}`, path: ["props", ...issue.path] });
 });
 export const shotSchema = z.object({

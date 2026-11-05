@@ -8,6 +8,9 @@ import { hashBytes } from "../packages/local/files.js";
 import { captureProjectSources } from "../packages/local/capture-project.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { emptyTimeline } from "../packages/core/schema.js";
+import fontManifest from "../packages/core/font-manifest.js";
+import { importProjectBrandFont } from "../packages/local/product-scenes.js";
+import { exportProjectArchive, importProjectArchive } from "../packages/local/bundle.js";
 
 let directory: string, logo: Buffer;
 beforeAll(async () => {
@@ -19,6 +22,22 @@ beforeAll(async () => {
 afterAll(async () => { await rm(directory, { recursive: true, force: true }); });
 const html = `<!doctype html><html lang="uk"><head><title>Місто Нотатки</title><meta name="description" content="Original fictional product fixture"><style>body{margin:0;background:#f4eedf;color:#27221e;font:24px Arial,sans-serif;padding:32px}h1{font-size:48px}p{max-width:700px}.hidden{display:none}</style></head><body><main><img src="/logo.png" alt="Місто Нотатки logo"><h1>Нотатки для ваших ідей</h1><p>Збирайте думки в одному місці.<span class="hidden">INVISIBLE CLAIM</span></p><p>Тестовий продукт для демонстрації.</p></main><img src="http://127.0.0.1/private"><script>fetch('http://169.254.169.254/latest/meta-data/').catch(()=>{});fetch('/submit',{method:'POST',body:'blocked'}).catch(()=>{});new WebSocket('wss://socket.example.test/');</script></body></html>`;
 describe("public product capture", () => {
+  it("preserves an actually loaded web font for explicit selection and offline project transfer", async () => {
+    const face = fontManifest.find(f => f.id === "oswald")!.faces.find(f => f.path.includes("latin."))!;
+    const bytes = await readFile(path.join(process.cwd(), "public", face.path));
+    const output = path.join(directory, "font-capture"), store = new ProjectStore(path.join(directory, "font-project")), project = await store.create(emptyTimeline());
+    const report = await capturePublicPage("https://product.example.test/", output, { maxImages: 0, settleMs: 0 }, {
+      browser: () => chromium.launch({ headless: true, args: [...CAPTURE_BROWSER_ARGS, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] }),
+      request: async url => url.endsWith(".woff2") ? { url, status: 200, headers: { "content-type": "font/woff2", "access-control-allow-origin": "*" }, body: bytes } : { url, status: 200, headers: { "content-type": "text/html" }, body: Buffer.from('<style>@font-face{font-family:ProductBrand;src:url(/brand.woff2);font-weight:100 900}body{font:700 64px ProductBrand}</style><h1>Real product font</h1>') },
+    });
+    expect(report.brandFonts).toHaveLength(1);
+    expect(report.brandFonts[0]).toMatchObject({ family: "ProductBrand", faces: [{ sha256: hashBytes(bytes) }], license: "unknown" });
+    const imported = await importProjectBrandFont(store, project.id, project.revision, path.join(output, "fonts/font-1.json"));
+    expect(imported.timeline.brand?.customFont).toEqual(report.brandFonts[0]);
+    const restored = await importProjectArchive(store, await exportProjectArchive(store, imported.id, imported.revision));
+    expect(restored.timeline.brand?.customFont).toEqual(report.brandFonts[0]);
+    await expect(importProjectBrandFont(store, project.id, project.revision, path.join(output, "fonts/font-1.json"))).rejects.toMatchObject({ code: "CONFLICT" });
+  }, 45000);
   it("captures actual browser pixels, editable source media, observations and unverified source-backed claims", async () => {
     const fetched: string[] = [], output = path.join(directory, "capture");
     const ports: CapturePorts = {

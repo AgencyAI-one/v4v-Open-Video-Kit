@@ -22,3 +22,4 @@ export * from "./reference-style.js";
 export * from "./style-packs.js";
 
 export * from "./technique-packs.js";
+export * from "./product-scenes.js";

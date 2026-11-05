@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EDITOR_FONT_IDS } from "./fonts.js";
+import { brandFontSchema } from "./brand-font.js";
 export { TEXT_FONTS } from "./fonts.js";
 
 const color = z.string().regex(/^#[\da-f]{6}$/i);
@@ -10,6 +11,8 @@ export const textStyleSchema = z.object({
   strokeColor: color.default("#000000"),
   strokeWidth: z.number().finite().min(0).max(24).default(0),
   fontFamily: z.enum(EDITOR_FONT_IDS).default("sans"),
+  customFont: brandFontSchema.optional(),
+  useBrandFont: z.boolean().optional(),
   fontWeight: z.union([z.literal(400), z.literal(500), z.literal(600), z.literal(700), z.literal(800), z.literal(900)]).default(700),
   letterSpacing: z.number().finite().min(-0.06).max(0.2).default(0),
   lineHeight: z.number().finite().min(0.9).max(1.8).default(1.25),

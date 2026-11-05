@@ -49,12 +49,12 @@ describe("real HyperFrames runtime integration", () => {
       expect(errors).toEqual([]);
     } finally { await session.close(); }
   }, 90000);
-  it("exports an actual mixed MP4 with all three editable compositions", async () => {
+  it("exports an actual mixed MP4 with every editable composition", async () => {
     let project = await projectFor(HYPERFRAMES_PACKAGES[0]);
     project = await store.update(project.id, project.revision, { ...project.timeline, clips: HYPERFRAMES_PACKAGES.map((pack, index) => clipSchema.parse({ ...project.timeline.clips[0], id: `scene-${index}`, start: index, duration: 1, motion: { ...project.timeline.clips[0].motion, htmlPackageId: pack.id, blockId: pack.blockId } })) });
     const out = process.env.HYPERFRAMES_EVIDENCE || directory; await mkdir(out, { recursive: true });
     const report = await renderProject(store, project.id, project.revision, path.join(out, "hyperframes-pilot.mp4"), { overwrite: true });
-    expect(report).toMatchObject({ frames: 72, width: 480, height: 640, fps: 24 });
+    expect(report).toMatchObject({ frames: HYPERFRAMES_PACKAGES.length * 24, width: 480, height: 640, fps: 24 });
     expect(report.checks.ok).toBe(true);
     if (process.env.HYPERFRAMES_EVIDENCE) await writeFile(path.join(out, "render-report.json"), JSON.stringify(report, null, 2));
   }, 120000);

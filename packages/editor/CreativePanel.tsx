@@ -8,6 +8,7 @@ import { clipSchema, emptyTimeline, newId, timelineDuration, timelineSchema, typ
 import { ANIMATION_PROPERTIES, EASING_IDS, EFFECT_IDS, TRANSITION_IDS, type ClipEffect, type ClipAnimation } from "../core/creative-schema.js";
 import { MOTION_BLOCK_DEFINITIONS } from "../core/motion-blocks.js";
 import { EDITOR_FONT_CATALOG } from "../core/fonts.js";
+import { createBrandFont, loadBrandFont, MAX_BRAND_FONT_BYTES } from "../core/brand-font.js";
 import { clipAtTime } from "../core/animation.js";
 import { checkTimeline } from "../core/check.js";
 import { HTML_MOTION_PACKAGES } from "../core/html-motion.js";
@@ -103,7 +104,16 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
       </details>
       <details className={c.section}><summary>Brand colors & font</summary><p className={s.mutedHint}>Brand settings take precedence over a style’s palette.</p>
         {(["background", "foreground", "accent"] as const).map(key => <label key={key} className={s.field}><span>{key[0].toUpperCase() + key.slice(1)}</span><input type="color" value={timeline.brand?.[key] || (key === "background" ? timeline.background : key === "foreground" ? "#ffffff" : "#6c3bed")} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, [key]: e.target.value } }])} /></label>)}
-        <label className={s.field}><span>Font</span><select value={timeline.brand?.font || ""} onChange={e => apply([{ type: "set_brand", brand: { ...timeline.brand, font: e.target.value || undefined } }])}><option value="">Style font</option>{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>
+        <label className={s.field}><span>Font</span><select value={timeline.brand?.customFont ? "custom" : timeline.brand?.font || ""} onChange={e => { if (e.target.value !== "custom") apply([{ type: "set_brand", brand: { ...timeline.brand, customFont: undefined, font: e.target.value || undefined } }]); }}><option value="">Style font</option>{timeline.brand?.customFont ? <option value="custom">{timeline.brand.customFont.family} · imported</option> : null}{EDITOR_FONT_CATALOG.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}</select></label>
+        <label className={s.field}><span>Import brand font</span><input type="file" accept=".woff2,.woff,.ttf,.otf" onChange={async event => {
+          const input = event.currentTarget, file = input.files?.[0]; input.value = ""; if (!file) return;
+          try {
+            if (file.size > MAX_BRAND_FONT_BYTES) throw new Error("Choose a font under 2 MiB.");
+            const customFont = await createBrandFont(new Uint8Array(await file.arrayBuffer()), { family: file.name.replace(/\.[^.]+$/, ""), source: "User-supplied font" });
+            await loadBrandFont(customFont);
+            apply([{ type: "set_brand", brand: { ...timeline.brand, customFont } }]);
+          } catch (error) { onError(error instanceof Error ? error.message : String(error)); }
+        }} /></label><p className={s.mutedHint}>Use a font you can include in your film. The font is saved with the project and portable ZIP.</p>
       </details>
     </> : null}
     {tab === "scenes" ? <>

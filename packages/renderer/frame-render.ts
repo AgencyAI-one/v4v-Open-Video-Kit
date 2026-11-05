@@ -1,4 +1,5 @@
 import { loadEditorFonts } from "../core/fonts.js";
+import { loadTimelineBrandFonts } from "./brand-fonts.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
 import { creativeStyle } from "../core/library.js";
 import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
@@ -44,7 +45,7 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
   c.save(); c.globalAlpha = clip.opacity * clipGain(clip, local);
   c.translate(x + w / 2, y + h / 2); c.rotate(clip.rotation * Math.PI / 180); c.scale(clip.scale, clip.scale);
   if (clip.kind === "text") {
-    drawEditorText(c, clip, local, w, canvas.width / timeline.width, clip.audioReactive ? await audioLevel(timeline, time, resources, clip.audioSourceClipId) : 0);
+    drawEditorText(c, clip.useBrandFont ? { ...clip, customFont: timeline.brand?.customFont } : clip, local, w, canvas.width / timeline.width, clip.audioReactive ? await audioLevel(timeline, time, resources, clip.audioSourceClipId) : 0);
   } else if (clip.kind === "motion") {
     if (clip.motion?.htmlPackageId) c.drawImage(await resources.htmlFrame(raw, timeline, local, w, h), -w / 2, -h / 2, w, h);
     else {
@@ -128,7 +129,7 @@ export async function drawKitFrame(canvas: HTMLCanvasElement, timeline: Timeline
   const transitionIds = new Set(activeTransitions.flatMap(t => [t.fromClipId, t.toClipId]));
   const active = timeline.clips.filter(clip => !timeline.tracks.find(t => t.id === clip.trackId)?.hidden && (transitionIds.has(clip.id) || time >= clip.start && time < clip.start + clip.duration));
   const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
-  await loadEditorFonts(fonts);
+  await Promise.all([loadEditorFonts(fonts), loadTimelineBrandFonts(timeline, active)]);
   const output = surface(canvas.width, canvas.height), c = output.getContext("2d")!;
   c.fillStyle = timeline.background; c.fillRect(0, 0, output.width, output.height);
   if (timeline.mode === "audiobook" && timeline.audioSettings?.coverAssetId) {

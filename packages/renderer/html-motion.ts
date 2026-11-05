@@ -1,4 +1,5 @@
 import { editorFontCss, loadEditorFont } from "../core/fonts.js";
+import { loadBrandFont } from "../core/brand-font.js";
 import { creativeStyle } from "../core/library.js";
 import { resolveSceneLayout } from "../core/scene-layout.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
@@ -55,7 +56,7 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
     fitted.set(node, { key, size });
   };
   return {
-    async prepare() { await loadEditorFont(font); if (disposed) return; content.style.font = editorFontCss(font, 400, 24); },
+    async prepare() { await (brand.customFont ? loadBrandFont(brand.customFont) : loadEditorFont(font)); if (disposed) return; content.style.font = editorFontCss(font, 400, 24, brand.customFont); },
     async renderAt(time, w, h) {
       if (disposed) throw new Error("HTML motion instance was disposed.");
       const layout = resolveSceneLayout(clipAtTime(clip, Math.max(0, time)), timeline, w, h); minimum = layout.minFontSize;
@@ -89,7 +90,7 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
           const media = await resources.get(motion.mediaAssetId), source = media.image || (await media.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), media.duration - .001)))?.canvas;
           if (!source) throw new Error("HTML browser source could not be decoded.");
           const scale = Math.min(mw / source.width, mh / source.height); c.drawImage(source, (mw - source.width * scale) / 2, (mh - source.height * scale) / 2, source.width * scale, source.height * scale);
-        } else { c.fillStyle = foreground; c.font = editorFontCss(font, 400, Math.max(minimum, u * .025)); c.textAlign = "center"; c.fillText("Add your product screen", mw / 2, mh / 2); }
+        } else { c.fillStyle = foreground; c.font = editorFontCss(font, 400, Math.max(minimum, u * .025), brand.customFont); c.textAlign = "center"; c.fillText("Add your product screen", mw / 2, mh / 2); }
       }
     },
     dispose() { disposed = true; content.remove(); },

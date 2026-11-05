@@ -9,6 +9,8 @@ import { ProjectStore } from "../packages/local/project-store.js";
 import { startStudio } from "../packages/local/studio-server.js";
 import { chromium } from "playwright";
 import { openFrameSession } from "../packages/local/render-host.js";
+import { HYPERFRAMES_PACKAGES } from "../packages/core/hyperframes.js";
+import { ASPECTS, applyTemplateSceneLayout } from "../packages/core/templates.js";
 
 const scene = (html = false, changes = {}) => clipSchema.parse({ id: "scene", kind: "motion", trackId: "visual", start: 0, duration: .5, motion: { blockId: "title", ...(html ? { htmlPackageId: "type-poster" } : {}), styleId: "signal-type", timeOffset: 2, sourceDuration: 3, styleOverrides: { font: "inter", background: "#000000", foreground: "#ffffff", accent: "#000000" }, props: { title: "ЙЇЄ · Kyiv", subtitle: "Власне відео" } }, ...changes });
 const film = (html = false, changes = {}) => timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 540, height: 960, background: "#000000", clips: [scene(html)], ...changes });
@@ -16,6 +18,28 @@ let directory: string, session: Awaited<ReturnType<typeof openFrameSession>>;
 beforeAll(async () => { directory = await mkdtemp(path.join(tmpdir(), "v4v-scene-layout-")); const store = new ProjectStore(directory), p = await store.create(film(true)); session = await openFrameSession(store, await store.snapshot(p.id, p.revision)); });
 afterAll(async () => { await session?.close(); await rm(directory, { recursive: true, force: true }); });
 const inspect = (timeline: Timeline) => session.page.evaluate(raw => window.__v4vKit.textLayout({}, raw), timeline);
+
+for (const pack of HYPERFRAMES_PACKAGES) it(`${pack.id}: keeps labels readable across canvas sizes and scene insets`, async () => {
+  for (const aspect of Object.keys(ASPECTS) as (keyof typeof ASPECTS)[]) for (const scale of [.5, 1]) {
+    const [width, height] = ASPECTS[aspect];
+    const timeline = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: Math.round(width * scale / 2) * 2, height: Math.round(height * scale / 2) * 2, clips: [clipSchema.parse({
+      id: "hf-scene", kind: "motion", trackId: "visual", start: 0, duration: .1,
+      motion: { blockId: pack.blockId, htmlPackageId: pack.id, timeOffset: 2, sourceDuration: 3, props: { title: "Власна історія", label: "ПІДПИС", subtitle: "Ваші матеріали. Ваше відео." } },
+    })] });
+    for (const candidate of [timeline, applyTemplateSceneLayout(timeline, aspect)]) {
+      const report = await inspect(candidate);
+      expect(report.clips[0].minFontSize).toBeGreaterThanOrEqual(28 * scale - .01);
+      expect(report.issues.filter(i => ["TEXT_TOO_SMALL", "TEXT_BOX_OVERFLOW", "TEXT_SAFE_AREA"].includes(i.code))).toEqual([]);
+    }
+  }
+  const custom = applyTemplateSceneLayout(timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 1080, height: 1920, clips: [clipSchema.parse({
+    id: "hf-scene", kind: "motion", trackId: "visual", start: 0, duration: .1,
+    motion: { blockId: pack.blockId, htmlPackageId: pack.id, timeOffset: 2, sourceDuration: 3, props: { title: "Власна історія", label: "ПІДПИС", subtitle: "Власне відео" } },
+  })] }), "9:16");
+  custom.clips[0].motion!.layout!.minFontSize = 40;
+  custom.clips[0].animations = [{ property: "scale", keyframes: [{ time: 0, value: .75, easing: "linear" }] }];
+  expect((await inspect(custom)).clips[0].minFontSize).toBeGreaterThanOrEqual(39.99);
+}, 60000);
 
 it("proposes readable native/HTML content without changing copy or timing, and preserves legacy pixels when cleared", async () => {
   for (const html of [false, true]) {

@@ -89,7 +89,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const list = (key: string, fallback: string[]) => Array.isArray(p[key]) ? (p[key] as unknown[]).map(String) : fallback;
   const foreground = brand.foreground || tokens.foreground, accent = brand.accent || tokens.accent, background = brand.background || tokens.background;
   const font = brand.font || tokens.font;
-  const fontTemplate = editorFontCss(font, 700, 1).replace("1px", "SIZE");
+  const fontTemplate = editorFontCss(font, 700, 1, brand.customFont).replace("1px", "SIZE");
   const unit = Math.min(w, h), margin = unit * 0.075, inner = w - margin * 2;
   const title = str("title", clip.name), subtitle = str("subtitle"), items = list("items", ["First idea", "Supporting evidence", "Next step"]);
   const staticProfile = Boolean(profile && (intensity === 0 || tokens.motion === "cut"));

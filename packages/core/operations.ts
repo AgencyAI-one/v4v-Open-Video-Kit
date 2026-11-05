@@ -157,7 +157,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         timeline.clips = timeline.clips.map(clip => {
           if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
           if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleOverrides: op.clipIds && op.overrides ? { ...clip.motion.styleOverrides, ...op.overrides } : clip.motion.styleOverrides } };
-          if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean", timeline), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
+          if (clip.kind === "text") return { ...clip, ...textPreset(clip.wordTimings.length ? style.tokens.caption : "title-clean", timeline), ...(brand.customFont ? { useBrandFont: true, customFont: undefined } : {}), fontSize: clip.fontSize, fontFamily: brand.font || style.tokens.font, color: brand.foreground || style.tokens.foreground, accentColor: brand.accent || style.tokens.accent };
           return clip;
         });
         break;
@@ -170,7 +170,7 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         timeline.clips = timeline.clips.map(c => {
           if (c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked) return c;
           const tokens = timeline.style ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens : undefined;
-          return { ...c, fontFamily: op.brand.font || tokens?.font || c.fontFamily, color: op.brand.foreground || tokens?.foreground || c.color, accentColor: op.brand.accent || tokens?.accent || c.accentColor };
+          return { ...c, ...(op.brand.customFont ? { useBrandFont: true, customFont: undefined } : c.useBrandFont ? { useBrandFont: undefined } : {}), fontFamily: op.brand.font || tokens?.font || c.fontFamily, color: op.brand.foreground || tokens?.foreground || c.color, accentColor: op.brand.accent || tokens?.accent || c.accentColor };
         });
         break;
       case "set_effects":
@@ -268,9 +268,10 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
 /** Freeze inherited values before changing the global theme, preserving locked clips' appearance. */
 function freezeLockedMotionStyles(timeline: Timeline): Timeline {
   return { ...timeline, clips: timeline.clips.map(clip => {
+    if (clip.kind === "text" && clip.useBrandFont && (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked)) return { ...clip, useBrandFont: undefined, customFont: timeline.brand?.customFont };
     if (!clip.motion || !(clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked)) return clip;
     const styleId = clip.motion.styleId || timeline.style?.id || "signal-type", tokens = creativeStyle(styleId, timeline.styleProfiles).tokens;
-    const styleOverrides = { name: "", background: tokens.background, foreground: tokens.foreground, accent: tokens.accent, font: tokens.font, ...timeline.brand, ...timeline.style?.overrides, ...clip.motion.styleOverrides };
+    const styleOverrides = { name: "", background: tokens.background, foreground: tokens.foreground, accent: tokens.accent, font: tokens.font, customFont: null, ...timeline.brand, ...timeline.style?.overrides, ...clip.motion.styleOverrides };
     return { ...clip, motion: { ...clip.motion, styleId, styleOverrides } };
   }) };
 }

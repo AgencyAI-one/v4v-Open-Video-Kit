@@ -9,6 +9,8 @@ import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
 import { KitError } from "./errors.js";
 import { probeMedia } from "./probe.js";
 import { parsePublicUrl, requestPublicResource, type PublicResponse, type PublicRequestOptions } from "./public-network.js";
+import { capturedBrandFonts } from "./capture-fonts.js";
+import { brandFontFormat } from "../core/brand-font.js";
 
 export const captureOptionsSchema = z.object({
   viewport: z.object({ width: z.number().int().min(320).max(1920), height: z.number().int().min(320).max(1920) }).strict().default({ width: 1280, height: 800 }),
@@ -52,7 +54,10 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
       const response = await request(url, { maxBytes: limit, followRedirects: false, signal, timeoutMs: 15000 });
       if (response.body.length > limit) throw new KitError("INVALID_INPUT", "Capture resource exceeded its reserved budget.", 413);
       bytesRead += response.body.length;
-      if (response.status >= 200 && response.status < 300 && response.headers["content-type"]?.startsWith("image/")) cache.set(url, response);
+      if (response.status >= 200 && response.status < 300) {
+        if (/^(image\/|text\/css)/.test(response.headers["content-type"] || "")) cache.set(url, response);
+        else { try { brandFontFormat(response.body); cache.set(url, response); } catch { /* Other resources are not reusable media/font files. */ } }
+      }
       return response;
     } finally { resourcesActive--; reservedBytes -= limit; for (const wake of waiting.splice(0)) wake(); }
   };
@@ -114,6 +119,12 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
       screenshot = await element.screenshot({ type: "png", animations: "disabled", timeout: 10000 });
     } else screenshot = await page.screenshot({ type: "png", fullPage: false, animations: "disabled", caret: "hide", timeout: 10000 });
     await atomicWrite(path.join(directory, "screen.png"), screenshot);
+    const brandFonts = await capturedBrandFonts(page, cache);
+    await mkdir(path.join(directory, "fonts"));
+    for (const [index, font] of brandFonts.entries()) {
+      await atomicWrite(path.join(directory, "fonts", `font-${index + 1}.json`), jsonBytes(font));
+      for (const face of font.faces) await atomicWrite(path.join(directory, "fonts", `${face.sha256}.${face.format}`), Buffer.from(face.data, "base64"));
+    }
     const id = randomUUID(), capturedAt = new Date().toISOString(), assets: Array<{ sourceUrl: string; alt: string; file: string; sha256: string; bytes: number; width?: number; height?: number; logoCandidate: boolean; license: "unknown" }> = [];
     await mkdir(path.join(directory, "images"));
     const candidates = [...new Map(observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate)).map(image => [image.url, image])).values()].slice(0, options.maxImages);
@@ -133,9 +144,9 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     const facts = observations.facts.map((fact, index) => ({ id: `${id}-${index + 1}`, claim: fact.text, source: { url, capturedAt, element: fact.element, screenshot: "screen.png" }, verification: "unverified" as const }));
     const palette = observations.colors.map(c => c.value);
     const matches = CREATIVE_STYLES.map(style => ({ id: style.id, score: palette.length ? Math.min(...palette.map(color => colorDistance(color, style.tokens.background))) + Math.min(...palette.map(color => colorDistance(color, style.tokens.accent))) : 0 })).sort((a, b) => a.score - b.score).slice(0, 3);
-    const styleAnalysis = { format: "v4v-style-observations", version: 1, source: { url, capturedAt }, colors: observations.colors, fonts: observations.fonts, inferredStyleCandidates: matches, inference: "Nearest installed palettes only; layout, motion and brand equivalence require visual review. Font names are observations, not bundled or licensed font files." };
+    const styleAnalysis = { format: "v4v-style-observations", version: 1, source: { url, capturedAt }, colors: observations.colors, fonts: observations.fonts, capturedFontFiles: brandFonts.map((font, index) => ({ family: font.family, file: `fonts/font-${index + 1}.json`, license: font.license })), inferredStyleCandidates: matches, inference: "Nearest installed palettes only; layout, motion and brand equivalence require visual review. Captured font files can be selected explicitly; capture does not determine their license." };
     const manifest = { format: "v4v-capture", version: 1, id, requestedUrl, url, capturedAt, viewport: options.viewport, selector: options.selector, title: observations.title, description: observations.description, language: observations.language,
-      screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead };
+      screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, brandFonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead };
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled or timed out.", 499);
     await atomicWrite(path.join(directory, "facts.json"), jsonBytes({ format: "v4v-facts", version: 1, facts }));
     await atomicWrite(path.join(directory, "style-analysis.json"), jsonBytes(styleAnalysis));

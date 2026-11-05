@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { emptyTimeline, clipSchema, applyEditorOperations, getMotionGuide, ENGINE_VERSION } from "../dist/core/index.js";
 import { ProjectStore, renderProject, exportProjectArchive, importProjectArchive, hashBytes } from "../dist/local/index.js";
 import { runProcess } from "../dist/local/process.js";
-const directory = path.resolve(process.argv[2] || `.cache/masks-${Date.now()}`); await mkdir(directory);
+const directory = path.resolve(process.argv[2] || `.cache/masks-${Date.now()}`); await mkdir(directory, { recursive: true });
 const store = new ProjectStore(path.join(directory, "workspace")), results = [];
 const masks = { ...emptyTimeline(), version: 2, title: "Редаговані маски", width: 500, height: 320, clips: [
   clipSchema.parse({ id: "circle", kind: "motion", trackId: "visual", start: 0, duration: 2, x: .1, y: .1, width: .8, height: .8, mask: { shape: "circle" }, effects: [{ id: "blur", amount: 1 }], motion: { blockId: "background", styleId: "soft-spectrum", props: {} } }),

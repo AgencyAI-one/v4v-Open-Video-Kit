@@ -195,8 +195,9 @@ export const timelineDuration = (timeline: Timeline) =>
   Math.max(0, ...timeline.clips.map((c) => c.start + c.duration));
 export const timelineMediaIds = (timeline: Timeline) => [...new Set([
   ...timeline.clips.flatMap(clip => clip.assetId ? [clip.assetId] : []),
-  ...timeline.clips.flatMap(clip => [clip.motion?.mediaAssetId, clip.shot?.resultAssetId].filter((id): id is string => Boolean(id))),
+  ...timeline.clips.flatMap(clip => [clip.motion?.mediaAssetId, clip.motion?.styleOverrides?.logoAssetId, clip.shot?.resultAssetId].filter((id): id is string => Boolean(id))),
   ...(timeline.brand?.logoAssetId ? [timeline.brand.logoAssetId] : []),
+  ...(timeline.style?.overrides?.logoAssetId ? [timeline.style.overrides.logoAssetId] : []),
   ...(timeline.audioSettings?.coverAssetId ? [timeline.audioSettings.coverAssetId] : []),
 ])];
 export const roundTime = (value: number, fps = 30) =>
@@ -208,9 +209,11 @@ export function remapTimelineMedia(timeline: Timeline, ids: ReadonlyMap<string, 
   for (const clip of result.clips) {
     if (clip.assetId) clip.assetId = replace(clip.assetId);
     if (clip.motion?.mediaAssetId) clip.motion.mediaAssetId = replace(clip.motion.mediaAssetId);
+    if (clip.motion?.styleOverrides?.logoAssetId) clip.motion.styleOverrides.logoAssetId = replace(clip.motion.styleOverrides.logoAssetId);
     if (clip.shot?.resultAssetId) clip.shot.resultAssetId = replace(clip.shot.resultAssetId);
   }
   if (result.brand?.logoAssetId) result.brand.logoAssetId = replace(result.brand.logoAssetId);
+  if (result.style?.overrides?.logoAssetId) result.style.overrides.logoAssetId = replace(result.style.overrides.logoAssetId);
   if (result.audioSettings?.coverAssetId) result.audioSettings.coverAssetId = replace(result.audioSettings.coverAssetId);
   return timelineSchema.parse(result);
 }

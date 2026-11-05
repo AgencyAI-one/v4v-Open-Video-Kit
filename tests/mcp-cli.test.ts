@@ -22,6 +22,27 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("imports portable brand fonts and builds the same keyword cuts through CLI and actual MCP", async () => {
+    const store = new ProjectStore(directory), source = path.join(directory, "keyword-voice.wav"); await writeFile(source, quietAudio());
+    let project = await store.create(emptyTimeline(), "keyword-parity");
+    project = (await store.addAsset(project.id, project.revision, source, { id: "voice-source" })).project;
+    project = await store.update(project.id, project.revision, { ...project.timeline, clips: [clipSchema.parse({ id: "voice", kind: "audio", trackId: "voice", assetId: "voice-source", start: 0, duration: 3 })] });
+    const fontFile = path.join(directory, "brand.woff2"); await writeFile(fontFile, await readFile(path.resolve("public/fonts/editor/oswald-latin.woff2")));
+    const imported = await command(["brand-font", project.id, "--revision", String(project.revision), "--file", fontFile, "--family", "Product brand"]);
+    expect(imported.timeline.brand.customFont.family).toBe("Product brand");
+    const viaMcp = await tool("import_editor_brand_font", { project_id: project.id, revision: imported.revision, file: "brand.woff2", family: "Product brand" });
+    expect(viaMcp.result.isError, JSON.stringify(viaMcp.data)).not.toBe(true);
+    project = await store.get(project.id);
+    const plan = { voiceClipId: "voice", words: [{ text: "Own", start: 0, end: .5 }, { text: "story", start: 1.2, end: 1.8 }], beats: [{ wordIndex: 0, sceneId: "hf-color-card", props: { title: "OWN" } }, { wordIndex: 1, sceneId: "hf-color-card", props: { title: "STORY" } }] };
+    const file = path.join(directory, "keyword-plan.json"); await writeFile(file, JSON.stringify(plan));
+    const cliPreview = await command(["keyword-scenes", project.id, "--revision", String(project.revision), "--file", file, "--dry-run"]);
+    const mcpPreview = await tool("build_keyword_scenes", { project_id: project.id, revision: project.revision, plan });
+    expect(mcpPreview.result.isError, JSON.stringify(mcpPreview.data)).not.toBe(true);
+    expect(mcpPreview.data.beats).toEqual(cliPreview.beats); expect((await store.get(project.id)).revision).toBe(project.revision);
+    const applied = await tool("build_keyword_scenes", { project_id: project.id, revision: project.revision, plan, dry_run: false });
+    expect(applied.result.isError, JSON.stringify(applied.data)).not.toBe(true); expect((await store.get(project.id)).timeline.clips).toHaveLength(3);
+    expect((await tool("build_keyword_scenes", { project_id: project.id, revision: project.revision, plan, dry_run: false })).data.error).toMatchObject({ code: "CONFLICT" });
+  }, 45000);
   it("discovers masks, applies and clears them through actual MCP, and previews the parallax recipe", async () => {
     const guide = await tool("get_motion_guide"); expect((guide.data.schemas as Record<string, unknown>).mask).toBeDefined();
     const item = await tool("get_creative_item", { kind: "effect", id: "mask-circle" }); expect(item.data.operation).toBe("set_mask");

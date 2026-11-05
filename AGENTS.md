@@ -15,7 +15,7 @@ Opening the folder gives you instructions and code, not preinstalled tools. Do n
 3. Preserve revisions and manual edits. Use atomic CLI operations or the equivalent local MCP tools. Styles, Scenes, Effects and Animate share the same timeline. Scenes are editable blocks, not MP4 previews.
 4. Inspect actual preview frames, check text/layout and listen to requested speech. Export the saved revision, poll a background job to completion and inspect the actual output. Return the MP4/WebM, editable project and relevant review. Do not substitute passing tests for viewing the requested film.
 
-HyperFrames scenes: read `docs/hyperframes-uk.md` or MCP `get_hyperframes_guide`. Three original bundled scenes use the actual HyperFrames runtime and SDK. Keep `motion.htmlPackageId` when editing props; use the existing revisioned operations. The 3D scene is a textured card, not a generated or imported 3D model. Arbitrary upstream HTML/JS and the full upstream catalogue are not installed. No HeyGen account or HyperFrames CLI is required for these local scenes.
+HyperFrames scenes: read `docs/hyperframes-uk.md` or MCP `get_hyperframes_guide`. Eight original bundled scenes use the actual HyperFrames runtime and SDK. Keep `motion.htmlPackageId` when editing props; use the existing revisioned operations. The 3D scene is a textured card, not a generated or imported 3D model. Arbitrary upstream HTML/JS and the full upstream catalogue are not installed. No HeyGen account or HyperFrames CLI is required for these local scenes.
 
 ## Optional V4V and speech
 

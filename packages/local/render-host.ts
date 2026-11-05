@@ -47,7 +47,8 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
   signal?.addEventListener("abort", abort, { once: true });
   try {
     if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
-    browser = await chromium.launch({ headless: true, executablePath: process.env.V4V_CHROMIUM || undefined, args: ["--disable-dev-shm-usage", "--force-color-profile=srgb", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
+    // Trusted bundled scenes need software WebGL when headless Chromium has no GPU.
+    browser = await chromium.launch({ headless: true, executablePath: process.env.V4V_CHROMIUM || undefined, args: ["--disable-dev-shm-usage", "--force-color-profile=srgb", "--enable-unsafe-swiftshader", ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
     if (closed || signal?.aborted) { await browser.close(); throw new KitError("CANCELLED", "Render cancelled.", 499); }
     const context = await browser.newContext({ viewport: { width: snapshot.timeline.width, height: snapshot.timeline.height }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: "en-US", timezoneId: "UTC" });
     // Playwright's built-in blocker reads a forbidden getter inside opaque frames.
