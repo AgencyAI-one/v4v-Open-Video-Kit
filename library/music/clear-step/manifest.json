@@ -1,0 +1,23 @@
+{
+  "id": "clear-step",
+  "name": {
+    "en": "Clear Step",
+    "uk": "Зрозумілий крок"
+  },
+  "description": {
+    "en": "Warm plucks, soft chords and a spacious half-time beat for a spoken explainer.",
+    "uk": "Теплі щипкові ноти, м’які акорди й неквапливий біт для пояснення з голосом."
+  },
+  "bpm": 96,
+  "key": "E minor",
+  "energy": "calm",
+  "duration": 80,
+  "file": "music/clear-step/track.mp3",
+  "bytes": 1601395,
+  "sha256": "f05a37ac3441586d88634cfd097851be9d6e974ee6a0e8db16c13f3abc79d42f",
+  "license": "Apache-2.0",
+  "author": "V4V",
+  "attribution": "Original composition and recording © 2026 V4V. Apache-2.0. No external samples.",
+  "integratedLufs": -18.24,
+  "truePeakDbtp": -2.49
+}

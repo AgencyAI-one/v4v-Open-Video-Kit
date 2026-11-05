@@ -157,8 +157,12 @@
       "id": "music",
       "requirement": "Licensed music path with ducking",
       "acceptance": "Bundled licensed tracks or supported music generation with advance quote, user selection, attribution/provenance and measured ducking; no copied reference track.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Three original V4V compositions/recordings (60–80s) under Apache-2.0; actual MP3 files, manifests with hashes/loudness, licenses and original source synthesizer included. No external samples or reference music.",
+        "Studio audio preview/add, CLI and MCP discovery/default-dry-run import, atomic revision/overlap guards, portable ZIP provenance and existing measured ducking are connected. Core planning is shared with the hosted adapter.",
+        "2026-11-05: Kit build/typecheck and 7 tests passed across music, onboarding and ducking. Tests decode and measure all tracks, play an actual Studio MP3, add/reload saved media, round-trip ZIP and measure ducking. Studio screenshot inspected; musical taste acceptance and hosted acceptance remain separate."
+      ]
     },
     {
       "id": "gallery",

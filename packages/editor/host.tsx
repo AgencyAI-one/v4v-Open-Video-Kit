@@ -30,6 +30,7 @@ export type EditorHost = {
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
   hookVariants?: boolean;
+  musicLibrary?: boolean;
   portableBundles?: {
     export: (projectId: string, revision: number) => Promise<Blob>;
     import: (file: File) => Promise<EditorProject>;

@@ -46,6 +46,7 @@ import { EditorSharing } from "./EditorSharing.js";
 import { EditorLibrary } from "./EditorLibrary.js";
 import { EditorAudioPanel } from "./EditorAudioPanel.js";
 import { SilencePanel } from "./SilencePanel.js";
+import { MusicPanel } from "./MusicPanel.js";
 import { AudioDuckingPanel } from "./AudioDuckingPanel.js";
 import { HookVariantsPanel } from "./HookVariantsPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
@@ -1570,7 +1571,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               </>
             ) : null}
             {panel === "creative" ? <CreativePanel timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} guides={safeGuides} onGuides={setSafeGuides} onSeek={seek} /> : null}
-            {panel === "audio" ? <>{host.silenceAnalysis ? <SilencePanel timeline={timeline} selectedId={selectedId || undefined} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}{host.duckingAnalysis ? <AudioDuckingPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
+            {panel === "audio" ? <>{host.silenceAnalysis ? <SilencePanel timeline={timeline} selectedId={selectedId || undefined} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}<MusicPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onProject={acceptCloudProject} onError={showError} />{host.duckingAnalysis ? <AudioDuckingPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
             {panel === "generate" ? host.cloudGeneration ? host.cloudGeneration.ownerOnly && access !== "owner" ? <section><h2>Cloud shots</h2><p>Only the project owner can generate and attach Cloud shots.</p></section> : <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (

@@ -28,3 +28,4 @@ export * from "./hook-variants.js";
 export * from "./agent-guide.js";
 export * from "./brand-kits.js";
 export * from "./reference-comparison.js";
+export * from "./music.js";

@@ -1,2 +1,2 @@
 // Generated from package.json by the build.
-export const ENGINE_VERSION = "0.1.40";
+export const ENGINE_VERSION = "0.2.0";

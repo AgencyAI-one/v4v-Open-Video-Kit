@@ -26,6 +26,8 @@ import { captureProjectSources } from "./capture-project.js";
 import { inspectProjectSilence } from "./silence.js";
 import { silenceOptionsSchema } from "../core/silence.js";
 import { duckingOptionsSchema, duckingSelectionSchema } from "../core/ducking.js";
+import { MUSIC_TRACKS, musicTrackIdSchema, addMusicInputSchema } from "../core/music.js";
+import { addLibraryMusic } from "./music.js";
 import { inspectProjectDucking } from "./ducking.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
@@ -153,6 +155,12 @@ export async function startStudio(root: string, options: { port?: number; captur
         try { json(res, await inspectProjectSilence(store, match[1], input.revision, input.clipId, input.options, abort.signal)); return; }
         finally { res.off("close", cancel); }
       }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/music$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), musicId: musicTrackIdSchema, input: addMusicInputSchema.optional(), dryRun: z.boolean().default(true) }).strict().parse(await inputJson(req));
+        const result = await addLibraryMusic(store, match[1], input.revision, input.musicId, input.input, input.dryRun, projectView);
+        json(res, result); return;
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/ducking$/);
       if (match && method === "POST") {
         const input = z.object({ revision: z.number().int().positive(), ...duckingSelectionSchema.shape, options: duckingOptionsSchema.optional() }).strict().parse(await inputJson(req));
@@ -215,6 +223,8 @@ export async function startStudio(root: string, options: { port?: number; captur
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
       if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }
+      const music = route.match(/^\/creative-assets\/music\/([a-z0-9-]+)\/(track\.mp3|manifest\.json|LICENSE\.txt)$/);
+      if (music && MUSIC_TRACKS.some(m => m.id === music[1])) { await serveFile(req, res, path.join(packageRoot, "library/music", music[1], music[2]), music[2].endsWith(".mp3") ? "audio/mpeg" : music[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       const study = route.match(/^\/creative-assets\/techniques\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|technique\.json|example\.json|review\.json|TECHNIQUE\.md|prompt\.md|rubric\.md)$/);
       if (study && TECHNIQUES.some(item => item.id === study[1])) { const file = await inside(path.join(packageRoot, "library/techniques"), `${study[1]}/${study[2]}`); await serveFile(req, res, file, study[2].endsWith(".mp4") ? "video/mp4" : study[2].endsWith(".png") ? "image/png" : study[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       const creative = route.match(/^\/creative-assets\/styles\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|style\.json|example\.json|props\.schema\.json|review\.json|STYLE\.md|prompt\.md|rubric\.md|assets\/illustration\.png|blocks\/(?:title|list|counter|browser|end-card|transition)\.json)$/);

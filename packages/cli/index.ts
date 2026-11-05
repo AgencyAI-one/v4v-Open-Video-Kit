@@ -40,6 +40,8 @@ import { installStylePack, validateStylePack, createStyleExample } from "../loca
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
+import { MUSIC_TRACKS, addMusicInputSchema } from "../core/music.js";
+import { addLibraryMusic } from "../local/music.js";
 import { BrandKitStore } from "../local/brand-kits.js";
 import { compareReferenceRecipe, referenceComparisonInputSchema } from "../local/reference-comparison.js";
 import { getLocalStarted } from "../local/agent-guide.js";
@@ -71,6 +73,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
   style from FILE|URL --id ID [--source-type video|image|page]
+  music list | add ID --project ID --revision N [--file options.json] [--apply]
   brand-kit list | get ID [--output FILE] | import --file FILE
   brand-kit save --id KIT --project ID --revision N [--title NAME]
   brand-kit apply ID --project ID --revision N [--apply]
@@ -171,6 +174,14 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "music") {
+    if (first === "list") return { tracks: MUSIC_TRACKS };
+    if (first === "add" && second) {
+      if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+      return addLibraryMusic(store, projectId(), revision(), second, addMusicInputSchema.parse(arg("file") ? await readJson(path.resolve(arg("file", true)!)) : {}), !flag("apply"));
+    }
+    throw new KitError("INVALID_INPUT", "Use music list/add.");
+  }
   if (command === "brand-kit") {
     const brands = new BrandKitStore(store);
     if (first === "list") return { kits: await brands.list() };

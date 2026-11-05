@@ -1,0 +1,23 @@
+{
+  "id": "pocket-circuit",
+  "name": {
+    "en": "Pocket Circuit",
+    "uk": "Кишенькова схема"
+  },
+  "description": {
+    "en": "Rounded keys and a light syncopated groove for apps and practical product demos.",
+    "uk": "Округлі клавішні й легкий синкопований ритм для застосунків і демонстрацій продукту."
+  },
+  "bpm": 112,
+  "key": "A major",
+  "energy": "steady",
+  "duration": 68.57142857142857,
+  "file": "music/pocket-circuit/track.mp3",
+  "bytes": 1372919,
+  "sha256": "1af8c24f2bb590b0266956aef2be50256bd9d10754906dc39cc5fd8b1c416c7a",
+  "license": "Apache-2.0",
+  "author": "V4V",
+  "attribution": "Original composition and recording © 2026 V4V. Apache-2.0. No external samples.",
+  "integratedLufs": -18.25,
+  "truePeakDbtp": -2.44
+}

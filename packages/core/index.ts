@@ -48,3 +48,4 @@ export * from "./hook-variants.js";
 export * from "./agent-guide.js";
 export * from "./guide-progress.js";
 export * from "./brand-kit.js";
+export * from "./music.js";

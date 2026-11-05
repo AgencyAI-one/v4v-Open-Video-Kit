@@ -2,7 +2,7 @@ import { z } from "zod";
 import { startingPathSchema, type NextSuggestion } from "./agent-guide.js";
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/);
-export const improvementKinds = ["ui-crop", "text-layout", "hook-variants", "aspect-ratio", "voice", "generated-music"] as const;
+export const improvementKinds = ["ui-crop", "text-layout", "hook-variants", "aspect-ratio", "library-music", "voice", "generated-music"] as const;
 export const improvementProposalSchema = z.object({
   id, kind: z.enum(improvementKinds), title: z.string().trim().min(1).max(160), reason: z.string().trim().min(1).max(600),
   findingIds: z.array(id).min(1).max(20),
@@ -20,7 +20,7 @@ export const guideProgressSchema = z.object({
 export type GuideProgress = z.infer<typeof guideProgressSchema>;
 export type ImprovementProposal = z.infer<typeof improvementProposalSchema>;
 export function pricedImprovement(proposal: ImprovementProposal): NextSuggestion {
-  const tool = ({ "ui-crop": "edit_editor_project", "text-layout": "inspect_editor_text", "hook-variants": "build_hook_variants", "aspect-ratio": "edit_editor_project" } as Partial<Record<ImprovementProposal["kind"], string>>)[proposal.kind];
+  const tool = ({ "ui-crop": "edit_editor_project", "text-layout": "inspect_editor_text", "hook-variants": "build_hook_variants", "aspect-ratio": "edit_editor_project", "library-music": "add_library_music" } as Partial<Record<ImprovementProposal["kind"], string>>)[proposal.kind];
   return { id: proposal.id, title: proposal.title, reason: proposal.reason, ...(tool ? { tool } : {}),
     price: tool ? { kind: "free", credits: 0 } : { kind: "quote_required" }, requiresUserChoice: true };
 }

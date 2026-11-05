@@ -8,4 +8,6 @@ Optional speech runtimes and model weights are installed separately under their 
 
 This product includes the HyperFrames runtime and SDK, copyright their upstream contributors, under Apache License 2.0 (https://github.com/heygen-com/hyperframes).
 Three.js is included under its MIT License, copyright the three.js authors (https://github.com/mrdoob/three.js).
-The three HyperFrames-compatible Kit scene templates are original V4V work. See docs/licenses and docs/hyperframes-uk.md.
+The eight HyperFrames-compatible Kit scene templates are original V4V work. See docs/licenses and docs/hyperframes-uk.md.
+
+The three bundled instrumental music compositions and recordings are original V4V work under Apache License 2.0. Their source synthesizer is scripts/build-music.mjs; track hashes, licenses and measurements are in library/music. No external music samples or purchased kit assets are included.

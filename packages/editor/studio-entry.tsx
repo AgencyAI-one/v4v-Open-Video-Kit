@@ -25,6 +25,7 @@ async function start() {
     hookVariants: true,
     silenceAnalysis: httpSilenceAnalysis,
     duckingAnalysis: httpDuckingAnalysis,
+    musicLibrary: true,
     capture: config.capture.available ? httpCapture : undefined,
     exportVideo: async (projectId, revision, _timeline, _media, options) => {
       let job = await editorRequest<Job>(`/api/video-editor/${projectId}/render`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, format: options.format || "mp4", retryFailed: true }) });
