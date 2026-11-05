@@ -244,5 +244,49 @@
         "2026-11-05: CI run 42123581122 ultimately failed all three operating systems before runner steps; available token cannot read check annotations (403). Kit PR #5 merged normally into main at 7b501b9; canonical Studio on port 5185 rebuilt/restarted and doctor reports 0.2.0 with 52 example and three pair catalogue entries. No Windows/macOS pass or public production deployment is claimed."
       ]
     }
-  ]
+  ],
+  "completionAudit": {
+    "checkedAt": "2026-11-05T23:12:44Z",
+    "complete": false,
+    "verifiedKitCommit": "73b506ffe18f901bb99e3f1d078ae763f0986cf9",
+    "verifiedV4VCommit": "b174c0d54aabe4d876cde05ce169a6f721c67050",
+    "remaining": [
+      {
+        "id": "deep-reference-benchmark",
+        "state": "awaiting-spend-authorization-and-tariff",
+        "evidence": "Transport, billing and recovery tests passed with stubbed model responses. No live paid analysis has run. The user budget question is pending.",
+        "nextAction": "Obtain an explicit total budget and approve the tariff; then measure quality and cost on 3–5 owned/permitted references. Keep the feature disabled until accepted."
+      },
+      {
+        "id": "public-hosted-parity",
+        "state": "manual-deployment-deferred-by-user",
+        "evidence": "The connected live V4V MCP get_editor_guide was read on this date. It still describes the legacy two-minute agent export and does not mention get_started, remix_from_recipe or build_hook_variants. Those tool names are absent from the connected tool catalogue. The local updated application and standalone package passed acceptance.",
+        "nextAction": "The owner performs the separately planned production deployment; refresh the client connector and verify the deployed tools and renderer."
+      },
+      {
+        "id": "three-os-ci",
+        "state": "external-runner-or-account-blocker",
+        "evidence": "Current main run 42126972657 failed Ubuntu, macOS and Windows with runner_id=0 and no steps. Repository Actions are enabled and all actions allowed. Reading check annotations returns HTTP 403 for the available token; the exact service-side reason remains unknown.",
+        "nextAction": "An Actions administrator inspects the run and resolves the runner/account restriction, then reruns the workflow. Do not alter passing tests to conceal the pre-run failure."
+      },
+      {
+        "id": "cal-ai-control",
+        "state": "source-files-unavailable",
+        "evidence": "The user confirmed the original Cal AI files belong to the partner and are not currently available. War Era was independently verified; it does not substitute for Cal AI.",
+        "nextAction": "Run private campaign acceptance when the authorized original project and review files become available."
+      },
+      {
+        "id": "client-and-human-beta",
+        "state": "external-participants-and-scheduled-acceptance",
+        "evidence": "Real HTTP MCP and browser checks are recorded. They are not actual Claude/ChatGPT client sessions or a 10–20 person beta. No invitations have been sent.",
+        "nextAction": "Run the planned real client checks and consented beta; collect actual export and suggestion metrics. ChatGPT remains conditional on the December check."
+      },
+      {
+        "id": "public-launch",
+        "state": "scheduled-and-not-published",
+        "evidence": "Launch film, GIF, gallery, copy and unsent outreach drafts are prepared. The plan schedules a January 12–14, 2027 launch after acceptance.",
+        "nextAction": "Complete the external gates and obtain the owner’s publication instructions for the chosen launch date."
+      }
+    ]
+  }
 }
