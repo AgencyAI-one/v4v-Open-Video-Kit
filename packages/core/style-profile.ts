@@ -18,7 +18,7 @@ export const styleProfileSchema = z.object({
   id: z.string().regex(/^profile-[a-z0-9][a-z0-9-]{0,79}$/), name: z.string().trim().min(1).max(120), nameUk: z.string().trim().min(1).max(120),
   tokens: styleProfileTokensSchema,
   rules: z.object({ typography: text, layout: text, motion: text, transitions: text, rhythm: text }).strict(),
-  source: z.object({ analysisSha256: hash, referenceSha256: hash, kind: z.enum(["video", "image", "page"]), observedAt: z.string().datetime() }).strict(),
+  source: z.object({ analysisSha256: hash, referenceSha256: hash, kind: z.enum(["video", "image", "page", "recipe"]), observedAt: z.string().datetime() }).strict(),
   review: z.object({ reviewer: text, reviewedAt: z.string().datetime(), evidence: text, limitations: z.array(text).max(20) }).strict(),
 }).strict();
 export type StyleProfile = z.infer<typeof styleProfileSchema>;

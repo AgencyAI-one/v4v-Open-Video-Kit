@@ -1,0 +1,81 @@
+{
+  "projectId": "7c2768aa-93e8-475a-a2be-ce0f2cbe0cfe",
+  "revision": 3,
+  "timelineHash": "8de85205e59a37d1980bebb28908bee3f9b78a95d06bd75e7d1455faa47b9408",
+  "browserVersion": "145.0.7632.6",
+  "needsReview": true,
+  "options": {
+    "minFontSize": 28,
+    "minContrast": 4.5,
+    "maxSamples": 600,
+    "safeArea": {
+      "left": 0.04,
+      "right": 0.04,
+      "top": 0.06,
+      "bottom": 0.08
+    }
+  },
+  "profile": {
+    "id": "legacy",
+    "version": 1,
+    "name": "Default editorial margins",
+    "destination": "Current canvas",
+    "reference": {
+      "width": 720,
+      "height": 1280
+    },
+    "safeArea": {
+      "left": 0.04,
+      "right": 0.04,
+      "top": 0.06,
+      "bottom": 0.08
+    },
+    "minFontSize": 28,
+    "basis": "Unchanged defaults for projects without a saved profile.",
+    "aspectMatches": true
+  },
+  "units": "canvas-pixels",
+  "scope": "editable-text-clips",
+  "coverage": {
+    "sampledFrames": 18,
+    "candidateFrames": 18,
+    "clipMeasurements": 18,
+    "limited": false,
+    "unmeasuredClipIds": []
+  },
+  "clips": [
+    {
+      "clipId": "opening",
+      "measurement": "dom-line-boxes",
+      "samples": 18,
+      "bounds": {
+        "left": 61.875,
+        "top": 352.796875,
+        "right": 658.109375,
+        "bottom": 823.96875
+      },
+      "minFontSize": 98.55,
+      "minLineFit": 1
+    }
+  ],
+  "issues": [
+    {
+      "severity": "P1",
+      "clipId": "opening",
+      "time": 0.03333333333333333,
+      "bounds": {
+        "left": 80.453125,
+        "top": 380.79779052734375,
+        "right": 308.71875,
+        "bottom": 501.4268798828125
+      },
+      "code": "TEXT_CONTRAST_REVIEW",
+      "message": "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement."
+    }
+  ],
+  "limitations": [
+    "Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.",
+    "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Fully opaque, untransformed built-in hook layers exclude covered lower-layer text from measurements. Other occlusion, scene contrast, rotated clipping and transitions require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.",
+    "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "format": "v4v-product-example",
+  "version": 1,
+  "id": "pov-workflow",
+  "kind": "recipes",
+  "buildHash": "67461ca748eb7e9ba3e51bfa9b02c619c1b27921d4f4a43ee430a9b6d53522d5",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "source": "Original Open Video Kit Studio screens and recording",
+  "description": "Original Studio demonstration with included music. The screen recording is a maker walkthrough, not a filmed founder or customer testimonial.",
+  "duration": 9,
+  "frames": 270,
+  "width": 720,
+  "height": 1280,
+  "hasAudio": true,
+  "loudness": {
+    "integratedLufs": -14.13,
+    "truePeakDbtp": -1.42,
+    "rangeLu": 0.5,
+    "silent": false
+  },
+  "renderedAt": "2026-11-05T21:48:42.094Z",
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "52303cf1507f3aa43710cfa9c509c5aa4bfb24f0d398a123fb432af478987a11",
+      "bytes": 664594
+    },
+    {
+      "name": "poster.png",
+      "sha256": "ad875dc8d95680d66cc7e8ebc1c4d2590cca97c6abc8eb1c0f42ce5cb2f0c42f",
+      "bytes": 108076
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "0ff0487d8479074b1f55feda7337f7b1d7db0e731fc6d72388e513a8d2d53709",
+      "bytes": 115584
+    },
+    {
+      "name": "project.zip",
+      "sha256": "114c406f7ce98c9aaccdcac578975ad1b69e258ea832741c954ab1fce4b18824",
+      "bytes": 2155779
+    },
+    {
+      "name": "example.json",
+      "sha256": "0fef945b7020c98b6bc42996f31e2fe186926cd2586216b662657c20705a2ea2",
+      "bytes": 12569
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "357ddc34aa97149d79e5d4456b11317dff058ed2eff47ea36d97c9d4029aea98",
+      "bytes": 6030
+    }
+  ]
+}

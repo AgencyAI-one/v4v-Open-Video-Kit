@@ -4,3 +4,4 @@ export type { EditorCaptureResult } from "./capture.js";
 export { editorRequest, probeLocalMedia, downloadBlob } from "./client.js";
 export * from "./local-draft.js";
 export { CreativeGallery } from "./CreativeGallery.js";
+export { ProductGallery } from "./ProductGallery.js";

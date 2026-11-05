@@ -1,0 +1,75 @@
+{
+  "format": "v4v-owned-reference-pair",
+  "version": 1,
+  "id": "whole-screen-to-detail",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "name": {
+    "en": "From one action to a clear detail",
+    "uk": "\u0412\u0456\u0434 \u043e\u0434\u043d\u0456\u0454\u0457 \u0434\u0456\u0457 \u0434\u043e \u0437\u0440\u043e\u0437\u0443\u043c\u0456\u043b\u043e\u0457 \u0434\u0435\u0442\u0430\u043b\u0456"
+  },
+  "description": {
+    "en": "Keep the input \u2192 action \u2192 result \u2192 benefit \u2192 action structure. Reframe the real hook picker and its actual output with a new message.",
+    "uk": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u043c\u043e \u0441\u0442\u0440\u0443\u043a\u0442\u0443\u0440\u0443: \u0432\u0445\u0456\u0434 \u2192 \u0434\u0456\u044f \u2192 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u2192 \u043a\u043e\u0440\u0438\u0441\u0442\u044c \u2192 \u0437\u0430\u043a\u043b\u0438\u043a. \u041d\u043e\u0432\u0438\u0439 \u0442\u0435\u043a\u0441\u0442 \u043f\u043e\u044f\u0441\u043d\u044e\u0454 \u0441\u043f\u0440\u0430\u0432\u0436\u043d\u0456\u0439 \u0432\u0438\u0431\u0456\u0440 \u0445\u0443\u043a\u0456\u0432 \u0456 \u0439\u043e\u0433\u043e \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442."
+  },
+  "sourceRecipeId": "photo-to-result",
+  "duration": 9,
+  "width": 720,
+  "height": 1280,
+  "loudness": {
+    "integratedLufs": -14.12,
+    "truePeakDbtp": -1.53,
+    "rangeLu": 0.6,
+    "silent": false
+  },
+  "sourceRights": "Both films, scripts, music and UI captures are original V4V material prepared for this gallery. No third-party reference is published.",
+  "reviewMethod": "Free agent review with actual source frames and the authored project; no paid model understanding, narration or keyword-time benchmark is claimed.",
+  "files": [
+    {
+      "name": "reference.mp4",
+      "sha256": "9c4ebb38ed3f52068c67862bb2bd276638b5eb2afb53c587b98371641836e288",
+      "bytes": 670825
+    },
+    {
+      "name": "remix.mp4",
+      "sha256": "181606e253b04240036d3ce41dbf20c1b0f41a50e3bec1c8b1abcec198d6484f",
+      "bytes": 664232
+    },
+    {
+      "name": "reference-poster.png",
+      "sha256": "3b81ae9e53128df108ade643457f636fc29e1fd244d3f6f68f59db43256a5eb5",
+      "bytes": 108108
+    },
+    {
+      "name": "remix-poster.png",
+      "sha256": "626d001fb7ff9efff38163751bb1bca6f31ce373eb7bec18a9b0d1f2a3a96d5c",
+      "bytes": 114587
+    },
+    {
+      "name": "reference-project.zip",
+      "sha256": "4e9d46e8b9e5d14334915903bbdb671cd1279621e9a68705c663273476343e93",
+      "bytes": 1602399
+    },
+    {
+      "name": "remix-project.zip",
+      "sha256": "4589fcefe8aa2cacba8d73fbb419b8364ee48e39732c8714ce1e2a090668bb35",
+      "bytes": 1914831
+    },
+    {
+      "name": "comparison.png",
+      "sha256": "67650542a411de2d115d0a0be7eaaeaf4dca6466f31da73a09a95a87a938eca6",
+      "bytes": 453677
+    },
+    {
+      "name": "recipe.json",
+      "sha256": "623055ffe372bfaef02bf64804a6a43a6b20f8833369789397ce5b4da3a1cad9",
+      "bytes": 2774
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "dfb709842203a9697c841622f6a97ea8a3a5d5c17998be02effe2ee4325a1d9f",
+      "bytes": 5997
+    }
+  ]
+}

@@ -31,6 +31,11 @@ export * from "./factory-guide.js";
 export * from "./style-pack.js";
 export * from "./style-profile.js";
 export * from "./reference-style.js";
+export * from "./product-recipe.js";
+export * from "./product-recipes.js";
+export * from "./recipe-remix.js";
+export * from "./reference-video.js";
+export * from "./product-hooks.js";
 export * from "./style-guidance.js";
 export * from "./creative-item.js";
 
@@ -38,3 +43,10 @@ export * from "./techniques.js";
 export * from "./technique-example.js";
 
 export * from "./factory-rules.js";
+
+export * from "./hook-variants.js";
+export * from "./agent-guide.js";
+export * from "./guide-progress.js";
+export * from "./brand-kit.js";
+export * from "./music.js";
+export * from "./reference-pairs.js";

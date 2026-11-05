@@ -1,0 +1,37 @@
+import { productRecipeSchema, type ProductRecipe, type RecipeBeat } from "./product-recipe.js";
+
+const style = { background: "#101825", foreground: "#ffffff", accent: "#c63638", muted: "#b7c1cf", font: "inter", motif: "plain", layout: "center", radius: 18, motion: "reveal", intensity: .7, transition: "cut", caption: "word-pop" } as const;
+type BeatInput = Pick<RecipeBeat, "role" | "visual" | "sceneId" | "textTemplate"> & Partial<Pick<RecipeBeat, "presentation" | "transition" | "techniqueIds">>;
+const hook = (textTemplate: RecipeBeat["textTemplate"] = "{{problem}}"): BeatInput => ({ role: "hook", visual: "image", sceneId: "hf-media-hook", textTemplate });
+const detail = (textTemplate: RecipeBeat["textTemplate"] = "{{action}}"): BeatInput => ({ role: "demo", visual: "ui", sceneId: "hf-screen-focus", textTemplate });
+const statement = (role: RecipeBeat["role"], textTemplate: RecipeBeat["textTemplate"]): BeatInput => ({ role, visual: "slogan", sceneId: "hf-color-card", textTemplate });
+const proof: BeatInput = { role: "proof", visual: "number", sceneId: "hf-color-card", textTemplate: "{{proof}}" };
+const cta: BeatInput = { role: "cta", visual: "brand", sceneId: "hf-brand-outro", textTemplate: "{{cta}}" };
+function recipe(id: string, en: string, uk: string, description: { en: string; uk: string }, productTypes: ProductRecipe["productTypes"], hookCategory: ProductRecipe["hookCategory"], sequence: BeatInput[], duration = 15): ProductRecipe {
+  // The opening is deliberately brief; the remaining structure scales with voice length.
+  const hookEnd = Math.min(1.5 / duration, .15), remaining = sequence.length - 1;
+  const beats = sequence.map((beat, i) => ({ ...beat, id: `${beat.role}-${i + 1}`, start: i ? hookEnd + (i - 1) * (1 - hookEnd) / remaining : 0, end: i === sequence.length - 1 ? 1 : hookEnd + i * (1 - hookEnd) / remaining }));
+  return productRecipeSchema.parse({ format: "v4v-product-recipe", version: 1, id, name: { en, uk }, description, productTypes, durationSeconds: duration, aspectRatios: ["9:16", "16:9", "1:1", "4:5"], beats, style, hookCategory, music: { energy: "steady", bpm: null, confidence: "unknown" }, origin: { kind: "original-library", license: "Apache-2.0", author: "V4V" } });
+}
+
+/** Original structures and language; no purchased templates, reference copy or footage. */
+export const PRODUCT_RECIPES: readonly ProductRecipe[] = [
+  recipe("ui-explainer", "Show the useful detail", "Покажи корисну деталь", { en: "Name the problem, move into the real interface and show the next action.", uk: "Назви проблему, наблизь справжній інтерфейс і покажи наступну дію." }, ["app", "website", "service"], "pain", [hook(), detail(), detail("{{benefit}}"), cta]),
+  recipe("photo-to-result", "One action, visible result", "Одна дія — видимий результат", { en: "Open with the input, show the action and the actual output.", uk: "Почни з вихідного матеріалу, покажи дію та справжній результат." }, ["app", "website", "physical-product"], "demo", [hook("{{action}}"), detail(), detail("{{after}}"), statement("benefit", "{{benefit}}"), cta]),
+  recipe("before-after", "A change you can see", "Зміна, яку видно", { en: "Compare authorized before and after material with the same framing.", uk: "Порівняй свої матеріали до й після в однаковому кадруванні." }, ["app", "service", "physical-product"], "before-after", [hook("{{before}}"), { role: "demo", visual: "image", sceneId: "hf-product-stage", textTemplate: "{{before}}" }, { role: "demo", visual: "image", sceneId: "hf-product-stage", textTemplate: "{{after}}" }, cta]),
+  recipe("three-reasons", "Three useful reasons", "Три корисні причини", { en: "Give three distinct reasons, each supported by its own visual.", uk: "Дай три різні причини, кожну підкріпи своїм зображенням." }, ["app", "website", "physical-product", "service"], "curiosity", [hook("{{product}}"), detail("{{action}}"), detail("{{benefit}}"), proof, cta], 18),
+  recipe("pov-workflow", "Your next everyday task", "Твоя наступна звична задача", { en: "Follow a real task from the user's point of view.", uk: "Покажи справжню задачу від першої особи: від потреби до результату." }, ["app", "website", "service", "personal-brand"], "pov", [hook("{{audience}}"), { role: "problem", visual: "video", sceneId: "hf-media-hook", textTemplate: "{{problem}}" }, detail(), detail("{{after}}"), cta]),
+  recipe("price-contrast", "Show what the price includes", "Покажи, що входить у ціну", { en: "State a verified price and demonstrate the included value.", uk: "Назви підтверджену ціну й покажи, що людина за неї отримує." }, ["app", "service", "physical-product"], "price", [hook("{{price}}"), statement("problem", "{{problem}}"), detail("{{benefit}}"), statement("proof", "{{price}}"), cta]),
+  recipe("founder-demo", "The founder shows it", "Засновник показує", { en: "Start with the founder's own recording, then demonstrate the product.", uk: "Почни з власного запису засновника й перейди до демонстрації продукту." }, ["app", "website", "service", "personal-brand"], "question", [{ ...hook("{{problem}}"), visual: "presenter" }, detail(), { role: "benefit", visual: "presenter", sceneId: "hf-media-hook", textTemplate: "{{benefit}}" }, cta], 20),
+  recipe("myth-to-demo", "Test the assumption", "Перевір припущення", { en: "Turn a stated misconception into a visible product demonstration.", uk: "Перетвори названу хибну думку на видиму демонстрацію продукту." }, ["app", "website", "physical-product", "service"], "myth", [statement("hook", "{{problem}}"), detail(), proof, cta]),
+  recipe("result-first", "Lead with the real result", "Спочатку справжній результат", { en: "Open with verified evidence, then show how the product helps.", uk: "Почни з підтвердженого результату, потім покажи роботу продукту." }, ["app", "service", "personal-brand"], "result", [statement("hook", "{{proof}}"), detail(), detail("{{benefit}}"), cta]),
+  recipe("customer-proof", "Evidence with context", "Доказ із контекстом", { en: "Use an authorized customer result, explain the context and show the product.", uk: "Використай дозволений результат клієнта, поясни контекст і покажи продукт." }, ["website", "service", "physical-product"], "social-proof", [hook("{{proof}}"), statement("problem", "{{before}}"), detail("{{action}}"), proof, cta], 18),
+  recipe("product-in-use", "Show it in use", "Покажи в дії", { en: "Introduce the object through real use, a detail and one clear benefit.", uk: "Представ товар через справжнє використання, деталь і одну зрозумілу перевагу." }, ["physical-product", "personal-brand"], "visual", [hook("{{action}}"), { role: "demo", visual: "video", sceneId: "hf-product-stage", textTemplate: "{{product}}" }, { role: "benefit", visual: "image", sceneId: "hf-orbit-card", textTemplate: "{{benefit}}" }, cta]),
+  recipe("guided-tour", "From overview to next step", "Від огляду до наступного кроку", { en: "Pan across your own image, focus on a useful part and finish with an action.", uk: "Проведи камерою по своєму зображенню, виділи корисну частину й заверши дією." }, ["app", "website", "service"], "curiosity", [hook("{{product}}"), { role: "demo", visual: "image", sceneId: "hf-image-camera", textTemplate: "{{action}}" }, detail("{{benefit}}"), cta]),
+];
+
+export function getProductRecipe(id: string): ProductRecipe {
+  const recipe = PRODUCT_RECIPES.find(item => item.id === id);
+  if (!recipe) throw new Error(`Unknown recipe ${id}. List the installed product recipes first.`);
+  return structuredClone(recipe);
+}

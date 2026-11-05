@@ -239,7 +239,8 @@
           "enum": [
             "video",
             "image",
-            "page"
+            "page",
+            "recipe"
           ]
         },
         "observedAt": {

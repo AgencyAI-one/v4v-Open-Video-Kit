@@ -1,0 +1,23 @@
+{
+  "id": "open-lane",
+  "name": {
+    "en": "Open Lane",
+    "uk": "Вільна смуга"
+  },
+  "description": {
+    "en": "A compact four-on-the-floor pulse with bright arpeggios for fast keyword cuts.",
+    "uk": "Чіткий танцювальний пульс і яскраві арпеджіо для швидких склейок на ключових словах."
+  },
+  "bpm": 128,
+  "key": "C minor",
+  "energy": "driving",
+  "duration": 60,
+  "file": "music/open-lane/track.mp3",
+  "bytes": 1201074,
+  "sha256": "13f629908a3d212d38064124475ed76024c175ffd8144a8b04a7c832efd591a8",
+  "license": "Apache-2.0",
+  "author": "V4V",
+  "attribution": "Original composition and recording © 2026 V4V. Apache-2.0. No external samples.",
+  "integratedLufs": -18.25,
+  "truePeakDbtp": -2.53
+}

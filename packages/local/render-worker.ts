@@ -4,6 +4,7 @@ import path from "node:path";
 import { ProjectStore, renderSnapshotSchema } from "./project-store.js";
 import { getExport, jobFile, writeJob } from "./jobs.js";
 import { renderAudioProject } from "./audio-export.js";
+import { renderHookBatch } from "./hook-variants.js";
 import { renderProject } from "./render.js";
 import { errorResult } from "./errors.js";
 import { fileLock, inside, readJson } from "./files.js";
@@ -28,15 +29,23 @@ const run = async () => {
   try {
     const snapshot = renderSnapshotSchema.parse(await readJson(await inside(await store.directory(job.project_id), `snapshots/${job.snapshotId}.json`)));
     const renderOptions = { signal: controller.signal, snapshot, onProgress: (event: { stage: string; progress: number }) => { stage = event.stage; progress = event.progress; } };
-    const report = job.format === "mp3" || job.format === "mp4-cover"
+    const report = job.hookBatchId
+      ? await renderHookBatch(store, job.hookBatchId, path.dirname(job.output), renderOptions)
+      : job.format === "mp3" || job.format === "mp4-cover"
       ? await renderAudioProject(store, job.project_id, job.revision, job.output, job.format, renderOptions)
       : await renderProject(store, job.project_id, job.revision, job.output, { ...renderOptions, format: job.format });
-    let warning: string | undefined;
-    const added = await importLibraryMedia(store.root, job.output, { name: `${snapshot.timeline.title}.${job.format === "mp3" ? "mp3" : job.format === "webm" ? "webm" : "mp4"}`, provenance: { source: `Open Video Kit project ${job.project_id}, revision ${job.revision}, snapshot ${snapshot.id}` } }).catch(error => { warning = `Media rendered, but saving to Library failed: ${error instanceof Error ? error.message : String(error)}`; return undefined; });
+    const exported = "outputs" in report ? report.outputs.map(output => ({ file: output.file, name: `${snapshot.timeline.title} · ${output.hookId}.mp4`, projectId: output.projectId, revision: output.revision, snapshotId: output.snapshotId }))
+      : [{ file: job.output, name: `${snapshot.timeline.title}.${job.format === "mp3" ? "mp3" : job.format === "webm" ? "webm" : "mp4"}`, projectId: job.project_id, revision: job.revision, snapshotId: snapshot.id }];
+    const libraryAssets: { file: string; assetId: string }[] = [], warnings: string[] = [];
+    for (const item of exported) {
+      const added = await importLibraryMedia(store.root, item.file, { name: item.name, provenance: { source: `Open Video Kit project ${item.projectId}, revision ${item.revision}, snapshot ${item.snapshotId}` } })
+        .catch(error => { warnings.push(`Media rendered, but saving ${path.basename(item.file)} to Library failed: ${error instanceof Error ? error.message : String(error)}`); return undefined; });
+      if (added) libraryAssets.push({ file: item.file, assetId: added.asset.id });
+    }
     finished = true; await monitor;
-    if (added) job.assetId = added.asset.id;
-    if (warning) job.warning = warning;
-    job.status = "completed"; job.stage = "completed"; job.progress = 1; job.report = report;
+    if (libraryAssets[0]) job.assetId = libraryAssets[0].assetId;
+    if (warnings.length) job.warning = warnings.join(" ");
+    job.status = "completed"; job.stage = "completed"; job.progress = 1; job.report = { ...report, libraryAssets };
   } catch (error) {
     finished = true; await monitor.catch(() => undefined); job.status = controller.signal.aborted ? "cancelled" : "failed"; job.stage = job.status; job.error = errorResult(error).error;
   }

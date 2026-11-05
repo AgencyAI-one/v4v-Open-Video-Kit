@@ -29,7 +29,7 @@ export type TextLayoutReport = {
   units: "canvas-pixels";
   scope: "native-text-clips" | "editable-text-clips";
   coverage: { sampledFrames: number; candidateFrames: number; clipMeasurements: number; limited: boolean; unmeasuredClipIds: string[] };
-  clips: { clipId: string; measurement: "canvas-glyphs" | "dom-line-boxes"; bounds?: LayoutBounds; minFontSize?: number; minLineFit?: number; samples: number }[];
+  clips: { clipId: string; measurement: "canvas-glyphs" | "dom-line-boxes"; bounds?: LayoutBounds; minFontSize?: number; minLineFit?: number; samples: number; occludedSamples?: number }[];
   issues: LayoutIssue[];
   limitations: string[];
 };

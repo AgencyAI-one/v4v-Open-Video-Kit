@@ -15,7 +15,9 @@ import { ProjectStore, type DiskProject, type ResolvedAsset } from "./project-st
 import { packageRoot, serveFile } from "./render-host.js";
 import { inside, hashBytes } from "./files.js";
 import { errorResult, KitError } from "./errors.js";
-import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
+import { cancelExport, getExport, startExport, startHookExport, LOCAL_EXPORT_FORMATS } from "./jobs.js";
+import { buildHookVariants, getHookBatch, type HookBatch } from "./hook-variants.js";
+import { hookVariantsInputSchema } from "../core/hook-variants.js";
 import { localLibrary, importLibraryMedia } from "./library-store.js";
 import { exportProjectArchive, importProjectArchive, MAX_BUNDLE_BYTES } from "./bundle.js";
 import { captureOptionsSchema, type CapturePorts } from "./capture.js";
@@ -24,6 +26,9 @@ import { captureProjectSources } from "./capture-project.js";
 import { inspectProjectSilence } from "./silence.js";
 import { silenceOptionsSchema } from "../core/silence.js";
 import { duckingOptionsSchema, duckingSelectionSchema } from "../core/ducking.js";
+import { MUSIC_TRACKS, musicTrackIdSchema, addMusicInputSchema } from "../core/music.js";
+import { addLibraryMusic } from "./music.js";
+import { listProductExamples, bundledProductExampleDirectory, PRODUCT_EXAMPLE_FILES, listReferencePairs, bundledReferencePairFile, REFERENCE_PAIR_FILES } from "./product-examples.js";
 import { inspectProjectDucking } from "./ducking.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
@@ -54,7 +59,14 @@ export async function startStudio(root: string, options: { port?: number; captur
   const mediaView = (item: ResolvedAsset) => ({ id: item.asset.id, name: item.asset.name, kind: item.asset.kind, duration: item.asset.duration, width: item.asset.width, height: item.asset.height, url: `/api/assets/${item.asset.sha256}` });
   const projectView = (project: DiskProject) => ({ ...store.view(project), media: project.assets.map(asset => mediaView({ asset, file: "" })) });
   const cloud = studioCloud(store, projectView, options.cloudClient);
-  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => ({ ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}` } : {}) });
+  const hookOutputs = z.array(z.object({ file: z.string(), hookId: z.string(), poster: z.string().optional() }));
+  const exportView = (job: Awaited<ReturnType<typeof getExport>>) => {
+    const outputs = job.hookBatchId ? hookOutputs.safeParse(job.report?.outputs) : undefined;
+    return { ...job, ...(job.status === "completed" ? { savedToLibrary: Boolean(job.assetId), filename: path.basename(job.output), sizeBytes: job.report?.bytes, downloadUrl: `/api/exports/${job.export_id}?download=1`, playbackUrl: `/api/exports/${job.export_id}`,
+      ...(outputs?.success ? { variants: outputs.data.map((output, index) => ({ hookId: output.hookId, ...(output.poster ? { posterUrl: `/api/exports/${job.export_id}?variant=${index}&poster=1` } : {}), playbackUrl: `/api/exports/${job.export_id}?variant=${index}`, downloadUrl: `/api/exports/${job.export_id}?variant=${index}&download=1` })) } : {}) } : {}) };
+  };
+  const hookView = (batch: HookBatch) => ({ id: batch.id, sourceProjectId: batch.source.projectId, sourceRevision: batch.source.revision, openingSeconds: batch.openingFrames / batch.source.timeline.fps, audio: batch.audio,
+    variants: batch.variants.map(v => ({ hookId: v.hookId, title: v.title, projectId: v.projectId, revision: v.snapshot?.revision || 1 })) });
   const server = createServer(async (req, res) => {
     try {
       const allowedHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
@@ -99,6 +111,8 @@ export async function startStudio(root: string, options: { port?: number; captur
         } finally { res.off("close", cancel); }
       }
       if (route === "/api/kit/library" && method === "GET") { json(res, { items: creativeLibrary() }); return; }
+      if (route === "/api/kit/product-examples" && method === "GET") { json(res, await listProductExamples()); return; }
+      if (route === "/api/kit/reference-pairs" && method === "GET") { json(res, await listReferencePairs()); return; }
       if (route === "/api/kit/technique-example" && method === "POST") { const input = z.object({ techniqueId: techniqueIdSchema }).strict().parse(await inputJson(req)); json(res, store.view(await store.create(techniqueExampleTimeline(input.techniqueId))), 201); return; }
       if (route === "/api/kit/style-example" && method === "POST") { const input = z.object({ styleId: z.string().max(100) }).strict().parse(await inputJson(req)); json(res, store.view(await createStyleExample(store, input.styleId)), 201); return; }
       if (route === "/api/video-editor/bundle" && method === "POST") {
@@ -144,6 +158,12 @@ export async function startStudio(root: string, options: { port?: number; captur
         try { json(res, await inspectProjectSilence(store, match[1], input.revision, input.clipId, input.options, abort.signal)); return; }
         finally { res.off("close", cancel); }
       }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/music$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), musicId: musicTrackIdSchema, input: addMusicInputSchema.optional(), dryRun: z.boolean().default(true) }).strict().parse(await inputJson(req));
+        const result = await addLibraryMusic(store, match[1], input.revision, input.musicId, input.input, input.dryRun, projectView);
+        json(res, result); return;
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/ducking$/);
       if (match && method === "POST") {
         const input = z.object({ revision: z.number().int().positive(), ...duckingSelectionSchema.shape, options: duckingOptionsSchema.optional() }).strict().parse(await inputJson(req));
@@ -164,6 +184,20 @@ export async function startStudio(root: string, options: { port?: number; captur
         const resolved = await Promise.all(timelineMediaIds(input.timeline).map(id => resolveAsset(id, project)));
         json(res, projectView(await store.updateResolved(project.id, input.revision, input.timeline, resolved))); return;
       }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/hooks$/);
+      if (match && method === "POST") {
+        const input = z.object({ revision: z.number().int().positive(), batchId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/), input: hookVariantsInputSchema, dryRun: z.boolean().default(true) }).strict().parse(await inputJson(req));
+        const result = await buildHookVariants(store, match[1], input.revision, input.batchId, input.input, input.dryRun);
+        json(res, result.dryRun ? result : hookView(result.batch)); return;
+      }
+      match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/hooks\/([a-zA-Z0-9_-]+)(\/export)?$/);
+      if (match && (method === "GET" && !match[3] || method === "POST" && match[3])) {
+        const batch = await getHookBatch(store, match[2]);
+        if (batch.source.projectId !== match[1]) throw new KitError("NOT_FOUND", "Hook batch is not part of this project.", 404);
+        if (method === "GET") { json(res, hookView(batch)); return; }
+        const input = z.object({ retryFailed: z.boolean().default(false) }).strict().parse(await inputJson(req));
+        json(res, exportView(await startHookExport(store, batch.id, input.retryFailed)), 202); return;
+      }
       match = route.match(/^\/api\/video-editor\/([a-zA-Z0-9_-]+)\/render$/);
       if (match && method === "POST") { const input = z.object({ revision: z.number().int(), format: z.enum(LOCAL_EXPORT_FORMATS).default("mp4"), retryFailed: z.boolean().default(false) }).strict().parse(await inputJson(req)); json(res, exportView(await startExport(store, match[1], input.revision, input.format, input.retryFailed)), 202); return; }
       if (match && method === "GET") { const job = await getExport(store, url.searchParams.get("exportId") || ""); if (job.project_id !== match[1]) throw new KitError("NOT_FOUND", "Export is not part of this project.", 404); json(res, exportView(job)); return; }
@@ -178,10 +212,35 @@ export async function startStudio(root: string, options: { port?: number; captur
       }
       match = route.match(/^\/api\/exports\/([a-zA-Z0-9_-]+)$/);
       if (match && method === "DELETE") { json(res, await cancelExport(store, match[1])); return; }
-      if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); const file = await inside(store.root, path.relative(store.root, job.output)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
+      if (match && ["GET", "HEAD"].includes(method)) { const job = await getExport(store, match[1]); if (job.status !== "completed") throw new KitError("CONFLICT", "Export is not completed.", 409); let selected = job.output;
+        if (url.searchParams.has("variant")) {
+          const index = z.coerce.number().int().min(0).max(2).parse(url.searchParams.get("variant")), outputs = job.hookBatchId ? hookOutputs.safeParse(job.report?.outputs) : undefined;
+          if (!outputs?.success || !outputs.data[index]) throw new KitError("NOT_FOUND", "Hook output not found.", 404);
+          selected = outputs.data[index].file;
+          if (url.searchParams.get("poster")) {
+            if (!outputs.data[index].poster) throw new KitError("NOT_FOUND", "Hook poster not found.", 404);
+            selected = outputs.data[index].poster!;
+          }
+        }
+        const file = await inside(store.root, path.relative(store.root, selected)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, url.searchParams.get("poster") && url.searchParams.has("variant") ? "image/png" : job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
+      const referencePair = route.match(/^\/creative-assets\/remixes\/([a-z0-9-]+)\/([a-z0-9.-]+)$/);
+      if (referencePair) {
+        const [, id, name] = referencePair;
+        if (!(REFERENCE_PAIR_FILES as readonly string[]).includes(name)) throw new KitError("NOT_FOUND", "Reference example file not found.", 404);
+        await serveFile(req, res, bundledReferencePairFile(id, name), name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".png") ? "image/png" : name.endsWith(".zip") ? "application/zip" : "application/json"); return;
+      }
+      const productExample = route.match(/^\/creative-assets\/(hooks|recipes)\/([a-z0-9-]+)\/([a-z0-9.-]+)$/);
+      if (productExample) {
+        const [, kind, id, name] = productExample;
+        if (!(PRODUCT_EXAMPLE_FILES as readonly string[]).includes(name)) throw new KitError("NOT_FOUND", "Example file not found.", 404);
+        const directory = bundledProductExampleDirectory(kind as "hooks" | "recipes", id);
+        await serveFile(req, res, path.join(directory, name), name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".png") ? "image/png" : name.endsWith(".zip") ? "application/zip" : "application/json"); return;
+      }
       if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }
+      const music = route.match(/^\/creative-assets\/music\/([a-z0-9-]+)\/(track\.mp3|manifest\.json|LICENSE\.txt)$/);
+      if (music && MUSIC_TRACKS.some(m => m.id === music[1])) { await serveFile(req, res, path.join(packageRoot, "library/music", music[1], music[2]), music[2].endsWith(".mp3") ? "audio/mpeg" : music[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       const study = route.match(/^\/creative-assets\/techniques\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|technique\.json|example\.json|review\.json|TECHNIQUE\.md|prompt\.md|rubric\.md)$/);
       if (study && TECHNIQUES.some(item => item.id === study[1])) { const file = await inside(path.join(packageRoot, "library/techniques"), `${study[1]}/${study[2]}`); await serveFile(req, res, file, study[2].endsWith(".mp4") ? "video/mp4" : study[2].endsWith(".png") ? "image/png" : study[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
       const creative = route.match(/^\/creative-assets\/styles\/([a-z0-9-]+)\/(preview\.mp4|poster\.png|contact-sheet\.png|manifest\.json|style\.json|example\.json|props\.schema\.json|review\.json|STYLE\.md|prompt\.md|rubric\.md|assets\/illustration\.png|blocks\/(?:title|list|counter|browser|end-card|transition)\.json)$/);
@@ -189,7 +248,7 @@ export async function startStudio(root: string, options: { port?: number; captur
       if (["/studio.js", "/studio.css"].includes(route)) { await serveFile(req, res, path.join(packageRoot, "dist/browser", route.slice(1)), route.endsWith(".css") ? "text/css" : "text/javascript"); return; }
       if (/^\/hyperframes\/(runner\.html|runner\.js|runtime\.js)$/.test(route)) { await serveFile(req, res, path.join(packageRoot, "public", route.slice(1)), route.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript"); return; }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(route)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), route.slice(1)), "font/woff2"); return; }
-      if (["/", "/video-editor", "/mcp", "/assets", "/gallery"].includes(route)) {
+      if (["/", "/video-editor", "/mcp", "/assets", "/gallery", "/hooks", "/product-videos"].includes(route)) {
         res.setHeader("Set-Cookie", `v4v_kit_${namespace}=${secret}; HttpOnly; SameSite=Strict; Path=/`);
         res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
         res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Video Kit Studio</title><link rel="stylesheet" href="/studio.css"></head><body><div id="root"></div><script type="module" src="/studio.js"></script></body></html>'); return;

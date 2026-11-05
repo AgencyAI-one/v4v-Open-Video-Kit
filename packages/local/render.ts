@@ -39,6 +39,25 @@ async function prepareOutput(output: string, overwrite: boolean) {
   if (!overwrite) { try { await stat(absolute); throw new KitError("CONFLICT", "Output exists. Choose another path or pass overwrite.", 409); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; } }
   return absolute;
 }
+/** Encode an absolute frame range without rebasing motion, transitions or media time. */
+export async function renderSnapshotVideoRange(store: ProjectStore, snapshot: RenderSnapshot, output: string, startFrame: number, endFrame: number, options: Pick<RenderOptions, "signal" | "onProgress"> = {}) {
+  renderSnapshotSchema.parse(snapshot);
+  const total = Math.ceil(timelineDuration(snapshot.timeline) * snapshot.timeline.fps);
+  if (!Number.isInteger(startFrame) || !Number.isInteger(endFrame) || startFrame < 0 || endFrame > total || endFrame <= startFrame) throw new KitError("INVALID_INPUT", "Choose a nonempty frame range inside the saved timeline.");
+  const signal = options.signal || AbortSignal.timeout(1800000);
+  signal.throwIfAborted();
+  const session = await openFrameSession(store, snapshot, signal);
+  let encoding: ReturnType<typeof encoder> | undefined;
+  try {
+    encoding = encoder(output, snapshot.timeline.width, snapshot.timeline.height, snapshot.timeline.fps, "mp4", signal);
+    for (let frame = startFrame; frame < endFrame; frame++) {
+      signal.throwIfAborted(); await encoding.write(await session.frame(frame / snapshot.timeline.fps));
+      if ((frame - startFrame) % Math.max(1, Math.floor(snapshot.timeline.fps / 2)) === 0 || frame === endFrame - 1) options.onProgress?.({ stage: "rendering", progress: (frame - startFrame + 1) / (endFrame - startFrame), frame: frame - startFrame + 1, totalFrames: endFrame - startFrame });
+    }
+    await encoding.finish(); encoding = undefined;
+    return { startFrame, endFrame, frames: endFrame - startFrame, browserVersion: session.browserVersion, composition: session.metrics() };
+  } finally { await encoding?.cancel(); await session.close(); }
+}
 export async function renderProject(store: ProjectStore, id: string, revision: number, destination: string, options: RenderOptions = {}) {
   const startedAt = Date.now(), output = await prepareOutput(destination, Boolean(options.overwrite));
   const format = options.format || (path.extname(output).toLowerCase() === ".webm" ? "webm" : "mp4");

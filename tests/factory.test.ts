@@ -19,16 +19,52 @@ const source = { sources: [{ id: "brief-source", location: "user:brief", excerpt
 const facts = { claims: [{ id: "own-example", statement: "Власний демонстраційний приклад", status: "verified", sourceIds: ["brief-source"], evidence: "Source explicitly identifies this as our authored demonstration.", checkedAt: "2026-11-03T10:05:00Z" }], approvedScript: script };
 const board = { styleId: "paper-notes", scenes: [{ id: "intro", start: 0, duration: .5, visual: "Заголовок на світлому тлі", sourceIds: ["brief-source"], techniqueIds: [], sound: "Тиша" }] };
 async function submit(run: FactoryRun, stage: FactorySubmission["stage"], artifact: unknown, operationId = randomUUID()) { return factory.submit(run.id, run.revision, operationId, { stage, artifact }); }
-async function assemble(id: string) {
-  let run = await factory.create("Підготуй короткий оригінальний ролик без голосу.", id);
+async function assemble(id: string, guided = false) {
+  let run = guided ? await factory.beginGuide("Підготуй короткий оригінальний ролик без голосу.", id, { path: "product", language: "uk" }) : await factory.create("Підготуй короткий оригінальний ролик без голосу.", id);
   for (const [stage, artifact] of [["brief", brief], ["sources", source], ["script", script], ["facts", facts], ["storyboard", board]] as const) run = await submit(run, stage, artifact);
   const timeline = timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 320, height: 320, fps: 24, clips: [clipSchema.parse({ id: "title", kind: "motion", trackId: "visual", start: 0, duration: .5, motion: { blockId: "title", styleId: "paper-notes", props: { title: "Власна історія" } } })] });
   const project = await projects.create(timeline, `${id}-project`);
   run = await submit(run, "assembly", { projectId: project.id, revision: project.revision, sceneClips: [{ sceneId: "intro", clipIds: ["title"] }] }); return { run, project };
 }
 
+it("records finding-based priced choices without spending and stops after three reviews or user done", async () => {
+  let { run, project } = await assemble("guided-rounds", true);
+  expect(await factory.beginGuide("Підготуй короткий оригінальний ролик без голосу.", run.id, { path: "product", language: "uk" })).toEqual(run);
+  await expect(factory.beginGuide("Another brief", run.id, { path: "product", language: "uk" })).rejects.toThrow(/another request/);
+  const suggestions = [{ id: "crop", kind: "ui-crop", title: "Focus on the title", reason: "The recorded frame needs a closer view.", findingIds: ["focus"] }, { id: "voice", kind: "voice", title: "Add narration", reason: "Consider explaining the visible action aloud.", findingIds: ["focus"] }];
+  await expect(factory.offerImprovements(run.id, run.revision, "too-early", suggestions)).rejects.toThrow(/actual evidence/);
+  for (let round = 0; round < 3; round++) {
+    run = await factory.prepareReview(run.id, run.revision, `frames-${round}`);
+    run = await submit(run, "frame-review", { reviewer: "automated guide fixture", inspectedTimes: run.evidence!.frames.map(f => f.time), findings: [{ id: "focus", severity: "P1", code: "FOCUS", message: "A simulated reviewer asks for clearer focus.", time: .2, clipId: "title" }], notes: "Workflow fixture, not a human review or beta." });
+    if (round === 2) {
+      await expect(factory.offerImprovements(run.id, run.revision, "fourth-round", suggestions)).rejects.toThrow(/stopped/);
+      await expect(factory.repair(run.id, run.revision, "Another change")).rejects.toThrow(/Two repair/);
+      expect((await factory.get(run.id)).guide).toMatchObject({ reviewRound: 3, remainingRepairRounds: 0, stopReason: "round_limit", next_suggestions: [] });
+      break;
+    }
+    await expect(factory.offerImprovements(run.id, run.revision, `wrong-${round}`, [{ ...suggestions[0], findingIds: ["invented"] }])).rejects.toThrow(/actual findings/);
+    const offered = await factory.offerImprovements(run.id, run.revision, `offer-${round}`, suggestions);
+    expect(await factory.offerImprovements(run.id, run.revision, `offer-${round}`, suggestions)).toEqual(offered); run = offered;
+    const view = (await factory.get(run.id)).guide!;
+    expect(view.next_suggestions.map(s => s.price)).toEqual([{ kind: "free", credits: 0 }, { kind: "quote_required" }]);
+    await expect(factory.chooseImprovements(run.id, run.revision, ["invented"])).rejects.toThrow(/current suggestions/);
+    const chosen = await factory.chooseImprovements(run.id, run.revision, ["crop", "voice"]);
+    expect(await factory.chooseImprovements(run.id, run.revision, ["crop", "voice"])).toEqual(chosen); run = chosen;
+    expect((await projects.get(project.id)).revision).toBe(project.revision);
+    run = await factory.repair(run.id, run.revision, "The user chose the recorded improvements.");
+    run = await submit(run, "assembly", { projectId: project.id, revision: project.revision, sceneClips: [{ sceneId: "intro", clipIds: ["title"] }] });
+  }
+  let stopped = (await assemble("guided-done", true)).run;
+  stopped = await factory.chooseImprovements(stopped.id, stopped.revision, [], true);
+  await expect(factory.repair(stopped.id, stopped.revision, "An unsolicited next round")).rejects.toThrow(/user finished/);
+  expect((await factory.get(stopped.id)).guide?.stopReason).toBe("user_done");
+  const metrics = await factory.metrics();
+  expect(metrics).toMatchObject({ unit: "guided-runs", suggestionsOffered: 4, suggestionsAccepted: 4, suggestionAcceptanceRate: 1, reachedRoundLimit: 1, stoppedByUser: 1 });
+  expect(JSON.stringify(metrics)).not.toContain("guided-rounds"); expect(JSON.stringify(metrics)).not.toContain("Підготуй");
+}, 60000);
+
 it("resumes nine roles, captures actual evidence and releases a real video with editable bundle", async () => {
-  let { run } = await assemble("finished");
+  let { run } = await assemble("finished", true);
   expect((await new FactoryStore(new ProjectStore(root)).get(run.id)).run).toEqual(run);
   await expect(submit(run, "frame-review", { reviewer: "test fixture", inspectedTimes: [0], findings: [], notes: "Uncaptured frame" })).rejects.toThrow(/actual preview/);
   run = await factory.prepareReview(run.id, run.revision, "capture-evidence");
@@ -38,9 +74,11 @@ it("resumes nine roles, captures actual evidence and releases a real video with 
   run = await submit(run, "judgement", { reviewer: "automated workflow fixture", decision: "accept", criteria: [{ criterion: "Власний приклад", passed: true, evidence: "Source and approved title refer to the authored fixture." }], motionReviewed: true, audioReviewed: false, reviewEvidence: "Simulated review input for workflow acceptance testing, not a human beta result.", acceptedWarnings: [] });
   run = await factory.release(run.id, run.revision); const exportId = run.exportId;
   for (let attempt = 0; run.status !== "completed" && attempt < 20; attempt++) { await new Promise(resolve => setTimeout(resolve, 500)); run = await factory.release(run.id, run.revision); }
+  expect(run.onboarding?.firstPreviewAt).toBeDefined(); expect(run.onboarding?.firstExportAt).toBeDefined();
   expect(run).toMatchObject({ status: "completed", exportId, iteration: 0 }); expect(run.records.map(record => record.stage)).toHaveLength(9);
-  const result = await factory.get(run.id), release = result.artifacts.release as { output: string; bundle: string; cover: string; review: string };
+  const result = await factory.get(run.id), release = result.artifacts.release as { brandKit: string; brandKitId: string; output: string; bundle: string; cover: string; review: string };
   expect((await readFile(release.output)).subarray(4, 8).toString()).toBe("ftyp"); expect((await readFile(release.bundle)).subarray(0, 2).toString()).toBe("PK"); expect((await readFile(release.cover)).subarray(1, 4).toString()).toBe("PNG");
+  expect(JSON.parse(await readFile(release.brandKit, "utf8"))).toMatchObject({ format: "v4v-brand-kit", id: release.brandKitId });
   expect(await readFile(release.review, "utf8")).toContain("записаними висновками рев'юера");
   expect((await factory.release(run.id, 1)).exportId).toBe(exportId);
 }, 60000);

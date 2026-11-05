@@ -4,6 +4,8 @@ This folder is a local video workshop. When the user asks for a film, create the
 
 ## First run
 
+For a person making their first film, use `skills/start/SKILL.md` and `get_started` (CLI: `node dist/cli/index.js start --root .v4v`). Explain where this agent can work, show three available examples/directions, and ask only for missing product/media/CTA information. Start from a product, reference or owned recording. Make the first film, inspect it, then offer specific priced improvements for at most three rounds or until the user says done. Return MP4, editable project and reusable brand settings. A proposal never authorizes a new paid action.
+
 Read `START-HERE.uk.md`. Check `node --version`, FFmpeg/FFprobe and `node scripts/setup.mjs --check`. If dependencies or the build are missing, run `npm run setup` when setup is authorized. It installs locked npm dependencies, builds Kit, downloads Chromium if needed and runs doctor. Node 22+ and FFmpeg are external prerequisites; report an actual missing dependency and follow the user's machine permissions. Do not repeat setup when doctor passes or rebuild underneath active renders/Studio.
 
 Opening the folder gives you instructions and code, not preinstalled tools. Do not claim a renderer is ready without doctor. A local agent with shell access may use the CLI directly; MCP registration is optional for this workflow. A file-only chat cannot execute local rendering.

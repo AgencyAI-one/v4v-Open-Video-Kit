@@ -24,7 +24,7 @@ import { atomicWrite, inside, jsonBytes, readJson } from "../local/files.js";
 import { errorResult, KitError } from "../local/errors.js";
 import { renderAudioProject } from "../local/audio-export.js";
 import { renderProject, snapshotProject } from "../local/render.js";
-import { cancelExport, getExport, startExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
+import { cancelExport, getExport, startExport, startHookExport, LOCAL_EXPORT_FORMATS } from "../local/jobs.js";
 import { doctor } from "../local/doctor.js";
 import { serveMcp } from "../mcp-local/server.js";
 import { startStudio } from "../local/studio-server.js";
@@ -40,10 +40,25 @@ import { installStylePack, validateStylePack, createStyleExample } from "../loca
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
+import { MUSIC_TRACKS, addMusicInputSchema } from "../core/music.js";
+import { addLibraryMusic } from "../local/music.js";
+import { BrandKitStore } from "../local/brand-kits.js";
+import { compareReferenceRecipe, referenceComparisonInputSchema } from "../local/reference-comparison.js";
+import { getLocalStarted } from "../local/agent-guide.js";
+import { getStartedInputSchema, startingPathSchema } from "../core/agent-guide.js";
+import { PRODUCT_HOOKS, getProductHook } from "../core/product-hooks.js";
+import { hookVariantsInputSchema } from "../core/hook-variants.js";
+import { buildHookVariants, getHookBatch } from "../local/hook-variants.js";
+import { ProductRecipeStore } from "../local/product-recipes.js";
+import { listProductExamples, createProductExample, productExampleKind } from "../local/product-examples.js";
+import { recipeRemixInputSchema } from "../core/recipe-remix.js";
+import { getReferenceVideoGuide } from "../core/reference-video.js";
 import { getReferenceGuide } from "../core/reference-style.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
+  start [--kind app|website|physical-product|service|personal-brand]
+        [--source-type product|reference|recording] [--language en|uk]
   init [project-id] [--template product|reel|video] [--title text] [--language uk|en]
   list | get --project ID
   media FILE --project ID --revision N
@@ -59,6 +74,23 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
   style from FILE|URL --id ID [--source-type video|image|page]
+  music list | add ID --project ID --revision N [--file options.json] [--apply]
+  brand-kit list | get ID [--output FILE] | import --file FILE
+  brand-kit save --id KIT --project ID --revision N [--title NAME]
+  brand-kit apply ID --project ID --revision N [--apply]
+  guide start --id RUN --request TEXT [--source-type product|reference|recording]
+  guide get|metrics | offer|choose --run RUN --revision N --file JSON [--operation ID]
+  hooks list | get ID                original bilingual hook library
+  examples list | create ID --kind hooks|recipes  reviewed films and editable examples
+  hooks build --id BATCH --project ID --revision N --file hooks.json [--apply]
+  hooks get-batch BATCH | export BATCH [--retry-failed]
+  recipe list | guide               original product structures and reference workflow
+  recipe from FILE|DIRECT_URL --id ID [--source-url SOCIAL_LINK] collect evidence for an agent-reviewed video recipe
+  recipe compare RECIPE --reference-id ID --project ID --revision N --file clip-ids.json
+  recipe review REFERENCE --file review.json
+  recipe get ID [--reference-id ID]  read portable recipe (no reference content)
+  remix --recipe ID --project ID --revision N --file bindings.json [--apply]
+                                    defaults to dry run; --dry-run is also explicit
   style get ID | frame ID --time SECONDS [--output frame.png]
   style review ID --file review.json [--output profile.json]
   style apply ID --profile-id PROFILE --project ID --revision N [--dry-run]
@@ -120,7 +152,8 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 stringOptions.push("family", "license", "font-weight");
-const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
+stringOptions.push("recipe", "reference-id", "source-url");
+const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
   const flag = (name: string) => values[name] === true;
@@ -143,6 +176,66 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "music") {
+    if (first === "list") return { tracks: MUSIC_TRACKS };
+    if (first === "add" && second) {
+      if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+      return addLibraryMusic(store, projectId(), revision(), second, addMusicInputSchema.parse(arg("file") ? await readJson(path.resolve(arg("file", true)!)) : {}), !flag("apply"));
+    }
+    throw new KitError("INVALID_INPUT", "Use music list/add.");
+  }
+  if (command === "brand-kit") {
+    const brands = new BrandKitStore(store);
+    if (first === "list") return { kits: await brands.list() };
+    if (first === "get" && second) { const kit = await brands.get(second); if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(kit)); return kit; }
+    if (first === "save") return brands.save(projectId(), revision(), arg("id", true)!, arg("title"));
+    if (first === "import") return brands.import(await readJson(path.resolve(arg("file", true)!), 10 * 1024 * 1024));
+    if (first === "apply" && second) { if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both."); return brands.apply(second, projectId(), revision(), !flag("apply")); }
+    throw new KitError("INVALID_INPUT", "Use brand-kit list/get/save/import/apply.");
+  }
+  if (command === "guide") {
+    const factory = new FactoryStore(store);
+    if (first === "start") { const id = arg("id", true)!; await factory.beginGuide(arg("request", true)!, id, { path: startingPathSchema.parse(arg("source-type") || "product"), language: z.enum(["en", "uk"]).parse(arg("language") || "en") }); return factory.get(id); }
+    if (first === "metrics") return factory.metrics();
+    const run = arg("run", true)!;
+    if (first === "get") return factory.get(run);
+    if (first === "offer") { await factory.offerImprovements(run, revision(), arg("operation", true)!, await readJson(path.resolve(arg("file", true)!))); return factory.get(run); }
+    if (first === "choose") { const choice = z.object({ chosenIds: z.array(z.string()).max(3).default([]), done: z.boolean().default(false) }).strict().parse(await readJson(path.resolve(arg("file", true)!))); await factory.chooseImprovements(run, revision(), choice.chosenIds, choice.done); return factory.get(run); }
+    throw new KitError("INVALID_INPUT", "Use guide start/get/offer/choose/metrics.");
+  }
+  if (command === "start") return getLocalStarted(store, getStartedInputSchema.parse({ product_type: arg("kind"), path: arg("source-type"), language: arg("language") }));
+  if (command === "hooks") {
+    if (first === "list") return { hooks: PRODUCT_HOOKS };
+    if (first === "get" && second) return getProductHook(second);
+    if (first === "get-batch" && second) return getHookBatch(store, second);
+    if (first === "export" && second) return startHookExport(store, second, flag("retry-failed"));
+    if (first === "build") {
+      if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+      return buildHookVariants(store, projectId(), revision(), arg("id", true)!, hookVariantsInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), !flag("apply"));
+    }
+    throw new KitError("INVALID_INPUT", "Use hooks list/get/build/get-batch/export.");
+  }
+  if (command === "examples") {
+    if (first === "list") return { examples: await listProductExamples() };
+    if (first === "create" && second) return store.view(await createProductExample(store, productExampleKind.parse(arg("kind", true)), second));
+    throw new KitError("INVALID_INPUT", "Use examples list or examples create ID --kind hooks|recipes.");
+  }
+  if (command === "recipe") {
+    const recipes = new ProductRecipeStore(root);
+    if (first === "list") return { recipes: recipes.list() };
+    if (first === "guide") return getReferenceVideoGuide();
+    if (!second) throw new KitError("INVALID_INPUT", "Provide a recipe source or ID. Read recipe guide.");
+    if (first === "compare") { const destination = await inside(await store.directory(projectId()), `reviews/comparison-${randomUUID()}`); return compareReferenceRecipe(store, arg("reference-id", true)!, second, projectId(), revision(), referenceComparisonInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), destination); }
+    if (first === "from") return recipes.analyze(arg("id", true)!, /^https?:\/\//i.test(second) ? { type: "video", url: second } : { type: "file", file: path.resolve(second) }, undefined, undefined, arg("source-url"));
+    const recipe = first === "review" ? await recipes.review(second, await readJson(path.resolve(arg("file", true)!))) : first === "get" ? await recipes.get(second, arg("reference-id")) : undefined;
+    if (!recipe) throw new KitError("INVALID_INPUT", "Use recipe list/from/review/get/guide.");
+    if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(recipe));
+    return recipe;
+  }
+  if (command === "remix") {
+    if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+    return new ProductRecipeStore(root).remix(store, arg("recipe", true)!, projectId(), revision(), recipeRemixInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), !flag("apply"), arg("reference-id"));
+  }
   if (command === "brand-font") return importProjectBrandFont(store, positional(), revision(), path.resolve(arg("file", true)!), { family: arg("family"), license: arg("license"), weight: arg("font-weight") });
   if (command === "keyword-scenes") return buildProjectKeywordScenes(store, positional(), revision(), keywordScenePlanSchema.parse(await readJson(path.resolve(arg("file", true)!))), flag("dry-run"));
   if (command === "style") {

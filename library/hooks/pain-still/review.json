@@ -1,0 +1,60 @@
+{
+  "format": "v4v-product-example-review",
+  "version": 1,
+  "id": "pain-still",
+  "reviewer": "Codex",
+  "reviewedAt": "2026-11-05T21:46:21.345248Z",
+  "accepted": true,
+  "visualEvidence": [
+    "poster.png",
+    "layout-review.json"
+  ],
+  "observations": [
+    "Original formula bindings read naturally after the recorded copy pass.",
+    "Heading is visible without truncation; editable text audit enforces a 28 px minimum.",
+    "The three scene families use original UI footage or a full-frame brand colour; UI-focus crops and outline placement were inspected at full size."
+  ],
+  "validation": {
+    "frames": 90,
+    "duration": 3,
+    "fullDecode": true,
+    "portableZipIntegrity": true,
+    "chromiumPlayback": true,
+    "audio": "intentionally silent"
+  },
+  "limitations": [
+    "This is an agent visual/technical review of short structural examples, not human beta or proof of advertising effectiveness."
+  ],
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "a778d23060463042d3ae71af3a4dc9e692d93c2153d5b39c90713557033de3bb",
+      "bytes": 59594
+    },
+    {
+      "name": "poster.png",
+      "sha256": "056657a3e572adf4b3705f10a007e7fc0e38b54da792939db7391e5e1156e98a",
+      "bytes": 111613
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "ab8d8784fcd4c4a4d0e26354f777dfba0224bb735e82e9a391024228d78e05fd",
+      "bytes": 28190
+    },
+    {
+      "name": "project.zip",
+      "sha256": "1645016388e3b27035e8e70f1038233a12f5a7d7a1914357be9d5746ac332c75",
+      "bytes": 155009
+    },
+    {
+      "name": "example.json",
+      "sha256": "7213c314e0e4d63ba591d3b9423f4b8d86df925b7d3975642e24b819d2598cd3",
+      "bytes": 2553
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "03abf6b8561d22696e1f58930a1f91e50d4c491425d6dcbd58e1c90e4a7f7516",
+      "bytes": 2949
+    }
+  ]
+}

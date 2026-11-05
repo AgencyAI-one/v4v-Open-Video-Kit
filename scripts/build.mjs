@@ -25,7 +25,7 @@ await copyFile("packages/speech/infer.py", "dist/speech/infer.py");
 const browserAliases = { os: "./packages/renderer/browser-os.ts" };
 await build({ entryPoints: ["packages/renderer/browser.ts"], bundle: true, outfile: "dist/browser/renderer.js", format: "iife", target: "chrome120", sourcemap: true, alias: browserAliases });
 await build({ entryPoints: ["packages/editor/studio-entry.tsx"], bundle: true, outfile: "dist/browser/studio.js", format: "esm", target: "chrome120", sourcemap: true, alias: browserAliases });
-for (const file of ["editor.module.css", "creative.module.css", "gallery.module.css", "studio.css"]) await copyFile(`packages/editor/${file}`, `dist/editor/${file}`);
+for (const file of (await readdir("packages/editor")).filter(file => file.endsWith(".css"))) await copyFile(`packages/editor/${file}`, `dist/editor/${file}`);
 for (const [name, schema] of [["timeline", timelineSchema], ["operation", editorOperationSchema], ["style-profile", styleProfileSchema], ["reference-analysis", referenceAnalysisSchema], ["reference-review", referenceReviewSchema]]) {
   const json = z.toJSONSchema(schema, { io: "input", target: "draft-7" });
   json.title = name;

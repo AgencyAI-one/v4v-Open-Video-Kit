@@ -1,0 +1,52 @@
+{
+  "format": "v4v-original-product-media",
+  "version": 1,
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "capturedAt": "2026-11-05T21:18:04.687Z",
+  "source": "Open Video Kit Studio; authored local project, no customer content",
+  "files": [
+    {
+      "file": "music.png",
+      "sha256": "9867c5ba5a46c0767d0d2e77d509ba0fa794bb507c36e028210538d7083b38f2",
+      "bytes": 92156,
+      "kind": "actual Studio screenshot"
+    },
+    {
+      "file": "hooks.png",
+      "sha256": "29ae8597628fc60444ce2e94654858fb48de622731cd01da268abaaa879ac692",
+      "bytes": 151211,
+      "kind": "actual Studio screenshot"
+    },
+    {
+      "file": "workflow.webm",
+      "sha256": "07664af7a8300de6c2fed8183e9a1ecc841c8823dc487f34e0bb921660cbf5fd",
+      "bytes": 552661,
+      "kind": "actual Studio screen recording; no presenter or customer testimonial"
+    },
+    {
+      "file": "results.png",
+      "sha256": "32f2f67de3d1766b68b68dff1596cd3d4bfefabb042388c7f478c913805afbfd",
+      "bytes": 196994,
+      "kind": "Actual completed Studio hook batch: rendered videos and editable projects; direct viewport/element screenshot"
+    },
+    {
+      "file": "results-detail.png",
+      "sha256": "2397e5c3d5e1f490551b1033bcf04822b45ed69f7e69c3d1d4f2c7b4f6d51f35",
+      "bytes": 62300,
+      "kind": "Actual completed Studio hook batch: rendered videos and editable projects; direct viewport/element screenshot"
+    },
+    {
+      "file": "single-result.png",
+      "sha256": "59aafb0c9c0236bd711d7ce66811e82b30176e2c0f96083d682652c0ea9d7420",
+      "bytes": 26477,
+      "kind": "Actual completed Studio hook batch: rendered videos and editable projects; direct viewport/element screenshot"
+    },
+    {
+      "file": "workspace.png",
+      "sha256": "339ab9e3286ec0da5c221a4901b7b2566b0e8e7c564e512b4cc9a85b8e6b8b2e",
+      "bytes": 83228,
+      "kind": "actual Studio screenshot"
+    }
+  ]
+}

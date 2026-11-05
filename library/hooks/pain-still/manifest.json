@@ -1,0 +1,50 @@
+{
+  "format": "v4v-product-example",
+  "version": 1,
+  "id": "pain-still",
+  "kind": "hooks",
+  "buildHash": "e6ba3bb39adf94924ec95403280ecd0d1d651d3dd3de07c02b95c0e42c1d580c",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "source": "Original Open Video Kit Studio screens and recording",
+  "description": "Original three-second opening example; no narration or music.",
+  "duration": 3,
+  "frames": 90,
+  "width": 720,
+  "height": 1280,
+  "hasAudio": false,
+  "renderedAt": "2026-11-05T21:35:21.105Z",
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "a778d23060463042d3ae71af3a4dc9e692d93c2153d5b39c90713557033de3bb",
+      "bytes": 59594
+    },
+    {
+      "name": "poster.png",
+      "sha256": "056657a3e572adf4b3705f10a007e7fc0e38b54da792939db7391e5e1156e98a",
+      "bytes": 111613
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "ab8d8784fcd4c4a4d0e26354f777dfba0224bb735e82e9a391024228d78e05fd",
+      "bytes": 28190
+    },
+    {
+      "name": "project.zip",
+      "sha256": "1645016388e3b27035e8e70f1038233a12f5a7d7a1914357be9d5746ac332c75",
+      "bytes": 155009
+    },
+    {
+      "name": "example.json",
+      "sha256": "7213c314e0e4d63ba591d3b9423f4b8d86df925b7d3975642e24b819d2598cd3",
+      "bytes": 2553
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "03abf6b8561d22696e1f58930a1f91e50d4c491425d6dcbd58e1c90e4a7f7516",
+      "bytes": 2949
+    }
+  ]
+}
