@@ -9,6 +9,10 @@ export type TextPaint = {
   alpha: number;
   fontSize: number;
   lineFit: number;
+  /** Distinct HTML text blocks; inline words share their containing block. */
+  textGroup?: string;
+  /** HTML collision boxes use the block's line height, excluding font-metric overhang. */
+  overlapPoints?: { x: number; y: number }[];
   /** Shadows are deliberately excluded from ink bounds. */
   marker?: boolean;
 };

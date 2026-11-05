@@ -19,6 +19,8 @@ export type LayoutBounds = { left: number; top: number; right: number; bottom: n
 export type LayoutIssue = {
   severity: "P1"; code: string; message: string; clipId?: string; otherClipId?: string;
   time?: number; bounds?: LayoutBounds; value?: number;
+  /** For collisions between separate text blocks inside a single HTML scene. */
+  elementId?: string; otherElementId?: string;
 };
 export type TextLayoutReport = {
   needsReview: boolean;

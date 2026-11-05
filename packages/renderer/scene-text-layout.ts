@@ -77,6 +77,7 @@ export class SceneTextMeasurer {
     Object.assign(mount.style, { position: "absolute", left: `${clip.x * this.timeline.width}px`, top: `${clip.y * this.timeline.height}px`, width: `${w}px`, height: `${h}px`, opacity: String(clip.opacity * clipGain(clip, local)), transform: `rotate(${clip.rotation}deg) scale(${clip.scale})`, transformOrigin: "center center" });
     await instance.renderAt(local, w, h);
     const origin = this.root!.getBoundingClientRect(); let outsideBox = false;
+    const textGroups = new Map<Element, string>();
     const walker = document.createTreeWalker(mount, NodeFilter.SHOW_TEXT);
     let node: Node | null;
     while ((node = walker.nextNode())) {
@@ -91,6 +92,13 @@ export class SceneTextMeasurer {
       }
       if (!visible || alpha < .05) continue;
       const style = getComputedStyle(parent), range = document.createRange();
+      // Word-reveal spans and inline styling belong to one text block. Comparing
+      // them with one another would mistake normal word animation for a collision.
+      let block = parent;
+      while (block.parentElement && block.parentElement !== mount && ["inline", "inline-block", "contents"].includes(getComputedStyle(block).display)) block = block.parentElement;
+      if (!textGroups.has(block)) textGroups.set(block, block.id || `text-${textGroups.size + 1}`);
+      const textGroup = textGroups.get(block)!;
+      const blockRect = block.getBoundingClientRect();
       // Whole-node ranges include invisible spaces hanging past a wrapped line.
       // Measure non-whitespace fragments so those spaces cannot masquerade as clipped ink.
       for (const word of node.textContent!.matchAll(/\S+/gu)) {
@@ -98,7 +106,11 @@ export class SceneTextMeasurer {
         for (const rect of range.getClientRects()) {
           if (!rect.width || !rect.height) continue;
           outsideBox ||= clipping.some(box => !contains(box, rect));
-          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1 });
+          // Range rectangles can exceed the CSS line height for fonts with tall
+          // ascent/descent metrics. Keep those conservative bounds for overflow,
+          // but do not treat that extra font space as a neighbouring text block.
+          const top = Math.max(rect.top, blockRect.top), bottom = Math.max(top, Math.min(rect.bottom, blockRect.bottom));
+          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1, textGroup, overlapPoints: corners(rect.left - origin.left, top - origin.top, rect.right - origin.left, bottom - origin.top) });
         }
       }
       range.detach();

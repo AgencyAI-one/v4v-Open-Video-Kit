@@ -70,7 +70,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
   const ctx = canvas.getContext("2d")!, scenes = new SceneTextMeasurer(ctx, timeline), profile = resolveSafeArea(timeline);
   const full = { left: 0, top: 0, right: timeline.width, bottom: timeline.height }, safe = { left: options.safeArea.left * timeline.width, top: options.safeArea.top * timeline.height, right: (1 - options.safeArea.right) * timeline.width, bottom: (1 - options.safeArea.bottom) * timeline.height };
   let truncated = false, overlapComparisons = 0;
-  const issues = new Map<string, LayoutIssue>(), add = (issue: Omit<LayoutIssue, "severity">) => { const key = `${issue.code}:${issue.clipId || ""}:${issue.otherClipId || ""}`; if (!issues.has(key)) { if (issues.size >= 2000) truncated = true; else issues.set(key, { severity: "P1", ...issue }); } };
+  const issues = new Map<string, LayoutIssue>(), add = (issue: Omit<LayoutIssue, "severity">) => { const key = `${issue.code}:${issue.clipId || ""}:${issue.otherClipId || ""}${issue.elementId ? `:${issue.elementId}:${issue.otherElementId}` : ""}`; if (!issues.has(key)) { if (issues.size >= 2000) truncated = true; else issues.set(key, { severity: "P1", ...issue }); } };
   const stats = new Map<string, TextLayoutReport["clips"][number]>(clips.map(c => [c.id, { clipId: c.id, measurement: c.motion?.htmlPackageId ? "dom-line-boxes" : "canvas-glyphs", samples: 0 }]));
   const transitionWindows = (timeline.transitions || []).flatMap(transition => {
     const to = timeline.clips.find(clip => clip.id === transition.toClipId)!;
@@ -106,6 +106,27 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
         if (ratio < options.minContrast) add({ ...at, code: "TEXT_LOW_CONTRAST", message: `Text against its opaque panel has contrast below ${options.minContrast}:1.`, value: ratio });
       }
       if (unknownContrast) add({ ...at, code: "TEXT_CONTRAST_REVIEW", message: "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement." });
+      // Cross-clip checks cannot see a title colliding with its own subtitle.
+      // Compare separate DOM blocks, not fragments of the same wrapped heading.
+      // These collisions are independent of the compositor's transition window.
+      const groups = new Map<string, TextPaint[]>();
+      for (const glyph of measure.glyphs) if (glyph.textGroup) {
+        const group = groups.get(glyph.textGroup) || []; group.push(glyph); groups.set(glyph.textGroup, group);
+      }
+      const blocks = [...groups];
+      sceneOverlap: for (let a = 0; a < blocks.length; a++) for (let b = a + 1; b < blocks.length; b++) {
+        if (overlapComparisons >= 200000) { limited = true; break sceneOverlap; }
+        const [elementId, one] = blocks[a], [otherElementId, two] = blocks[b];
+        if (issues.has(`TEXT_OVERLAP:${clip.id}::${elementId}:${otherElementId}`)) continue;
+        let collision: LayoutBounds | undefined;
+        compare: for (const p of one) for (const q of two) {
+          if (++overlapComparisons > 200000) break sceneOverlap;
+          const firstPoints = p.overlapPoints || p.points, secondPoints = q.overlapPoints || q.points;
+          const first = boundsOf(firstPoints), second = boundsOf(secondPoints);
+          if (intersects(first, second) && polygonsOverlap(firstPoints, secondPoints)) { collision = union(first, second); break compare; }
+        }
+        if (collision) add({ code: "TEXT_OVERLAP", clipId: clip.id, elementId, otherElementId, time, bounds: collision, message: `Text elements "${elementId.replace(/^hf-/, "")}" and "${otherElementId.replace(/^hf-/, "")}" overlap within this scene. Move or resize one text element and review the frame.` });
+      }
       active.push({ clip, measure });
     }
     // Scene measurement excludes transition transforms/held handles. Ignore overlap
@@ -133,7 +154,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */
@@ -162,7 +183,7 @@ export async function proposeSceneLayout(raw: unknown, clipId: string, signal?: 
   const selected = candidate.clips.find(c => c.id === clipId)!;
   const report = await inspectTextLayout({ ...candidate, clips: [selected], transitions: undefined }, {}, signal);
   report.limitations.push("This proposal measures the selected scene only. Inspect the complete timeline and actual frames after applying it.");
-  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW", "TEXT_MASK_REVIEW"]);
+  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_OVERLAP", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW", "TEXT_MASK_REVIEW"]);
   const applicable = !report.issues.some(issue => blockers.has(issue.code)), changed = JSON.stringify(timeline.clips.find(c => c.id === clipId)!.motion!.layout) !== JSON.stringify(layout);
   return { clipId, changed, applicable, proposedLayout: layout, operations: applicable && changed ? [operation] : [], report };
 }

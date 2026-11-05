@@ -25,6 +25,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   style("subtitle", { top: `${h * .83}px` }); fitHyperframesText("subtitle", u * .045, h * .1, minimum);
   style("media", { display: media ? "block" : "none", zIndex: "0", left: "0", top: "0", width: `${w}px`, height: `${h}px`, objectFit: "contain", borderRadius: "0", opacity: "1", transform: "none", filter: "none" });
   if (config.packageId === "hf-screen-focus") {
+    if (node("label").textContent?.trim()) style("title", { top: `${Math.max(h * .1, node("label").offsetTop + node("label").offsetHeight + u * .02)}px` });
     style("dim", { display: "block", zIndex: "1", opacity: String(num("dim", .65) * progress) });
     const crops = [[num("cropX", .15), num("cropY", .2), num("cropWidth", .7), num("cropHeight", .35)]],
       outlines = [[num("highlightX", .05), num("highlightY", .1), num("highlightWidth", .9), num("highlightHeight", .8)]];

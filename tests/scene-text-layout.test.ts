@@ -19,6 +19,32 @@ beforeAll(async () => { directory = await mkdtemp(path.join(tmpdir(), "v4v-scene
 afterAll(async () => { await session?.close(); await rm(directory, { recursive: true, force: true }); });
 const inspect = (timeline: Timeline) => session.page.evaluate(raw => window.__v4vKit.textLayout({}, raw), timeline);
 
+it("detects a wrapped reveal title colliding with its own subtitle and respects the saved correction", async () => {
+  const reveal = scene(true, { motion: { blockId: "end-card", htmlPackageId: "hf-brand-outro", timeOffset: 2, sourceDuration: 3, styleOverrides: { font: "inter" }, props: { variant: "reveal", title: "OUR BRAND", subtitle: "is different", titleSize: .2, titleY: .46, subtitleSize: .1, subtitleY: .59 } } });
+  for (const scale of [.5, 1]) {
+    const bad = film(true, { width: 1080 * scale, height: 1920 * scale, clips: [reveal] });
+    const before = structuredClone(bad), report = await inspect(bad);
+    expect(report.issues.filter(i => i.code === "TEXT_OVERLAP")).toMatchObject([{ clipId: "scene", elementId: "hf-title", otherElementId: "hf-subtitle", severity: "P1", time: expect.any(Number), bounds: expect.any(Object) }]);
+    expect(bad).toEqual(before);
+    const fixed = structuredClone(bad); fixed.clips[0].motion!.props.subtitleY = .64;
+    expect((await inspect(fixed)).issues.filter(i => i.code === "TEXT_OVERLAP")).toEqual([]);
+    // Lines and animated inline words belonging to one heading are not separate blocks.
+    const heading = structuredClone(bad); heading.clips[0].motion!.props.subtitle = "";
+    expect((await inspect(heading)).issues.filter(i => i.code === "TEXT_OVERLAP")).toEqual([]);
+    const hidden = structuredClone(bad); hidden.clips[0].opacity = 0;
+    expect((await inspect(hidden)).issues.filter(i => i.code === "TEXT_OVERLAP")).toEqual([]);
+  }
+  const first = { ...reveal, duration: .1 }, next = scene(true, { id: "next", start: .1, duration: .1 });
+  const transitioning = film(true, { clips: [first, next], transitions: [{ id: "whip", fromClipId: first.id, toClipId: next.id, kind: "whip-left", duration: .2 }] });
+  const report = await inspect(transitioning);
+  expect(report.issues.filter(i => i.code === "TEXT_OVERLAP")).toMatchObject([{ clipId: "scene", elementId: "hf-title", otherElementId: "hf-subtitle" }]);
+  expect(report.issues.filter(i => i.code === "TEXT_OVERLAP").every(i => !i.otherClipId)).toBe(true);
+  const impossible = film(true, { clips: [{ ...reveal, motion: { ...reveal.motion!, props: { ...reveal.motion!.props, subtitleY: .46 } } }] });
+  const proposal = await session.page.evaluate(raw => window.__v4vKit.sceneLayout("scene", raw), impossible);
+  expect(proposal.applicable).toBe(false); expect(proposal.operations).toEqual([]);
+  expect(proposal.report.issues.map(i => i.code)).toContain("TEXT_OVERLAP");
+}, 45000);
+
 for (const pack of HYPERFRAMES_PACKAGES) it(`${pack.id}: keeps labels readable across canvas sizes and scene insets`, async () => {
   for (const aspect of Object.keys(ASPECTS) as (keyof typeof ASPECTS)[]) for (const scale of [.5, 1]) {
     const [width, height] = ASPECTS[aspect];
@@ -29,7 +55,7 @@ for (const pack of HYPERFRAMES_PACKAGES) it(`${pack.id}: keeps labels readable a
     for (const candidate of [timeline, applyTemplateSceneLayout(timeline, aspect)]) {
       const report = await inspect(candidate);
       expect(report.clips[0].minFontSize).toBeGreaterThanOrEqual(28 * scale - .01);
-      expect(report.issues.filter(i => ["TEXT_TOO_SMALL", "TEXT_BOX_OVERFLOW", "TEXT_SAFE_AREA"].includes(i.code))).toEqual([]);
+      expect(report.issues.filter(i => ["TEXT_TOO_SMALL", "TEXT_BOX_OVERFLOW", "TEXT_SAFE_AREA", "TEXT_OVERLAP"].includes(i.code))).toEqual([]);
     }
   }
   const custom = applyTemplateSceneLayout(timelineSchema.parse({ ...emptyTimeline(), version: 2, width: 1080, height: 1920, clips: [clipSchema.parse({
@@ -130,6 +156,35 @@ it("measures animated geometry, small labels, HTML clipping and every scene back
     expect(requests).toEqual([]);
     expect(await session.page.evaluate(() => [...document.body.children].filter(node => (node as HTMLElement).style.left === "-20000px").length)).toBe(0);
   } finally { session.page.off("request", listener); }
+}, 45000);
+
+it("shows an internal text collision in Studio and clears it after an undoable subtitle correction", async () => {
+  const studio = await startStudio(path.join(directory, "wrap-studio"), { port: 0 }), browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+  try {
+    const original = film(true, { clips: [scene(true, { name: "Wrapped reveal", motion: { blockId: "end-card", htmlPackageId: "hf-brand-outro", timeOffset: 2, sourceDuration: 3, styleOverrides: { font: "inter" }, props: { variant: "reveal", title: "OUR BRAND", subtitle: "is different", titleSize: .2, titleY: .46, subtitleSize: .1, subtitleY: .59 } } })] });
+    await studio.store.create(original, "wrapped-reveal-ui");
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }), errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
+    const check = async () => {
+      await page.getByRole("button", { name: "Measure text layout", exact: true }).click();
+      await page.getByRole("status").filter({ hasText: "sampled frames" }).waitFor();
+    };
+    const collision = page.getByText('Text elements "title" and "subtitle" overlap within this scene.', { exact: false });
+    await page.goto(`${studio.url}/video-editor?project=wrapped-reveal-ui`);
+    await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Check", exact: true }).click();
+    await page.getByRole("button", { name: /^Wrapped reveal, / }).press("Enter");
+    await check(); await collision.waitFor();
+    if (process.env.V4V_WRAP_SCREENSHOT) await page.screenshot({ path: process.env.V4V_WRAP_SCREENSHOT });
+    await page.getByLabel("Supporting text centre Y (0–1)").fill("0.64");
+    await page.getByLabel("Supporting text centre Y (0–1)").press("Tab");
+    const savedY = async () => (await studio.store.get("wrapped-reveal-ui")).timeline.clips[0].motion!.props.subtitleY;
+    await expect.poll(savedY, { timeout: 10000 }).toBe(.64);
+    await check(); expect(await collision.count()).toBe(0);
+    await page.getByRole("button", { name: /^Undo/ }).click(); await expect.poll(savedY, { timeout: 10000 }).toBe(.59);
+    await check(); await collision.waitFor();
+    await page.getByRole("button", { name: /^Redo/ }).click(); await expect.poll(savedY, { timeout: 10000 }).toBe(.64);
+    await page.reload(); await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Check", exact: true }).click();
+    await check(); expect(await collision.count()).toBe(0); expect(await savedY()).toBe(.64); expect(errors).toEqual([]);
+  } finally { await browser.close(); await studio.close(); }
 }, 45000);
 
 it("previews a scene-content proposal in Studio, then saves, undoes, reloads and restores the original layout", async () => {
