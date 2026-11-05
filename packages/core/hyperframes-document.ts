@@ -7,7 +7,7 @@ export async function hyperframesDocument(packageId: string, props: Record<strin
   const words = packageId === "hf-media-hook" ? String(props.title || "").trim().split(/\s+/).filter(Boolean) : [];
   const comp = await openComposition(`<!doctype html><html><body><div id="hf-stage" data-hf-id="stage" data-composition-id="ovk" data-duration="${duration}" style="position:absolute;inset:0;overflow:hidden">
     <div id="hf-label" data-hf-id="label" style="position:absolute"></div>
-    <div id="hf-title" data-hf-id="title" style="position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.08;font-weight:700;letter-spacing:-.035em">${words.map((_, i) => `<span id="hf-word-${i}" data-hf-id="word-${i}" style="display:inline-block"></span>`).join(" ")}</div>
+    <div id="hf-title" data-hf-id="title" style="position:absolute;white-space:pre-wrap;overflow-wrap:normal;line-height:1.08;font-weight:700;letter-spacing:-.035em">${words.map((_, i) => `<span id="hf-word-${i}" data-hf-id="word-${i}" style="display:inline-block"></span>`).join(" ")}</div>
     <div id="hf-subtitle" data-hf-id="subtitle" style="position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4"></div>
     <div id="hf-line" data-hf-id="line" style="position:absolute;transform-origin:left center"></div>
     <img id="hf-media" data-hf-id="media" alt="" style="position:absolute;object-fit:contain" />

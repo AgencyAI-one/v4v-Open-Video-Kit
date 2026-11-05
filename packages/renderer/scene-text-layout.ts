@@ -78,6 +78,7 @@ export class SceneTextMeasurer {
     await instance.renderAt(local, w, h);
     const origin = this.root!.getBoundingClientRect(); let outsideBox = false;
     const textGroups = new Map<Element, string>();
+    const words = new Intl.Segmenter(undefined, { granularity: "word" });
     const walker = document.createTreeWalker(mount, NodeFilter.SHOW_TEXT);
     let node: Node | null;
     while ((node = walker.nextNode())) {
@@ -103,14 +104,23 @@ export class SceneTextMeasurer {
       // Measure non-whitespace fragments so those spaces cannot masquerade as clipped ink.
       for (const word of node.textContent!.matchAll(/\S+/gu)) {
         range.setStart(node, word.index!); range.setEnd(node, word.index! + word[0].length);
-        for (const rect of range.getClientRects()) {
+        const rects = [...range.getClientRects()].filter(rect => rect.width && rect.height);
+        let brokenWord: string | undefined;
+        if (rects.length > 1) for (const part of words.segment(word[0])) {
+          if (!part.isWordLike) continue;
+          range.setStart(node, word.index! + part.index); range.setEnd(node, word.index! + part.index + part.segment.length);
+          const lines = [...range.getClientRects()].filter(rect => rect.width && rect.height);
+          // Bidi fragments on one line and normal breaks at hyphens are not split words.
+          if (lines.some(rect => Math.abs(rect.top - lines[0].top) > Math.max(1, lines[0].height * .25))) { brokenWord = part.segment; break; }
+        }
+        for (const rect of rects) {
           if (!rect.width || !rect.height) continue;
           outsideBox ||= clipping.some(box => !contains(box, rect));
           // Range rectangles can exceed the CSS line height for fonts with tall
           // ascent/descent metrics. Keep those conservative bounds for overflow,
           // but do not treat that extra font space as a neighbouring text block.
           const top = Math.max(rect.top, blockRect.top), bottom = Math.max(top, Math.min(rect.bottom, blockRect.bottom));
-          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1, textGroup, overlapPoints: corners(rect.left - origin.left, top - origin.top, rect.right - origin.left, bottom - origin.top) });
+          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1, textGroup, brokenWord, overlapPoints: corners(rect.left - origin.left, top - origin.top, rect.right - origin.left, bottom - origin.top) });
         }
       }
       range.detach();

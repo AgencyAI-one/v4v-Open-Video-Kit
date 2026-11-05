@@ -65,6 +65,41 @@ In **Tags, logo & button**, choose **Large centred brand reveal** (`variant: "re
 
 Subtitle coordinates are explicit, not automatic spacing. A wrapped title extends below its centre: measure its bottom with the actual brand font, then leave a visible gap before the subtitle. For a two-line portrait reveal at `titleSize: 0.2`, `titleY: 0.46` and `subtitleSize: 0.1`, inspect `subtitleY: 0.64` as a starting point; `0.59` can collide. Neither value is universal. `check-text` and Studio's **Measure text layout** report `TEXT_OVERLAP` between separate HTML text elements inside one scene, naming both elements. This also runs during transitions; only overlaps between different transition clips are excluded. The check reports line boxes rather than exact painted ink, and never changes saved positions. Preview the frame after editing.
 
+## Long words and store screenshots
+
+Hook and colour-card scenes also accept `titleSize` (fraction of the short edge, default 0.19) and `titleY` (vertical centre, default 0.5). A colour card with a counter keeps its smaller heading above the value unless you supply these controls. The requested size is an upper bound: titles shrink to fit complete words and the available height. Only at the readable minimum may an unbreakable word split. `check-text`, Studio's **Measure text layout**, and V4V MCP `inspect_editor_text` then report `TEXT_WORD_BREAK`. Ordinary wraps between words and hyphenated parts are allowed. HTML line measurements remain sampled; text baked into a screenshot is not checked.
+
+For an App Store / Play screenshot, inspect the actual source and identify the phone's screen rectangle, excluding its marketing heading and bezel. Divide its left/top/width/height in pixels by the original image width/height. Example: in a 1000×1600 image, a screen at `(100,500)` sized `800×1000` becomes `[0.1,0.3125,0.8,0.625]`.
+
+- `hf-screen-focus`: set `backgroundCrop` to that rectangle. It fills the backdrop from this source region while `cropX/Y/Width/Height` still select the lifted card from the **original** source.
+- `hf-image-camera`: `backgroundCrop` defines the allowed source region for the moving image. Use it instead of the separate `safeX/Y/Width/Height` fields. Targets and pins still use original-source coordinates.
+- `hf-media-hook`: set `mediaCrop` to the phone-screen rectangle. The selected region fills the frame behind the words.
+
+The fill uses cover scaling, so a different frame aspect can trim edges inside the selected region. No image file is changed; the original bytes and all crop controls travel in the project ZIP. Select the region by inspecting the source: these controls do not automatically detect a phone screen.
+
+## Exact ratings and consecutive detail beats
+
+For ratings, prices and scores that must be correct in every frame, use `counterDuration: 0`, for example `{ "counterTo": 4.8, "counterDecimals": 1, "counterSuffix": " / 5", "counterDuration": 0 }`. The target appears from the first frame, regardless of `counterFrom` or `counterStart`. Ordinary count-up animation remains available for appropriate quantities. Starting near a target still produces intermediate numbers; it does not guarantee an accurate thumbnail.
+
+In a keyword plan, set `continueCard: true` on the second and subsequent `hf-screen-focus` beats to keep the same card in place while moving its outline:
+
+```json
+{
+  "wordIndex": 1,
+  "sceneId": "hf-screen-focus",
+  "mediaAssetId": "your-screen",
+  "continueCard": true,
+  "props": {
+    "backgroundCrop": [0.1, 0.3125, 0.8, 0.625],
+    "cropX": 0.2, "cropY": 0.4, "cropWidth": 0.6, "cropHeight": 0.35,
+    "highlightX": 0.05, "highlightY": 0.38,
+    "highlightWidth": 0.9, "highlightHeight": 0.24
+  }
+}
+```
+
+The preceding beat must use the same media, card crops, maximum sizes and backdrop settings. Its entrance must have settled (default 0.65 s; `moveSeconds` adjusts it). The builder sets `holdCard: true`, records the preceding outline in `highlightFrom` (and corresponding second/third-card fields), and animates to the new highlight over `highlightDuration` (default 0.22 s, bounded by the beat). It continues video source time through `trimStart` and preserves narration timing. The incoming plan-level transition is omitted for a continued card; an explicit non-null transition on that beat is rejected. A new crop needs a normal beat. Generated clips remain editable, split-safe, undoable and portable; later edits to an earlier highlight do not regenerate following clips automatically.
+
 Screen focus now accepts `maxWidth` and `maxHeight`: the maximum fraction of the frame occupied by the lifted card or complete card stack. Defaults remain 0.85 / 0.52; use 0.95 for a nearly full-width detail. `card2Crop` and `card3Crop` add up to three cards from the same source image/video. Each is `[left, top, width, height]` in normalized **source** coordinates. `card2Highlight` and `card3Highlight` use the same four values relative to their individual crops. The first card retains the original `cropX/Y/Width/Height` and highlight fields. The stack fits inside the chosen maximum size and keeps gaps between cards; choose appropriate crops and check the actual frame.
 
 ```json

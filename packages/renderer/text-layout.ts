@@ -106,6 +106,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
         if (ratio < options.minContrast) add({ ...at, code: "TEXT_LOW_CONTRAST", message: `Text against its opaque panel has contrast below ${options.minContrast}:1.`, value: ratio });
       }
       if (unknownContrast) add({ ...at, code: "TEXT_CONTRAST_REVIEW", message: "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement." });
+      for (const glyph of measure.glyphs) if (glyph.brokenWord) add({ ...at, code: "TEXT_WORD_BREAK", elementId: glyph.textGroup, message: `The word "${glyph.brokenWord.slice(0, 80)}" breaks across lines. Enlarge the text area or explicitly shorten the wording; review the actual frame.` });
       // Cross-clip checks cannot see a title colliding with its own subtitle.
       // Compare separate DOM blocks, not fragments of the same wrapped heading.
       // These collisions are independent of the compositor's transition window.
@@ -183,7 +184,7 @@ export async function proposeSceneLayout(raw: unknown, clipId: string, signal?: 
   const selected = candidate.clips.find(c => c.id === clipId)!;
   const report = await inspectTextLayout({ ...candidate, clips: [selected], transitions: undefined }, {}, signal);
   report.limitations.push("This proposal measures the selected scene only. Inspect the complete timeline and actual frames after applying it.");
-  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_OVERLAP", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW", "TEXT_MASK_REVIEW"]);
+  const blockers = new Set(["TEXT_OFF_CANVAS", "TEXT_SAFE_AREA", "TEXT_BOX_OVERFLOW", "TEXT_WORD_BREAK", "TEXT_OVERLAP", "TEXT_TOO_SMALL", "TEXT_LINE_SQUEEZED", "TEXT_SAMPLING_LIMIT", "SAFE_AREA_ASPECT", "TEXT_AUDIO_REACTIVE_REVIEW", "TEXT_MASK_REVIEW"]);
   const applicable = !report.issues.some(issue => blockers.has(issue.code)), changed = JSON.stringify(timeline.clips.find(c => c.id === clipId)!.motion!.layout) !== JSON.stringify(layout);
   return { clipId, changed, applicable, proposedLayout: layout, operations: applicable && changed ? [operation] : [], report };
 }

@@ -7,7 +7,11 @@ const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(h
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 export function fitHyperframesText(id: string, size: number, height: number, minimum: number) {
   const el = node(id); size = Math.max(size, minimum); el.style.fontSize = `${size}px`;
+  // Let long words overflow while fitting so scrollWidth can measure them.
+  // Only the minimum-size fallback is allowed to split a title word.
+  if (id === "title") el.style.overflowWrap = "normal";
   for (let i = 0; i < 40 && size > minimum && (el.scrollHeight > height + 1 || el.scrollWidth > el.clientWidth + 1); i++) { size = Math.max(minimum, size * .92); el.style.fontSize = `${size}px`; }
+  if (id === "title" && size <= minimum && el.scrollWidth > el.clientWidth + 1) el.style.overflowWrap = "anywhere";
 }
 
 /** Deterministic, source-pixel compositions. Every frame is a pure seek, including backwards seeks. */
@@ -15,7 +19,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   if (!["hf-screen-focus", "hf-image-camera", "hf-media-hook", "hf-color-card", "hf-brand-outro"].includes(config.packageId)) return false;
   const { width: w, height: h, minFontSize: minimum, time, media } = request, u = Math.min(w, h);
   const num = (key: string, fallback: number) => typeof config.props[key] === "number" ? config.props[key] as number : fallback;
-  const progress = config.intensity === 0 ? 1 : 1 - (1 - clamp(time / num("moveSeconds", .65), 0, 1)) ** 3;
+  const progress = config.intensity === 0 || config.packageId === "hf-screen-focus" && config.props.holdCard === true ? 1 : 1 - (1 - clamp(time / num("moveSeconds", .65), 0, 1)) ** 3;
   const image = node("media") as HTMLImageElement;
   const iw = image.naturalWidth || w, ih = image.naturalHeight || h;
   for (const id of ["three", "line", "empty", "focus", "focus-2", "focus-3", "counter", "bar", "pin", "tags", "cta", "dim"]) style(id, { display: "none" });
@@ -24,13 +28,20 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   style("title", { top: `${h * .1}px` }); fitHyperframesText("title", u * .095, h * .17, minimum);
   style("subtitle", { top: `${h * .83}px` }); fitHyperframesText("subtitle", u * .045, h * .1, minimum);
   style("media", { display: media ? "block" : "none", zIndex: "0", left: "0", top: "0", width: `${w}px`, height: `${h}px`, objectFit: "contain", borderRadius: "0", opacity: "1", transform: "none", filter: "none" });
+  const cropBackdrop = (crop: number[]) => {
+    const [x, y, cw, ch] = crop, scale = Math.max(w / (iw * cw), h / (ih * ch));
+    const left = w / 2 - (x + cw / 2) * iw * scale, top = h / 2 - (y + ch / 2) * ih * scale;
+    style("media", { left: `${left}px`, top: `${top}px`, width: `${iw * scale}px`, height: `${ih * scale}px`, objectFit: "fill" });
+    return { scale, left, top };
+  };
   if (config.packageId === "hf-screen-focus") {
+    const backdrop = Array.isArray(config.props.backgroundCrop) ? cropBackdrop(config.props.backgroundCrop as number[]) : undefined;
     if (node("label").textContent?.trim()) style("title", { top: `${Math.max(h * .1, node("label").offsetTop + node("label").offsetHeight + u * .02)}px` });
     style("dim", { display: "block", zIndex: "1", opacity: String(num("dim", .65) * progress) });
     const crops = [[num("cropX", .15), num("cropY", .2), num("cropWidth", .7), num("cropHeight", .35)]],
       outlines = [[num("highlightX", .05), num("highlightY", .1), num("highlightWidth", .9), num("highlightHeight", .8)]];
     for (const i of [2, 3]) if (Array.isArray(config.props[`card${i}Crop`])) { crops.push(config.props[`card${i}Crop`] as number[]); outlines.push(config.props[`card${i}Highlight`] as number[] || [.05, .1, .9, .8]); }
-    const base = Math.min(w / iw, h / ih), gap = u * .025, maxWidth = w * num("maxWidth", .85), maxHeight = h * num("maxHeight", .52);
+    const base = backdrop?.scale ?? Math.min(w / iw, h / ih), gap = u * .025, maxWidth = w * num("maxWidth", .85), maxHeight = h * num("maxHeight", .52);
     const sizes = crops.map(([, , cw, ch]) => ({ width: maxWidth, height: maxWidth * ih * ch / (iw * cw) }));
     const shrink = Math.min(1, Math.max(1, maxHeight - gap * (crops.length - 1)) / sizes.reduce((sum, size) => sum + size.height, 0));
     const totalHeight = sizes.reduce((sum, size) => sum + size.height * shrink, 0) + gap * (crops.length - 1);
@@ -38,16 +49,18 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     crops.forEach(([x, y, cw, ch], i) => {
       const suffix = i ? `-${i + 1}` : "", endWidth = sizes[i].width * shrink, endHeight = sizes[i].height * shrink;
       const width = mix(iw * cw * base, endWidth, progress), height = mix(ih * ch * base, endHeight, progress);
-      const left = mix((w - iw * base) / 2 + x * iw * base, (w - endWidth) / 2, progress);
-      const top = mix((h - ih * base) / 2 + y * ih * base, rowTop, progress); rowTop += endHeight + gap;
+      const left = mix((backdrop?.left ?? (w - iw * base) / 2) + x * iw * base, (w - endWidth) / 2, progress);
+      const top = mix((backdrop?.top ?? (h - ih * base) / 2) + y * ih * base, rowTop, progress); rowTop += endHeight + gap;
       style(`focus${suffix}`, { display: media ? "block" : "none", zIndex: String(2 + i), left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${u * .018 * progress}px`, boxShadow: `0 ${u * .035}px ${u * .09}px #0009` });
       const canvas = node(`detail${suffix}`) as HTMLCanvasElement;
       if (media) { canvas.width = Math.max(1, Math.round(iw * cw)); canvas.height = Math.max(1, Math.round(ih * ch)); canvas.getContext("2d")!.drawImage(image, x * iw, y * ih, iw * cw, ih * ch, 0, 0, canvas.width, canvas.height); }
-      const [hx, hy, hw, hh] = outlines[i];
+      const from = config.props[i ? `card${i + 1}HighlightFrom` : "highlightFrom"] as number[] | undefined;
+      const highlightProgress = config.intensity === 0 ? 1 : ease(clamp(time / num("highlightDuration", .22), 0, 1), "ease-in-out");
+      const [hx, hy, hw, hh] = from ? outlines[i].map((target, axis) => mix(from[axis], target, highlightProgress)) : outlines[i];
       style(`outline${suffix}`, { left: `${hx * 100}%`, top: `${hy * 100}%`, width: `${hw * 100}%`, height: `${hh * 100}%`, border: `${Math.max(2, u * .006)}px solid ${config.accent}`, borderRadius: `${u * .006}px`, opacity: String(progress) });
     });
   } else if (config.packageId === "hf-image-camera") {
-    const sx = num("safeX", 0), sy = num("safeY", 0), sw = num("safeWidth", 1 - sx), sh = num("safeHeight", 1 - sy);
+    const [sx, sy, sw, sh] = config.props.backgroundCrop as number[] || [num("safeX", 0), num("safeY", 0), num("safeWidth", 1 - num("safeX", 0)), num("safeHeight", 1 - num("safeY", 0))];
     const zoom = mix(num("fromZoom", 1), num("zoom", 2.5), progress), base = Math.max(w / (iw * sw), h / (ih * sh)) * zoom;
     const width = iw * base, height = ih * base, tx = num("targetX", .5), ty = num("targetY", .5);
     const left = clamp(w / 2 - mix(num("fromX", .5), tx, progress) * width, w - (sx + sw) * width, -sx * width);
@@ -61,12 +74,13 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     const hook = config.packageId === "hf-media-hook";
     style("stage", { background: hook ? config.background : config.accent });
     style("media", { display: hook && media ? "block" : "none", objectFit: "cover" });
+    if (hook && Array.isArray(config.props.mediaCrop)) cropBackdrop(config.props.mediaCrop as number[]);
     style("dim", { display: hook ? "block" : "none", zIndex: "1", background: "#000", opacity: String(num("dim", .55)) });
     style("label", { color: config.foreground });
     style("title", { top: `${h * .24}px`, fontWeight: "900", lineHeight: "1.05", textShadow: hook ? `0 ${u * .006}px ${u * .025}px #0008` : "none" });
-    fitHyperframesText("title", u * .19, h * .5, minimum);
+    fitHyperframesText("title", u * num("titleSize", .19), h * .5, minimum);
     // Centre the actual measured heading, not a mostly empty fixed text box.
-    style("title", { top: `${(h - node("title").offsetHeight) / 2}px` });
+    style("title", { top: `${h * num("titleY", .5) - node("title").offsetHeight / 2}px` });
     if (hook) for (const [index, word] of [...node("title").querySelectorAll<HTMLElement>("span")].entries()) {
       const reveal = Array.isArray(config.props.wordTimes) ? Number(config.props.wordTimes[index]) : index * .12;
       const p = config.intensity === 0 ? 1 : clamp((time - reveal) / .16, 0, 1);
@@ -90,7 +104,8 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     if (typeof config.props.subtitleY === "number") style("subtitle", { top: `${h * config.props.subtitleY - node("subtitle").offsetHeight / 2}px` });
   }
   if (typeof config.props.counterTo === "number" && ["hf-screen-focus", "hf-color-card"].includes(config.packageId)) {
-    const p = config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / num("counterDuration", 1), 0, 1);
+    const duration = num("counterDuration", 1);
+    const p = duration === 0 || config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / duration, 0, 1);
     const value = mix(num("counterFrom", 0), num("counterTo", 100), ease(p, String(config.props.counterEasing || "linear")));
     const decimals = num("counterDecimals", 0), main = value.toFixed(decimals), complement = (100 - Number(main)).toFixed(decimals);
     const format = (number: string) => `${String(config.props.counterPrefix || "")}${number}${String(config.props.counterSuffix || "")}`;
@@ -100,7 +115,10 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     style("counter", { display: "block", zIndex: "6", left: `${w * .075}px`, width: `${w * .85}px`, color: config.foreground, lineHeight: "1.05" });
     fitHyperframesText("counter", u * (focus ? .095 : .22), h * .25, minimum);
     style("counter", { top: `${h * num("counterY", focus ? .79 : .5) - node("counter").offsetHeight / 2}px` });
-    if (!focus) { style("title", { top: `${h * .15}px`, transform: "none", opacity: "1" }); fitHyperframesText("title", u * .09, h * .16, minimum); }
+    if (!focus) {
+      style("title", { top: `${h * .15}px`, transform: "none", opacity: "1" }); fitHyperframesText("title", u * num("titleSize", .09), h * .16, minimum);
+      if (typeof config.props.titleY === "number") style("title", { top: `${h * config.props.titleY - node("title").offsetHeight / 2}px` });
+    }
     if (config.props.counterBar === true) {
       // Text audits deliberately omit source media. Use the computed placeholder crop
       // geometry too; a hidden crop has a zero DOM rectangle and would place labels above the canvas.

@@ -13,6 +13,8 @@ export type TextPaint = {
   textGroup?: string;
   /** HTML collision boxes use the block's line height, excluding font-metric overhang. */
   overlapPoints?: { x: number; y: number }[];
+  /** A lexical word split across HTML lines, after minimum-size fitting. */
+  brokenWord?: string;
   /** Shadows are deliberately excluded from ink bounds. */
   marker?: boolean;
 };

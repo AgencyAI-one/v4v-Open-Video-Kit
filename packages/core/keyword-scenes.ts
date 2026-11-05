@@ -18,6 +18,7 @@ export const keywordScenePlanSchema = z.object({
     mediaAssetId: z.string().min(1).max(100).optional(),
     props: motionSchema.shape.props,
     transition: beatTransitionSchema.nullable().optional(),
+    continueCard: z.boolean().optional(),
   }).strict()).min(1).max(100),
   maxHoldSeconds: z.number().finite().min(.5).max(10).default(1.5),
 }).strict();
@@ -49,13 +50,33 @@ export function buildKeywordScenes(timeline: Timeline, raw: KeywordScenePlan) {
     if (durationFrames < minFrames) throw new Error(`Keywords ${i + 1} and ${i + 2} are too close after frame rounding. Choose fewer cuts.`);
     const pack = HYPERFRAMES_PACKAGES.find(p => p.id === beat.sceneId)!;
     if (hyperframesScene(pack.id)?.requiredMedia && !beat.mediaAssetId) throw new Error(`${pack.name} needs your image or video asset.`);
-    return clipSchema.parse({ id: newId(), kind: "motion", trackId: plan.trackId, name: `${beat.word} · ${pack.name}`, start: beat.startFrame / timeline.fps, duration: durationFrames / timeline.fps,
+    // Subtract the frame endpoints so start + duration does not drift just past
+    // the narration end (e.g. 1.6 + .8), creating an extra export frame.
+    const start = beat.startFrame / timeline.fps, duration = (beats[i + 1]?.startFrame ?? endFrame) / timeline.fps - start;
+    return clipSchema.parse({ id: newId(), kind: "motion", trackId: plan.trackId, name: `${beat.word} · ${pack.name}`, start, duration,
       motion: { blockId: pack.blockId, htmlPackageId: pack.id, mediaAssetId: beat.mediaAssetId, props: beat.props },
     });
   });
+  for (let i = 0; i < clips.length; i++) if (beats[i].continueCard) {
+    const previous = clips[i - 1], clip = clips[i];
+    if (!previous || previous.motion?.htmlPackageId !== "hf-screen-focus" || clip.motion?.htmlPackageId !== "hf-screen-focus" || previous.motion.mediaAssetId !== clip.motion.mediaAssetId) throw new Error("continueCard requires a preceding Screen detail beat with the same media and card crop.");
+    if (beats[i].transition) throw new Error("A continued card cannot have an incoming transition. Omit it or use transition:null.");
+    const before = previous.motion.props, after = clip.motion.props;
+    const geometry = (p: Record<string, unknown>) => [p.cropX ?? .15, p.cropY ?? .2, p.cropWidth ?? .7, p.cropHeight ?? .35, p.card2Crop ?? null, p.card3Crop ?? null, p.maxWidth ?? .85, p.maxHeight ?? .52, p.backgroundCrop ?? null, p.dim ?? .65];
+    if (JSON.stringify(geometry(before)) !== JSON.stringify(geometry(after))) throw new Error("continueCard requires identical card crops, card sizes and backdrop settings. Use a normal beat for a new composition.");
+    const entrance = typeof before.moveSeconds === "number" ? before.moveSeconds : .65;
+    if (!before.holdCard && previous.duration + 1e-8 < entrance) throw new Error("Let the preceding card entrance settle before continueCard: lengthen that beat or shorten its moveSeconds.");
+    const firstHighlight = (p: Record<string, unknown>) => [p.highlightX ?? .05, p.highlightY ?? .1, p.highlightWidth ?? .9, p.highlightHeight ?? .8];
+    clips[i] = clipSchema.parse({ ...clip, trimStart: previous.trimStart + previous.duration * previous.speed, motion: { ...clip.motion, props: {
+      ...after, holdCard: true, highlightFrom: firstHighlight(before), highlightDuration: Math.min(typeof after.highlightDuration === "number" ? after.highlightDuration : .22, clip.duration),
+      ...(after.card2Crop ? { card2HighlightFrom: before.card2Highlight ?? [.05, .1, .9, .8] } : {}),
+      ...(after.card3Crop ? { card3HighlightFrom: before.card3Highlight ?? [.05, .1, .9, .8] } : {}),
+    } } });
+  }
   for (const clip of clips) if (timeline.clips.some(existing => existing.trackId === clip.trackId && existing.start < clip.start + clip.duration - .000001 && existing.start + existing.duration > clip.start + .000001)) throw new Error("Keyword scenes overlap existing clips. Choose an empty visual layer or clear the intended range first.");
   const operations = clips.map(clip => ({ type: "add_clip" as const, clip }));
   const transitions = clips.slice(1).flatMap((clip, i) => {
+    if (beats[i + 1].continueCard) return [];
     const choice = beats[i + 1].transition === undefined ? plan.transition : beats[i + 1].transition;
     if (!choice) return [];
     // A conservative full-duration cap also prevents neighbouring transition windows from overlapping.

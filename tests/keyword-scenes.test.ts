@@ -48,3 +48,21 @@ it("adds bounded keyword transitions and per-beat overrides without extending th
   const cuts = buildKeywordScenes(timeline, { ...plan, transition: { kind: "dissolve", duration: .2 }, beats: [plan.beats[0], { ...plan.beats[1], transition: null }, plan.beats[2]] });
   expect(cuts.operations.filter(op => op.type === "set_transition")).toHaveLength(1);
 });
+
+it("continues the same card and source time while moving only its highlight", () => {
+  const timeline = film(), original = structuredClone(timeline);
+  const beats = plan.beats.map((beat, i) => ({ ...beat, sceneId: "hf-screen-focus", mediaAssetId: "screen", continueCard: i > 0, props: { cropX: .1, cropY: .2, cropWidth: .7, cropHeight: .5, backgroundCrop: [.1, .2, .8, .7], highlightX: .1, highlightY: .1 + i * .2, highlightWidth: .8, highlightHeight: .15, card2Crop: [.2, .3, .4, .3], card2Highlight: [.1, .1 + i * .2, .8, .15] } }));
+  const built = buildKeywordScenes(timeline, { ...plan, beats, transition: { kind: "whip-left", duration: .2 } });
+  const edited = applyEditorOperations(timeline, built.operations), clips = edited.clips.slice(1);
+  expect(edited.transitions || []).toEqual([]);
+  clips.forEach((clip, i) => expect(clip.trimStart).toBeCloseTo(i, 12));
+  expect(clips[1].motion!.props).toMatchObject({ holdCard: true, highlightFrom: [.1, .1, .8, .15], card2HighlightFrom: [.1, .1, .8, .15], highlightDuration: .22 });
+  expect(clips[2].motion!.props.highlightFrom).toEqual([.1, .1 + .2, .8, .15]);
+  expect(timeline).toEqual(original); expect(edited.clips[0]).toEqual(original.clips[0]);
+  const invalid = (change: object, index = 1) => ({ ...plan, beats: beats.map((beat, i) => i === index ? { ...beat, ...change } : beat) });
+  expect(() => buildKeywordScenes(timeline, invalid({ continueCard: true }, 0))).toThrow("preceding");
+  expect(() => buildKeywordScenes(timeline, invalid({ mediaAssetId: "other" }))).toThrow("same media");
+  expect(() => buildKeywordScenes(timeline, invalid({ props: { ...beats[1].props, cropWidth: .6 } }))).toThrow("identical");
+  expect(() => buildKeywordScenes(timeline, invalid({ transition: { kind: "whip-left", duration: .2 } }))).toThrow("incoming transition");
+  expect(() => buildKeywordScenes(timeline, invalid({ props: { ...beats[0].props, moveSeconds: 2 } }, 0))).toThrow("settle");
+});
