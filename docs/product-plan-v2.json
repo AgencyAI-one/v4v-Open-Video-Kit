@@ -83,10 +83,11 @@
       "id": "reference-upload",
       "requirement": "Phone upload and social link fallback",
       "acceptance": "Working create_upload_link phone flow, source link retained privately; no Instagram/TikTok post scraping.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Local analysis now retains an optional HTTP(S) social source link privately, without fetching it. Stable reference IDs reject conflicting provenance. Private reviewed OCR/transcript/provenance can be retrieved separately; portable recipes exclude all three. Hosted phone-upload acceptance remains pending.",
-        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending.",
+        "2026-11-05: Actual HTTP MCP create_upload_link, 390px mobile browser upload and analyze_reference_video passed with owned original screen-recording bytes. Three integration tests passed for ownership, single use, expiry, revoked keys and truthful configured capability. No credits spent."
       ]
     },
     {
@@ -113,7 +114,8 @@
       "status": "in_progress",
       "evidence": [
         "Local core/CLI/MCP and Studio create three editable projects with an identical body/audio. Durable export renders body once, concatenates all three MP4s, saves all to Library and provides preview posters/downloads. Hosted adapter remains pending.",
-        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
+        "2026-11-05: Hosted encrypted batches, recovery-safe project creation and shared-body worker exports implemented. Four hook tests and two existing render tests passed across focused runs: three decoded MP4s have identical post-cut frame/audio hashes; multiple batches coexist with ordinary exports. Real browser created, played, downloaded and recovered all three variants after reload."
       ]
     },
     {
@@ -137,7 +139,8 @@
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
         "Added begin_video_guide, offer_video_improvements, choose_video_improvements, get_video_guide_metrics and save/list/get/import/apply_brand_kit plus equivalent CLI commands. Brand kits embed hash-verified logo/font bytes, preserve provenance and apply atomically with dry-run/revision safety.",
         "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
-        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
+        "2026-11-05: Hosted ordinary create/completed-export responses now include next_suggestions. Real HTTP MCP lists all four prompts and get_started reports actual balance and upload capability."
       ]
     },
     {
@@ -205,7 +208,8 @@
       "acceptance": "Actual staging parity checks for War Era/Cal AI when available; production deployment remains manual per user instruction; Claude/Codex and conditional ChatGPT connector acceptance.",
       "status": "in_progress",
       "evidence": [
-        "Recipe/remix, music, guide/metrics and reusable-brand adapters implemented and integration-tested in isolated app worktree. Hosted shared-body hook exports, paid deep analysis, full app/browser acceptance and public deployment remain pending. Synthetic fixture tests are not War Era/Cal AI partner acceptance or human beta."
+        "Recipe/remix, music, guide/metrics and reusable-brand adapters implemented and integration-tested in isolated app worktree. Hosted shared-body hook exports, paid deep analysis, full app/browser acceptance and public deployment remain pending. Synthetic fixture tests are not War Era/Cal AI partner acceptance or human beta.",
+        "2026-11-05: Hosted hooks/music/phone-reference acceptance passed through real HTTP MCP and signed-in browser. Production build passed after fixing missing packaged hook CSS. Browser production chunks contain no configured confidential provider names; privacy regression checked. Original partner campaigns, human beta, final full-plan acceptance and manual production deployment remain pending."
       ]
     },
     {
