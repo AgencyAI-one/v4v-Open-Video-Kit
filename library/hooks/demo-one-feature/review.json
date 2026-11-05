@@ -1,0 +1,60 @@
+{
+  "format": "v4v-product-example-review",
+  "version": 1,
+  "id": "demo-one-feature",
+  "reviewer": "Codex",
+  "reviewedAt": "2026-11-05T21:46:21.345248Z",
+  "accepted": true,
+  "visualEvidence": [
+    "poster.png",
+    "layout-review.json"
+  ],
+  "observations": [
+    "Original formula bindings read naturally after the recorded copy pass.",
+    "Heading is visible without truncation; editable text audit enforces a 28 px minimum.",
+    "The three scene families use original UI footage or a full-frame brand colour; UI-focus crops and outline placement were inspected at full size."
+  ],
+  "validation": {
+    "frames": 90,
+    "duration": 3,
+    "fullDecode": true,
+    "portableZipIntegrity": true,
+    "chromiumPlayback": true,
+    "audio": "intentionally silent"
+  },
+  "limitations": [
+    "This is an agent visual/technical review of short structural examples, not human beta or proof of advertising effectiveness."
+  ],
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "9141ecd9c65c2c66b3dd13c90504d76fb61bc406b4ef617750b7a31a636ef08c",
+      "bytes": 120994
+    },
+    {
+      "name": "poster.png",
+      "sha256": "30a4712675d43810c3e44b193e2eead07975737e6096c072fec55c54f33ae9af",
+      "bytes": 129661
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "f173931a8e43d81399031f488949fdb436f384500515d5e74a2569797d1afcda",
+      "bytes": 38691
+    },
+    {
+      "name": "project.zip",
+      "sha256": "beeac431dc9a6044a82496a1a3f73683bb8f75dfb78c4aeb01b61a76859c15f6",
+      "bytes": 155218
+    },
+    {
+      "name": "example.json",
+      "sha256": "cfa3627dd35389f5d380b1937bf5d2fc6e54622d11cbf7907072f01f1584d185",
+      "bytes": 2750
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "24a23137b7d9678e0b913c58eddc4d197eb2201cb6ae08bbff925f807417f9f8",
+      "bytes": 2897
+    }
+  ]
+}

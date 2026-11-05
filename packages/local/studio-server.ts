@@ -28,6 +28,7 @@ import { silenceOptionsSchema } from "../core/silence.js";
 import { duckingOptionsSchema, duckingSelectionSchema } from "../core/ducking.js";
 import { MUSIC_TRACKS, musicTrackIdSchema, addMusicInputSchema } from "../core/music.js";
 import { addLibraryMusic } from "./music.js";
+import { listProductExamples, bundledProductExampleDirectory, PRODUCT_EXAMPLE_FILES } from "./product-examples.js";
 import { inspectProjectDucking } from "./ducking.js";
 import { SpeechService } from "../speech/service.js";
 import { voiceRequestSchema, speechId } from "../speech/schema.js";
@@ -222,6 +223,14 @@ export async function startStudio(root: string, options: { port?: number; captur
         const file = await inside(store.root, path.relative(store.root, selected)); if (url.searchParams.get("download")) res.setHeader("Content-Disposition", `attachment; filename="${path.basename(file)}"`); await serveFile(req, res, file, url.searchParams.get("poster") && url.searchParams.has("variant") ? "image/png" : job.format === "mp3" ? "audio/mpeg" : job.format === "webm" ? "video/webm" : "video/mp4"); return; }
       if (isApi) throw new KitError("NOT_FOUND", "API endpoint not found.", 404);
       if (!["GET", "HEAD"].includes(method)) throw new KitError("INVALID_INPUT", "Method not allowed.", 405);
+      if (route === "/api/kit/product-examples" && method === "GET") { json(res, await listProductExamples()); return; }
+      const productExample = route.match(/^\/creative-assets\/(hooks|recipes)\/([a-z0-9-]+)\/([a-z0-9.-]+)$/);
+      if (productExample) {
+        const [, kind, id, name] = productExample;
+        if (!(PRODUCT_EXAMPLE_FILES as readonly string[]).includes(name)) throw new KitError("NOT_FOUND", "Example file not found.", 404);
+        const directory = bundledProductExampleDirectory(kind as "hooks" | "recipes", id);
+        await serveFile(req, res, path.join(directory, name), name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".png") ? "image/png" : name.endsWith(".zip") ? "application/zip" : "application/json"); return;
+      }
       if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }
       const music = route.match(/^\/creative-assets\/music\/([a-z0-9-]+)\/(track\.mp3|manifest\.json|LICENSE\.txt)$/);
       if (music && MUSIC_TRACKS.some(m => m.id === music[1])) { await serveFile(req, res, path.join(packageRoot, "library/music", music[1], music[2]), music[2].endsWith(".mp3") ? "audio/mpeg" : music[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }
@@ -232,7 +241,7 @@ export async function startStudio(root: string, options: { port?: number; captur
       if (["/studio.js", "/studio.css"].includes(route)) { await serveFile(req, res, path.join(packageRoot, "dist/browser", route.slice(1)), route.endsWith(".css") ? "text/css" : "text/javascript"); return; }
       if (/^\/hyperframes\/(runner\.html|runner\.js|runtime\.js)$/.test(route)) { await serveFile(req, res, path.join(packageRoot, "public", route.slice(1)), route.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript"); return; }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(route)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), route.slice(1)), "font/woff2"); return; }
-      if (["/", "/video-editor", "/mcp", "/assets", "/gallery"].includes(route)) {
+      if (["/", "/video-editor", "/mcp", "/assets", "/gallery", "/hooks", "/product-videos"].includes(route)) {
         res.setHeader("Set-Cookie", `v4v_kit_${namespace}=${secret}; HttpOnly; SameSite=Strict; Path=/`);
         res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
         res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Video Kit Studio</title><link rel="stylesheet" href="/studio.css"></head><body><div id="root"></div><script type="module" src="/studio.js"></script></body></html>'); return;

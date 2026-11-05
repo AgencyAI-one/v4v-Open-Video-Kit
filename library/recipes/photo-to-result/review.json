@@ -1,0 +1,69 @@
+{
+  "format": "v4v-product-example-review",
+  "version": 1,
+  "id": "photo-to-result",
+  "reviewer": "Codex",
+  "reviewedAt": "2026-11-05T21:53:16.004315+00:00",
+  "accepted": true,
+  "visualEvidence": [
+    "contact-sheet.png",
+    "poster.png",
+    "layout-review.json"
+  ],
+  "observations": [
+    "Six actual frames inspected for title bounds, source crops, scene changes and CTA.",
+    "All UI media is an original Open Video Kit capture; output scenes show the actual three-opening result.",
+    "Recording-backed examples begin after the editor has loaded. Examples demonstrate structures without claiming a filmed founder or customer testimonial."
+  ],
+  "validation": {
+    "frames": 270,
+    "duration": 9,
+    "fullDecode": true,
+    "portableZipIntegrity": true,
+    "chromiumFullPlayback": true,
+    "audio": {
+      "source": "Original included Pocket Circuit recording",
+      "measured": {
+        "integratedLufs": -14.13,
+        "truePeakDbtp": -1.42,
+        "rangeLu": 0.5,
+        "silent": false
+      }
+    }
+  },
+  "limitations": [
+    "Agent visual and technical review, not human beta, a human listening review or evidence of advertising effectiveness."
+  ],
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "9c4ebb38ed3f52068c67862bb2bd276638b5eb2afb53c587b98371641836e288",
+      "bytes": 670825
+    },
+    {
+      "name": "poster.png",
+      "sha256": "3b81ae9e53128df108ade643457f636fc29e1fd244d3f6f68f59db43256a5eb5",
+      "bytes": 108108
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "a8370c02a991c337ab8e1f3602edc78fa17854ea2629efe0ff2cdcb834f96a47",
+      "bytes": 105352
+    },
+    {
+      "name": "project.zip",
+      "sha256": "4e9d46e8b9e5d14334915903bbdb671cd1279621e9a68705c663273476343e93",
+      "bytes": 1602399
+    },
+    {
+      "name": "example.json",
+      "sha256": "364774264b771e73f06fc7da9405c1f0fe28a50e165a9264aaff2ab74337486b",
+      "bytes": 12560
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "4a58a6c8bbf7448aaec1c98c9434c1e4fa76920648c27bdd127eba6fe4b520dc",
+      "bytes": 5988
+    }
+  ]
+}

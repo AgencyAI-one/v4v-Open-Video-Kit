@@ -1,8 +1,20 @@
 # V4V Open Video Kit
 
-An editable video timeline for people and agents. Local rendering works without a V4V account or API key. The shared engine supports existing V4V v1 projects and v2 motion blocks, styles, effects, transitions and keyframes.
+Turn your product link, reference video or own recording into an editable film. An agent captures the useful details, writes original copy, builds scenes around what is being said, and helps you review the result. You get an MP4, an editable project and reusable brand settings.
 
-**Development status:** core, native renderer, disk projects, shared React editor, local Studio, CLI and local MCP pass tests on Linux, macOS and Windows. V4V uses the same package, with frozen-revision server exports and portable projects. HTML raster proxies, the nine-role factory, 30 complete original style packs and their gallery are implemented. The optional budgeted Cloud adapter passes the three-platform test matrix. Local Ukrainian/English TTS and uk/en transcription have process adapters and actual three-voice native-model runs on Linux, macOS and Windows, including measured speech timing after trim/speed. Human pronunciation acceptance remains open. The original 150-technique teaching catalogue is implemented; technical uk/en and A/V matrices have recorded results; human pronunciation, editorial review, external beta and separately budgeted provider examples remain open. This is a development checkout, not the public v0.1 launch. See [implementation evidence](docs/IMPLEMENTATION.md).
+Local editing and rendering need no V4V account or API key. Optional voice and generated media use a connected service with a quote before spending. V4V Video Editor and MCP use the same engine through account-owned storage and server-render adapters; availability depends on the deployed version and its reported capabilities.
+
+**0.2 development:** original recipes, 40 bilingual hook formulas, three-opening exports, an agent guide, portable brand kits and three licensed music tracks are implemented. The new hosted hook/music/upload flows have local HTTP MCP and browser acceptance. The [product-plan tracker](docs/product-plan-v2.json) records remaining work, including paid deep reference analysis, final gallery/launch review, current cross-platform CI and real human beta. Public production deployment is separate. Earlier engine/platform evidence is in [implementation evidence](docs/IMPLEMENTATION.md).
+
+## Start with what you have
+
+- **A product:** give the agent its link or your screenshots, the audience and the next action. Ask it to show the real UI on each keyword.
+- **A reference:** give an authorized video file and your product materials. The agent inspects cuts and evidence frames, then reuses the structure with original copy and media. Social-page links stay as private provenance; the Kit does not download those posts.
+- **Your recording:** keep the meaning and use genuine word timings for highlights, captions and scene changes.
+
+Try: “Make a product film from this link. Suggest three hooks, quote any paid steps, and show me the first cut. Then offer concrete improvements and return the MP4 and editable project.”
+
+The guide asks only for missing context and stops after three review rounds or when you say done. Explore [product examples and hooks](docs/product-gallery.md), [included music](docs/music.md), 30 original style packs and the 150-technique teaching catalogue. Examples are starting points; your campaign uses your own materials and verified claims.
 
 ## Open the folder with an agent
 
@@ -38,7 +50,7 @@ Every command supports `--json`. `--help` describes media import, atomic edits, 
 
 ## MCP
 
-For **Claude web**, deploy the optional [remote Studio + MCP gateway](docs/remote-studio-uk.md). It provides an HTTPS-facing Streamable HTTP endpoint with OAuth/PKCE, explicit owner consent, persistent tokens and the same projects as Studio. This is a single-owner test deployment; no local folder is needed in the web client. The configuration below is for local stdio clients.
+For a **hosted agent**, V4V's account MCP adapter uses the same engine without a local Kit installation. Read its actual capabilities before promising a render. A separate Kit server is optional: the [remote Studio + MCP gateway](docs/remote-studio-uk.md) provides an HTTPS-facing Streamable HTTP endpoint with OAuth/PKCE, owner consent and persistent projects for a single-owner deployment. The configuration below is for local stdio clients.
 
 For a new server, follow the [Ukrainian installation guide](docs/server-install-uk.md), including a systemd unit, Caddy HTTPS template, dependency and credential setup, verification, backups and upgrades. The GitHub repository is currently private; collaborators need repository access to clone it.
 
@@ -65,7 +77,7 @@ Writes require the revision just read. Conflicts never silently overwrite anothe
 - `assets/<sha256>`: local, content-addressed media with provenance.
 - `revisions/`: revision journal; direct JSON edits are detected on the next read.
 - `snapshots/`: immutable render inputs; output includes a report and snapshot JSON.
-- [HyperFrames scenes (українською)](docs/hyperframes-uk.md): three editable compositions, actual upstream runtime, SDK, Three.js and MCP.
+- [HyperFrames scenes (українською)](docs/hyperframes-uk.md): eight editable compositions, actual upstream runtime, SDK, Three.js and MCP.
 - [HTML motion](docs/html-motion.md): editable DOM scenes mixed with native layers, deterministic seek and local/server exports.
 - [Product capture](docs/capture.md): real screenshots, source images, palette/font observations and unverified facts, available through Studio/CLI/MCP.
 - [Reference styles](docs/reference-styles.md): actual frame/palette/rhythm measurements, reviewed original private profiles, shared editor import/apply/undo and portable projects.

@@ -46,7 +46,7 @@ export function getStartedGuide(raw: z.input<typeof getStartedInputSchema>, envi
   const input = getStartedInputSchema.parse(raw), uk = input.language === "uk";
   const preferred = input.path === "recording" ? ["founder-demo", "product-in-use", "three-reasons"] : input.product_type === "physical-product" ? ["product-in-use", "before-after", "three-reasons"] : input.product_type === "personal-brand" ? ["founder-demo", "guided-tour", "three-reasons"] : ["ui-explainer", "photo-to-result", "three-reasons"];
   const concepts = preferred.map(id => PRODUCT_RECIPES.find(recipe => recipe.id === id)!).map(recipe => ({ id: recipe.id, name: recipe.name[input.language], description: recipe.description[input.language],
-    ...(environment.galleryRecipeIds.includes(recipe.id) ? { preview: `recipes/${recipe.id}/preview.mp4`, editableExample: `recipes/${recipe.id}/example.json` } : {}) }));
+    ...(environment.galleryRecipeIds.includes(recipe.id) ? { preview: `recipes/${recipe.id}/preview.mp4`, editableExample: `recipes/${recipe.id}/project.zip` } : {}) }));
   return {
     environment: { kind: environment.kind, renderReady: environment.renderReady, captureAvailable: environment.captureAvailable, phoneUploadAvailable: environment.phoneUploadAvailable, paidAnalysisAvailable: environment.paidAnalysisAvailable, credits: environment.credits },
     firstVisit: environment.projectCount === 0, projectCount: environment.projectCount, path: input.path,

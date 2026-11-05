@@ -1,0 +1,50 @@
+{
+  "format": "v4v-product-example",
+  "version": 1,
+  "id": "myth-look-again",
+  "kind": "hooks",
+  "buildHash": "e6ba3bb39adf94924ec95403280ecd0d1d651d3dd3de07c02b95c0e42c1d580c",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "source": "Original Open Video Kit Studio screens and recording",
+  "description": "Original three-second opening example; no narration or music.",
+  "duration": 3,
+  "frames": 90,
+  "width": 720,
+  "height": 1280,
+  "hasAudio": false,
+  "renderedAt": "2026-11-05T21:37:23.824Z",
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "1104d9fe5b69339883c95c40262bed26ceefd56aeaad03d52eccc868c17bcd25",
+      "bytes": 113432
+    },
+    {
+      "name": "poster.png",
+      "sha256": "3673850cff250c99dffc73fc5c059f62fc37b169bab3bb444c44ef86dcfab2b3",
+      "bytes": 161016
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "ad27e2d3ba9885bd10ac4aa449bb92162b66a128555898f00eb179b6b9c4835b",
+      "bytes": 59180
+    },
+    {
+      "name": "project.zip",
+      "sha256": "75a2b54f2413049f315aa058aec4fccda3ac9ff4eb078f5e493a893da6fe9a04",
+      "bytes": 3075
+    },
+    {
+      "name": "example.json",
+      "sha256": "d23360d18c1c4731c720aec88daffe713052f07b5f93585a9827e5572f2b8573",
+      "bytes": 2530
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "d5d160b528ee449a9afa44cfd921bc16ffd7900c0094f4987b6dba08c28d2c7c",
+      "bytes": 2951
+    }
+  ]
+}

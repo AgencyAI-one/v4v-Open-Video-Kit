@@ -1,0 +1,50 @@
+{
+  "format": "v4v-product-example",
+  "version": 1,
+  "id": "question-current-way",
+  "kind": "hooks",
+  "buildHash": "e6ba3bb39adf94924ec95403280ecd0d1d651d3dd3de07c02b95c0e42c1d580c",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "source": "Original Open Video Kit Studio screens and recording",
+  "description": "Original three-second opening example; no narration or music.",
+  "duration": 3,
+  "frames": 90,
+  "width": 720,
+  "height": 1280,
+  "hasAudio": false,
+  "renderedAt": "2026-11-05T21:37:15.233Z",
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "e0819edebd7fcde1d81d7f16e6f5e080440fa416f8c365957aca0d439e8e42c9",
+      "bytes": 56295
+    },
+    {
+      "name": "poster.png",
+      "sha256": "8bf956ca98b7c169fbe84e236a70b6b0ab0f5bf8391b42a3e0de68b434063e00",
+      "bytes": 113472
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "651e5357e92e8d8abd634738ffd72e44c03112ab051426d51579e1a86ea5034a",
+      "bytes": 30694
+    },
+    {
+      "name": "project.zip",
+      "sha256": "200d6d320db26084e35ebd27a52b29bb8ef7d010f06f01d4f0e2903bde494733",
+      "bytes": 155015
+    },
+    {
+      "name": "example.json",
+      "sha256": "2bb2222cd6cde24b61d2da1ea7f6d74125c630806a615c621497e0e7eb31db25",
+      "bytes": 2559
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "25271c5951aa278db5074580364c24412bfbcea368d88d352558e9c6b46ab126",
+      "bytes": 2949
+    }
+  ]
+}

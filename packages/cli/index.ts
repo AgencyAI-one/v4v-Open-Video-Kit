@@ -50,6 +50,7 @@ import { PRODUCT_HOOKS, getProductHook } from "../core/product-hooks.js";
 import { hookVariantsInputSchema } from "../core/hook-variants.js";
 import { buildHookVariants, getHookBatch } from "../local/hook-variants.js";
 import { ProductRecipeStore } from "../local/product-recipes.js";
+import { listProductExamples, createProductExample, productExampleKind } from "../local/product-examples.js";
 import { recipeRemixInputSchema } from "../core/recipe-remix.js";
 import { getReferenceVideoGuide } from "../core/reference-video.js";
 import { getReferenceGuide } from "../core/reference-style.js";
@@ -80,6 +81,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   guide start --id RUN --request TEXT [--source-type product|reference|recording]
   guide get|metrics | offer|choose --run RUN --revision N --file JSON [--operation ID]
   hooks list | get ID                original bilingual hook library
+  examples list | create ID --kind hooks|recipes  reviewed films and editable examples
   hooks build --id BATCH --project ID --revision N --file hooks.json [--apply]
   hooks get-batch BATCH | export BATCH [--retry-failed]
   recipe list | guide               original product structures and reference workflow
@@ -212,6 +214,11 @@ async function main() {
       return buildHookVariants(store, projectId(), revision(), arg("id", true)!, hookVariantsInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), !flag("apply"));
     }
     throw new KitError("INVALID_INPUT", "Use hooks list/get/build/get-batch/export.");
+  }
+  if (command === "examples") {
+    if (first === "list") return { examples: await listProductExamples() };
+    if (first === "create" && second) return store.view(await createProductExample(store, productExampleKind.parse(arg("kind", true)), second));
+    throw new KitError("INVALID_INPUT", "Use examples list or examples create ID --kind hooks|recipes.");
   }
   if (command === "recipe") {
     const recipes = new ProductRecipeStore(root);

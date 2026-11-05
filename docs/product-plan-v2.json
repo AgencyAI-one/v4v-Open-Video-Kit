@@ -39,10 +39,11 @@
       "id": "recipe-library",
       "requirement": "12 original product recipes",
       "acceptance": "App/site/product/personal concepts including UI explainer, photo-to-result, before-after, three reasons, POV, price contrast and founder demo; working editable example and MP4 per recipe.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
-        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
+        "2026-11-05: All 12 original nine-second films rendered with real Studio captures/recording and original included music; actual contact sheets inspected and all videos fully played in Chromium. Each has a hash-verified portable project ZIP, measured audio and recorded review limitations. CLI/MCP example imports into independent workspaces passed."
       ]
     },
     {
@@ -101,10 +102,11 @@
       "id": "hooks",
       "requirement": "40 original bilingual hooks",
       "acceptance": "Each has category, EN/UK formula, first scene/settings, 0–1.5s beat timing, product fit, bad example, fact requirements and original 3s video example.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "40 original EN/UK hook formulas, product filters, fact bindings and first-frame/timing settings implemented. Public 3-second demo media still pending.",
-        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
+        "2026-11-05: All 40 original three-second previews rendered, grammar/crops reviewed, native browser playback checked, minimum 28px layout audits and portable ZIP integrity passed. Search/category/product filters, English/Ukrainian formulas, clipboard, mobile overflow and reduced-motion acceptance passed."
       ]
     },
     {
@@ -182,8 +184,10 @@
       "id": "gallery",
       "requirement": "Launch gallery and original reference pairs",
       "acceptance": "12 rendered product examples and 3 owned/permitted reference→remix pairs with source projects; no third-party gallery footage.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "2026-11-05: 12 reviewed product films and 40 hook films with portable projects now ship in the installed library. Shared gallery works in Studio and is integrated into V4V. Three owned reference-to-remix pairs remain to be produced."
+      ]
     },
     {
       "id": "hooks-page",
@@ -192,15 +196,18 @@
       "status": "in_progress",
       "evidence": [
         "Studio has 3 more hooks, editable fact-aware selection, three-video comparison, independent downloads and reconnect recovery. Public 40-hook page and hosted UI activation pending.",
-        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
+        "2026-11-05: Shared public hook cards, actual videos, editable ZIP downloads and stable anchors implemented. Hosted gallery adapter tests passed for 40/12 catalogue entries, JSON-LD, byte ranges, owned project import, cross-account protection and read-only OAuth denial. Final hosted browser/production build and manual public deployment remain separate."
       ]
     },
     {
       "id": "launch-assets",
       "requirement": "README, onboarding GIF and launch material",
       "acceptance": "Accurate product-link-to-editable-MP4 positioning, gallery/hooks links, original agent-made launch film and Product Hunt copy; prepare outreach material without sending it.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "2026-11-05: README positioning updated for product/reference/recording starts, optional local install and honest hosted availability. Original onboarding GIF, launch film and outreach drafts remain pending."
+      ]
     },
     {
       "id": "hosted-parity",

@@ -1,0 +1,56 @@
+{
+  "format": "v4v-product-example",
+  "version": 1,
+  "id": "before-after",
+  "kind": "recipes",
+  "buildHash": "67461ca748eb7e9ba3e51bfa9b02c619c1b27921d4f4a43ee430a9b6d53522d5",
+  "status": "reviewed",
+  "author": "V4V",
+  "license": "Apache-2.0",
+  "source": "Original Open Video Kit Studio screens and recording",
+  "description": "Original Studio demonstration with included music. The screen recording is a maker walkthrough, not a filmed founder or customer testimonial.",
+  "duration": 9,
+  "frames": 270,
+  "width": 720,
+  "height": 1280,
+  "hasAudio": true,
+  "loudness": {
+    "integratedLufs": -14.13,
+    "truePeakDbtp": -1.42,
+    "rangeLu": 0.5,
+    "silent": false
+  },
+  "renderedAt": "2026-11-05T21:47:40.587Z",
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "a0c9abaf16e48b1d684d72e71e2f49b7ca56b5b84d2d8583a3ebf4593c340161",
+      "bytes": 543329
+    },
+    {
+      "name": "poster.png",
+      "sha256": "7c1332d84ddf383f4d8e812ac515de0954efd7a5f9c9f7cfbbcabd16aff2e1ee",
+      "bytes": 71695
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "c31a8fd39b966d13d59325cba2171965d90052b3e0201940f8851b11b54371aa",
+      "bytes": 79403
+    },
+    {
+      "name": "project.zip",
+      "sha256": "9e8f0319201c2d9af8922f545e2fcb0d4feb93d0efa4b4b5a04ad1110725b44e",
+      "bytes": 1530007
+    },
+    {
+      "name": "example.json",
+      "sha256": "7485c659e21f32aa3a31e8e54bf668077f6b75425b0a470d0efe50eff636a14c",
+      "bytes": 10394
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "4cd44b431ac4ec375a0e7d78a64ac62b076df9d7807272049509f06335f811f8",
+      "bytes": 5253
+    }
+  ]
+}

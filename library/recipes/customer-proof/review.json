@@ -1,0 +1,69 @@
+{
+  "format": "v4v-product-example-review",
+  "version": 1,
+  "id": "customer-proof",
+  "reviewer": "Codex",
+  "reviewedAt": "2026-11-05T21:53:15.998270+00:00",
+  "accepted": true,
+  "visualEvidence": [
+    "contact-sheet.png",
+    "poster.png",
+    "layout-review.json"
+  ],
+  "observations": [
+    "Six actual frames inspected for title bounds, source crops, scene changes and CTA.",
+    "All UI media is an original Open Video Kit capture; output scenes show the actual three-opening result.",
+    "Recording-backed examples begin after the editor has loaded. Examples demonstrate structures without claiming a filmed founder or customer testimonial."
+  ],
+  "validation": {
+    "frames": 270,
+    "duration": 9,
+    "fullDecode": true,
+    "portableZipIntegrity": true,
+    "chromiumFullPlayback": true,
+    "audio": {
+      "source": "Original included Pocket Circuit recording",
+      "measured": {
+        "integratedLufs": -14.13,
+        "truePeakDbtp": -1.42,
+        "rangeLu": 0.5,
+        "silent": false
+      }
+    }
+  },
+  "limitations": [
+    "Agent visual and technical review, not human beta, a human listening review or evidence of advertising effectiveness."
+  ],
+  "files": [
+    {
+      "name": "preview.mp4",
+      "sha256": "1698cc96a52463c5b3e02088d49ef7613295d73175ed0e616f2cd4a4f9b10622",
+      "bytes": 513792
+    },
+    {
+      "name": "poster.png",
+      "sha256": "5c35d7c6a063b1bc50b5e9d8923c742063aa495c289dd4137886d8d780211081",
+      "bytes": 61464
+    },
+    {
+      "name": "contact-sheet.png",
+      "sha256": "45452406e1f42649c0a8948b6d5cdee1ef6d0e70afcf6196a38fc5a68c1048be",
+      "bytes": 89848
+    },
+    {
+      "name": "project.zip",
+      "sha256": "9a079276b5e32623aea47b19333be4a6882c2f8230344f727c3c175df6d7e08e",
+      "bytes": 1539128
+    },
+    {
+      "name": "example.json",
+      "sha256": "ca150227d06bd598d20ebb7f57ac78b25d8e4d8e5525975917ce4dac855ef17b",
+      "bytes": 12315
+    },
+    {
+      "name": "layout-review.json",
+      "sha256": "98c0390a491548e45cba26be32836ef52265e97de2fcb00ed1560864adc1451c",
+      "bytes": 6039
+    }
+  ]
+}
