@@ -71,15 +71,18 @@
       "status": "in_progress",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
-        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
+        "2026-11-05: applied remix returns explicit sceneClipIds; new CLI/MCP comparison maps each recipe beat to the actual result clip midpoint and renders a private two-column contact sheet. Typecheck/build and 8 recipe/reference tests passed, including real MCP image output, private provenance separation and fully decoded MP4. Comparison image visually inspected."
       ]
     },
     {
       "id": "reference-upload",
       "requirement": "Phone upload and social link fallback",
       "acceptance": "Working create_upload_link phone flow, source link retained privately; no Instagram/TikTok post scraping.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Local analysis now retains an optional HTTP(S) social source link privately, without fetching it. Stable reference IDs reject conflicting provenance. Private reviewed OCR/transcript/provenance can be retrieved separately; portable recipes exclude all three. Hosted phone-upload acceptance remains pending."
+      ]
     },
     {
       "id": "deep-quotes",

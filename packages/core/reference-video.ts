@@ -3,6 +3,8 @@ import { referenceAnalysisSchema } from "./reference-style.js";
 import { productRecipeSchema, recipeBeatSchema, localizedRecipeTextSchema, type ProductRecipe } from "./product-recipe.js";
 import { styleProfileTokensSchema } from "./style-profile.js";
 
+export const referenceProvenanceUrlSchema = z.string().url().max(4000).refine(value => { if (!URL.canParse(value)) return false; const url = new URL(value); return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password; }, "Use an HTTP(S) source link without embedded credentials.");
+
 const hash = z.string().regex(/^[a-f0-9]{64}$/), text = z.string().trim().min(1).max(2000);
 const frame = z.object({ time: z.number().nonnegative(), sha256: hash }).strict();
 export const referenceVideoReviewSchema = z.object({

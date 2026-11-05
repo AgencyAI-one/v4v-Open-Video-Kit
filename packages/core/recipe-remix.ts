@@ -110,5 +110,5 @@ export async function planRecipeRemix(timeline: Timeline, rawRecipe: ProductReci
   }
   operations.unshift({ type: "add_style_profile", profile });
   applyEditorOperations(timeline, operations);
-  return { recipeId: recipe.id, recipeHash, operations, timing, warnings, factSources: input.facts.map(({ key, source }) => ({ key, source })), reviewRequired: true as const };
+  return { recipeId: recipe.id, recipeHash, sceneClipIds: operations.flatMap(op => op.type === "add_clip" ? [op.clip.id] : []), operations, timing, warnings, factSources: input.facts.map(({ key, source }) => ({ key, source })), reviewRequired: true as const };
 }

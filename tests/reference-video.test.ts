@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile, copyFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -20,7 +20,8 @@ beforeAll(async () => {
   root = await mkdtemp(path.join(tmpdir(), "ovk-reference-video-")); projects = new ProjectStore(root); recipes = new ProductRecipeStore(root);
   const reference = await projects.create({ ...emptyTimeline(), version: 2, width: 320, height: 568, clips: copy.map((title, i) => clipSchema.parse({ id: `reference-${i}`, kind: "motion", trackId: "visual", start: i * 1.2, duration: (i + 1) * 1.2 - i * 1.2, motion: { blockId: "title", htmlPackageId: "hf-color-card", props: { title }, styleOverrides: { accent: ["#234674", "#57324e", "#284a3e"][i] } } })) });
   await renderProject(projects, reference.id, reference.revision, path.join(root, "reference.mp4"));
-  const analyzed = await recipes.analyze("owned-reference", { type: "file", file: path.join(root, "reference.mp4") });
+  const analyzed = await recipes.analyze("owned-reference", { type: "file", file: path.join(root, "reference.mp4") }, undefined, undefined, "https://www.instagram.com/reel/owned-fixture/");
+  expect(analyzed.provenance?.sourceUrl).toBe("https://www.instagram.com/reel/owned-fixture/");
   expect(analyzed.status).toBe("needs_review");
   const shotFrames = await Promise.all([.6, 1.8, 3].map(time => recipes.references.frame("owned-reference", time)));
   const inspectedFrames = [...analyzed.analysis.frames, ...shotFrames].map(({ time, sha256 }) => ({ time, sha256 }));
@@ -43,6 +44,7 @@ it("persists a reviewed recipe idempotently, keeps the private transcript/OCR se
   const forged = structuredClone(review); forged.inspectedFrames[0].sha256 = "0".repeat(64);
   await expect(recipes.review("owned-reference", forged)).rejects.toThrow();
   const wrong = structuredClone(review); wrong.shots[1].evidenceFrames = wrong.shots[0].evidenceFrames;
+  await expect(recipes.analyze("owned-reference", { type: "file", file: path.join(root, "reference.mp4") }, undefined, undefined, "https://www.instagram.com/reel/another/" )).rejects.toThrow(/different provenance/);
   expect(referenceVideoReviewSchema.safeParse(wrong).success).toBe(false);
 });
 
@@ -61,6 +63,17 @@ it("uses actual local MCP and CLI for dry-run, revisioned apply, ZIP and a decod
     const edited = await projects.get(target.id); expect(edited.revision).toBe(target.revision + 1);
     expect(edited.timeline.clips.map(c => c.motion!.props.title)).toEqual(Object.values(input.values));
     expect(edited.assets).toEqual([]);
+    const comparison = await client.callTool({ name: "compare_reference_recipe", arguments: { recipe_id: recipeId, reference_id: "owned-reference", project_id: edited.id, revision: edited.revision, input: { clipIds: edited.timeline.clips.map(c => c.id), language: "uk" } } });
+    expect(comparison.isError, JSON.stringify(comparison.structuredContent)).not.toBe(true);
+    const compared = comparison.structuredContent as { visibility: string; contactSheet: string; pairs: { reference: { time: number }; result: { clipId: string; time: number } }[] };
+    expect(compared.visibility).toBe("private"); expect(compared.pairs).toHaveLength(3); expect(compared.pairs[1].reference.time).toBeCloseTo(1.8);
+    expect(compared.pairs.map(p => p.result.clipId)).toEqual(edited.timeline.clips.map(c => c.id));
+    expect((await readFile(compared.contactSheet)).subarray(1, 4).toString()).toBe("PNG");
+    if (process.env.V4V_RECIPE_COMPARISON_EVIDENCE) await copyFile(compared.contactSheet, process.env.V4V_RECIPE_COMPARISON_EVIDENCE);
+    expect((await projects.get(edited.id)).revision).toBe(edited.revision);
+    const privateReview = await client.callTool({ name: "get_reference_video_review", arguments: { recipe_id: recipeId, reference_id: "owned-reference" } });
+    expect(privateReview.structuredContent).toMatchObject({ visibility: "private", provenance: { sourceUrl: "https://www.instagram.com/reel/owned-fixture/" } });
+    expect(JSON.stringify(await recipes.get(recipeId, "owned-reference"))).not.toContain("instagram.com");
     expect((await client.callTool({ name: "remix_from_recipe", arguments: { recipe_id: recipeId, reference_id: "owned-reference", project_id: target.id, revision: target.revision, input, dry_run: false } })).isError).toBe(true);
     const cli = await runProcess(process.execPath, ["dist/cli/index.js", "recipe", "get", recipeId, "--reference-id", "owned-reference", "--root", root, "--json"]);
     expect(JSON.parse(cli.stdout).id).toBe(recipeId);
@@ -79,6 +92,7 @@ it("uses actual local MCP and CLI for dry-run, revisioned apply, ZIP and a decod
 
 it("requires an uploaded social reference and refuses fabricated speech or incomplete shot ranges", async () => {
   await expect(recipes.analyze("social", { type: "video", url: "https://www.instagram.com/reel/owned-example/" })).rejects.toMatchObject({ code: "INVALID_INPUT", details: { nextAction: "upload_reference" } });
+  await expect(recipes.analyze("owned-reference", { type: "file", file: path.join(root, "reference.mp4") }, undefined, undefined, "https://www.instagram.com/reel/another/" )).rejects.toThrow(/different provenance/);
   expect(referenceVideoReviewSchema.safeParse({ ...review, speech: { ...review.speech, text: "invented words" } }).success).toBe(false);
   const incomplete = structuredClone(review); incomplete.shots.at(-1)!.end -= .2;
   await expect(recipes.review("owned-reference", incomplete)).rejects.toThrow("complete measured");

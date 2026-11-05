@@ -41,6 +41,7 @@ import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
 import { BrandKitStore } from "../local/brand-kits.js";
+import { compareReferenceRecipe, referenceComparisonInputSchema } from "../local/reference-comparison.js";
 import { getLocalStarted } from "../local/agent-guide.js";
 import { getStartedInputSchema, startingPathSchema } from "../core/agent-guide.js";
 import { PRODUCT_HOOKS, getProductHook } from "../core/product-hooks.js";
@@ -79,7 +80,8 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   hooks build --id BATCH --project ID --revision N --file hooks.json [--apply]
   hooks get-batch BATCH | export BATCH [--retry-failed]
   recipe list | guide               original product structures and reference workflow
-  recipe from FILE|DIRECT_URL --id ID collect evidence for an agent-reviewed video recipe
+  recipe from FILE|DIRECT_URL --id ID [--source-url SOCIAL_LINK] collect evidence for an agent-reviewed video recipe
+  recipe compare RECIPE --reference-id ID --project ID --revision N --file clip-ids.json
   recipe review REFERENCE --file review.json
   recipe get ID [--reference-id ID]  read portable recipe (no reference content)
   remix --recipe ID --project ID --revision N --file bindings.json [--apply]
@@ -145,7 +147,7 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 stringOptions.push("family", "license", "font-weight");
-stringOptions.push("recipe", "reference-id");
+stringOptions.push("recipe", "reference-id", "source-url");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
@@ -205,7 +207,8 @@ async function main() {
     if (first === "list") return { recipes: recipes.list() };
     if (first === "guide") return getReferenceVideoGuide();
     if (!second) throw new KitError("INVALID_INPUT", "Provide a recipe source or ID. Read recipe guide.");
-    if (first === "from") return recipes.analyze(arg("id", true)!, /^https?:\/\//i.test(second) ? { type: "video", url: second } : { type: "file", file: path.resolve(second) });
+    if (first === "compare") { const destination = await inside(await store.directory(projectId()), `reviews/comparison-${randomUUID()}`); return compareReferenceRecipe(store, arg("reference-id", true)!, second, projectId(), revision(), referenceComparisonInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), destination); }
+    if (first === "from") return recipes.analyze(arg("id", true)!, /^https?:\/\//i.test(second) ? { type: "video", url: second } : { type: "file", file: path.resolve(second) }, undefined, undefined, arg("source-url"));
     const recipe = first === "review" ? await recipes.review(second, await readJson(path.resolve(arg("file", true)!))) : first === "get" ? await recipes.get(second, arg("reference-id")) : undefined;
     if (!recipe) throw new KitError("INVALID_INPUT", "Use recipe list/from/review/get/guide.");
     if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(recipe));

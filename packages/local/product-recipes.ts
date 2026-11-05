@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { productRecipeSchema, recipeIdSchema, type ProductRecipe } from "../core/product-recipe.js";
 import { getProductRecipe, PRODUCT_RECIPES } from "../core/product-recipes.js";
 import { planRecipeRemix, type RecipeRemixInput } from "../core/recipe-remix.js";
-import { referenceVideoReviewSchema, recipeFromVideoReview } from "../core/reference-video.js";
+import { referenceVideoReviewSchema, recipeFromVideoReview, referenceProvenanceUrlSchema } from "../core/reference-video.js";
 import { ReferenceStyleStore, readReferenceBytes } from "./reference-style.js";
 import { ProjectStore } from "./project-store.js";
 import { atomicWrite, fileLock, hashBytes, inside, jsonBytes, readJson } from "./files.js";
@@ -25,12 +25,33 @@ export class ProductRecipeStore {
     if (hashBytes(jsonBytes(expected)) !== record.sha256) throw new KitError("INVALID_INPUT", "Recipe differs from its reviewed structure.");
     return recipe;
   }
-  async analyze(id: string, source: Parameters<ReferenceStyleStore["analyze"]>[1], options?: Parameters<ReferenceStyleStore["analyze"]>[2], signal?: AbortSignal) {
+  async provenance(referenceId: string) {
+    await this.references.get(referenceId);
+    try {
+      const value = await readJson(await inside(await this.references.directory(referenceId), "provenance.json"), 8192) as { sourceUrl: string; recordedAt: string };
+      return { sourceUrl: referenceProvenanceUrlSchema.parse(value.sourceUrl), recordedAt: value.recordedAt };
+    } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error; }
+  }
+  async privateReview(recipeId: string, referenceId: string) {
+    const recipe = await this.get(recipeId, referenceId);
+    if (recipe.origin.kind !== "reviewed-reference") throw new KitError("INVALID_INPUT", "Choose a reviewed reference recipe.");
+    const file = await inside(await this.references.directory(referenceId), `recipes/review-${recipe.origin.reviewSha256}.json`);
+    return { recipeId, referenceId, visibility: "private", review: referenceVideoReviewSchema.parse(await readJson(file, 4 * 1024 * 1024)), provenance: await this.provenance(referenceId) };
+  }
+  async analyze(id: string, source: Parameters<ReferenceStyleStore["analyze"]>[1], options?: Parameters<ReferenceStyleStore["analyze"]>[2], signal?: AbortSignal, provenanceUrl?: string) {
+    const sourceUrl = provenanceUrl === undefined ? undefined : referenceProvenanceUrlSchema.parse(provenanceUrl);
     if (source.type === "page") throw new KitError("INVALID_INPUT", "Upload the reference video or use its direct media URL. A page screenshot is not a video reference.");
     if (source.type !== "file" && /(^|\.)(instagram\.com|tiktok\.com)$/i.test(new URL(source.url).hostname)) throw new KitError("INVALID_INPUT", "Upload the authorized video file; social-page downloading is not part of this workflow.", 422, { nextAction: "upload_reference" });
     const result = await this.references.analyze(id, source, options, signal);
     if (result.analysis.source.kind !== "video" || result.analysis.source.duration < 3) throw new KitError("INVALID_INPUT", "Choose a complete reference video of 3–600 seconds.");
-    return { ...result, status: "needs_review" as const, next: "Inspect the evidence frames and submit review_reference_video. No semantic recipe has been inferred from pixel measurements." };
+    if (sourceUrl) {
+      const directory = await this.references.directory(id), file = await inside(directory, "provenance.json");
+      await fileLock(`${file}.lock`, async () => {
+        try { const saved = await readJson(file, 8192) as { sourceUrl: string }; if (saved.sourceUrl !== sourceUrl) throw new KitError("CONFLICT", "This reference already has a different provenance link.", 409); }
+        catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; await atomicWrite(file, jsonBytes({ sourceUrl, recordedAt: new Date().toISOString() })); }
+      });
+    }
+    return { ...result, provenance: await this.provenance(id), status: "needs_review" as const, next: "Inspect the evidence frames and submit review_reference_video. No semantic recipe has been inferred from pixel measurements." };
   }
   async review(id: string, input: unknown) {
     const review = referenceVideoReviewSchema.parse(input), { analysis, analysisSha256 } = await this.references.get(id);
