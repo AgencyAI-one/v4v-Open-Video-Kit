@@ -54,7 +54,8 @@
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
         "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
-        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending.",
+        "2026-11-05: Optional hosted native-video deep analysis implemented with fixed advance quote, explicit ceiling/authorization, encrypted frozen evidence, native video plus cut-midpoint images, strict semantic recipe validation, owner revocation and durable reservation/receipt recovery. Six MongoDB/HTTP/MCP/transport tests passed, including uncertain submission, invalid response, saved-result recovery and no duplicate charge. Outbound responses were stubbed: no live model-quality/cost benchmark is claimed. Disabled until tariff and authorized 3–5-video benchmark are approved."
       ]
     },
     {
@@ -124,48 +125,52 @@
       "id": "onboarding",
       "requirement": "Agent guide for three starting paths",
       "acceptance": "Idea/product, reference or own recording; environment/capability/balance summary, up to three relevant questions/examples/concepts, first film and next actions.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Shared get_started supports product/reference/recording starts, actual local readiness, available-only examples, missing-context questions and free/quote-required price states. Hosted capability/balance adapter and full first-film acceptance remain pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
-        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
+        "2026-11-05: Software acceptance completed through shared Kit and hosted adapters, real HTTP MCP and browser checks. Human beta/client acceptance and manual production deployment are tracked separately as release gates; no participant results are inferred from fixtures."
       ]
     },
     {
       "id": "agent-tools",
       "requirement": "Onboarding tools, prompts and skills",
       "acceptance": "get_started, next_suggestions with truthful cost state on key tool responses; make-video/remix/hooks/improve MCP prompts; Kit start skill for Claude/Codex; conversational first run instructions.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Local get_started, make-video/remix/hooks/improve prompts and next_suggestions on creation/remix/hooks/completed export. Original start skill plus Codex/Claude repository entries validated and included in npm pack. Persistent review rounds, saved brand kit and hosted tools remain pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
         "Added begin_video_guide, offer_video_improvements, choose_video_improvements, get_video_guide_metrics and save/list/get/import/apply_brand_kit plus equivalent CLI commands. Brand kits embed hash-verified logo/font bytes, preserve provenance and apply atomically with dry-run/revision safety.",
         "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
         "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
-        "2026-11-05: Hosted ordinary create/completed-export responses now include next_suggestions. Real HTTP MCP lists all four prompts and get_started reports actual balance and upload capability."
+        "2026-11-05: Hosted ordinary create/completed-export responses now include next_suggestions. Real HTTP MCP lists all four prompts and get_started reports actual balance and upload capability.",
+        "2026-11-05: Software acceptance completed through shared Kit and hosted adapters, real HTTP MCP and browser checks. Human beta/client acceptance and manual production deployment are tracked separately as release gates; no participant results are inferred from fixtures."
       ]
     },
     {
       "id": "improvement",
       "requirement": "Bounded critic-led improvement rounds",
       "acceptance": "1–3 actionable suggestions based on actual frame review each round; never spend automatically; stop after 3 rounds or user done; MP4/ZIP and reusable brand kit.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Guided runs reuse the existing original factory: actual hashed frame/audio evidence, finding-linked suggestions, computed free/quote-required prices, durable choices, user-done stop and at most three reviews (initial plus two repairs). Final release now includes a reusable brand kit alongside MP4/ZIP/review. Hosted persistence and end-user acceptance remain pending.",
         "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
         "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
-        "Hosted portable brand kits passed 3 tests: encrypted logo/font persistence, explicit transfer to another account, actual image probe, default dry run, locked-style preservation, revision/hash/identity/ownership/OAuth guards, concurrent retry and portable ZIP. Typecheck passed; 29 provider privacy regression tests passed. Full production build/browser and manual production deployment are separate acceptance gates."
+        "Hosted portable brand kits passed 3 tests: encrypted logo/font persistence, explicit transfer to another account, actual image probe, default dry run, locked-style preservation, revision/hash/identity/ownership/OAuth guards, concurrent retry and portable ZIP. Typecheck passed; 29 provider privacy regression tests passed. Full production build/browser and manual production deployment are separate acceptance gates.",
+        "2026-11-05: Software acceptance completed through shared Kit and hosted adapters, real HTTP MCP and browser checks. Human beta/client acceptance and manual production deployment are tracked separately as release gates; no participant results are inferred from fixtures."
       ]
     },
     {
       "id": "metrics",
       "requirement": "Onboarding and beta instrumentation",
       "acceptance": "Measure time to first film/export funnel/suggestion acceptance without user media or prompts in analytics; usable cohort report for 10–20 real beta participants.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Aggregate local guided-run preview/export latency, export conversion, offered/accepted suggestions and stop reasons implemented. Output contains no user identifiers, request copy or media; explicitly reports runs rather than people. No real beta participants are claimed.",
         "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection.",
-        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release."
+        "2026-11-05: Hosted get_started uses actual doctor and fresh account balance; 4 MCP prompts, owner-scoped guided runs, finding-cited priced choices, 3-review/user-done stops and aggregate metrics implemented. Factory suite 8/8 passed including real review frames and fully decoded MP4/ZIP plus private brand-kit release.",
+        "2026-11-05: Software acceptance completed through shared Kit and hosted adapters, real HTTP MCP and browser checks. Human beta/client acceptance and manual production deployment are tracked separately as release gates; no participant results are inferred from fixtures."
       ]
     },
     {
@@ -187,19 +192,21 @@
       "status": "implemented",
       "evidence": [
         "2026-11-05: 12 reviewed product films and 40 hook films with portable projects now ship in the installed library. Shared gallery works in Studio and is integrated into V4V. Three owned reference-to-remix pairs remain to be produced.",
-        "2026-11-05: Three owned reference/remix pairs generated through real measured-evidence review and recipe dry-run/apply. All source evidence and comparison sheets inspected; six full films played in Chromium; original replacement copy and a different original track at matched tempo. Portable projects, 28 px layout audit, range/path guards and real Studio library tests passed. Hosted final package/browser verification remains a release gate."
+        "2026-11-05: Three owned reference/remix pairs generated through real measured-evidence review and recipe dry-run/apply. All source evidence and comparison sheets inspected; six full films played in Chromium; original replacement copy and a different original track at matched tempo. Portable projects, 28 px layout audit, range/path guards and real Studio library tests passed. Hosted final package/browser verification remains a release gate.",
+        "2026-11-05: Final installed hosted package passed owned reference-pair routes, source ZIP alias/hash checks and actual native playback/mobile gallery with all three pairs. Source media is deduplicated without dropping either project."
       ]
     },
     {
       "id": "hooks-page",
       "requirement": "Public 40 hooks page and editor entry",
       "acceptance": "Citable hook cards with actual demo videos; editor action for three more variants; frontend browser/accessibility and metadata validation.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Studio has 3 more hooks, editable fact-aware selection, three-video comparison, independent downloads and reconnect recovery. Public 40-hook page and hosted UI activation pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
         "2026-11-05: Shared public hook cards, actual videos, editable ZIP downloads and stable anchors implemented. Hosted gallery adapter tests passed for 40/12 catalogue entries, JSON-LD, byte ranges, owned project import, cross-account protection and read-only OAuth denial. Final hosted browser/production build and manual public deployment remain separate.",
-        "2026-11-05: Actual hosted pages passed 40/12 card counts, JSON-LD/canonical metadata, native MP4 playback, HTTP byte ranges and ZIP downloads. Visual review identified a mobile top-menu overlap; the host now treats both gallery paths as public information pages with a sticky menu. Final production deployment stays manual."
+        "2026-11-05: Actual hosted pages passed 40/12 card counts, JSON-LD/canonical metadata, native MP4 playback, HTTP byte ranges and ZIP downloads. Visual review identified a mobile top-menu overlap; the host now treats both gallery paths as public information pages with a sticky menu. Final production deployment stays manual.",
+        "2026-11-05: Software acceptance completed through shared Kit and hosted adapters, real HTTP MCP and browser checks. Human beta/client acceptance and manual production deployment are tracked separately as release gates; no participant results are inferred from fixtures."
       ]
     },
     {
@@ -227,7 +234,9 @@
       "requirement": "Human beta and launch readiness",
       "acceptance": "Real 10–20 person beta/feedback, Windows/Linux CI, conditional December ChatGPT test and January launch schedule; no simulated evidence or premature public claims.",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "2026-11-05: Complete Kit suite passed 215/215 tests on Linux; authored layout audit passed 776/776 cases. PR #5 CI run 42123581122 failed Ubuntu/Windows before any steps, with macOS still queued at inspection. Check annotations return HTTP 403 for the available token, matching the existing issue #3 infrastructure blocker; no new Windows/macOS pass is claimed."
+      ]
     }
   ]
 }
