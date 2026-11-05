@@ -56,6 +56,25 @@ it("measures animated rotation and word pop, detects simultaneous overlap, contr
   expect(custom.coverage.limited).toBe(true); expect(custom.issues.map(i => i.code)).toContain("TEXT_SAFE_AREA"); expect(custom.issues.map(i => i.code)).toContain("TEXT_SAMPLING_LIMIT");
 });
 
+it("excludes transition-scene overlaps at 19.07 s while retaining boundary and unrelated-layer warnings", async () => {
+  const motion = (id: string, start: number, duration: number, trackId = "visual") => clipSchema.parse({ id, kind: "motion", trackId, start, duration,
+    motion: { blockId: "title", htmlPackageId: "hf-type-reveal", timeOffset: 2, sourceDuration: 30, props: { title: "SAME WORDS" } },
+  });
+  const tracks = [...emptyTimeline().tracks, { id: "other", kind: "visual", name: "Other" }];
+  const from = motion("from", 18, 1), to = motion("to", 19, 1);
+  const overlay = motion("overlay", 19.04, .07, "overlay");
+  const transition = { id: "whip", fromClipId: "from", toClipId: "to", kind: "whip-left", duration: .4 };
+  const timeline = film({ fps: 30, tracks, clips: [from, to, overlay] });
+  const before = (await inspect(timeline)).issues.find(issue => issue.code === "TEXT_OVERLAP");
+  expect(before?.time).toBeCloseTo(19.07, 2);
+  const during = film({ ...timeline, transitions: [transition] });
+  expect((await inspect(during)).issues.filter(issue => issue.code === "TEXT_OVERLAP")).toEqual([]);
+  const boundary = film({ ...during, clips: [from, to, motion("overlay", 19.2, .1, "overlay")] });
+  expect((await inspect(boundary)).issues.find(issue => issue.code === "TEXT_OVERLAP")?.time).toBeCloseTo(19.2, 2);
+  const unrelated = film({ ...during, clips: [from, to, overlay, motion("other", 19.04, .07, "other")] });
+  expect((await inspect(unrelated)).issues.filter(issue => issue.code === "TEXT_OVERLAP")).toMatchObject([{ clipId: "overlay", otherClipId: "other" }]);
+}, 30000);
+
 it("measures and fits through Studio with guides, an explicit edit, undo and persisted timing", async () => {
   const studio = await startStudio(path.join(directory, "studio"), { port: 0 }), browser = await chromium.launch({ headless: true, args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
   try {

@@ -61,7 +61,7 @@ The builder converts `voice.start + (word.start - voice.trimStart) / voice.speed
 
 ## Larger brand and UI beats
 
-In **Tags, logo & button**, choose **Large centred brand reveal** (`variant: "reveal"`). `titleSize` is a fraction of the canvas short edge (default 0.2 for reveal, 0.09 for the ordinary outro); `titleY` is the heading's vertical centre (0–1). The ordinary outro keeps its previous layout when these options are omitted.
+In **Tags, logo & button**, choose **Large centred brand reveal** (`variant: "reveal"`). `titleSize` is a fraction of the canvas short edge (default 0.2 for reveal, 0.09 for the ordinary outro); `titleY` is the heading's vertical centre (0–1). The ordinary outro keeps its previous layout when these options are omitted. `subtitleSize` uses the same short-edge units, and `subtitleY` is the subtitle’s vertical centre. For example, `titleSize: 0.2`, `subtitleSize: 0.1`, `titleY: 0.4`, `subtitleY: 0.62` makes a short subtitle about half the title size. Text still fits its available width and respects the minimum; omitted subtitle controls preserve the previous layout.
 
 Screen focus now accepts `maxWidth` and `maxHeight`: the maximum fraction of the frame occupied by the lifted card or complete card stack. Defaults remain 0.85 / 0.52; use 0.95 for a nearly full-width detail. `card2Crop` and `card3Crop` add up to three cards from the same source image/video. Each is `[left, top, width, height]` in normalized **source** coordinates. `card2Highlight` and `card3Highlight` use the same four values relative to their individual crops. The first card retains the original `cropX/Y/Width/Height` and highlight fields. The stack fits inside the chosen maximum size and keeps gaps between cards; choose appropriate crops and check the actual frame.
 
@@ -87,6 +87,24 @@ On `hf-color-card` or `hf-screen-focus`, supplying `counterTo` enables the count
 ```
 
 `counterY` controls the vertical centre of the number. `counterBar` adds a 0–100 percentage fill; the displayed numeric value is preserved, while fill is bounded to that range. Optional `barRegion: [left, top, width, height]` places the bar inside the **first lifted crop** for screen focus, or relative to the **frame** for colour cards. This lets an authored bar line up with the actual UI. A colour card can contain only the counter, with no heading.
+
+For a defender/attacker split, `barColors` supplies exactly two six-digit hex colours (left fill, right remainder). `counterComplement: true` adds **100 minus the displayed main value**, using the same decimals and prefix/suffix. With `counterInsideBar: true` and `counterBar: true`, both numbers sit inside the bar; otherwise they appear in the standalone counter. `barOpacity` (0–1, default 1) affects only the fills, so the real UI stays visible while labels remain opaque. Choose a sufficiently tall `barRegion` for the inside numbers.
+
+```json
+{
+  "counterFrom": 50, "counterTo": 69.89, "counterDuration": 1,
+  "counterDecimals": 2, "counterSuffix": " %", "counterBar": true,
+  "counterComplement": true, "counterInsideBar": true,
+  "barColors": ["#c63638", "#244d8f"], "barOpacity": 0.6,
+  "barRegion": [0, 0.627, 1, 0.288]
+}
+```
+
+This moves from **50.00 % / 50.00 %** to **69.89 % / 30.11 %**; at local time `(63.63 - 50) / (69.89 - 50)` it shows **63.63 % / 36.37 %**. The region is relative to the first lifted crop; supply the actual battle screenshot and its crop separately. Existing single-value counters retain their defaults.
+
+## Text overlaps during transitions
+
+`check-text` excludes cross-clip overlap warnings involving transition scenes within the compositor’s exact window: from `incoming.start − duration/2` (inclusive) to `incoming.start + duration/2` (exclusive). A whip intentionally brings both scenes onto the frame. Other text checks remain active, overlaps between unrelated layers remain reported, and genuine overlaps after the transition still require review. Inspect actual transition frames as well.
 
 ## Camera bounds, independent pins and tags
 

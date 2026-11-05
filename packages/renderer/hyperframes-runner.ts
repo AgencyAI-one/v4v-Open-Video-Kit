@@ -77,7 +77,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
   await runtime.__player!.seek(time);
   return [stage, ...stage.querySelectorAll<HTMLElement>("[id]")].map(el => {
     const computed = getComputedStyle(el), copy = el.style.cssText + `;opacity:${computed.opacity};transform:${computed.transform};`;
-    return { id: el.id, style: copy, ...(el.id === "hf-counter" ? { text: el.textContent || "" } : {}), ...(el instanceof HTMLCanvasElement && media && (renderer && el.id === "hf-three" || config.packageId === "hf-screen-focus" && el.id.startsWith("hf-detail")) ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
+    return { id: el.id, style: copy, ...(["hf-counter", "hf-bar-value-left", "hf-bar-value-right"].includes(el.id) ? { text: el.textContent || "" } : {}), ...(el instanceof HTMLCanvasElement && media && (renderer && el.id === "hf-three" || config.packageId === "hf-screen-focus" && el.id.startsWith("hf-detail")) ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
   });
 }
 let pending = Promise.resolve();

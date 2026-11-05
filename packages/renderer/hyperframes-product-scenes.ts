@@ -83,12 +83,17 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     fitHyperframesText("cta", u * .055, h * .13, minimum);
     style("media", { transform: `scale(${.92 + progress * .08})`, opacity: String(progress) });
     style("tags", { opacity: String(progress) }); style("cta", { opacity: String(progress) }); style("title", { opacity: String(progress) });
-    style("subtitle", { top: `${h * (reveal ? .64 : .865)}px` }); fitHyperframesText("subtitle", u * (reveal ? .055 : .032), h * (reveal ? .1 : .06), minimum);
+    style("subtitle", { top: `${h * (reveal ? .64 : .865)}px` });
+    fitHyperframesText("subtitle", u * num("subtitleSize", reveal ? .055 : .032), h * (typeof config.props.subtitleSize === "number" ? .3 : reveal ? .1 : .06), minimum);
+    if (typeof config.props.subtitleY === "number") style("subtitle", { top: `${h * config.props.subtitleY - node("subtitle").offsetHeight / 2}px` });
   }
   if (typeof config.props.counterTo === "number" && ["hf-screen-focus", "hf-color-card"].includes(config.packageId)) {
     const p = config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / num("counterDuration", 1), 0, 1);
     const value = mix(num("counterFrom", 0), num("counterTo", 100), p);
-    node("counter").textContent = `${String(config.props.counterPrefix || "")}${value.toFixed(num("counterDecimals", 0))}${String(config.props.counterSuffix || "")}`;
+    const decimals = num("counterDecimals", 0), main = value.toFixed(decimals), complement = (100 - Number(main)).toFixed(decimals);
+    const format = (number: string) => `${String(config.props.counterPrefix || "")}${number}${String(config.props.counterSuffix || "")}`;
+    const paired = config.props.counterComplement === true;
+    node("counter").textContent = paired ? `${format(main)} / ${format(complement)}` : format(main);
     const focus = config.packageId === "hf-screen-focus";
     style("counter", { display: "block", zIndex: "6", left: `${w * .075}px`, width: `${w * .85}px`, color: config.foreground, lineHeight: "1.05" });
     fitHyperframesText("counter", u * (focus ? .095 : .22), h * .25, minimum);
@@ -97,8 +102,20 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     if (config.props.counterBar === true) {
       const bounds = focus ? node("focus").getBoundingClientRect() : { left: 0, top: 0, width: w, height: h };
       const [x, y, width, height] = config.props.barRegion as number[] || (focus ? [.05, .8, .9, .08] : [.1, .67, .8, .025]);
-      style("bar", { display: "block", zIndex: "6", left: `${bounds.left + bounds.width * x}px`, top: `${bounds.top + bounds.height * y}px`, width: `${bounds.width * width}px`, height: `${bounds.height * height}px`, background: config.foreground + "44", borderRadius: `${u * .01}px` });
-      style("bar-fill", { width: `${clamp(value, 0, 100)}%`, background: focus ? config.accent : config.foreground });
+      style("bar", { display: "block", zIndex: "6", left: `${bounds.left + bounds.width * x}px`, top: `${bounds.top + bounds.height * y}px`, width: `${bounds.width * width}px`, height: `${bounds.height * height}px`, background: "transparent", borderRadius: `${u * .01}px` });
+      const percent = clamp(value, 0, 100), colors = config.props.barColors as [string, string] | undefined;
+      const opacity = String(num("barOpacity", 1));
+      style("bar-fill", { width: `${percent}%`, background: colors?.[0] || (focus ? config.accent : config.foreground), opacity });
+      style("bar-rest", { left: `${percent}%`, width: `${100 - percent}%`, background: colors?.[1] || config.foreground + "44", opacity });
+      const inside = config.props.counterInsideBar === true;
+      if (inside) style("counter", { display: "none" });
+      for (const [side, text] of [["left", format(main)], ["right", format(complement)]] as const) {
+        const id = `bar-value-${side}`;
+        node(id).textContent = text;
+        style(id, { display: inside && (side === "left" || paired) ? "block" : "none", left: paired && side === "right" ? "52.5%" : "2.5%", width: paired ? "45%" : "95%", color: config.foreground, lineHeight: "1.05", opacity: "1" });
+        fitHyperframesText(id, u * (focus ? .095 : .14), bounds.height * height * .8, minimum);
+        style(id, { top: `${(bounds.height * height - node(id).offsetHeight) / 2}px` });
+      }
     }
   }
   return true;

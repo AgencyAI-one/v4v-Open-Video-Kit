@@ -72,6 +72,10 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
   let truncated = false, overlapComparisons = 0;
   const issues = new Map<string, LayoutIssue>(), add = (issue: Omit<LayoutIssue, "severity">) => { const key = `${issue.code}:${issue.clipId || ""}:${issue.otherClipId || ""}`; if (!issues.has(key)) { if (issues.size >= 2000) truncated = true; else issues.set(key, { severity: "P1", ...issue }); } };
   const stats = new Map<string, TextLayoutReport["clips"][number]>(clips.map(c => [c.id, { clipId: c.id, measurement: c.motion?.htmlPackageId ? "dom-line-boxes" : "canvas-glyphs", samples: 0 }]));
+  const transitionWindows = (timeline.transitions || []).flatMap(transition => {
+    const to = timeline.clips.find(clip => clip.id === transition.toClipId)!;
+    return timeline.tracks.find(track => track.id === to.trackId)?.hidden ? [] : [{ start: to.start - transition.duration / 2, end: to.start + transition.duration / 2, ids: [transition.fromClipId, transition.toClipId] }];
+  });
   const samples = sampleFrames(timeline, clips, options.maxSamples); let measurements = 0, sampledFrames = 0, limited = samples.frames.length < samples.count;
   if (!profile.aspectMatches) add({ code: "SAFE_AREA_ASPECT", message: "The saved guide uses a different aspect ratio. Select a matching profile or define a custom destination guide." });
   try {
@@ -104,10 +108,14 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
       if (unknownContrast) add({ ...at, code: "TEXT_CONTRAST_REVIEW", message: "Contrast needs frame review: the backdrop, transparency, rounded corners or effects prevent a reliable flat-colour measurement." });
       active.push({ clip, measure });
     }
+    // Scene measurement excludes transition transforms/held handles. Ignore overlap
+    // involving those scenes during the exact compositor window; other layers still count.
+    const transitioning = new Set(transitionWindows.filter(window => time >= window.start && time < window.end).flatMap(window => window.ids));
     // Conservative glyph-rectangle overlap, excluding panels and their shadows.
     overlap: for (let a = 0; a < active.length; a++) for (let b = a + 1; b < active.length; b++) {
       if (overlapComparisons >= 200000) { limited = true; break overlap; }
       const one = active[a], two = active[b];
+      if (transitioning.has(one.clip.id) || transitioning.has(two.clip.id)) continue;
       if (!intersects(one.measure.bounds!, two.measure.bounds!)) continue;
       const key = `TEXT_OVERLAP:${one.clip.id}:${two.clip.id}`; if (issues.has(key)) continue;
       if (one.measure.glyphs.some(p => two.measure.glyphs.some(q => { if (++overlapComparisons > 200000) return false; return intersects(boundsOf(p.points), boundsOf(q.points)) && polygonsOverlap(p.points, q.points); }))) add({ code: "TEXT_OVERLAP", clipId: one.clip.id, otherClipId: two.clip.id, time, message: "Glyph rectangles from two visible text clips overlap. Review whether this is intentional." });
@@ -125,7 +133,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Intentional overlaps and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Scene contrast, rotated clipping, transitions and occlusion require actual frame review. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */

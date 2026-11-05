@@ -72,6 +72,60 @@ it("counts and fills a percentage bar on both colour cards and real UI, includin
   }
 }, 40000);
 
+it("renders two translucent battle sides with complementary inside values and deterministic seeks", async () => {
+  const session = await open(scene("hf-screen-focus", { counterFrom: 50, counterTo: 69.89, counterDecimals: 2, counterSuffix: " %", counterDuration: 1, counterBar: true, counterComplement: true, counterInsideBar: true, barColors: ["#c63638", "#244d8f"], barOpacity: .6, barRegion: [0, .627, 1, .288], cropX: 40 / 540, cropY: 200 / 960, cropWidth: 460 / 540, cropHeight: 120 / 960 }, "screen"));
+  try {
+    const at = (63.63 - 50) / (69.89 - 50);
+    await session.frame(0);
+    expect(await runtime(session).locator("#hf-bar-value-left").textContent()).toBe("50.00 %");
+    expect(await runtime(session).locator("#hf-bar-value-right").textContent()).toBe("50.00 %");
+    const mid = await session.frame(at); await save("battle-63-63", mid);
+    const metrics = await runtime(session).evaluate(() => {
+      const bar = document.getElementById("hf-bar")!.getBoundingClientRect();
+      const read = (id: string) => { const el = document.getElementById(id)!, css = getComputedStyle(el), box = el.getBoundingClientRect(); return { text: el.textContent, color: css.backgroundColor, opacity: css.opacity, display: css.display, inside: box.top >= bar.top && box.bottom <= bar.bottom }; };
+      return { left: read("hf-bar-value-left"), right: read("hf-bar-value-right"), fill: read("hf-bar-fill"), rest: read("hf-bar-rest"), outside: read("hf-counter"), x: bar.x, y: bar.y, width: bar.width, height: bar.height };
+    });
+    expect(metrics.left).toMatchObject({ text: "63.63 %", opacity: "1", inside: true });
+    expect(metrics.right).toMatchObject({ text: "36.37 %", opacity: "1", inside: true });
+    expect(metrics.fill).toMatchObject({ color: "rgb(198, 54, 56)", opacity: "0.6" });
+    expect(metrics.rest).toMatchObject({ color: "rgb(36, 77, 143)", opacity: "0.6" });
+    expect(metrics.outside.display).toBe("none");
+    const pixels = await session.page.evaluate(async ({ png, x, y, width, height }) => {
+      const image = new Image(); image.src = `data:image/png;base64,${png}`; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+      const ctx = canvas.getContext("2d")!; ctx.drawImage(image, 0, 0);
+      const colors = [x + 10, x + width - 10].map(at => [...ctx.getImageData(Math.round(at), Math.round(y + 5), 1, 1).data].slice(0, 3));
+      const white = [0, 1].map(side => {
+        const data = ctx.getImageData(Math.round(x + side * width / 2), Math.round(y), Math.floor(width / 2), Math.floor(height)).data;
+        let count = 0; for (let i = 0; i < data.length; i += 4) if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) count++;
+        return count;
+      });
+      return { colors, white };
+    }, { png: mid.toString("base64"), x: metrics.x, y: metrics.y, width: metrics.width, height: metrics.height });
+    // Both fills blend with the real UI pixels; text remains fully opaque.
+    for (const [i, color] of [[198, 54, 56], [36, 77, 143]].entries()) for (let channel = 0; channel < 3; channel++) expect(pixels.colors[i][channel]).toBeCloseTo(Math.round(color[channel] * .6 + [241, 244, 248][channel] * .4), -1);
+    expect(pixels.white.every(count => count > 40)).toBe(true);
+    await session.frame(1.2);
+    expect(await runtime(session).locator("#hf-bar-value-left").textContent()).toBe("69.89 %");
+    expect(await runtime(session).locator("#hf-bar-value-right").textContent()).toBe("30.11 %");
+    expect(await session.frame(at)).toEqual(mid);
+  } finally { await session.close(); }
+}, 30000);
+
+it("sets the reveal subtitle to half the title size at a chosen vertical centre in portrait and landscape", async () => {
+  const clip = scene("hf-brand-outro", { variant: "reveal", title: "BRAND", subtitle: "is different", titleSize: .2, titleY: .4, subtitleSize: .1, subtitleY: .62 });
+  const session = await open(clip);
+  try {
+    for (const [width, height] of [[540, 960], [960, 540]]) {
+      await session.page.evaluate(raw => window.__v4vKit.prepare(raw, []), timelineSchema.parse({ ...project.timeline, width, height, clips: [clip] }));
+      const pixels = await session.frame(1.2);
+      const metrics = await runtime(session).evaluate(() => { const title = document.getElementById("hf-title")!, subtitle = document.getElementById("hf-subtitle")!, box = subtitle.getBoundingClientRect(); return { ratio: parseFloat(getComputedStyle(subtitle).fontSize) / parseFloat(getComputedStyle(title).fontSize), centre: box.top + box.height / 2 }; });
+      expect(metrics.ratio).toBeCloseTo(.5, 2); expect(metrics.centre).toBeCloseTo(height * .62, 0);
+      await save(`reveal-subtitle-${width}`, pixels);
+    }
+  } finally { await session.close(); }
+}, 30000);
+
 it("excludes phone chrome throughout the camera move and positions an independent pin and map tags", async () => {
   const session = await open(scene("hf-image-camera", { safeY: .07, fromX: .5, fromY: .07, targetX: .5, targetY: .1, fromZoom: 1, zoom: 1.2, pinX: .8, pinY: .3, tags: ["FREE", "ONLINE", "PLAYER-RUN"] }, "screen"));
   try {
@@ -87,6 +141,8 @@ it("excludes phone chrome throughout the camera move and positions an independen
 }, 30000);
 
 it("rejects invalid crop stacks and safe regions, and keeps enhanced text readable in all four formats", async () => {
+  for (const props of [{ barOpacity: 1.1 }, { barColors: ["red", "#ffffff"] }, { barColors: ["#ffffff"] }]) expect(hyperframesScene("hf-screen-focus")!.schema.safeParse(props).success).toBe(false);
+  expect(hyperframesScene("hf-brand-outro")!.schema.safeParse({ subtitleSize: -.1 }).success).toBe(false);
   expect(hyperframesScene("hf-screen-focus")!.schema.safeParse({ card3Crop: [0, 0, .5, .5] }).success).toBe(false);
   expect(hyperframesScene("hf-screen-focus")!.schema.safeParse({ card2Crop: [.8, 0, .5, .5] }).success).toBe(false);
   expect(hyperframesScene("hf-image-camera")!.schema.safeParse({ safeY: .9, safeHeight: .2 }).success).toBe(false);
@@ -131,8 +187,12 @@ it("edits reveal, counters and SVG logos in Studio with undo and reload", async 
     await page.getByRole("button", { name: /^Tags, logo & button · HyperFrames/ }).click();
     const form = page.getByRole("form", { name: "Create your scene" });
     await form.getByLabel("Brand presentation").selectOption("reveal"); await form.getByLabel("Heading", { exact: true }).fill("EDITABLE BRAND"); await form.getByLabel("Your image or video").selectOption("logo");
+    await form.getByLabel("Supporting text", { exact: true }).fill("is different");
+    await form.getByLabel("Supporting text size (fraction of short edge)").fill("0.1");
+    await form.getByLabel("Supporting text centre Y (0–1)").fill("0.63");
     await page.getByRole("button", { name: "Add scene", exact: true }).click();
     await expect.poll(async () => (await store.get(project.id)).timeline.clips.at(-1)?.motion?.props.variant, { timeout: 10000 }).toBe("reveal");
+    expect((await store.get(project.id)).timeline.clips.at(-1)?.motion?.props).toMatchObject({ subtitleSize: .1, subtitleY: .63 });
     await page.getByRole("button", { name: /^Tags, logo & button · HyperFrames, / }).press("Enter");
     await page.getByLabel("Heading centre Y (0–1)").fill("0.4"); await page.getByLabel("Heading centre Y (0–1)").press("Tab");
     await expect.poll(async () => (await store.get(project.id)).timeline.clips.at(-1)?.motion?.props.titleY, { timeout: 10000 }).toBe(.4);
@@ -141,10 +201,14 @@ it("edits reveal, counters and SVG logos in Studio with undo and reload", async 
     await page.reload();
     await page.getByRole("button", { name: "Design", exact: true }).click(); await page.getByRole("tab", { name: "Scenes", exact: true }).click();
     await page.getByRole("button", { name: /^Colour statement · HyperFrames/ }).click();
+    await form.getByLabel("Bar colours: left and right hex, one per line").fill("#c63638\n#244d8f");
+    await form.getByLabel("Bar opacity (0–1)").fill("0.6");
+    await form.getByLabel("Show complementary value (100 − count)").check(); await form.getByLabel("Place values inside the bar").check();
+    await form.getByLabel("Bar region: left, top, width, height (0–1)").fill("0.1,0.6,0.8,0.12");
     await form.getByLabel("Count to (enables counter)").fill("100"); await form.getByLabel("Counter suffix").fill("%"); await form.getByLabel("Show percentage bar").check();
     await page.getByRole("button", { name: "Add scene", exact: true }).click();
     await expect.poll(async () => (await store.get(project.id)).timeline.clips.at(-1)?.motion?.props.counterBar, { timeout: 10000 }).toBe(true);
-    expect((await store.get(project.id)).timeline.clips.at(-1)?.motion?.props.counterTo).toBe(100);
+    expect((await store.get(project.id)).timeline.clips.at(-1)?.motion?.props).toMatchObject({ counterTo: 100, counterComplement: true, counterInsideBar: true, barOpacity: .6, barColors: ["#c63638", "#244d8f"] });
     expect(errors).toEqual([]);
     if (evidence) await page.screenshot({ path: path.join(evidence, "issue-1-studio.png") });
   } finally { await browser.close(); await studio.close(); }
