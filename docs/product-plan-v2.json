@@ -197,7 +197,8 @@
       "evidence": [
         "Studio has 3 more hooks, editable fact-aware selection, three-video comparison, independent downloads and reconnect recovery. Public 40-hook page and hosted UI activation pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
-        "2026-11-05: Shared public hook cards, actual videos, editable ZIP downloads and stable anchors implemented. Hosted gallery adapter tests passed for 40/12 catalogue entries, JSON-LD, byte ranges, owned project import, cross-account protection and read-only OAuth denial. Final hosted browser/production build and manual public deployment remain separate."
+        "2026-11-05: Shared public hook cards, actual videos, editable ZIP downloads and stable anchors implemented. Hosted gallery adapter tests passed for 40/12 catalogue entries, JSON-LD, byte ranges, owned project import, cross-account protection and read-only OAuth denial. Final hosted browser/production build and manual public deployment remain separate.",
+        "2026-11-05: Actual hosted pages passed 40/12 card counts, JSON-LD/canonical metadata, native MP4 playback, HTTP byte ranges and ZIP downloads. Visual review identified a mobile top-menu overlap; the host now treats both gallery paths as public information pages with a sticky menu. Final production deployment stays manual."
       ]
     },
     {
