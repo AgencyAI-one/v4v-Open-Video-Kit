@@ -8,6 +8,7 @@ import { buildProjectKeywordScenes, importProjectBrandFont } from "../local/prod
 import { registerCloudTools } from "../cloud/mcp.js";
 import { registerSpeechTools } from "../speech/mcp.js";
 import { registerReferenceTools } from "./reference-tools.js";
+import { registerRecipeTools } from "./recipe-tools.js";
 import { ENGINE_VERSION } from "../core/version.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -74,6 +75,7 @@ export function createLocalMcpServer(store: ProjectStore) {
   server.registerTool("get_hyperframes_guide", { description: "Discover installed editable HyperFrames scenes, runtime requirements and limits. Uses the existing revisioned editor operations; no AI credits.", inputSchema: {}, annotations: read }, () => result(async () => getHyperframesGuide()));
   server.registerResource("hyperframes-guide", "v4v://hyperframes", { title: "HyperFrames scene integration", mimeType: "application/json" }, async uri => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(getHyperframesGuide()) }] }));
   registerReferenceTools(server, store);
+  registerRecipeTools(server, store);
   server.registerTool("propose_editor_audio_ducking", { description: "Measure actual selected voice/music stems and propose reversible music gain automation. Read-only, no credits. Reports measured before/after RMS margins; these do not certify intelligibility. Review/listen, then apply set_audio_envelope operations at the same revision. Replaces selected music automation without compounding; preserves base gain/fades. Recalculate after voice timing/level or music-placement edits.", inputSchema: { ...revisionArgs, voice_clip_ids: duckingSelectionSchema.shape.voiceClipIds, music_clip_ids: duckingSelectionSchema.shape.musicClipIds, options: duckingOptionsSchema.optional() }, annotations: read }, args => result(() => inspectProjectDucking(store, args.project_id, args.revision, { voiceClipIds: args.voice_clip_ids, musicClipIds: args.music_clip_ids }, args.options)));
   server.registerTool("propose_editor_silence_cuts", { description: "Measure actual source PCM for a saved audio/video clip and propose frame-aligned quiet cuts. Read-only: does not delete anything. Review ranges and listen; low amplitude is not proof of no speech. Applying returned remove_time_ranges through edit_editor_project at the same revision ripples ALL tracks, preserves padding, and rejects affected locked layers. No credits.", inputSchema: { ...revisionArgs, clip_id: z.string().min(1).max(100), options: silenceOptionsSchema.optional() }, annotations: read }, args => result(() => inspectProjectSilence(store, args.project_id, args.revision, args.clip_id, args.options)));
   const factory = new FactoryStore(store), runArgs = { run_id: id }, runRevision = { ...runArgs, revision: z.number().int().positive() };

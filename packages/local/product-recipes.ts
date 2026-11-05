@@ -1,0 +1,60 @@
+import { mkdir } from "node:fs/promises";
+import { productRecipeSchema, recipeIdSchema, type ProductRecipe } from "../core/product-recipe.js";
+import { getProductRecipe, PRODUCT_RECIPES } from "../core/product-recipes.js";
+import { planRecipeRemix, type RecipeRemixInput } from "../core/recipe-remix.js";
+import { referenceVideoReviewSchema, recipeFromVideoReview } from "../core/reference-video.js";
+import { ReferenceStyleStore, readReferenceBytes } from "./reference-style.js";
+import { ProjectStore } from "./project-store.js";
+import { atomicWrite, fileLock, hashBytes, inside, jsonBytes, readJson } from "./files.js";
+import { KitError } from "./errors.js";
+
+export class ProductRecipeStore {
+  readonly references: ReferenceStyleStore;
+  constructor(readonly root: string) { this.references = new ReferenceStyleStore(root); }
+  list() { return PRODUCT_RECIPES.map(recipe => structuredClone(recipe)); }
+  async get(id: string, referenceId?: string) {
+    recipeIdSchema.parse(id);
+    if (!referenceId) return getProductRecipe(id);
+    const directory = await this.references.directory(referenceId), record = await readJson(await inside(directory, `recipes/${id}.json`), 1024 * 1024) as { recipe: unknown; sha256: string; reviewSha256: string };
+    const recipe = productRecipeSchema.parse(record.recipe), analysis = await this.references.get(referenceId);
+    if (recipe.id !== id || hashBytes(jsonBytes(recipe)) !== record.sha256 || recipe.origin.kind !== "reviewed-reference" || recipe.origin.analysisSha256 !== analysis.analysisSha256 || recipe.origin.referenceSha256 !== analysis.analysis.source.sha256) throw new KitError("INVALID_INPUT", "Saved recipe identity, content or provenance changed.");
+    const review = await readJson(await inside(directory, `recipes/review-${record.reviewSha256}.json`), 4 * 1024 * 1024);
+    if (record.reviewSha256 !== recipe.origin.reviewSha256 || hashBytes(jsonBytes(review)) !== record.reviewSha256) throw new KitError("INVALID_INPUT", "Saved recipe review changed.");
+    const expected = recipeFromVideoReview(analysis.analysis, review, { analysisSha256: analysis.analysisSha256, reviewSha256: record.reviewSha256, reviewedAt: recipe.origin.reviewedAt });
+    if (hashBytes(jsonBytes(expected)) !== record.sha256) throw new KitError("INVALID_INPUT", "Recipe differs from its reviewed structure.");
+    return recipe;
+  }
+  async analyze(id: string, source: Parameters<ReferenceStyleStore["analyze"]>[1], options?: Parameters<ReferenceStyleStore["analyze"]>[2], signal?: AbortSignal) {
+    if (source.type === "page") throw new KitError("INVALID_INPUT", "Upload the reference video or use its direct media URL. A page screenshot is not a video reference.");
+    if (source.type !== "file" && /(^|\.)(instagram\.com|tiktok\.com)$/i.test(new URL(source.url).hostname)) throw new KitError("INVALID_INPUT", "Upload the authorized video file; social-page downloading is not part of this workflow.", 422, { nextAction: "upload_reference" });
+    const result = await this.references.analyze(id, source, options, signal);
+    if (result.analysis.source.kind !== "video" || result.analysis.source.duration < 3) throw new KitError("INVALID_INPUT", "Choose a complete reference video of 3–600 seconds.");
+    return { ...result, status: "needs_review" as const, next: "Inspect the evidence frames and submit review_reference_video. No semantic recipe has been inferred from pixel measurements." };
+  }
+  async review(id: string, input: unknown) {
+    const review = referenceVideoReviewSchema.parse(input), { analysis, analysisSha256 } = await this.references.get(id);
+    for (const frame of review.inspectedFrames) if ((await this.references.frame(id, frame.time)).sha256 !== frame.sha256) throw new KitError("INVALID_INPUT", "The review cites a different reference frame.");
+    const reviewSha256 = hashBytes(jsonBytes(review)), directory = await this.references.directory(id);
+    if (hashBytes(await readReferenceBytes(await inside(directory, "source.bin"))) !== analysis.source.sha256) throw new KitError("INVALID_INPUT", "Reference source changed before review.");
+    const recipeId = `reference-${reviewSha256.slice(0, 32)}`;
+    return fileLock(await inside(directory, `recipes/${recipeId}.lock`), async () => {
+      try { return await this.get(recipeId, id); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+      const recipe = recipeFromVideoReview(analysis, review, { analysisSha256, reviewSha256, reviewedAt: new Date().toISOString() });
+      await mkdir(await inside(directory, "recipes"), { recursive: true });
+      await atomicWrite(await inside(directory, `recipes/review-${reviewSha256}.json`), jsonBytes(review));
+      await atomicWrite(await inside(directory, `recipes/${recipe.id}.json`), jsonBytes({ recipe, sha256: hashBytes(jsonBytes(recipe)), reviewSha256 }));
+      return recipe;
+    });
+  }
+  async remix(projects: ProjectStore, id: string, projectId: string, revision: number, input: RecipeRemixInput, dryRun = true, referenceId?: string) {
+    const recipe = await this.get(id, referenceId);
+    return remixProjectFromRecipe(projects, projectId, revision, recipe, input, dryRun);
+  }
+}
+
+export async function remixProjectFromRecipe(projects: ProjectStore, projectId: string, revision: number, recipe: ProductRecipe, input: RecipeRemixInput, dryRun = true) {
+  const project = await projects.get(projectId);
+  if (project.revision !== revision) throw new KitError("CONFLICT", "Read the latest project revision before remixing.", 409);
+  const plan = await planRecipeRemix(project.timeline, recipe, input, project.assets);
+  return { projectId, revision, dryRun, ...plan, ...(dryRun ? {} : { project: projects.view(await projects.edit(projectId, revision, plan.operations)) }) };
+}

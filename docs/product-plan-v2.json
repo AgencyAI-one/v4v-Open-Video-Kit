@@ -1,0 +1,176 @@
+{
+  "format": "v4v-product-plan-tracker",
+  "version": 1,
+  "source": {
+    "path": "tmp/ovk-plan-v2.pdf",
+    "sha256": "b473bbaa949e619f0830dc3f5174f095aae27d3f36d5286bd5169b209dbfea87",
+    "pages": 7
+  },
+  "decisions": {
+    "implementation": "Proceed with PDF recommended defaults.",
+    "content": "Original implementation, prompts, recipes, hooks and demo media only; no purchased Factory/Monтажер sources.",
+    "socialReference": "Uploaded authorized file or direct media; retain social link privately as provenance.",
+    "paidActions": "Quote first; existing task authorization does not authorize unbounded paid benchmarks.",
+    "deployment": "Prepare and test changes; public production deployment stays manual.",
+    "git": "Kit main and V4V new_ai_studio, preserving unrelated work."
+  },
+  "requirements": [
+    {
+      "id": "baseline",
+      "requirement": "Kit issue #4 and V4V parity",
+      "acceptance": "Existing 0.1.40 commits plus current tests; preserve these fixes.",
+      "status": "implemented",
+      "evidence": [
+        "Kit main 069e3a2; V4V new_ai_studio fe89e45; current working trees inspected before starting. Public production remains manual."
+      ]
+    },
+    {
+      "id": "recipe-format",
+      "requirement": "One portable recipe format for library and references",
+      "acceptance": "Versioned strict schema with normalized beats, scene roles, visual types, owned text templates, transitions, style and source hashes; no source media, OCR or transcript in portable recipe.",
+      "status": "in_progress",
+      "evidence": [
+        "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+      ]
+    },
+    {
+      "id": "recipe-library",
+      "requirement": "12 original product recipes",
+      "acceptance": "App/site/product/personal concepts including UI explainer, photo-to-result, before-after, three reasons, POV, price contrast and founder demo; working editable example and MP4 per recipe.",
+      "status": "in_progress",
+      "evidence": [
+        "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+      ]
+    },
+    {
+      "id": "reference-analysis",
+      "requirement": "Free evidence review and paid deep video understanding",
+      "acceptance": "Cuts/palette/shot lengths, shot roles, private OCR, caption style, technique IDs, transitions, BPM, voice transcript and hook category; inspected evidence and uncertainty; owned/private reference access.",
+      "status": "in_progress",
+      "evidence": [
+        "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+      ]
+    },
+    {
+      "id": "recipe-commands",
+      "requirement": "CLI and MCP reference/remix commands",
+      "acceptance": "v4v recipe from FILE, recipe get, remix --recipe ID --project P --dry-run; analyze_reference_video, get_reference_recipe, remix_from_recipe with dry run default, persisted recipes and revision safety.",
+      "status": "in_progress",
+      "evidence": [
+        "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+      ]
+    },
+    {
+      "id": "remix",
+      "requirement": "End-to-end original remix",
+      "acceptance": "Map recipe onto user product/capture/media and original script, genuine keyword timings, rendered MP4, editable ZIP and reference/result contact sheet; no reference content reused.",
+      "status": "in_progress",
+      "evidence": [
+        "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
+        "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending."
+      ]
+    },
+    {
+      "id": "reference-upload",
+      "requirement": "Phone upload and social link fallback",
+      "acceptance": "Working create_upload_link phone flow, source link retained privately; no Instagram/TikTok post scraping.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "deep-quotes",
+      "requirement": "Paid reference analysis with advance quote",
+      "acceptance": "Account-owned request, price quote, explicit spend authorization, durable idempotency and terminal failure handling; measure actual cost on 3–5 authorized Reels.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "hooks",
+      "requirement": "40 original bilingual hooks",
+      "acceptance": "Each has category, EN/UK formula, first scene/settings, 0–1.5s beat timing, product fit, bad example, fact requirements and original 3s video example.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "hook-variants",
+      "requirement": "Three hook variants with shared body rendering",
+      "acceptance": "build_hook_variants creates editable versions changing only the opening; render body once and reuse it; side-by-side previews, select one or export all three.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "onboarding",
+      "requirement": "Agent guide for three starting paths",
+      "acceptance": "Idea/product, reference or own recording; environment/capability/balance summary, up to three relevant questions/examples/concepts, first film and next actions.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "agent-tools",
+      "requirement": "Onboarding tools, prompts and skills",
+      "acceptance": "get_started, next_suggestions with truthful cost state on key tool responses; make-video/remix/hooks/improve MCP prompts; Kit start skill for Claude/Codex; conversational first run instructions.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "improvement",
+      "requirement": "Bounded critic-led improvement rounds",
+      "acceptance": "1–3 actionable suggestions based on actual frame review each round; never spend automatically; stop after 3 rounds or user done; MP4/ZIP and reusable brand kit.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "metrics",
+      "requirement": "Onboarding and beta instrumentation",
+      "acceptance": "Measure time to first film/export funnel/suggestion acceptance without user media or prompts in analytics; usable cohort report for 10–20 real beta participants.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "music",
+      "requirement": "Licensed music path with ducking",
+      "acceptance": "Bundled licensed tracks or supported music generation with advance quote, user selection, attribution/provenance and measured ducking; no copied reference track.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "gallery",
+      "requirement": "Launch gallery and original reference pairs",
+      "acceptance": "12 rendered product examples and 3 owned/permitted reference→remix pairs with source projects; no third-party gallery footage.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "hooks-page",
+      "requirement": "Public 40 hooks page and editor entry",
+      "acceptance": "Citable hook cards with actual demo videos; editor action for three more variants; frontend browser/accessibility and metadata validation.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "launch-assets",
+      "requirement": "README, onboarding GIF and launch material",
+      "acceptance": "Accurate product-link-to-editable-MP4 positioning, gallery/hooks links, original agent-made launch film and Product Hunt copy; prepare outreach material without sending it.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "hosted-parity",
+      "requirement": "Hosted editor and connector acceptance",
+      "acceptance": "Actual staging parity checks for War Era/Cal AI when available; production deployment remains manual per user instruction; Claude/Codex and conditional ChatGPT connector acceptance.",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "release-gates",
+      "requirement": "Human beta and launch readiness",
+      "acceptance": "Real 10–20 person beta/feedback, Windows/Linux CI, conditional December ChatGPT test and January launch schedule; no simulated evidence or premature public claims.",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}

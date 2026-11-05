@@ -40,6 +40,9 @@ import { installStylePack, validateStylePack, createStyleExample } from "../loca
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
+import { ProductRecipeStore } from "../local/product-recipes.js";
+import { recipeRemixInputSchema } from "../core/recipe-remix.js";
+import { getReferenceVideoGuide } from "../core/reference-video.js";
 import { getReferenceGuide } from "../core/reference-style.js";
 
 const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
@@ -59,6 +62,12 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
   style from FILE|URL --id ID [--source-type video|image|page]
+  recipe list | guide               original product structures and reference workflow
+  recipe from FILE|DIRECT_URL --id ID collect evidence for an agent-reviewed video recipe
+  recipe review REFERENCE --file review.json
+  recipe get ID [--reference-id ID]  read portable recipe (no reference content)
+  remix --recipe ID --project ID --revision N --file bindings.json [--apply]
+                                    defaults to dry run; --dry-run is also explicit
   style get ID | frame ID --time SECONDS [--output frame.png]
   style review ID --file review.json [--output profile.json]
   style apply ID --profile-id PROFILE --project ID --revision N [--dry-run]
@@ -120,7 +129,8 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 stringOptions.push("family", "license", "font-weight");
-const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run"].map(name => [name, { type: "boolean" as const }])]);
+stringOptions.push("recipe", "reference-id");
+const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
 async function main() {
   const { values, positionals } = parseArgs({ options, allowPositionals: true, strict: true });
   const flag = (name: string) => values[name] === true;
@@ -143,6 +153,21 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "recipe") {
+    const recipes = new ProductRecipeStore(root);
+    if (first === "list") return { recipes: recipes.list() };
+    if (first === "guide") return getReferenceVideoGuide();
+    if (!second) throw new KitError("INVALID_INPUT", "Provide a recipe source or ID. Read recipe guide.");
+    if (first === "from") return recipes.analyze(arg("id", true)!, /^https?:\/\//i.test(second) ? { type: "video", url: second } : { type: "file", file: path.resolve(second) });
+    const recipe = first === "review" ? await recipes.review(second, await readJson(path.resolve(arg("file", true)!))) : first === "get" ? await recipes.get(second, arg("reference-id")) : undefined;
+    if (!recipe) throw new KitError("INVALID_INPUT", "Use recipe list/from/review/get/guide.");
+    if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(recipe));
+    return recipe;
+  }
+  if (command === "remix") {
+    if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+    return new ProductRecipeStore(root).remix(store, arg("recipe", true)!, projectId(), revision(), recipeRemixInputSchema.parse(await readJson(path.resolve(arg("file", true)!))), !flag("apply"), arg("reference-id"));
+  }
   if (command === "brand-font") return importProjectBrandFont(store, positional(), revision(), path.resolve(arg("file", true)!), { family: arg("family"), license: arg("license"), weight: arg("font-weight") });
   if (command === "keyword-scenes") return buildProjectKeywordScenes(store, positional(), revision(), keywordScenePlanSchema.parse(await readJson(path.resolve(arg("file", true)!))), flag("dry-run"));
   if (command === "style") {

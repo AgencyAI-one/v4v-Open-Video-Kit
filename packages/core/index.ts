@@ -31,6 +31,10 @@ export * from "./factory-guide.js";
 export * from "./style-pack.js";
 export * from "./style-profile.js";
 export * from "./reference-style.js";
+export * from "./product-recipe.js";
+export * from "./product-recipes.js";
+export * from "./recipe-remix.js";
+export * from "./reference-video.js";
 export * from "./style-guidance.js";
 export * from "./creative-item.js";
 
