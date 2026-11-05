@@ -112,6 +112,19 @@ it("renders two translucent battle sides with complementary inside values and de
   } finally { await session.close(); }
 }, 30000);
 
+it("matches the reference cubic battle timing without changing linear counters", async () => {
+  const session = await open({ ...scene("hf-screen-focus", { counterFrom: 50, counterTo: 69.89, counterStart: .4, counterDuration: 1.4, counterEasing: "ease-in-out", counterDecimals: 2, counterSuffix: "%", counterBar: true, counterComplement: true, counterInsideBar: true }, "screen"), duration: 2.2 });
+  try {
+    for (const [time, left, right] of [[.2, "50.00%", "50.00%"], [.6, "50.23%", "49.77%"], [1.2, "63.63%", "36.37%"], [1.8, "69.89%", "30.11%"], [1.2, "63.63%", "36.37%"]] as const) {
+      await session.frame(time);
+      expect(await runtime(session).locator("#hf-bar-value-left").textContent()).toBe(left);
+      expect(await runtime(session).locator("#hf-bar-value-right").textContent()).toBe(right);
+      const width = await runtime(session).locator("#hf-bar-fill").evaluate(el => parseFloat((el as HTMLElement).style.width));
+      expect(width).toBeCloseTo(parseFloat(left), 2);
+    }
+  } finally { await session.close(); }
+}, 30000);
+
 it("sets the reveal subtitle to half the title size at a chosen vertical centre in portrait and landscape", async () => {
   const clip = scene("hf-brand-outro", { variant: "reveal", title: "BRAND", subtitle: "is different", titleSize: .2, titleY: .4, subtitleSize: .1, subtitleY: .62 });
   const session = await open(clip);
@@ -141,14 +154,14 @@ it("excludes phone chrome throughout the camera move and positions an independen
 }, 30000);
 
 it("rejects invalid crop stacks and safe regions, and keeps enhanced text readable in all four formats", async () => {
-  for (const props of [{ barOpacity: 1.1 }, { barColors: ["red", "#ffffff"] }, { barColors: ["#ffffff"] }]) expect(hyperframesScene("hf-screen-focus")!.schema.safeParse(props).success).toBe(false);
+  for (const props of [{ counterEasing: "unsupported" }, { barOpacity: 1.1 }, { barColors: ["red", "#ffffff"] }, { barColors: ["#ffffff"] }]) expect(hyperframesScene("hf-screen-focus")!.schema.safeParse(props).success).toBe(false);
   expect(hyperframesScene("hf-brand-outro")!.schema.safeParse({ subtitleSize: -.1 }).success).toBe(false);
   expect(hyperframesScene("hf-screen-focus")!.schema.safeParse({ card3Crop: [0, 0, .5, .5] }).success).toBe(false);
   expect(hyperframesScene("hf-screen-focus")!.schema.safeParse({ card2Crop: [.8, 0, .5, .5] }).success).toBe(false);
   expect(hyperframesScene("hf-image-camera")!.schema.safeParse({ safeY: .9, safeHeight: .2 }).success).toBe(false);
   const session = await open(scene("hf-color-card", { counterTo: 100 }));
   try {
-    for (const [width, height] of [[540, 960], [960, 540], [540, 540], [540, 676]]) for (const clip of [scene("hf-brand-outro", { title: "YOUR BRAND", variant: "reveal", subtitle: "Make your move", items: ["FREE", "ONLINE"], cta: "JOIN NOW" }), scene("hf-color-card", { title: "READY", counterFrom: 0, counterTo: 100, counterSuffix: "%", counterBar: true }), scene("hf-image-camera", { title: "SWEDEN", tags: ["FREE", "ONLINE", "PLAYER-RUN"] })]) {
+    for (const [width, height] of [[540, 960], [960, 540], [540, 540], [540, 676]]) for (const clip of [scene("hf-brand-outro", { title: "YOUR BRAND", variant: "reveal", subtitle: "Make your move", items: ["FREE", "ONLINE"], cta: "JOIN NOW" }), scene("hf-color-card", { title: "READY", counterFrom: 0, counterTo: 100, counterSuffix: "%", counterBar: true }), scene("hf-screen-focus", { title: "BATTLE", cropX: 0, cropY: .243, cropWidth: 1, cropHeight: .18, barRegion: [0, .627, 1, .288], counterFrom: 50, counterTo: 69.89, counterDecimals: 2, counterSuffix: "%", counterBar: true, counterComplement: true, counterInsideBar: true }), scene("hf-image-camera", { title: "SWEDEN", tags: ["FREE", "ONLINE", "PLAYER-RUN"] })]) {
       clip.motion!.timeOffset = 2; clip.motion!.sourceDuration = 4;
       const timeline = timelineSchema.parse({ ...project.timeline, width, height, clips: [clip] });
       const report = await session.page.evaluate(raw => window.__v4vKit.textLayout({}, raw), timeline);
@@ -203,12 +216,13 @@ it("edits reveal, counters and SVG logos in Studio with undo and reload", async 
     await page.getByRole("button", { name: /^Colour statement · HyperFrames/ }).click();
     await form.getByLabel("Bar colours: left and right hex, one per line").fill("#c63638\n#244d8f");
     await form.getByLabel("Bar opacity (0–1)").fill("0.6");
+    await form.getByLabel("Counter easing").selectOption("ease-in-out");
     await form.getByLabel("Show complementary value (100 − count)").check(); await form.getByLabel("Place values inside the bar").check();
     await form.getByLabel("Bar region: left, top, width, height (0–1)").fill("0.1,0.6,0.8,0.12");
     await form.getByLabel("Count to (enables counter)").fill("100"); await form.getByLabel("Counter suffix").fill("%"); await form.getByLabel("Show percentage bar").check();
     await page.getByRole("button", { name: "Add scene", exact: true }).click();
     await expect.poll(async () => (await store.get(project.id)).timeline.clips.at(-1)?.motion?.props.counterBar, { timeout: 10000 }).toBe(true);
-    expect((await store.get(project.id)).timeline.clips.at(-1)?.motion?.props).toMatchObject({ counterTo: 100, counterComplement: true, counterInsideBar: true, barOpacity: .6, barColors: ["#c63638", "#244d8f"] });
+    expect((await store.get(project.id)).timeline.clips.at(-1)?.motion?.props).toMatchObject({ counterTo: 100, counterEasing: "ease-in-out", counterComplement: true, counterInsideBar: true, barOpacity: .6, barColors: ["#c63638", "#244d8f"] });
     expect(errors).toEqual([]);
     if (evidence) await page.screenshot({ path: path.join(evidence, "issue-1-studio.png") });
   } finally { await browser.close(); await studio.close(); }

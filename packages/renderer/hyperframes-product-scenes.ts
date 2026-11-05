@@ -1,3 +1,4 @@
+import { ease } from "../core/animation.js";
 import type { FrameRequest, SceneConfig } from "./hyperframes-protocol.js";
 
 const node = (id: string) => document.getElementById(`hf-${id}`)!;
@@ -89,7 +90,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   }
   if (typeof config.props.counterTo === "number" && ["hf-screen-focus", "hf-color-card"].includes(config.packageId)) {
     const p = config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / num("counterDuration", 1), 0, 1);
-    const value = mix(num("counterFrom", 0), num("counterTo", 100), p);
+    const value = mix(num("counterFrom", 0), num("counterTo", 100), ease(p, String(config.props.counterEasing || "linear")));
     const decimals = num("counterDecimals", 0), main = value.toFixed(decimals), complement = (100 - Number(main)).toFixed(decimals);
     const format = (number: string) => `${String(config.props.counterPrefix || "")}${number}${String(config.props.counterSuffix || "")}`;
     const paired = config.props.counterComplement === true;
@@ -100,7 +101,10 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     style("counter", { top: `${h * num("counterY", focus ? .79 : .5) - node("counter").offsetHeight / 2}px` });
     if (!focus) { style("title", { top: `${h * .15}px`, transform: "none", opacity: "1" }); fitHyperframesText("title", u * .09, h * .16, minimum); }
     if (config.props.counterBar === true) {
-      const bounds = focus ? node("focus").getBoundingClientRect() : { left: 0, top: 0, width: w, height: h };
+      // Text audits deliberately omit source media. Use the computed placeholder crop
+      // geometry too; a hidden crop has a zero DOM rectangle and would place labels above the canvas.
+      const cropStyle = node("focus").style;
+      const bounds = !focus ? { left: 0, top: 0, width: w, height: h } : media ? node("focus").getBoundingClientRect() : { left: parseFloat(cropStyle.left), top: parseFloat(cropStyle.top), width: parseFloat(cropStyle.width), height: parseFloat(cropStyle.height) };
       const [x, y, width, height] = config.props.barRegion as number[] || (focus ? [.05, .8, .9, .08] : [.1, .67, .8, .025]);
       style("bar", { display: "block", zIndex: "6", left: `${bounds.left + bounds.width * x}px`, top: `${bounds.top + bounds.height * y}px`, width: `${bounds.width * width}px`, height: `${bounds.height * height}px`, background: "transparent", borderRadius: `${u * .01}px` });
       const percent = clamp(value, 0, 100), colors = config.props.barColors as [string, string] | undefined;

@@ -76,7 +76,7 @@ Screen focus now accepts `maxWidth` and `maxHeight`: the maximum fraction of the
 
 ## Animated numbers and percentage bars
 
-On `hf-color-card` or `hf-screen-focus`, supplying `counterTo` enables the counter. `counterFrom` defaults to zero; `counterStart` and `counterDuration` are local scene seconds, defaulting to 0 and 1. `counterDecimals` controls 0–4 decimal places; prefix/suffix are literal text. Values interpolate linearly and seek deterministically, including backwards. They are authored values, not live product data.
+On `hf-color-card` or `hf-screen-focus`, supplying `counterTo` enables the counter. `counterFrom` defaults to zero; `counterStart` and `counterDuration` are local scene seconds, defaulting to 0 and 1. `counterDecimals` controls 0–4 decimal places; prefix/suffix are literal text. Values interpolate linearly by default. `counterEasing: "ease-in-out"` selects cubic easing (equivalent to GSAP `power2.inOut`). Both modes seek deterministically, including backwards. They are authored values, not live product data.
 
 ```json
 {
@@ -88,7 +88,7 @@ On `hf-color-card` or `hf-screen-focus`, supplying `counterTo` enables the count
 
 `counterY` controls the vertical centre of the number. `counterBar` adds a 0–100 percentage fill; the displayed numeric value is preserved, while fill is bounded to that range. Optional `barRegion: [left, top, width, height]` places the bar inside the **first lifted crop** for screen focus, or relative to the **frame** for colour cards. This lets an authored bar line up with the actual UI. A colour card can contain only the counter, with no heading.
 
-For a defender/attacker split, `barColors` supplies exactly two six-digit hex colours (left fill, right remainder). `counterComplement: true` adds **100 minus the displayed main value**, using the same decimals and prefix/suffix. With `counterInsideBar: true` and `counterBar: true`, both numbers sit inside the bar; otherwise they appear in the standalone counter. `barOpacity` (0–1, default 1) affects only the fills, so the real UI stays visible while labels remain opaque. Choose a sufficiently tall `barRegion` for the inside numbers.
+For a defender/attacker split, `barColors` supplies exactly two six-digit hex colours (left fill, right remainder). `counterComplement: true` adds **100 minus the displayed main value**, using the same decimals and prefix/suffix. With `counterInsideBar: true` and `counterBar: true`, both numbers sit inside the bar; otherwise they appear in the standalone counter. `barOpacity` (0–1, default 1) affects only the fills, so the real UI stays visible while labels remain opaque. Choose a sufficiently tall `barRegion` for the inside numbers. Text-only audits use placeholder crop geometry without loading the screenshot; review actual media frames as well.
 
 ```json
 {
@@ -101,6 +101,8 @@ For a defender/attacker split, `barColors` supplies exactly two six-digit hex co
 ```
 
 This moves from **50.00 % / 50.00 %** to **69.89 % / 30.11 %**; at local time `(63.63 - 50) / (69.89 - 50)` it shows **63.63 % / 36.37 %**. The region is relative to the first lifted crop; supply the actual battle screenshot and its crop separately. Existing single-value counters retain their defaults.
+
+To match a reference that starts at absolute 14.6 s and runs for 1.4 s, set `counterStart` to `14.6 - clip.start`, `counterDuration: 1.4` and `counterEasing: "ease-in-out"`. With 50 → 69.89 and two decimals, absolute 15.4 s then shows **63.63% / 36.37%**. Keep `counterStart` local to the clip, including its actual frame-aligned start.
 
 ## Text overlaps during transitions
 
