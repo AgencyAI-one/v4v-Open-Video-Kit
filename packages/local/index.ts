@@ -26,3 +26,4 @@ export * from "./product-scenes.js";
 export * from "./product-recipes.js";
 export * from "./hook-variants.js";
 export * from "./agent-guide.js";
+export * from "./brand-kits.js";

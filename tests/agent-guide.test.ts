@@ -43,6 +43,12 @@ it("runs real readiness checks through CLI and exposes discoverable MCP prompts 
   const [transport, peer] = InMemoryTransport.createLinkedPair(); await server.connect(transport); await client.connect(peer);
   try {
     expect((await client.listPrompts()).prompts.map(p => p.name)).toEqual(expect.arrayContaining(["make-video", "remix", "hooks", "improve"]));
+    const begun = await client.callTool({ name: "begin_video_guide", arguments: { run_id: "first-guide", request: "Make an original fixture film", path: "product", language: "en" } });
+    expect(begun.isError).not.toBe(true); expect(begun.structuredContent).toMatchObject({ guide: { reviewRound: 1, maxReviewRounds: 3 } });
+    const repeated = await client.callTool({ name: "begin_video_guide", arguments: { run_id: "first-guide", request: "Make an original fixture film", path: "product", language: "en" } });
+    expect(repeated.structuredContent).toEqual(begun.structuredContent);
+    const metrics = await client.callTool({ name: "get_video_guide_metrics", arguments: {} });
+    expect(metrics.structuredContent).toMatchObject({ started: 1, exported: 0, unit: "guided-runs" });
     const prompt = await client.getPrompt({ name: "remix", arguments: { brief: "Promote my own app" } });
     expect(prompt.messages).toHaveLength(1); expect(prompt.messages[0].role).toBe("user");
     const created = await client.callTool({ name: "create_editor_project", arguments: {} });

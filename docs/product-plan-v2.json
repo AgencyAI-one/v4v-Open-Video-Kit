@@ -125,22 +125,30 @@
       "status": "in_progress",
       "evidence": [
         "Local get_started, make-video/remix/hooks/improve prompts and next_suggestions on creation/remix/hooks/completed export. Original start skill plus Codex/Claude repository entries validated and included in npm pack. Persistent review rounds, saved brand kit and hosted tools remain pending.",
-        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed."
+        "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
+        "Added begin_video_guide, offer_video_improvements, choose_video_improvements, get_video_guide_metrics and save/list/get/import/apply_brand_kit plus equivalent CLI commands. Brand kits embed hash-verified logo/font bytes, preserve provenance and apply atomically with dry-run/revision safety.",
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
       ]
     },
     {
       "id": "improvement",
       "requirement": "Bounded critic-led improvement rounds",
       "acceptance": "1–3 actionable suggestions based on actual frame review each round; never spend automatically; stop after 3 rounds or user done; MP4/ZIP and reusable brand kit.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Guided runs reuse the existing original factory: actual hashed frame/audio evidence, finding-linked suggestions, computed free/quote-required prices, durable choices, user-done stop and at most three reviews (initial plus two repairs). Final release now includes a reusable brand kit alongside MP4/ZIP/review. Hosted persistence and end-user acceptance remain pending.",
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
+      ]
     },
     {
       "id": "metrics",
       "requirement": "Onboarding and beta instrumentation",
       "acceptance": "Measure time to first film/export funnel/suggestion acceptance without user media or prompts in analytics; usable cohort report for 10–20 real beta participants.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "Aggregate local guided-run preview/export latency, export conversion, offered/accepted suggestions and stop reasons implemented. Output contains no user identifiers, request copy or media; explicitly reports runs rather than people. No real beta participants are claimed.",
+        "2026-11-05: build/typecheck and 11 focused factory/onboarding/brand tests passed, including actual review evidence, bounded rounds, real MP4/ZIP/brand-kit release, logo/font transfer into an independent workspace and corruption/conflict rejection."
+      ]
     },
     {
       "id": "music",

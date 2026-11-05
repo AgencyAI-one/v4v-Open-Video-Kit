@@ -40,8 +40,9 @@ import { installStylePack, validateStylePack, createStyleExample } from "../loca
 import { getCreativeItem, getStyleFormatGuide } from "../core/creative-item.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { ReferenceStyleStore } from "../local/reference-style.js";
+import { BrandKitStore } from "../local/brand-kits.js";
 import { getLocalStarted } from "../local/agent-guide.js";
-import { getStartedInputSchema } from "../core/agent-guide.js";
+import { getStartedInputSchema, startingPathSchema } from "../core/agent-guide.js";
 import { PRODUCT_HOOKS, getProductHook } from "../core/product-hooks.js";
 import { hookVariantsInputSchema } from "../core/hook-variants.js";
 import { buildHookVariants, getHookBatch } from "../local/hook-variants.js";
@@ -69,6 +70,11 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style-check DIRECTORY             validate pack files, hashes, schema and preview
   style-guide                       read the community format and schema
   style from FILE|URL --id ID [--source-type video|image|page]
+  brand-kit list | get ID [--output FILE] | import --file FILE
+  brand-kit save --id KIT --project ID --revision N [--title NAME]
+  brand-kit apply ID --project ID --revision N [--apply]
+  guide start --id RUN --request TEXT [--source-type product|reference|recording]
+  guide get|metrics | offer|choose --run RUN --revision N --file JSON [--operation ID]
   hooks list | get ID                original bilingual hook library
   hooks build --id BATCH --project ID --revision N --file hooks.json [--apply]
   hooks get-batch BATCH | export BATCH [--retry-failed]
@@ -163,6 +169,25 @@ async function main() {
   const positional = () => { if (!first) throw new KitError("INVALID_INPUT", `${command} needs a positional argument. Run v4v --help.`); return first; };
   const format = () => z.enum(LOCAL_EXPORT_FORMATS).parse(arg("format") || (arg("output")?.endsWith(".mp3") ? "mp3" : arg("output")?.endsWith(".webm") ? "webm" : "mp4"));
   if (command === "doctor") { const report = await doctor(); if (!report.ok) process.exitCode = 1; return report; }
+  if (command === "brand-kit") {
+    const brands = new BrandKitStore(store);
+    if (first === "list") return { kits: await brands.list() };
+    if (first === "get" && second) { const kit = await brands.get(second); if (arg("output")) await atomicWrite(path.resolve(output()), jsonBytes(kit)); return kit; }
+    if (first === "save") return brands.save(projectId(), revision(), arg("id", true)!, arg("title"));
+    if (first === "import") return brands.import(await readJson(path.resolve(arg("file", true)!), 10 * 1024 * 1024));
+    if (first === "apply" && second) { if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both."); return brands.apply(second, projectId(), revision(), !flag("apply")); }
+    throw new KitError("INVALID_INPUT", "Use brand-kit list/get/save/import/apply.");
+  }
+  if (command === "guide") {
+    const factory = new FactoryStore(store);
+    if (first === "start") { const id = arg("id", true)!; await factory.beginGuide(arg("request", true)!, id, { path: startingPathSchema.parse(arg("source-type") || "product"), language: z.enum(["en", "uk"]).parse(arg("language") || "en") }); return factory.get(id); }
+    if (first === "metrics") return factory.metrics();
+    const run = arg("run", true)!;
+    if (first === "get") return factory.get(run);
+    if (first === "offer") { await factory.offerImprovements(run, revision(), arg("operation", true)!, await readJson(path.resolve(arg("file", true)!))); return factory.get(run); }
+    if (first === "choose") { const choice = z.object({ chosenIds: z.array(z.string()).max(3).default([]), done: z.boolean().default(false) }).strict().parse(await readJson(path.resolve(arg("file", true)!))); await factory.chooseImprovements(run, revision(), choice.chosenIds, choice.done); return factory.get(run); }
+    throw new KitError("INVALID_INPUT", "Use guide start/get/offer/choose/metrics.");
+  }
   if (command === "start") return getLocalStarted(store, getStartedInputSchema.parse({ product_type: arg("kind"), path: arg("source-type"), language: arg("language") }));
   if (command === "hooks") {
     if (first === "list") return { hooks: PRODUCT_HOOKS };
