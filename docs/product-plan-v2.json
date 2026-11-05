@@ -73,12 +73,13 @@
       "id": "remix",
       "requirement": "End-to-end original remix",
       "acceptance": "Map recipe onto user product/capture/media and original script, genuine keyword timings, rendered MP4, editable ZIP and reference/result contact sheet; no reference content reused.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Shared strict recipe format and 12 original definitions; local CLI/MCP measured-reference review and dry-run/apply path implemented.",
         "2026-11-05: typecheck/build passed; product-recipes + keyword-scenes 10 tests passed; product-recipes + reference-video 8 tests passed, including actual local MCP/CLI, private review, ZIP and fully decoded 108-frame remix. Hosted adapters, comparison sheets, gallery and broader acceptance remain pending.",
         "2026-11-05: applied remix returns explicit sceneClipIds; new CLI/MCP comparison maps each recipe beat to the actual result clip midpoint and renders a private two-column contact sheet. Typecheck/build and 8 recipe/reference tests passed, including real MCP image output, private provenance separation and fully decoded MP4. Comparison image visually inspected.",
-        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending."
+        "2026-11-05: Hosted private recipe/reference/remix adapters and MCP/HTTP tools passed 3 recipe integration tests, including actual source/remix renders, private comparison image, encrypted OCR/provenance persistence, owner/revocation/hash/revision guards, ZIP separation and read-only OAuth denial. Existing reference suite also passed 3 tests. Paid deep understanding and real campaign benchmarking remain pending.",
+        "2026-11-05: Three original reference/remix pairs completed through measured evidence, review, dry-run/apply and private comparison sheets; actual frames inspected, six films fully played, editable projects verified. Shared genuine-word-timing behavior remains covered by recipe/keyword tests. Deep model quality is a separate uncompleted benchmark."
       ]
     },
     {
@@ -96,8 +97,10 @@
       "id": "deep-quotes",
       "requirement": "Paid reference analysis with advance quote",
       "acceptance": "Account-owned request, price quote, explicit spend authorization, durable idempotency and terminal failure handling; measure actual cost on 3–5 authorized Reels.",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "2026-11-05: Hosted quote/start/status implementation and six transport/billing/recovery tests passed. Native video plus actual evidence, fixed frozen price, explicit authorization, owner checks and durable settlement implemented. Live calls were stubbed; feature disabled until approved tariff and separately authorized 3–5-video quality/cost benchmark."
+      ]
     },
     {
       "id": "hooks",
@@ -114,11 +117,12 @@
       "id": "hook-variants",
       "requirement": "Three hook variants with shared body rendering",
       "acceptance": "build_hook_variants creates editable versions changing only the opening; render body once and reuse it; side-by-side previews, select one or export all three.",
-      "status": "in_progress",
+      "status": "implemented",
       "evidence": [
         "Local core/CLI/MCP and Studio create three editable projects with an identical body/audio. Durable export renders body once, concatenates all three MP4s, saves all to Library and provides preview posters/downloads. Hosted adapter remains pending.",
         "2026-11-05: build/typecheck and 22 focused tests across recipe/reference/hook/onboarding/text-layout passed. Final hook suite 7/7 passed, including real CLI/MCP, durable job, fully decoded MP4s, identical post-cut frame/audio hashes and Studio browser round trip. Skill validation and npm pack include all three start entry files. No public deployment or hosted parity is claimed.",
-        "2026-11-05: Hosted encrypted batches, recovery-safe project creation and shared-body worker exports implemented. Four hook tests and two existing render tests passed across focused runs: three decoded MP4s have identical post-cut frame/audio hashes; multiple batches coexist with ordinary exports. Real browser created, played, downloaded and recovered all three variants after reload."
+        "2026-11-05: Hosted encrypted batches, recovery-safe project creation and shared-body worker exports implemented. Four hook tests and two existing render tests passed across focused runs: three decoded MP4s have identical post-cut frame/audio hashes; multiple batches coexist with ordinary exports. Real browser created, played, downloaded and recovered all three variants after reload.",
+        "2026-11-05: Final V4V standalone build passed actual HTTP MCP and browser phone upload, free reference analysis, music, three playing hook exports and reload recovery. No credits spent."
       ]
     },
     {
@@ -226,7 +230,8 @@
       "status": "in_progress",
       "evidence": [
         "Recipe/remix, music, guide/metrics and reusable-brand adapters implemented and integration-tested in isolated app worktree. Hosted shared-body hook exports, paid deep analysis, full app/browser acceptance and public deployment remain pending. Synthetic fixture tests are not War Era/Cal AI partner acceptance or human beta.",
-        "2026-11-05: Hosted hooks/music/phone-reference acceptance passed through real HTTP MCP and signed-in browser. Production build passed after fixing missing packaged hook CSS. Browser production chunks contain no configured confidential provider names; privacy regression checked. Original partner campaigns, human beta, final full-plan acceptance and manual production deployment remain pending."
+        "2026-11-05: Hosted hooks/music/phone-reference acceptance passed through real HTTP MCP and signed-in browser. Production build passed after fixing missing packaged hook CSS. Browser production chunks contain no configured confidential provider names; privacy regression checked. Original partner campaigns, human beta, final full-plan acceptance and manual production deployment remain pending.",
+        "2026-11-05: Final V4V production build and standalone verification passed: 113 unique tests including 29 privacy checks; 430 public JS chunks with zero configured confidential-provider matches; 52 packaged examples and three pairs verified; real HTTP MCP/mobile upload/music/three-hook export/reload flow. Private War Era import preserved 31 clips, subtitle corrected to 0.64 in an isolated copy; actual 34s 1080x1920 MP4/1020 frames fully decoded and played, output frames inspected, zero credits, 475554ms render. Cal AI originals, human/client beta and manual public deployment remain outstanding. See V4V docs/product-plan-v2-validation.md."
       ]
     },
     {
@@ -235,7 +240,8 @@
       "acceptance": "Real 10–20 person beta/feedback, Windows/Linux CI, conditional December ChatGPT test and January launch schedule; no simulated evidence or premature public claims.",
       "status": "pending",
       "evidence": [
-        "2026-11-05: Complete Kit suite passed 215/215 tests on Linux; authored layout audit passed 776/776 cases. PR #5 CI run 42123581122 failed Ubuntu/Windows before any steps, with macOS still queued at inspection. Check annotations return HTTP 403 for the available token, matching the existing issue #3 infrastructure blocker; no new Windows/macOS pass is claimed."
+        "2026-11-05: Complete Kit suite passed 215/215 tests on Linux; authored layout audit passed 776/776 cases. PR #5 CI run 42123581122 failed Ubuntu/Windows before any steps, with macOS still queued at inspection. Check annotations return HTTP 403 for the available token, matching the existing issue #3 infrastructure blocker; no new Windows/macOS pass is claimed.",
+        "2026-11-05: CI run 42123581122 ultimately failed all three operating systems before runner steps; available token cannot read check annotations (403). Kit PR #5 merged normally into main at 7b501b9; canonical Studio on port 5185 rebuilt/restarted and doctor reports 0.2.0 with 52 example and three pair catalogue entries. No Windows/macOS pass or public production deployment is claimed."
       ]
     }
   ]
