@@ -1,0 +1,728 @@
+{
+ "voiceClipId": "vo",
+ "trackId": "visual",
+ "words": [
+  {
+   "text": "Tired",
+   "start": 0.0,
+   "end": 0.46
+  },
+  {
+   "text": "of",
+   "start": 0.46,
+   "end": 0.66
+  },
+  {
+   "text": "strategy",
+   "start": 0.66,
+   "end": 1.18
+  },
+  {
+   "text": "games",
+   "start": 1.18,
+   "end": 1.72
+  },
+  {
+   "text": "where",
+   "start": 1.72,
+   "end": 2.02
+  },
+  {
+   "text": "whoever",
+   "start": 2.02,
+   "end": 2.3
+  },
+  {
+   "text": "pays",
+   "start": 2.3,
+   "end": 2.78
+  },
+  {
+   "text": "the",
+   "start": 2.78,
+   "end": 3.06
+  },
+  {
+   "text": "most",
+   "start": 3.06,
+   "end": 3.38
+  },
+  {
+   "text": "wins?",
+   "start": 3.38,
+   "end": 3.76
+  },
+  {
+   "text": "War",
+   "start": 4.6,
+   "end": 4.9
+  },
+  {
+   "text": "Era",
+   "start": 4.9,
+   "end": 5.3
+  },
+  {
+   "text": "is",
+   "start": 5.3,
+   "end": 5.86
+  },
+  {
+   "text": "different.",
+   "start": 5.86,
+   "end": 6.42
+  },
+  {
+   "text": "A",
+   "start": 6.98,
+   "end": 7.18
+  },
+  {
+   "text": "free",
+   "start": 7.18,
+   "end": 7.6
+  },
+  {
+   "text": "online",
+   "start": 7.6,
+   "end": 8.18
+  },
+  {
+   "text": "world",
+   "start": 8.18,
+   "end": 8.72
+  },
+  {
+   "text": "at",
+   "start": 8.72,
+   "end": 8.92
+  },
+  {
+   "text": "war",
+   "start": 8.92,
+   "end": 9.32
+  },
+  {
+   "text": "run",
+   "start": 9.32,
+   "end": 9.72
+  },
+  {
+   "text": "by",
+   "start": 9.72,
+   "end": 9.96
+  },
+  {
+   "text": "real",
+   "start": 9.96,
+   "end": 10.42
+  },
+  {
+   "text": "players.",
+   "start": 10.42,
+   "end": 11.06
+  },
+  {
+   "text": "Join",
+   "start": 11.54,
+   "end": 11.98
+  },
+  {
+   "text": "as",
+   "start": 11.98,
+   "end": 12.26
+  },
+  {
+   "text": "a",
+   "start": 12.26,
+   "end": 12.46
+  },
+  {
+   "text": "citizen",
+   "start": 12.46,
+   "end": 12.62
+  },
+  {
+   "text": "of",
+   "start": 12.62,
+   "end": 12.94
+  },
+  {
+   "text": "your",
+   "start": 12.94,
+   "end": 13.18
+  },
+  {
+   "text": "country.",
+   "start": 13.18,
+   "end": 13.78
+  },
+  {
+   "text": "Fight",
+   "start": 14.14,
+   "end": 14.5
+  },
+  {
+   "text": "battles",
+   "start": 14.5,
+   "end": 14.96
+  },
+  {
+   "text": "with",
+   "start": 14.96,
+   "end": 15.24
+  },
+  {
+   "text": "your",
+   "start": 15.24,
+   "end": 15.4
+  },
+  {
+   "text": "allies",
+   "start": 15.4,
+   "end": 15.82
+  },
+  {
+   "text": "and",
+   "start": 15.82,
+   "end": 16.14
+  },
+  {
+   "text": "conquer",
+   "start": 16.14,
+   "end": 16.52
+  },
+  {
+   "text": "territory.",
+   "start": 16.52,
+   "end": 17.26
+  },
+  {
+   "text": "Found",
+   "start": 18.02,
+   "end": 18.12
+  },
+  {
+   "text": "companies,",
+   "start": 18.12,
+   "end": 18.72
+  },
+  {
+   "text": "trade",
+   "start": 19.08,
+   "end": 19.36
+  },
+  {
+   "text": "resources,",
+   "start": 19.36,
+   "end": 19.92
+  },
+  {
+   "text": "and",
+   "start": 20.32,
+   "end": 20.46
+  },
+  {
+   "text": "build",
+   "start": 20.46,
+   "end": 20.76
+  },
+  {
+   "text": "an",
+   "start": 20.76,
+   "end": 20.96
+  },
+  {
+   "text": "economy.",
+   "start": 20.96,
+   "end": 21.36
+  },
+  {
+   "text": "Run",
+   "start": 22.0,
+   "end": 22.28
+  },
+  {
+   "text": "for",
+   "start": 22.28,
+   "end": 22.5
+  },
+  {
+   "text": "office,",
+   "start": 22.5,
+   "end": 22.9
+  },
+  {
+   "text": "write",
+   "start": 23.06,
+   "end": 23.38
+  },
+  {
+   "text": "the",
+   "start": 23.38,
+   "end": 23.56
+  },
+  {
+   "text": "laws,",
+   "start": 23.56,
+   "end": 23.92
+  },
+  {
+   "text": "and",
+   "start": 24.14,
+   "end": 24.36
+  },
+  {
+   "text": "lead",
+   "start": 24.36,
+   "end": 24.62
+  },
+  {
+   "text": "your",
+   "start": 24.62,
+   "end": 24.9
+  },
+  {
+   "text": "nation",
+   "start": 24.9,
+   "end": 25.38
+  },
+  {
+   "text": "as",
+   "start": 25.38,
+   "end": 25.8
+  },
+  {
+   "text": "president.",
+   "start": 25.8,
+   "end": 26.2
+  },
+  {
+   "text": "No",
+   "start": 26.76,
+   "end": 27.18
+  },
+  {
+   "text": "pay",
+   "start": 27.18,
+   "end": 27.48
+  },
+  {
+   "text": "to",
+   "start": 27.48,
+   "end": 27.64
+  },
+  {
+   "text": "win,",
+   "start": 27.64,
+   "end": 27.92
+  },
+  {
+   "text": "100%",
+   "start": 28.38,
+   "end": 29.3
+  },
+  {
+   "text": "free.",
+   "start": 29.3,
+   "end": 29.74
+  },
+  {
+   "text": "Choose",
+   "start": 30.34,
+   "end": 30.46
+  },
+  {
+   "text": "your",
+   "start": 30.46,
+   "end": 30.7
+  },
+  {
+   "text": "side",
+   "start": 30.7,
+   "end": 31.06
+  },
+  {
+   "text": "today",
+   "start": 31.06,
+   "end": 31.48
+  },
+  {
+   "text": "at",
+   "start": 31.48,
+   "end": 32.0
+  },
+  {
+   "text": "warera.io",
+   "start": 32.0,
+   "end": 33.44
+  }
+ ],
+ "beats": [
+  {
+   "wordIndex": 0,
+   "keyword": "Tired",
+   "sceneId": "hf-media-hook",
+   "props": {
+    "title": "PAY TO WIN?",
+    "label": "STRATEGY GAMES",
+    "dim": 0.6,
+    "wordTimes": [
+     2.3,
+     3.06,
+     3.38
+    ]
+   },
+   "transition": null,
+   "mediaAssetId": "a42159d8-4a38-4221-9aeb-fa21510239eb"
+  },
+  {
+   "wordIndex": 10,
+   "keyword": "War",
+   "sceneId": "hf-brand-outro",
+   "props": {
+    "variant": "reveal",
+    "title": "WAR ERA",
+    "subtitle": "is different",
+    "glow": 0.9,
+    "titleSize": 0.2,
+    "titleY": 0.46
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "a3eb47c6-966a-4cf1-9d44-519b06f1206e"
+  },
+  {
+   "wordIndex": 14,
+   "keyword": "A",
+   "sceneId": "hf-image-camera",
+   "props": {
+    "safeX": 0,
+    "safeY": 0.076,
+    "safeWidth": 1,
+    "safeHeight": 0.62,
+    "title": "A WORLD AT WAR",
+    "tags": [
+     "FREE",
+     "ONLINE",
+     "PLAYER-RUN"
+    ],
+    "tagsY": 0.2,
+    "fromX": 0.5,
+    "fromY": 0.4,
+    "targetX": 0.45,
+    "targetY": 0.42,
+    "fromZoom": 1,
+    "zoom": 1.3,
+    "moveSeconds": 1.2,
+    "pinX": 0.447,
+    "pinY": 0.468
+   },
+   "transition": {
+    "kind": "zoom-through",
+    "duration": 0.3
+   },
+   "mediaAssetId": "393df607-512f-4845-b2df-79e003308d5e"
+  },
+  {
+   "wordIndex": 20,
+   "keyword": "run",
+   "sceneId": "hf-image-camera",
+   "props": {
+    "safeX": 0,
+    "safeY": 0.076,
+    "safeWidth": 1,
+    "safeHeight": 0.62,
+    "title": "RUN BY REAL PLAYERS",
+    "tags": [
+     "FREE",
+     "ONLINE",
+     "PLAYER-RUN"
+    ],
+    "tagsY": 0.2,
+    "fromX": 0.45,
+    "fromY": 0.42,
+    "targetX": 0.447,
+    "targetY": 0.468,
+    "fromZoom": 1.3,
+    "zoom": 2.0,
+    "moveSeconds": 0.8
+   },
+   "transition": null,
+   "mediaAssetId": "393df607-512f-4845-b2df-79e003308d5e"
+  },
+  {
+   "wordIndex": 24,
+   "keyword": "Join",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "title": "JOIN AS A CITIZEN",
+    "cropX": 0.027,
+    "cropY": 0.157,
+    "cropWidth": 0.946,
+    "cropHeight": 0.132,
+    "highlightX": 0.3,
+    "highlightY": 0.54,
+    "highlightWidth": 0.44,
+    "highlightHeight": 0.17
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "f3453cf5-5366-4a45-b0f4-b9cee5824bde"
+  },
+  {
+   "wordIndex": 31,
+   "keyword": "Fight",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "title": "FIGHT BATTLES",
+    "cropX": 0.0,
+    "cropY": 0.243,
+    "cropWidth": 1.0,
+    "cropHeight": 0.18,
+    "highlightX": 0.0,
+    "highlightY": 0.627,
+    "highlightWidth": 1.0,
+    "highlightHeight": 0.288,
+    "counterFrom": 50,
+    "counterTo": 69.89,
+    "counterDecimals": 2,
+    "counterSuffix": "%",
+    "counterStart": 0.4,
+    "counterDuration": 1.4,
+    "counterBar": true,
+    "barRegion": [
+     0,
+     0.627,
+     0.7,
+     0.288
+    ]
+   },
+   "transition": {
+    "kind": "whip-right",
+    "duration": 0.2
+   },
+   "mediaAssetId": "d08a1dc4-1e0a-4ccf-8bc6-7197e7f7c164"
+  },
+  {
+   "wordIndex": 37,
+   "keyword": "conquer",
+   "sceneId": "hf-image-camera",
+   "props": {
+    "safeX": 0,
+    "safeY": 0.076,
+    "safeWidth": 1,
+    "safeHeight": 0.62,
+    "title": "CONQUER TERRITORY",
+    "fromX": 0.447,
+    "fromY": 0.468,
+    "targetX": 0.737,
+    "targetY": 0.203,
+    "fromZoom": 1.7,
+    "zoom": 2.3,
+    "moveSeconds": 0.8
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "393df607-512f-4845-b2df-79e003308d5e"
+  },
+  {
+   "wordIndex": 39,
+   "keyword": "Found",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "title": "FOUND COMPANIES",
+    "cropX": 0.04,
+    "cropY": 0.496,
+    "cropWidth": 0.92,
+    "cropHeight": 0.284,
+    "highlightX": 0.2,
+    "highlightY": 0.27,
+    "highlightWidth": 0.32,
+    "highlightHeight": 0.17
+   },
+   "transition": {
+    "kind": "whip-right",
+    "duration": 0.2
+   },
+   "mediaAssetId": "cc0c638b-ee61-4c3e-8808-dfc23b706702"
+  },
+  {
+   "wordIndex": 41,
+   "keyword": "trade",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "maxHeight": 0.62,
+    "title": "TRADE & BUILD",
+    "cropX": 0.04,
+    "cropY": 0.0998,
+    "cropWidth": 0.8,
+    "cropHeight": 0.0567,
+    "highlightX": 0.01,
+    "highlightY": 0.04,
+    "highlightWidth": 0.98,
+    "highlightHeight": 0.92,
+    "card2Crop": [
+     0.04,
+     0.2106,
+     0.92,
+     0.2432
+    ],
+    "card2Highlight": [
+     0.03,
+     0.73,
+     0.82,
+     0.2
+    ]
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "cc0c638b-ee61-4c3e-8808-dfc23b706702"
+  },
+  {
+   "wordIndex": 47,
+   "keyword": "Run",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "title": "RUN FOR OFFICE",
+    "cropX": 0.0267,
+    "cropY": 0.2204,
+    "cropWidth": 0.946,
+    "cropHeight": 0.0517,
+    "highlightX": 0.78,
+    "highlightY": 0.05,
+    "highlightWidth": 0.15,
+    "highlightHeight": 0.9
+   },
+   "transition": {
+    "kind": "whip-right",
+    "duration": 0.2
+   },
+   "mediaAssetId": "e9391d38-4e43-4d13-9c6c-0b81e9373358"
+  },
+  {
+   "wordIndex": 50,
+   "keyword": "write",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "maxHeight": 0.62,
+    "title": "WRITE THE LAWS",
+    "cropX": 0.04,
+    "cropY": 0.3325,
+    "cropWidth": 0.92,
+    "cropHeight": 0.0651,
+    "highlightX": 0.02,
+    "highlightY": 0.05,
+    "highlightWidth": 0.96,
+    "highlightHeight": 0.9,
+    "card2Crop": [
+     0.04,
+     0.4064,
+     0.92,
+     0.077
+    ],
+    "card3Crop": [
+     0.04,
+     0.4913,
+     0.92,
+     0.08
+    ]
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "e9391d38-4e43-4d13-9c6c-0b81e9373358"
+  },
+  {
+   "wordIndex": 54,
+   "keyword": "lead",
+   "sceneId": "hf-screen-focus",
+   "props": {
+    "dim": 0.8,
+    "maxWidth": 0.95,
+    "title": "LEAD YOUR NATION",
+    "cropX": 0.027,
+    "cropY": 0.157,
+    "cropWidth": 0.946,
+    "cropHeight": 0.132,
+    "highlightX": 0.29,
+    "highlightY": 0.7,
+    "highlightWidth": 0.5,
+    "highlightHeight": 0.17
+   },
+   "transition": {
+    "kind": "whip-right",
+    "duration": 0.2
+   },
+   "mediaAssetId": "f3453cf5-5366-4a45-b0f4-b9cee5824bde"
+  },
+  {
+   "wordIndex": 59,
+   "keyword": "No",
+   "sceneId": "hf-color-card",
+   "props": {
+    "title": "NO PAY TO WIN",
+    "label": "WAR ERA"
+   },
+   "transition": {
+    "kind": "zoom-through",
+    "duration": 0.25
+   }
+  },
+  {
+   "wordIndex": 63,
+   "keyword": "100%",
+   "sceneId": "hf-color-card",
+   "props": {
+    "title": "FREE",
+    "counterFrom": 0,
+    "counterTo": 100,
+    "counterSuffix": "%",
+    "counterDuration": 0.85,
+    "counterY": 0.4
+   },
+   "transition": null
+  },
+  {
+   "wordIndex": 65,
+   "keyword": "Choose",
+   "sceneId": "hf-brand-outro",
+   "props": {
+    "title": "CHOOSE YOUR SIDE",
+    "items": [
+     "FREE",
+     "ONLINE",
+     "PLAYER-RUN"
+    ],
+    "cta": "WARERA.IO \u00b7 JOIN FREE",
+    "glow": 0.8
+   },
+   "transition": {
+    "kind": "whip-left",
+    "duration": 0.2
+   },
+   "mediaAssetId": "a3eb47c6-966a-4cf1-9d44-519b06f1206e"
+  }
+ ]
+}
