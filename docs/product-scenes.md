@@ -58,3 +58,60 @@ v4v keyword-scenes PROJECT --revision N --file plan.json
 MCP: `build_keyword_scenes` with `project_id`, `revision`, `plan` and `dry_run` (defaults to true). The shared core also exports `buildKeywordScenes(timeline, plan)` for scripts.
 
 The builder converts `voice.start + (word.start - voice.trimStart) / voice.speed` to the nearest frame. A scene ends at the next selected keyword; the last ends with the retained narration. It rejects out-of-range words, mismatched keywords, duplicate/reversed indices, cuts too short to render, locked/hidden tracks and overlaps with existing clips. It preserves narration and existing edits. The output includes operations, original source times, frame boundaries and warnings for holds above `maxHoldSeconds` (default 1.5). Review the proposed cuts, then apply them at the same revision. No transcription, paid generation or publication is performed.
+
+## Larger brand and UI beats
+
+In **Tags, logo & button**, choose **Large centred brand reveal** (`variant: "reveal"`). `titleSize` is a fraction of the canvas short edge (default 0.2 for reveal, 0.09 for the ordinary outro); `titleY` is the heading's vertical centre (0–1). The ordinary outro keeps its previous layout when these options are omitted.
+
+Screen focus now accepts `maxWidth` and `maxHeight`: the maximum fraction of the frame occupied by the lifted card or complete card stack. Defaults remain 0.85 / 0.52; use 0.95 for a nearly full-width detail. `card2Crop` and `card3Crop` add up to three cards from the same source image/video. Each is `[left, top, width, height]` in normalized **source** coordinates. `card2Highlight` and `card3Highlight` use the same four values relative to their individual crops. The first card retains the original `cropX/Y/Width/Height` and highlight fields. The stack fits inside the chosen maximum size and keeps gaps between cards; choose appropriate crops and check the actual frame.
+
+```json
+{
+  "cropX": 0.1, "cropY": 0.2, "cropWidth": 0.8, "cropHeight": 0.15,
+  "card2Crop": [0.1, 0.4, 0.8, 0.15],
+  "card3Crop": [0.1, 0.6, 0.8, 0.15],
+  "maxWidth": 0.95, "maxHeight": 0.8
+}
+```
+
+## Animated numbers and percentage bars
+
+On `hf-color-card` or `hf-screen-focus`, supplying `counterTo` enables the counter. `counterFrom` defaults to zero; `counterStart` and `counterDuration` are local scene seconds, defaulting to 0 and 1. `counterDecimals` controls 0–4 decimal places; prefix/suffix are literal text. Values interpolate linearly and seek deterministically, including backwards. They are authored values, not live product data.
+
+```json
+{
+  "counterFrom": 50, "counterTo": 69.89, "counterDecimals": 2,
+  "counterSuffix": "%", "counterDuration": 1,
+  "counterBar": true
+}
+```
+
+`counterY` controls the vertical centre of the number. `counterBar` adds a 0–100 percentage fill; the displayed numeric value is preserved, while fill is bounded to that range. Optional `barRegion: [left, top, width, height]` places the bar inside the **first lifted crop** for screen focus, or relative to the **frame** for colour cards. This lets an authored bar line up with the actual UI. A colour card can contain only the counter, with no heading.
+
+## Camera bounds, independent pins and tags
+
+`safeX`, `safeY`, `safeWidth`, `safeHeight` define the part of the source image that the camera may expose. Omitted width/height extend to the source edge. For a phone capture, `safeY: 0.07` excludes the top 7% throughout the move. The camera covers the frame using this safe region and clamps both endpoints and intermediate positions to it. Target/start and pin coordinates remain relative to the **original source**, so existing coordinates retain their meaning.
+
+`pinX` / `pinY` default to `targetX` / `targetY`; set them separately when the pin should sit away from the camera centre. Targets near an edge may remain off-centre because exposing pixels outside the safe region is disallowed.
+
+All eight scenes accept `tags: ["FREE", "ONLINE", "PLAYER-RUN"]` and optional `tagsY` (top of the row, 0–1). The outro's existing `items` remains supported; explicit `tags` takes precedence. Tags are editable overlays, so they can remain visible during a map or UI beat. Use only verified product claims.
+
+## SVG logos
+
+Import self-contained SVG files through ordinary Media upload, `media` CLI, or the media MCP tool. SVGs are decoded as images in Chromium, including non-zero `viewBox` origins; FFprobe is not used to determine their dimensions. Their original bytes and MIME type are preserved in portable ZIP. The renderer rasterizes vectors at up to a 2048-pixel long edge for crisp scene media. SVG imports are limited to 8 MiB / 40 megapixels, and external image/font dependencies should be embedded before import.
+
+## Transitions on keyword cuts
+
+Add `transition` to the keyword plan to set the default for incoming cuts. A beat can override it with its own `transition`, or use `transition: null` for a hard cut. The first beat has no incoming transition. For example:
+
+```json
+{
+  "transition": { "kind": "whip-left", "duration": 0.25 },
+  "beats": [
+    { "wordIndex": 0, "sceneId": "hf-brand-outro", "mediaAssetId": "logo", "props": { "title": "YOUR BRAND", "variant": "reveal" } },
+    { "wordIndex": 4, "sceneId": "hf-image-camera", "mediaAssetId": "map", "props": { "targetX": 0.6, "targetY": 0.2 }, "transition": { "kind": "zoom-through", "duration": 0.3 } }
+  ]
+}
+```
+
+Combine this fragment with `voiceClipId` and actual word timings. `whip-left` / `whip-right` slide both scenes with blur; `zoom-through` enlarges the outgoing logo/scene while the incoming scene appears. Existing transition kinds also work. Transitions use symmetric held handles around the selected keyword and preserve all cut frames, narration timing and total duration. The builder rounds transition duration down to frames and caps it to the shorter adjacent scene; each atomic build supports at most 100 operations, counting scenes and transitions. All transition controls also remain available in Studio's Transitions panel.

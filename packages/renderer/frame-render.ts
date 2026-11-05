@@ -95,6 +95,14 @@ export function compositeTransition(c: CanvasRenderingContext2D, a: HTMLCanvasEl
   c.save();
   if (kind === "dip-black" || kind === "dip-white") {
     c.fillStyle = kind === "dip-black" ? "#000000" : "#ffffff"; c.fillRect(0, 0, w, h); c.globalAlpha = Math.abs(p * 2 - 1); c.drawImage(p < 0.5 ? a : b, 0, 0);
+  } else if (kind === "whip-left" || kind === "whip-right") {
+    const direction = kind === "whip-left" ? -1 : 1;
+    c.filter = `blur(${Math.sin(p * Math.PI) * w * .025}px)`;
+    c.drawImage(a, direction * p * w, 0); c.drawImage(b, -direction * (1 - p) * w, 0);
+  } else if (kind === "zoom-through") {
+    const scaleA = 1 + p * 3, scaleB = .5 + p * .5;
+    c.translate(w / 2, h / 2); c.globalAlpha = 1 - p; c.drawImage(a, -w * scaleA / 2, -h * scaleA / 2, w * scaleA, h * scaleA);
+    c.globalAlpha = p; c.drawImage(b, -w * scaleB / 2, -h * scaleB / 2, w * scaleB, h * scaleB);
   } else if (kind.startsWith("slide-")) {
     const horizontal = kind.endsWith("left") || kind.endsWith("right"), direction = kind.endsWith("left") || kind.endsWith("up") ? -1 : 1;
     c.drawImage(a, horizontal ? direction * p * w : 0, horizontal ? 0 : direction * p * h);

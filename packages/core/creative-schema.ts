@@ -9,7 +9,7 @@ import { brandFontSchema } from "./brand-font.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
 export const STYLE_VERSION = "1.0.0";
-export const TRANSITION_IDS = ["dissolve", "dip-black", "dip-white", "wipe-left", "wipe-right", "wipe-up", "wipe-down", "slide-left", "slide-right", "slide-up", "slide-down", "iris-open", "iris-close", "zoom-in", "zoom-out", "blur", "pixelate", "diagonal", "clock", "split"] as const;
+export const TRANSITION_IDS = ["dissolve", "dip-black", "dip-white", "wipe-left", "wipe-right", "wipe-up", "wipe-down", "slide-left", "slide-right", "slide-up", "slide-down", "iris-open", "iris-close", "zoom-in", "zoom-out", "blur", "pixelate", "diagonal", "clock", "split", "whip-left", "whip-right", "zoom-through"] as const;
 export const EASING_IDS = ["linear", "ease-in", "ease-out", "ease-in-out", "back-out", "step"] as const;
 export const EFFECT_IDS = ["brightness", "contrast", "saturation", "grayscale", "sepia", "hue", "blur", "vignette", "grain", "pixelate"] as const;
 export const ANIMATION_PROPERTIES = ["x", "y", "width", "height", "rotation", "opacity", "scale"] as const;

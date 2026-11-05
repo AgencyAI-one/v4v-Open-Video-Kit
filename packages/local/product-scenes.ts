@@ -19,6 +19,6 @@ export async function buildProjectKeywordScenes(store: ProjectStore, projectId: 
   const voice = project.timeline.clips.find(clip => clip.id === input.voiceClipId);
   if (!project.assets.some(asset => asset.id === voice?.assetId && asset.hasAudio)) throw new KitError("MISSING_ASSET", "Import the actual narration audio or video before keyword assembly.");
   const plan = buildKeywordScenes(project.timeline, input);
-  for (const op of plan.operations) if (op.clip.motion?.mediaAssetId && !project.assets.some(a => a.id === op.clip.motion!.mediaAssetId && a.kind !== "audio")) throw new KitError("MISSING_ASSET", `Import scene image/video ${op.clip.motion.mediaAssetId} before building.`);
+  for (const op of plan.operations) if (op.type === "add_clip" && op.clip.motion?.mediaAssetId && !project.assets.some(a => a.id === op.clip.motion!.mediaAssetId && a.kind !== "audio")) throw new KitError("MISSING_ASSET", `Import scene image/video ${op.clip.motion.mediaAssetId} before building.`);
   return { projectId, revision, dryRun, ...plan, ...(dryRun ? {} : { project: store.view(await store.edit(projectId, revision, plan.operations)) }) };
 }

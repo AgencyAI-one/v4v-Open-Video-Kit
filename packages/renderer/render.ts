@@ -1,4 +1,5 @@
 import { loadEditorFonts } from "../core/fonts.js";
+import { decodeImageBitmap } from "./image-bitmap.js";
 import { audioEnvelopePoints } from "../core/audio-envelope.js";
 import { HtmlRasterProxy } from "./html-raster.js";
 import { drawKitFrame as drawEditorFrame } from "./frame-render.js";
@@ -70,7 +71,7 @@ export class EditorResources {
     if (this.aborted.signal.aborted)
       throw new DOMException("Cancelled", "AbortError");
     if (media.kind === "image") {
-      const image = await createImageBitmap(blob);
+      const image = await decodeImageBitmap(blob);
       if (this.aborted.signal.aborted) {
         image.close();
         throw new DOMException("Cancelled", "AbortError");

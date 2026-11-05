@@ -1,7 +1,7 @@
 import { techniqueIdSchema } from "./techniques.js";
 import { z } from "zod";
 
-export type MotionField = { key: string; label: string; type: "text" | "paragraph" | "items" | "number" | "values"; placeholder?: string };
+export type MotionField = { key: string; label: string; type: "text" | "paragraph" | "items" | "number" | "values" | "select" | "boolean"; options?: readonly { value: string; label: string }[]; placeholder?: string };
 const title: MotionField = { key: "title", label: "Heading", type: "text" }, subtitle: MotionField = { key: "subtitle", label: "Supporting text", type: "paragraph" }, items: MotionField = { key: "items", label: "Items, one per line", type: "items" };
 export const MOTION_BLOCK_DEFINITIONS = [
   { id: "title", name: "Opening title", description: "An editable headline with a supporting line.", fields: [title, subtitle] },

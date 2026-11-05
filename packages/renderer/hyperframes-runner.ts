@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HF_BRIDGE, type SceneConfig, type FrameRequest, type FrameState } from "./hyperframes-protocol.js";
-import { fitHyperframesText as fit, renderProductScene } from "./hyperframes-product-scenes.js";
+import { fitHyperframesText as fit, renderProductScene, renderSceneTags } from "./hyperframes-product-scenes.js";
 
 // This entry runs only in an opaque-origin sandbox. No project-supplied script is executed.
 const runtime = window as unknown as { __player?: { pause(): void; seek(time: number): Promise<void> | void }; __renderReady?: boolean; THREE?: typeof THREE; __hyperframes?: { registerFrameSource(source: { element: Element; render: (time: number) => void }): () => void } };
@@ -68,6 +68,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
     }
   }
   renderProductScene(config, request);
+  renderSceneTags(config, request);
   if (renderer) {
     const cw = Math.max(1, Math.round(w * .9)), ch = Math.max(1, Math.round(h * .44));
     style("three", { left: `${w * .05}px`, top: `${h * .39}px`, width: `${cw}px`, height: `${ch}px`, display: media ? "block" : "none" });
@@ -76,7 +77,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
   await runtime.__player!.seek(time);
   return [stage, ...stage.querySelectorAll<HTMLElement>("[id]")].map(el => {
     const computed = getComputedStyle(el), copy = el.style.cssText + `;opacity:${computed.opacity};transform:${computed.transform};`;
-    return { id: el.id, style: copy, ...(el instanceof HTMLCanvasElement && media && (renderer && el.id === "hf-three" || config.packageId === "hf-screen-focus" && el.id === "hf-detail") ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
+    return { id: el.id, style: copy, ...(el.id === "hf-counter" ? { text: el.textContent || "" } : {}), ...(el instanceof HTMLCanvasElement && media && (renderer && el.id === "hf-three" || config.packageId === "hf-screen-focus" && el.id.startsWith("hf-detail")) ? { bitmap: el.toDataURL("image/png"), width: el.width, height: el.height } : {}) };
   });
 }
 let pending = Promise.resolve();

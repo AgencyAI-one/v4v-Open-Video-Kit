@@ -1,20 +1,23 @@
 import { z } from "zod";
 import { captionWordSchema, clipSchema, newId, type Timeline } from "./schema.js";
 import { HYPERFRAMES_PACKAGES } from "./hyperframes.js";
-import { motionSchema } from "./creative-schema.js";
+import { motionSchema, transitionSchema } from "./creative-schema.js";
 import { applyEditorOperations } from "./operations.js";
 import { hyperframesScene } from "./hyperframes-scenes.js";
 
+const beatTransitionSchema = transitionSchema.pick({ kind: true, duration: true, easing: true });
 export const keywordScenePlanSchema = z.object({
   voiceClipId: z.string().min(1).max(100),
   trackId: z.string().min(1).max(100).default("visual"),
   words: z.array(captionWordSchema).min(1).max(5000).optional(),
+  transition: beatTransitionSchema.optional(),
   beats: z.array(z.object({
     wordIndex: z.number().int().nonnegative(),
     keyword: z.string().min(1).max(200).optional(),
     sceneId: z.enum(HYPERFRAMES_PACKAGES.map(p => p.id) as [string, ...string[]]),
     mediaAssetId: z.string().min(1).max(100).optional(),
     props: motionSchema.shape.props,
+    transition: beatTransitionSchema.nullable().optional(),
   }).strict()).min(1).max(100),
   maxHoldSeconds: z.number().finite().min(.5).max(10).default(1.5),
 }).strict();
@@ -52,8 +55,18 @@ export function buildKeywordScenes(timeline: Timeline, raw: KeywordScenePlan) {
   });
   for (const clip of clips) if (timeline.clips.some(existing => existing.trackId === clip.trackId && existing.start < clip.start + clip.duration - .000001 && existing.start + existing.duration > clip.start + .000001)) throw new Error("Keyword scenes overlap existing clips. Choose an empty visual layer or clear the intended range first.");
   const operations = clips.map(clip => ({ type: "add_clip" as const, clip }));
-  applyEditorOperations(timeline, operations);
+  const transitions = clips.slice(1).flatMap((clip, i) => {
+    const choice = beats[i + 1].transition === undefined ? plan.transition : beats[i + 1].transition;
+    if (!choice) return [];
+    // A conservative full-duration cap also prevents neighbouring transition windows from overlapping.
+    const duration = Math.floor((Math.min(choice.duration, clips[i].duration, clip.duration) + 1e-8) * timeline.fps) / timeline.fps;
+    if (duration < .04) throw new Error("The chosen transition is shorter than a renderable frame interval.");
+    return [{ type: "set_transition" as const, transition: transitionSchema.parse({ ...choice, duration, id: newId(), fromClipId: clips[i].id, toClipId: clip.id }) }];
+  });
+  if (operations.length + transitions.length > 100) throw new Error("Keep each keyword build within 100 operations (scenes plus transitions). Split the plan into smaller builds.");
+  const edits = [...operations, ...transitions];
+  applyEditorOperations(timeline, edits);
   const warnings = clips.flatMap((clip, i) => clip.duration > plan.maxHoldSeconds ? [`${beats[i].word}: ${clip.duration.toFixed(2)} s hold. Add another sourced keyword beat if the visual should change sooner.`] : []);
   if (clips[0].start > voice.start + 1 / timeline.fps) warnings.unshift("The first selected keyword starts after narration begins; supply an opening image or select an earlier word.");
-  return { operations, beats: beats.map((beat, i) => ({ wordIndex: beat.wordIndex, word: beat.word, sourceTime: beat.sourceTime, timelineTime: beat.timelineTime, startFrame: beat.startFrame, endFrame: Math.round((clips[i].start + clips[i].duration) * timeline.fps), sceneId: beat.sceneId })), warnings, timing: "source word seconds → narration trim/speed → nearest timeline frame" };
+  return { operations: edits, beats: beats.map((beat, i) => ({ wordIndex: beat.wordIndex, word: beat.word, sourceTime: beat.sourceTime, timelineTime: beat.timelineTime, startFrame: beat.startFrame, endFrame: Math.round((clips[i].start + clips[i].duration) * timeline.fps), sceneId: beat.sceneId })), warnings, timing: "source word seconds → narration trim/speed → nearest timeline frame" };
 }

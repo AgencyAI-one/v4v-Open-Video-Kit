@@ -368,7 +368,10 @@
             "pixelate",
             "diagonal",
             "clock",
-            "split"
+            "split",
+            "whip-left",
+            "whip-right",
+            "zoom-through"
           ]
         },
         "caption": {

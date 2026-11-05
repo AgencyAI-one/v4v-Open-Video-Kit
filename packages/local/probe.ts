@@ -1,10 +1,12 @@
 import { runProcess } from "./process.js";
 import { KitError } from "./errors.js";
+import { probeSvg } from "./svg-probe.js";
 
 export const SAFE_MEDIA_INPUT = ["-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,matroska,webm,mp3,wav,ogg,aac,flac,image2,png_pipe,jpeg_pipe,webp_pipe,bmp_pipe,gif"];
 export type MediaProbe = { kind: "video" | "image" | "audio"; duration: number; width?: number; height?: number; hasAudio: boolean; codec: string; mimeType: string; fps?: number };
 type Stream = { codec_type?: string; codec_name?: string; width?: number; height?: number; duration?: string; avg_frame_rate?: string; nb_frames?: string; disposition?: { attached_pic?: number } };
 export async function probeMedia(file: string): Promise<MediaProbe> {
+  const svg = await probeSvg(file); if (svg) return svg;
   const { stdout } = await runProcess(process.env.V4V_FFPROBE || "ffprobe", ["-v", "error", ...SAFE_MEDIA_INPUT, "-show_entries", "format=format_name,duration:stream=codec_type,codec_name,width,height,duration,avg_frame_rate,nb_frames:stream_disposition=attached_pic", "-of", "json", file], { timeout: 20000, maxBytes: 131072 });
   const info = JSON.parse(stdout) as { format?: { duration?: string; format_name?: string }; streams?: Stream[] };
   const video = info.streams?.find(s => s.codec_type === "video" && !s.disposition?.attached_pic), audio = info.streams?.find(s => s.codec_type === "audio");

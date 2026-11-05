@@ -35,3 +35,16 @@ describe("keyword-timed assembly", () => {
     expect(result.operations).toHaveLength(1);
   });
 });
+
+it("adds bounded keyword transitions and per-beat overrides without extending the narration", () => {
+  const timeline = film(), original = structuredClone(timeline);
+  const built = buildKeywordScenes(timeline, { ...plan, transition: { kind: "whip-left", duration: .3 }, beats: [plan.beats[0], plan.beats[1], { ...plan.beats[2], transition: { kind: "zoom-through", duration: 2 } }] });
+  const edited = applyEditorOperations(timeline, built.operations);
+  expect(edited.transitions?.map(t => t.kind)).toEqual(["whip-left", "zoom-through"]);
+  expect(edited.transitions?.[0].duration).toBe(7 / 24);
+  expect(edited.transitions?.[1].duration).toBe(22 / 24);
+  expect(edited.clips.at(-1)!.start + edited.clips.at(-1)!.duration).toBe(5);
+  expect(edited.clips[0]).toEqual(original.clips[0]); expect(timeline).toEqual(original);
+  const cuts = buildKeywordScenes(timeline, { ...plan, transition: { kind: "dissolve", duration: .2 }, beats: [plan.beats[0], { ...plan.beats[1], transition: null }, plan.beats[2]] });
+  expect(cuts.operations.filter(op => op.type === "set_transition")).toHaveLength(1);
+});

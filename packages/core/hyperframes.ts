@@ -16,6 +16,7 @@ export const HYPERFRAMES_CAPABILITIES = {
   preview: true, localExport: true, browserExport: true, bundledOnly: true,
   arbitraryHtmlImport: false, arbitraryScriptExecution: false, model3dImport: false,
   screenDetail: true, imageTargetCamera: true, mediaHook: true, colorStatement: true, brandOutro: true,
+  brandReveal: true, animatedCounter: true, stackedSourceCrops: true, cameraSafeRegion: true, reusableTags: true, keywordTransitions: true, svgLogos: true,
   portableBrandFonts: true, keywordSceneBuilder: "build_keyword_scenes",
   guide: "v4v://hyperframes",
 };
@@ -29,7 +30,8 @@ export function getHyperframesGuide() {
       "Edit motion.props, motion.styleOverrides and mediaAssetId with revisioned editor operations. Keep htmlPackageId when updating the motion object.",
       "Use text/style/media controls in the shared editor, or the same operations through MCP. Kit owns persistence, undo and clip timing.",
       "Show what is being said at each meaningful keyword: use hf-screen-focus for a real UI crop and outline, hf-image-camera for image-relative target coordinates, hf-media-hook for centred words over media, hf-color-card for supplied slogans/numbers, and hf-brand-outro for tags/logo/CTA.",
-      "For genuine word timings use build_keyword_scenes (dry_run first), selecting wordIndex for each beat. Source times are converted through narration trim/speed and rounded to frames. Review long-hold warnings; often 1–1.5 s per visual beat works for a short reel. The builder does not invent words or evidence.",
+      "Use hf-brand-outro variant=reveal for a large centred brand name; titleSize and titleY control it. Screen focus accepts maxWidth/maxHeight and card2Crop/card3Crop [left,top,width,height] from the same source. Colour/focus scenes accept counterFrom/counterTo/counterDuration/counterDecimals and counterBar for supplied numbers. Camera safeX/Y/Width/Height exclude source chrome; pinX/Y can differ from targetX/Y. All scenes accept tags and tagsY.",
+      "For genuine word timings use build_keyword_scenes (dry_run first), selecting wordIndex for each beat. Source times are converted through narration trim/speed and rounded to frames. Optional plan.transition or per-beat transition adds whip-left/right, zoom-through or existing transitions using held handles, without extending narration. Review long-hold warnings; often 1–1.5 s per visual beat works for a short reel. The builder does not invent words or evidence.",
       "Select a captured font in Studio or import a permitted WOFF2/WOFF/TTF/OTF (or captured fonts/font-N.json) with import_editor_brand_font. Font bytes travel with the project and ZIP; brand.accent accepts the actual brand hex colour.",
       "Inspect actual frames and text layout, then export the saved revision. 3D requires WebGL2; missing support fails explicitly.",
     ],

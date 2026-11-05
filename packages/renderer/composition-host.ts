@@ -79,6 +79,8 @@ export class CompositionHost {
     group.append(from.wrapper, to.wrapper);
     if (kind === "dissolve") { to.wrapper.style.opacity = String(p); return; }
     if (kind === "dip-black" || kind === "dip-white") { group.style.background = kind === "dip-black" ? "#000" : "#fff"; from.wrapper.style.opacity = String(p < .5 ? 1 - 2 * p : 0); to.wrapper.style.opacity = String(p < .5 ? 0 : 2 * p - 1); return; }
+    if (kind === "whip-left" || kind === "whip-right") { const direction = kind === "whip-left" ? -1 : 1; group.style.filter = `blur(${Math.sin(p * Math.PI) * w * .025}px)`; from.wrapper.style.transform = `translateX(${direction * p * w}px)`; to.wrapper.style.transform = `translateX(${-direction * (1 - p) * w}px)`; return; }
+    if (kind === "zoom-through") { from.wrapper.style.transform = `scale(${1 + p * 3})`; from.wrapper.style.opacity = String(1 - p); to.wrapper.style.transform = `scale(${.5 + p * .5})`; to.wrapper.style.opacity = String(p); return; }
     if (kind.startsWith("slide-")) { const horizontal = kind.endsWith("left") || kind.endsWith("right"), sign = kind.endsWith("left") || kind.endsWith("up") ? -1 : 1; from.wrapper.style.transform = `translate(${horizontal ? sign * p * w : 0}px,${horizontal ? 0 : sign * p * h}px)`; to.wrapper.style.transform = `translate(${horizontal ? -sign * (1 - p) * w : 0}px,${horizontal ? 0 : -sign * (1 - p) * h}px)`; return; }
     if (kind === "zoom-in" || kind === "zoom-out") { to.wrapper.style.opacity = String(p); to.wrapper.style.transform = `scale(${kind === "zoom-in" ? 1.4 - .4 * p : .6 + .4 * p})`; return; }
     if (kind === "blur") { from.wrapper.style.opacity = p < .5 ? "1" : "0"; to.wrapper.style.opacity = p < .5 ? "0" : "1"; group.style.filter = `blur(${Math.sin(p * Math.PI) * 20}px)`; return; }

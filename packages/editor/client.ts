@@ -1,3 +1,5 @@
+import { decodeImageBitmap } from "../renderer/image-bitmap.js";
+
 export async function editorRequest<T>(
   url: string,
   init?: RequestInit,
@@ -28,7 +30,7 @@ export async function probeLocalMedia(
   kind: "video" | "image" | "audio",
 ) {
   if (kind === "image") {
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await decodeImageBitmap(file, 0);
     const dimensions = {
       duration: 0,
       width: bitmap.width,

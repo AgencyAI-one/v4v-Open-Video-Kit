@@ -12,7 +12,7 @@ import { probeMedia } from "./probe.js";
 
 export const assetSchema = z.object({
   id: z.string().regex(/^[a-zA-Z0-9:_-]{1,100}$/), name: z.string().min(1).max(255), kind: z.enum(["image", "video", "audio"]),
-  sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().nonnegative(), mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/bmp", "video/mp4", "video/webm", "audio/mpeg", "audio/wav", "audio/ogg", "audio/flac", "audio/mp4", "application/octet-stream"]), duration: z.number().finite().nonnegative(),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().nonnegative(), mimeType: z.enum(["image/png", "image/jpeg", "image/webp", "image/bmp", "image/svg+xml", "video/mp4", "video/webm", "audio/mpeg", "audio/wav", "audio/ogg", "audio/flac", "audio/mp4", "application/octet-stream"]), duration: z.number().finite().nonnegative(),
   width: z.number().int().positive().optional(), height: z.number().int().positive().optional(), hasAudio: z.boolean(),
   provenance: z.object({ source: z.string().max(8192), capturedAt: z.string().datetime().optional(), license: z.string().max(500).optional() }).strict().optional(),
 }).strict();

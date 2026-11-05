@@ -73,7 +73,7 @@ export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, ti
       if (disposed) throw new Error("HyperFrames scene was disposed.");
       for (const state of states) {
         const el = state.id === root.id ? root : root.querySelector<HTMLElement>(`#${CSS.escape(state.id)}`); if (!el) continue;
-        el.style.cssText = state.style;
+        el.style.cssText = state.style; if (state.text !== undefined) el.textContent = state.text;
         if (state.bitmap && el instanceof HTMLCanvasElement) {
           const image = new Image(); image.src = state.bitmap; await image.decode(); el.width = state.width!; el.height = state.height!; el.getContext("2d")!.drawImage(image, 0, 0);
         }

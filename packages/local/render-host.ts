@@ -13,6 +13,7 @@ import { KitError } from "./errors.js";
 
 export const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export async function serveFile(req: IncomingMessage, res: ServerResponse, file: string, mime: string) {
+  if (mime === "image/svg+xml") res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
   const size = (await stat(file)).size;
   const range = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
   const start = range ? Number(range[1]) : 0, end = range?.[2] ? Math.min(size - 1, Number(range[2])) : size - 1;

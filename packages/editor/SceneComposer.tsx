@@ -29,11 +29,11 @@ export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCance
       if (firstText && !values[firstText.key]?.trim()) throw new Error(`Enter ${firstText.label.toLowerCase()} for your scene.`);
       const seconds = Number(duration);
       if (!Number.isFinite(seconds) || seconds < 1 / timeline.fps || seconds > 600) throw new Error("Choose a duration between one frame and 600 seconds.");
-      const props: Record<string, string | number | string[] | number[]> = { emptyLabel: "" };
+      const props: Record<string, string | number | boolean | string[] | number[]> = { emptyLabel: "" };
       if (!hyperframesScene(choice.htmlPackageId)) for (const field of fields) props[field.key] = field.type === "number" ? 0 : ["items", "values"].includes(field.type) ? [] : "";
       for (const field of fields) {
         const raw = values[field.key]?.trim(); if (!raw) continue;
-        props[field.key] = field.type === "number" ? Number(raw) : field.type === "items" ? raw.split("\n").map(item => item.trim()).filter(Boolean) : field.type === "values" ? raw.split(",").map(item => Number(item.trim())) : raw;
+        props[field.key] = field.type === "boolean" ? raw === "true" : field.type === "number" ? Number(raw) : field.type === "items" ? raw.split("\n").map(item => item.trim()).filter(Boolean) : field.type === "values" ? raw.split(",").map(item => Number(item.trim())) : raw;
       }
       // Empty fields stay empty; no demo slogans, stock artwork or teaching footage.
       const clip = clipSchema.parse({ id: newId(), trackId: track.id, kind: "motion", name: choice.name,
@@ -47,7 +47,7 @@ export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCance
     <h3>{choice.name}</h3><p className={s.mutedHint}>Write your content. This creates an editable scene at the end of your film.</p>
     <p className={s.mutedHint}>Style: {selectedStyle.name}</p>
     {fields.map(field => <label className={s.field} key={field.key}><span>{field.label}{field === firstText ? " *" : ""}</span>
-      {["paragraph", "items", "values"].includes(field.type) ? <textarea aria-label={field.label} value={values[field.key] || ""} rows={3} maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} /> : <input aria-label={field.label} autoFocus={field === firstText} value={values[field.key] || ""} placeholder={field.placeholder} type={field.type === "number" ? "number" : "text"} step="any" maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} />}
+      {field.type === "select" ? <select aria-label={field.label} value={values[field.key] || ""} onChange={event => setValues({ ...values, [field.key]: event.target.value })}><option value="">Scene default</option>{field.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : field.type === "boolean" ? <input aria-label={field.label} type="checkbox" checked={values[field.key] === "true"} onChange={event => setValues({ ...values, [field.key]: String(event.target.checked) })} /> : ["paragraph", "items", "values"].includes(field.type) ? <textarea aria-label={field.label} value={values[field.key] || ""} rows={3} maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} /> : <input aria-label={field.label} autoFocus={field === firstText} value={values[field.key] || ""} placeholder={field.placeholder} type={field.type === "number" ? "number" : "text"} step="any" maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} />}
     </label>)}
     {"media" in definition && definition.media ? <label className={s.field}><span>Your image or video</span><select value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">Choose from your Library</option>{media.filter(item => item.kind !== "audio").map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><small>{"requiredMedia" in definition && definition.requiredMedia ? "Upload your file in Media first, then choose it here." : "Upload your file in Media first, or attach it after adding the scene."}</small></label> : null}
     <label className={s.field}><span>Scene duration, seconds</span><input type="number" min={1 / timeline.fps} max={600} step="any" required value={duration} onChange={event => setDuration(event.target.value)} /></label>

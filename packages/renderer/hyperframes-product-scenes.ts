@@ -17,7 +17,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   const progress = config.intensity === 0 ? 1 : 1 - (1 - clamp(time / num("moveSeconds", .65), 0, 1)) ** 3;
   const image = node("media") as HTMLImageElement;
   const iw = image.naturalWidth || w, ih = image.naturalHeight || h;
-  for (const id of ["three", "line", "empty", "focus", "pin", "tags", "cta", "dim"]) style(id, { display: "none" });
+  for (const id of ["three", "line", "empty", "focus", "focus-2", "focus-3", "counter", "bar", "pin", "tags", "cta", "dim"]) style(id, { display: "none" });
   for (const id of ["title", "subtitle", "label"]) style(id, { display: "block", zIndex: "3", textAlign: "center", opacity: "1", transform: "none", left: `${w * .075}px`, width: `${w * .85}px` });
   style("label", { top: `${h * .07}px`, fontSize: `${Math.max(minimum, u * .04)}px`, color: config.accent });
   style("title", { top: `${h * .1}px` }); fitHyperframesText("title", u * .095, h * .17, minimum);
@@ -25,28 +25,35 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   style("media", { display: media ? "block" : "none", zIndex: "0", left: "0", top: "0", width: `${w}px`, height: `${h}px`, objectFit: "contain", borderRadius: "0", opacity: "1", transform: "none", filter: "none" });
   if (config.packageId === "hf-screen-focus") {
     style("dim", { display: "block", zIndex: "1", opacity: String(num("dim", .65) * progress) });
-    const x = num("cropX", .15), y = num("cropY", .2), cw = num("cropWidth", .7), ch = num("cropHeight", .35);
-    const base = Math.min(w / iw, h / ih), sourceW = iw * cw, sourceH = ih * ch;
-    const endScale = Math.min(w * .85 / sourceW, h * .52 / sourceH);
-    const width = mix(sourceW * base, sourceW * endScale, progress), height = mix(sourceH * base, sourceH * endScale, progress);
-    const left = mix((w - iw * base) / 2 + x * iw * base, (w - sourceW * endScale) / 2, progress);
-    const top = mix((h - ih * base) / 2 + y * ih * base, h * .51 - sourceH * endScale / 2, progress);
-    style("focus", { display: media ? "block" : "none", zIndex: "2", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${u * .018 * progress}px`, boxShadow: `0 ${u * .035}px ${u * .09}px #0009` });
-    const canvas = node("detail") as HTMLCanvasElement;
-    if (media) {
-      canvas.width = Math.max(1, Math.round(sourceW)); canvas.height = Math.max(1, Math.round(sourceH));
-      canvas.getContext("2d")!.drawImage(image, x * iw, y * ih, sourceW, sourceH, 0, 0, canvas.width, canvas.height);
-    }
-    style("outline", { left: `${num("highlightX", .05) * 100}%`, top: `${num("highlightY", .1) * 100}%`, width: `${num("highlightWidth", .9) * 100}%`, height: `${num("highlightHeight", .8) * 100}%`, border: `${Math.max(2, u * .006)}px solid ${config.accent}`, borderRadius: `${u * .006}px`, opacity: String(progress) });
+    const crops = [[num("cropX", .15), num("cropY", .2), num("cropWidth", .7), num("cropHeight", .35)]],
+      outlines = [[num("highlightX", .05), num("highlightY", .1), num("highlightWidth", .9), num("highlightHeight", .8)]];
+    for (const i of [2, 3]) if (Array.isArray(config.props[`card${i}Crop`])) { crops.push(config.props[`card${i}Crop`] as number[]); outlines.push(config.props[`card${i}Highlight`] as number[] || [.05, .1, .9, .8]); }
+    const base = Math.min(w / iw, h / ih), gap = u * .025, maxWidth = w * num("maxWidth", .85), maxHeight = h * num("maxHeight", .52);
+    const sizes = crops.map(([, , cw, ch]) => ({ width: maxWidth, height: maxWidth * ih * ch / (iw * cw) }));
+    const shrink = Math.min(1, Math.max(1, maxHeight - gap * (crops.length - 1)) / sizes.reduce((sum, size) => sum + size.height, 0));
+    const totalHeight = sizes.reduce((sum, size) => sum + size.height * shrink, 0) + gap * (crops.length - 1);
+    let rowTop = clamp(h * .51 - totalHeight / 2, 0, h - totalHeight);
+    crops.forEach(([x, y, cw, ch], i) => {
+      const suffix = i ? `-${i + 1}` : "", endWidth = sizes[i].width * shrink, endHeight = sizes[i].height * shrink;
+      const width = mix(iw * cw * base, endWidth, progress), height = mix(ih * ch * base, endHeight, progress);
+      const left = mix((w - iw * base) / 2 + x * iw * base, (w - endWidth) / 2, progress);
+      const top = mix((h - ih * base) / 2 + y * ih * base, rowTop, progress); rowTop += endHeight + gap;
+      style(`focus${suffix}`, { display: media ? "block" : "none", zIndex: String(2 + i), left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${u * .018 * progress}px`, boxShadow: `0 ${u * .035}px ${u * .09}px #0009` });
+      const canvas = node(`detail${suffix}`) as HTMLCanvasElement;
+      if (media) { canvas.width = Math.max(1, Math.round(iw * cw)); canvas.height = Math.max(1, Math.round(ih * ch)); canvas.getContext("2d")!.drawImage(image, x * iw, y * ih, iw * cw, ih * ch, 0, 0, canvas.width, canvas.height); }
+      const [hx, hy, hw, hh] = outlines[i];
+      style(`outline${suffix}`, { left: `${hx * 100}%`, top: `${hy * 100}%`, width: `${hw * 100}%`, height: `${hh * 100}%`, border: `${Math.max(2, u * .006)}px solid ${config.accent}`, borderRadius: `${u * .006}px`, opacity: String(progress) });
+    });
   } else if (config.packageId === "hf-image-camera") {
-    const zoom = mix(num("fromZoom", 1), num("zoom", 2.5), progress), base = Math.max(w / iw, h / ih) * zoom;
+    const sx = num("safeX", 0), sy = num("safeY", 0), sw = num("safeWidth", 1 - sx), sh = num("safeHeight", 1 - sy);
+    const zoom = mix(num("fromZoom", 1), num("zoom", 2.5), progress), base = Math.max(w / (iw * sw), h / (ih * sh)) * zoom;
     const width = iw * base, height = ih * base, tx = num("targetX", .5), ty = num("targetY", .5);
-    const left = clamp(w / 2 - mix(num("fromX", .5), tx, progress) * width, w - width, 0);
-    const top = clamp(h / 2 - mix(num("fromY", .5), ty, progress) * height, h - height, 0);
+    const left = clamp(w / 2 - mix(num("fromX", .5), tx, progress) * width, w - (sx + sw) * width, -sx * width);
+    const top = clamp(h / 2 - mix(num("fromY", .5), ty, progress) * height, h - (sy + sh) * height, -sy * height);
     style("media", { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, objectFit: "fill" });
     style("dim", { display: "block", zIndex: "1", background: "linear-gradient(transparent 50%,#000c)", opacity: "1" });
     const radius = Math.max(8, u * .022);
-    style("pin", { display: media ? "block" : "none", zIndex: "2", left: `${left + tx * width - radius}px`, top: `${top + ty * height - radius}px`, width: `${radius * 2}px`, height: `${radius * 2}px`, boxSizing: "border-box", borderRadius: "50%", background: config.accent, border: `${Math.max(2, u * .004)}px solid #fff`, boxShadow: `0 0 0 ${radius * .7}px ${config.accent}55`, opacity: String(progress), transform: `scale(${.7 + progress * .3})` });
+    style("pin", { display: media ? "block" : "none", zIndex: "2", left: `${left + num("pinX", tx) * width - radius}px`, top: `${top + num("pinY", ty) * height - radius}px`, width: `${radius * 2}px`, height: `${radius * 2}px`, boxSizing: "border-box", borderRadius: "50%", background: config.accent, border: `${Math.max(2, u * .004)}px solid #fff`, boxShadow: `0 0 0 ${radius * .7}px ${config.accent}55`, opacity: String(progress), transform: `scale(${.7 + progress * .3})` });
     style("title", { top: `${h * .72}px` }); fitHyperframesText("title", u * .095, h * .1, minimum);
   } else if (config.packageId === "hf-media-hook" || config.packageId === "hf-color-card") {
     const hook = config.packageId === "hf-media-hook";
@@ -65,16 +72,52 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     }
     if (!hook) style("title", { opacity: String(progress), transform: `scale(${.92 + progress * .08})` });
   } else {
-    style("title", { top: `${h * .08}px` }); fitHyperframesText("title", u * .09, h * .14, minimum);
+    const reveal = config.props.variant === "reveal";
+    style("title", { top: `${h * .08}px` }); fitHyperframesText("title", u * num("titleSize", reveal ? .2 : .09), h * (reveal ? .3 : .14), minimum);
+    if (reveal || typeof config.props.titleY === "number") style("title", { top: `${h * num("titleY", .48) - node("title").offsetHeight / 2}px` });
     style("label", { display: "none" });
-    style("media", { left: `${w * .2}px`, top: `${h * .25}px`, width: `${w * .6}px`, height: `${h * .3}px`, objectFit: "contain", filter: `drop-shadow(0 0 ${u * .06 * num("glow", .5)}px ${config.accent})` });
+    style("media", { left: `${w * .2}px`, top: `${h * (reveal ? .12 : .25)}px`, width: `${w * .6}px`, height: `${h * (reveal ? .2 : .3)}px`, objectFit: "contain", filter: `drop-shadow(0 0 ${u * .06 * num("glow", .5)}px ${config.accent})` });
     style("tags", { display: "flex", zIndex: "3", justifyContent: "center", flexWrap: "wrap", gap: `${u * .018}px`, left: `${w * .08}px`, top: `${h * .61}px`, width: `${w * .84}px`, fontSize: `${Math.max(minimum, u * .04)}px`, fontWeight: "700" });
     for (let i = 0; i < 6; i++) style(`tag-${i}`, { display: node(`tag-${i}`).textContent ? "block" : "none", color: config.foreground, padding: `${u * .012}px ${u * .025}px`, border: `${Math.max(1, u * .002)}px solid ${config.accent}`, borderRadius: `${u * .008}px` });
-    style("cta", { display: node("cta").textContent ? "block" : "none", zIndex: "3", left: `${w * .15}px`, top: `${h * .73}px`, width: `${w * .7}px`, background: config.accent, color: config.foreground, padding: `${u * .025}px`, borderRadius: `${u * .018}px`, boxSizing: "border-box", lineHeight: "1.15" });
+    style("cta", { display: node("cta").textContent ? "block" : "none", zIndex: "3", left: `${w * .15}px`, top: `${h * (reveal ? .8 : .73)}px`, width: `${w * .7}px`, background: config.accent, color: config.foreground, padding: `${u * .025}px`, borderRadius: `${u * .018}px`, boxSizing: "border-box", lineHeight: "1.15" });
     fitHyperframesText("cta", u * .055, h * .13, minimum);
     style("media", { transform: `scale(${.92 + progress * .08})`, opacity: String(progress) });
     style("tags", { opacity: String(progress) }); style("cta", { opacity: String(progress) }); style("title", { opacity: String(progress) });
-    style("subtitle", { top: `${h * .865}px` }); fitHyperframesText("subtitle", u * .032, h * .06, minimum);
+    style("subtitle", { top: `${h * (reveal ? .64 : .865)}px` }); fitHyperframesText("subtitle", u * (reveal ? .055 : .032), h * (reveal ? .1 : .06), minimum);
+  }
+  if (typeof config.props.counterTo === "number" && ["hf-screen-focus", "hf-color-card"].includes(config.packageId)) {
+    const p = config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / num("counterDuration", 1), 0, 1);
+    const value = mix(num("counterFrom", 0), num("counterTo", 100), p);
+    node("counter").textContent = `${String(config.props.counterPrefix || "")}${value.toFixed(num("counterDecimals", 0))}${String(config.props.counterSuffix || "")}`;
+    const focus = config.packageId === "hf-screen-focus";
+    style("counter", { display: "block", zIndex: "6", left: `${w * .075}px`, width: `${w * .85}px`, color: config.foreground, lineHeight: "1.05" });
+    fitHyperframesText("counter", u * (focus ? .095 : .22), h * .25, minimum);
+    style("counter", { top: `${h * num("counterY", focus ? .79 : .5) - node("counter").offsetHeight / 2}px` });
+    if (!focus) { style("title", { top: `${h * .15}px`, transform: "none", opacity: "1" }); fitHyperframesText("title", u * .09, h * .16, minimum); }
+    if (config.props.counterBar === true) {
+      const bounds = focus ? node("focus").getBoundingClientRect() : { left: 0, top: 0, width: w, height: h };
+      const [x, y, width, height] = config.props.barRegion as number[] || (focus ? [.05, .8, .9, .08] : [.1, .67, .8, .025]);
+      style("bar", { display: "block", zIndex: "6", left: `${bounds.left + bounds.width * x}px`, top: `${bounds.top + bounds.height * y}px`, width: `${bounds.width * width}px`, height: `${bounds.height * height}px`, background: config.foreground + "44", borderRadius: `${u * .01}px` });
+      style("bar-fill", { width: `${clamp(value, 0, 100)}%`, background: focus ? config.accent : config.foreground });
+    }
   }
   return true;
+}
+
+/** Reusable tags are composited over every scene, including camera and UI beats. */
+export function renderSceneTags(config: SceneConfig, request: FrameRequest) {
+  const tags = Array.isArray(config.props.tags) ? config.props.tags : config.packageId === "hf-brand-outro" && Array.isArray(config.props.items) ? config.props.items : [];
+  const { width: w, height: h, minFontSize } = request, u = Math.min(w, h);
+  if (!tags.length) { style("tags", { display: "none" }); return; }
+  const defaultY = config.packageId === "hf-brand-outro" ? config.props.variant === "reveal" ? .74 : .61 : .87;
+  style("tags", { display: "flex", zIndex: "7", justifyContent: "center", flexWrap: "wrap", gap: `${u * .018}px`, left: `${w * .075}px`, top: `${h * (typeof config.props.tagsY === "number" ? config.props.tagsY : defaultY)}px`, width: `${w * .85}px`, fontSize: `${Math.max(minFontSize, u * .04)}px`, fontWeight: "700", opacity: config.packageId === "hf-brand-outro" ? node("tags").style.opacity || "1" : "1" });
+  for (let i = 0; i < 6; i++) style(`tag-${i}`, { display: tags[i] ? "block" : "none", color: config.foreground, background: config.background + "cc", padding: `${u * .012}px ${u * .025}px`, border: `${Math.max(1, u * .002)}px solid ${config.accent}`, borderRadius: `${u * .008}px` });
+  if (config.packageId !== "hf-brand-outro" && config.props.tagsY === undefined) {
+    const top = Math.min(defaultY * h, h * .91 - node("tags").offsetHeight); style("tags", { top: `${top}px` });
+    if (node("subtitle").textContent) {
+      const subtitleTop = Math.min(parseFloat(node("subtitle").style.top), top - node("subtitle").offsetHeight - u * .025);
+      style("subtitle", { top: `${subtitleTop}px` });
+      if (config.packageId === "hf-image-camera") style("title", { top: `${Math.min(parseFloat(node("title").style.top), subtitleTop - node("title").offsetHeight - u * .025)}px` });
+    }
+  }
 }
