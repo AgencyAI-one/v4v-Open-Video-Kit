@@ -7,7 +7,7 @@ import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
 import { audioEnvelopeSchema, sliceAudioEnvelope } from "./audio-envelope.js";
 
-export const EDITOR_MAX_SECONDS = 600;
+export const EDITOR_MAX_SECONDS = 3600;
 export const EDITOR_AUDIO_MAX_SECONDS = 7200;
 export const editorMaxSeconds = (timeline: { mode?: string }) => timeline.mode === "audiobook" ? EDITOR_AUDIO_MAX_SECONDS : EDITOR_MAX_SECONDS;
 const id = z
@@ -91,7 +91,7 @@ export const timelineSchema = z
     if (new Set(timeline.clips.map((c) => c.id)).size !== timeline.clips.length)
       fail("Clip IDs must be unique.");
     if (timeline.styleProfiles && new Set(timeline.styleProfiles.map(profile => profile.id)).size !== timeline.styleProfiles.length) fail("Style profile IDs must be unique.");
-    if (timeline.mode !== "audiobook" && timeline.clips.length > 500) fail("Video projects support up to 500 clips. Use Audiobook mode for up to 1,000 clips.");
+
     if (timeline.version === 1 && (timeline.fps === 60 || timeline.style || timeline.styleProfiles || timeline.brand || timeline.transitions || timeline.clips.some(c => c.motion || c.shot || c.capture || c.mask || c.effects || c.animations || c.styleLocked !== undefined || ["motion", "shot", "capture"].includes(c.kind)))) fail("Creative features and 60 fps require timeline version 2.");
     for (const clip of timeline.clips) {
       if (clip.audioEnvelope) {
@@ -123,7 +123,7 @@ export const timelineSchema = z
       if (["video", "image", "audio", "capture"].includes(clip.kind) && !clip.assetId)
         fail(`Clip ${clip.id} needs an assetId.`);
       if (clip.start + clip.duration > editorMaxSeconds(timeline) + 0.001)
-        fail(timeline.mode === "audiobook" ? "Audiobooks support up to two hours." : "The timeline cannot exceed ten minutes. Switch to Audiobook mode for longer audio projects.");
+        fail(timeline.mode === "audiobook" ? "Audiobooks support up to two hours." : "Video timelines support up to one hour.");
       if (clip.fadeIn + clip.fadeOut > clip.duration + 0.001)
         fail(`Fades exceed clip ${clip.id}'s duration.`);
       if (

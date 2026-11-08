@@ -9,6 +9,9 @@ import type { SilenceOptions, SilenceProposal } from "../core/silence.js";
 import type { DuckingOptions, DuckingSelection, AudioDuckingProposal } from "../core/ducking.js";
 
 export type EditorHost = {
+  /** A host may retain original files on this device and sync metadata only. */
+  importMedia?: (file: File) => Promise<EditorMedia>;
+  allowLocalProjectSave?: boolean;
   request: typeof editorRequest;
   mediaResolver?: MediaResolver;
   initialProjectId?: string | null;

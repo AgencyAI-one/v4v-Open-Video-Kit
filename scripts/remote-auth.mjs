@@ -89,7 +89,7 @@ export async function createRemoteAuth(origin, stateFile) {
     verifyAccessToken: async token => {
       prune(); const record = state.tokens[hash(token)];
       if (!record || record.type !== "access") throw new InvalidTokenError("Access token is invalid or expired.");
-      return { token, clientId: record.clientId, scopes: record.scopes, expiresAt: record.expiresAt, resource: new URL(resource) };
+      return { token, clientId: record.clientId, scopes: record.scopes, expiresAt: record.expiresAt, resource: new URL(resource), extra: { grantId: record.grantId } };
     },
     revokeToken: async (client, input) => {
       const record = state.tokens[hash(input.token)];
@@ -115,5 +115,5 @@ export async function createRemoteAuth(origin, stateFile) {
   });
   app.use(mcpAuthRouter({ provider, issuerUrl: new URL(origin), resourceServerUrl: new URL(resource), scopesSupported: ["video:edit"], resourceName: "Open Video Kit — private test workspace" }));
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
-  return { app, verify: provider.verifyAccessToken };
+  return { app, verify: provider.verifyAccessToken, hasGrant: grantId => { prune(); return Object.values(state.tokens).some(record => record.grantId === grantId); } };
 }

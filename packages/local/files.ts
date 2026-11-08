@@ -1,9 +1,28 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
+import { createReadStream, constants } from "node:fs";
+import { chmod, copyFile, mkdir, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { KitError } from "./errors.js";
 
 export const hashBytes = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
+/** Large media never becomes one Buffer during import, attachment or verification. */
+export async function hashFile(file: string) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(file, { highWaterMark: 1024 * 1024 })) hash.update(chunk);
+  return hash.digest("hex");
+}
+export async function atomicCopyFile(source: string, destination: string, expected: { bytes: number; sha256: string }) {
+  await mkdir(path.dirname(destination), { recursive: true });
+  const temporary = `${destination}.${randomUUID()}.tmp`;
+  try {
+    await copyFile(source, temporary, constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE);
+    await chmod(temporary, 0o600);
+    if ((await stat(temporary)).size !== expected.bytes || await hashFile(temporary) !== expected.sha256) throw new KitError("MISSING_ASSET", "Media changed during import or failed integrity verification.");
+    const handle = await open(temporary, "r+");
+    try { await handle.sync(); } finally { await handle.close(); }
+    await rename(temporary, destination);
+  } finally { await rm(temporary, { force: true }); }
+}
 export const jsonBytes = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 export function safeId(id: string) {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/.test(id)) throw new KitError("INVALID_INPUT", "Use a project ID containing letters, digits, hyphens or underscores.");

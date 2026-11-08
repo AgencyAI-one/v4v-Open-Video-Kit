@@ -7,6 +7,9 @@ import { startStudio } from "../dist/local/studio-server.js";
 import { createLocalMcpServer } from "../dist/mcp-local/server.js";
 import { getExport } from "../dist/local/jobs.js";
 import { createRemoteAuth, oauthPaths } from "./remote-auth.mjs";
+import { MediaUploads, uploadInputSchema, MAX_UPLOAD_BYTES, UPLOAD_CHUNK_BYTES } from "../dist/local/uploads.js";
+import { errorResult } from "../dist/local/errors.js";
+import { uploadPage } from "./remote-upload-page.mjs";
 
 const same = (a, b) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 const reply = (res, status, value) => {
@@ -51,6 +54,10 @@ export async function startRemoteKit(options) {
   } catch (error) { await studio.close(); throw error; }
   const browserAuth = `Basic ${Buffer.from(`kit:${options.studioPassword}`).toString("base64")}`;
   const tokenAuth = `Bearer ${options.mcpToken}`;
+  const staticOwner = `static:${createHash("sha256").update(options.mcpToken).digest("hex")}`;
+  const uploads = new MediaUploads(studio.store, `${options.authFile}.uploads`, origin.origin, async owner => owner === staticOwner || owner.startsWith("oauth:") && auth.hasGrant(owner.slice(6)));
+  await uploads.init();
+  const cleanup = setInterval(() => { void uploads.cleanup().catch(() => undefined); }, 5 * 60000); cleanup.unref();
   const allowedOrigins = new Set([origin.origin, "https://claude.ai"]);
   let port = options.port ?? 5173, inFlight = 0;
 
@@ -67,6 +74,33 @@ export async function startRemoteKit(options) {
       // Only the bundled composition runner can be embedded by this Studio.
       if (url.pathname === "/hyperframes/runner.html") res.setHeader("X-Frame-Options", "SAMEORIGIN");
       if (url.origin !== origin.origin || (isMcp && url.search)) return reply(res, 400, { error: "Use relative paths; MCP credentials are accepted only in headers." });
+      const uploadRoute = url.pathname.match(/^\/api\/mcp\/uploads\/([a-f0-9-]{36})(\/complete)?$/);
+      if (uploadRoute) {
+        if (url.search) return reply(res, 400, { error: "Upload credentials belong in headers, never query parameters." });
+        if (req.headers.origin && req.headers.origin !== origin.origin) return reply(res, 403, { error: "Unexpected Origin." });
+        res.setHeader("Referrer-Policy", "no-referrer"); res.setHeader("Cache-Control", "no-store");
+        if (req.method === "GET" && !uploadRoute[2]) {
+          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" });
+          res.end(uploadPage); return;
+        }
+        const id = uploadRoute[1], token = String(req.headers["x-upload-token"] || "");
+        try {
+          if (req.method === "HEAD" && !uploadRoute[2]) {
+            const info = await uploads.get(id, { token });
+            res.writeHead(200, { "Upload-Offset": String(info.uploaded_bytes), "Upload-Length": String(info.size_bytes), "Upload-Status": info.status }); res.end(); return;
+          }
+          if (req.method === "PATCH" && !uploadRoute[2]) { reply(res, 200, await uploads.receive(id, token, req)); return; }
+          if (req.method === "POST" && uploadRoute[2]) {
+            if (Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"]) return reply(res, 413, { error: "Complete requests have an empty body." });
+            reply(res, 200, await uploads.complete(id, token)); return;
+          }
+          return reply(res, 405, { error: "Use HEAD, PATCH chunks, then POST /complete." });
+        } catch (error) {
+          // Send the error before closing a rejected binary body; never drain an unlimited upload.
+          if (!req.complete) { res.setHeader("Connection", "close"); res.once("finish", () => req.destroy()); }
+          return reply(res, error.status || 422, errorResult(error));
+        }
+      }
       if (oauthPaths.has(url.pathname)) {
         if (["/authorize", "/consent"].includes(url.pathname)) {
           if (!same(authorization, browserAuth)) {
@@ -80,9 +114,9 @@ export async function startRemoteKit(options) {
         auth.app(req, res); return;
       }
       if (isMcp) {
-        let authorized = same(authorization, tokenAuth);
+        let authorized = same(authorization, tokenAuth), uploadOwner = authorized ? staticOwner : undefined;
         if (!authorized && authorization.startsWith("Bearer ")) {
-          try { await auth.verify(authorization.slice(7)); authorized = true; } catch { /* reject invalid token */ }
+          try { const identity = await auth.verify(authorization.slice(7)); authorized = true; uploadOwner = `oauth:${identity.extra.grantId}`; } catch { /* reject invalid token */ }
         }
         if (!authorized) {
           res.setHeader("WWW-Authenticate", `Bearer realm="Open Video Kit", resource_metadata="${origin.origin}/.well-known/oauth-protected-resource/mcp"`);
@@ -96,12 +130,25 @@ export async function startRemoteKit(options) {
         let mcp;
         try {
           const input = await readJson(req);
-          mcp = createLocalMcpServer(studio.store);
+          mcp = createLocalMcpServer(studio.store, { remote: true });
+          const uploadResult = async action => { try { return jsonResult(await action()); } catch (error) { return { ...jsonResult(errorResult(error)), isError: true }; } };
+          mcp.registerTool("create_upload_link", {
+            description: "Upload a file from Claude's sandbox or the user's device to THIS remote Kit project, up to 1 GiB. Returns a scoped resumable binary HTTP upload and a browser fallback. File paths in import_editor_media refer only to the server; use THIS tool for external files. Read attachment bytes with execution tools and transfer original 8 MiB chunks in one script, never base64 through model text. No Studio password/main API key or generation credits required. First create/select project_id; returned asset_id is attached to that project without changing the timeline.",
+            inputSchema: uploadInputSchema.shape, annotations: { ...readOnly, readOnlyHint: false, idempotentHint: false },
+          }, args => uploadResult(() => uploads.create(uploadOwner, args)));
+          mcp.registerTool("get_upload", {
+            description: "Get progress or completed asset_id for this Kit upload. After HTTP POST /complete, use the asset_id directly in project clips. Waiting means bytes still need transfer; do not repeatedly poll instead of uploading. Re-read project revision before editing.",
+            inputSchema: { upload_id: z.string().uuid() }, annotations: readOnly,
+          }, ({ upload_id }) => uploadResult(() => uploads.get(upload_id, { owner: uploadOwner })));
+          mcp.registerTool("cancel_upload", {
+            description: "Cancel an unfinished upload and remove partial bytes. Does not delete completed project media.", inputSchema: { upload_id: z.string().uuid() }, annotations: { ...readOnly, readOnlyHint: false, destructiveHint: true },
+          }, ({ upload_id }) => uploadResult(() => uploads.cancel(upload_id, uploadOwner)));
           mcp.registerTool("get_remote_workspace", {
             description: "Read this remote deployment's browser URL, upload and export workflow. No local folder is needed in Claude web.", inputSchema: {}, annotations: readOnly,
           }, async () => jsonResult({
             editorUrl: `${origin.origin}/video-editor`, mcpUrl: `${origin.origin}/mcp`, singleOwner: true,
-            guide: "This Kit runs on a remote server. Read get_editor_guide for timeline operations. Create your own editable content; demo examples are opt-in. Studio and MCP share projects and revisions. Local path tools refer to the server's dedicated workspace, never the user's computer. Upload media in Studio and attach it to a project before editing that project via MCP. Use export_editor_project, poll get_remote_export every >=5 seconds, and return its editor/download URLs. The user opens these links using their Studio login. Do not put any credentials in URLs or project JSON. Cloud providers are optional and need separately configured credentials and budget.",
+            uploads: { tool: "create_upload_link", statusTool: "get_upload", maxBytes: MAX_UPLOAD_BYTES, chunkBytes: UPLOAD_CHUNK_BYTES, resumable: true, expiresInSeconds: 3600 },
+            guide: "This Kit runs on a remote server. Read get_editor_guide for timeline operations. Create your own editable content; demo examples are opt-in. Studio and MCP share projects and revisions. Local path tools refer to the SERVER workspace, never Claude's sandbox or the user's computer. For chat attachments call create_upload_link with project_id, filename and size_bytes (up to 1 GiB), transfer original bytes using its scoped HTTP requests, then get_upload. Use returned asset_id directly; no path import is needed. If execution/network access is unavailable, offer the browser upload_url. Never claim the Kit lacks uploads or widen filesystem access to solve transfer. Use export_editor_project, poll get_remote_export every >=5 seconds, and return its editor/download URLs. The user opens these links using their Studio login. Do not put main credentials in URLs or project JSON. Cloud providers are optional and need separately configured credentials and budget.",
           }));
           mcp.registerTool("get_remote_export", {
             description: "Poll an existing export and return authenticated HTTPS playback/download links for the user. Does not start a render.",
@@ -159,6 +206,7 @@ export async function startRemoteKit(options) {
     port = server.address().port;
   } catch (error) { await studio.close(); throw error; }
   return { port, store: studio.store, close: async () => {
+    clearInterval(cleanup);
     server.closeAllConnections();
     await Promise.allSettled([...clients].map(client => client.close()));
     await new Promise(resolve => server.close(resolve));

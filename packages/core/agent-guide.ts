@@ -1,3 +1,4 @@
+import { VIDEO_TYPES } from "./video-intent.js";
 import { z } from "zod";
 import { PRODUCT_TYPES } from "./product-recipe.js";
 import { PRODUCT_RECIPES } from "./product-recipes.js";
@@ -12,7 +13,7 @@ export const nextSuggestionSchema = z.object({
   tool: z.string().max(100).optional(), price: actionPriceSchema, requiresUserChoice: z.literal(true),
 }).strict();
 export type NextSuggestion = z.infer<typeof nextSuggestionSchema>;
-export const getStartedInputSchema = z.object({ path: startingPathSchema.default("product"), product_type: z.enum(PRODUCT_TYPES).optional(), language: z.enum(["en", "uk"]).default("en") }).strict();
+export const getStartedInputSchema = z.object({ video_type: z.string().trim().min(1).max(160).optional(), aspect_ratio: z.enum(["9:16", "16:9", "1:1", "4:5"]).optional(), path: startingPathSchema.default("product"), product_type: z.enum(PRODUCT_TYPES).optional(), language: z.enum(["en", "uk"]).default("en") }).strict();
 export type GuideEnvironment = {
   kind: "local" | "hosted"; renderReady: boolean; projectCount: number;
   captureAvailable: boolean; phoneUploadAvailable: boolean; paidAnalysisAvailable: boolean;
@@ -52,7 +53,12 @@ export function getStartedGuide(raw: z.input<typeof getStartedInputSchema>, envi
     firstVisit: environment.projectCount === 0, projectCount: environment.projectCount, path: input.path,
     welcome: uk ? environment.kind === "local" ? "Я можу змонтувати ролик у цій папці та відкрити його в Studio." : "Я можу зібрати редагований ролик у V4V через цей конектор." : environment.kind === "local" ? "I can make an editable film in this folder and open it in Studio." : "I can build an editable film in V4V through this connector.",
     readiness: environment.renderReady ? uk ? "Рендер доступний; монтаж і рендер не витрачають кредитів." : "Rendering is available; editing and rendering use no credits." : uk ? "Рендер ще не готовий. Спершу усунемо конкретну проблему зі списку перевірок." : "Rendering is not ready yet. Resolve the reported capability issue before promising an MP4.",
-    questions: (uk ? ["Що рекламуємо: застосунок, сайт, товар, послугу чи себе?", input.path === "reference" ? "Надішли файл референсу та посилання або матеріали свого продукту." : input.path === "recording" ? "Який свій запис використаємо та що в ньому найважливіше?" : "Дай посилання на продукт або свої фото й відео.", "Що глядач має зробити після ролика?"] : ["What are we promoting: an app, website, product, service or you?", input.path === "reference" ? "Supply the reference video file and your own product link or media." : input.path === "recording" ? "Which of your recordings should we use, and what matters most in it?" : "Share a product link or your own images and video.", "What should the viewer do after watching?"]).filter((_, index) => !(index === 0 && input.product_type)),
+    questions: (uk ? ["Про що відео: ідея, розмова, урок, подія, застосунок чи продукт?", input.path === "reference" ? "Надішли файл референсу та посилання або матеріали свого продукту." : input.path === "recording" ? "Який свій запис використаємо та що в ньому найважливіше?" : "Дай посилання на продукт або свої фото й відео.", "Що глядач має зробити після ролика?"] : ["What is the subject: an idea, conversation, lesson, event, app, website or product?", input.path === "reference" ? "Supply the reference video file and your own product link or media." : input.path === "recording" ? "Which of your recordings should we use, and what matters most in it?" : "Share a product link or your own images and video.", "What should the viewer do after watching?"]).filter((_, index) => !(index === 0 && input.product_type)),
+    videoBrief: { videoType: input.video_type || null, aspectRatio: input.aspect_ratio || null,
+      types: VIDEO_TYPES.map(t => ({ value: t.id, label: uk ? t.uk : t.en, detail: uk ? t.detailUk : t.detailEn })),
+      customTypeAllowed: true, aspectRatios: ['9:16', '16:9', '1:1', '4:5'],
+      questions: [...(!input.video_type ? [uk ? 'Яке відео готуємо: рекламу, презентацію, подкаст, урок, Reels, історію чи ваш варіант?' : 'What are we making: an ad, presentation, podcast, tutorial, Reel, story or your own format?'] : []), ...(!input.aspect_ratio ? [uk ? 'Де покажемо відео: вертикально для телефона, горизонтально чи квадрат?' : 'Where will it play: vertical for phones, landscape or square?'] : [])],
+      instruction: 'Ask only missing choices. A video type is its purpose; aspect ratio is a separate choice. Preserve hour-long recordings unless a highlight was requested. Suggest relevant editable overlays/PiP with plan_graphics_overlay, using real content, not demo copy.' },
     concepts,
     prices: [{ action: "editing-and-render", price: free }, { action: "free-reference-review", price: free }, { action: "hook-variants", price: free }, { action: "included-music", price: free }, { action: "voice-or-generated-media", price: quote }, ...(environment.paidAnalysisAvailable ? [{ action: "deep-reference-analysis", price: quote }] : [])],
     workflow: {
@@ -61,7 +67,7 @@ export function getStartedGuide(raw: z.input<typeof getStartedInputSchema>, envi
       recording: ["Import the owned recording and inspect actual content/audio.", "Use genuine transcription timestamps for highlights; preserve the speaker's meaning and verify claims."],
       finish: ["Begin a stable begin_video_guide run, use the original factory stages for facts/assembly, and inspect actual frames, motion and audio.", "Record 1–3 finding-based suggestions with offer_video_improvements, then the user choice with choose_video_improvements. Never start a paid suggestion automatically.", "Stop when the user says done or after three review rounds. Return MP4, editable project and reusable brand kit."],
     },
-    agentInstructions: "Use supplied context instead of repeating answered questions. Describe capabilities in two lines, then offer three relevant directions. Show only examples with actual preview assets. Quote paid work before execution and preserve already approved budgets. Do not promise a fixed turnaround or invent a credit estimate. When showing a reference/remix comparison, label the original reference and use only owned/permitted media for public galleries.",
+    agentInstructions: "Use supplied context instead of repeating answered questions. Resolve missing videoBrief questions with simple choices and allow a custom answer. Never repeat choices supplied in video_type, aspect_ratio or the conversation. Describe capabilities in two lines, then offer three relevant directions. Show only examples with actual preview assets. Quote paid work before execution and preserve already approved budgets. Do not promise a fixed turnaround or invent a credit estimate. When showing a reference/remix comparison, label the original reference and use only owned/permitted media for public galleries.",
     next_suggestions: nextSuggestions("start", input.language),
   };
 }

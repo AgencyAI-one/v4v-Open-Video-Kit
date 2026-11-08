@@ -11,3 +11,7 @@ Three.js is included under its MIT License, copyright the three.js authors (http
 The eight HyperFrames-compatible Kit scene templates are original V4V work. See docs/licenses and docs/hyperframes-uk.md.
 
 The three bundled instrumental music compositions and recordings are original V4V work under Apache License 2.0. Their source synthesizer is scripts/build-music.mjs; track hashes, licenses and measurements are in library/music. No external music samples or purchased kit assets are included.
+
+Browser MP4 audio fallback uses @mediabunny/aac-encoder 1.35.1 by Vanilagy and contributors (MPL-2.0), including its FFmpeg AAC WebAssembly build (LGPL-2.1-or-later). Unmodified source, build instructions and license files are available at https://github.com/Vanilagy/mediabunny/tree/v1.35.1/packages/aac-encoder and in the dependency's src/ directory. License texts and upstream rebuild instructions are preserved in docs/licenses/Mediabunny-AAC-LICENSE.txt, docs/licenses/FFmpeg-LGPL-2.1.txt and docs/licenses/Mediabunny-AAC-build.md. This does not change the license of original Kit source.
+
+HEVC software decoding: @hevcjs/core 1.7.0, MIT, Copyright (c) 2025 Thibaut Lion. Source: https://github.com/lid-labs/hevc.js. See docs/licenses/HEVC-MIT.txt. The adapter targets the installed Mediabunny 1.28.0 registry and uses bounded per-frame decoding.

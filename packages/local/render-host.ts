@@ -31,10 +31,11 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
     try {
       if (!req.url || !["GET", "HEAD"].includes(req.method || "")) { res.writeHead(405).end(); return; }
       const url = new URL(req.url, "http://localhost"), pathname = decodeURIComponent(url.pathname);
-      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; frame-src 'self'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><div id="composition"></div><script src="/${token}/renderer.js"></script></body></html>`); return; }
+      if (pathname === `/${token}/`) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; font-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; frame-src 'self'"); res.end(`<html><body style="margin:0"><canvas id="canvas"></canvas><div id="composition"></div><script src="/${token}/renderer.js"></script></body></html>`); return; }
       if (/^\/hyperframes\/(runner\.html|runner\.js|runtime\.js)$/.test(pathname)) { await serveFile(req, res, path.join(packageRoot, "public", pathname.slice(1)), pathname.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript"); return; }
       if (pathname === `/${token}/renderer.js`) { await serveFile(req, res, path.join(packageRoot, "dist/browser/renderer.js"), "text/javascript"); return; }
       if (pathname.startsWith(`/${token}/assets/`)) { const asset = assets.get(pathname.slice(`/${token}/assets/`.length)); if (asset) { await serveFile(req, res, asset.path, asset.mime); return; } }
+      if (/^\/codecs\/hevc-decode\.(js|wasm)$/.test(pathname)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), pathname.slice(1)), pathname.endsWith('.wasm') ? 'application/wasm' : 'application/javascript'); return; }
       if (/^\/fonts\/editor\/[a-z0-9-]+\.woff2$/.test(pathname)) { await serveFile(req, res, await inside(path.join(packageRoot, "public"), pathname.slice(1)), "font/woff2"); return; }
       res.writeHead(404).end();
     } catch { if (!res.headersSent) res.writeHead(404); res.end(); }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   EditorResources,
   drawEditorFrame,
@@ -46,7 +46,8 @@ export function EditorPreview({
   const canvas = useRef<HTMLCanvasElement>(null);
   const compositionMount = useRef<HTMLDivElement>(null), html = hasHtmlMotion(timeline);
   const host = useEditorHost();
-  const resources = useMemo(() => new EditorResources(media, host.mediaResolver), [media, host.mediaResolver]);
+  const [resourceSet, setResourceSet] = useState<{ media: EditorMedia[]; resolver: typeof host.mediaResolver; value: EditorResources } | null>(null);
+  const resources = resourceSet?.media === media && resourceSet.resolver === host.mediaResolver ? resourceSet.value : null;
   const currentTime = useRef(time);
   currentTime.current = time;
   const callbacks = useRef({ onTime, onPlaying, onError });
@@ -61,35 +62,57 @@ export function EditorPreview({
       }
     | undefined
   >(undefined);
-  useEffect(() => () => resources.dispose(), [resources]);
+  // Allocate inside the effect: StrictMode cleanup must not dispose the memoized
+  // instance reused by its next setup. Playback/seek still share decoded media.
   useEffect(() => {
+    const value = new EditorResources(media, host.mediaResolver);
+    setResourceSet({ media, resolver: host.mediaResolver, value });
+    return () => { value.dispose(); audioCache.current = undefined; };
+  }, [media, host.mediaResolver]);
+  useEffect(() => {
+    if (!resources) return;
     let cancelled = false;
     let frame = 0;
     let audio: AudioContext | null = null;
     const audioAbort = new AbortController();
     let composition: CompositionHost | undefined;
     setLoading(true);
+    const pending = new Set<ReturnType<typeof setTimeout>>();
+    const bounded = <T,>(work: Promise<T>): Promise<T> => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { pending.delete(timer); reject(new Error("Preview preparation timed out. Check the media connection and try Play again.")); }, 30000);
+      pending.add(timer);
+      work.then(resolve, reject).finally(() => { clearTimeout(timer); pending.delete(timer); });
+    });
     const run = async () => {
       try {
         if (!canvas.current) return;
+        // Unlock audio during the Play gesture, but schedule no sound until pixels exist.
+        const resume = playing ? ((audio = new AudioContext()), audio.resume()) : undefined;
         if (html && compositionMount.current) {
           composition = new CompositionHost(compositionMount.current, timeline, resources, canvas.current.width, canvas.current.height);
-          await composition.prepare(); if (cancelled) return;
+          await bounded(composition.prepare()); if (cancelled) return;
         }
+        const origin = currentTime.current;
+        const renderFrame = async (at: number) => {
+          if (composition) await bounded(composition.renderAt(at));
+          else if (canvas.current) await bounded(drawEditorFrame(canvas.current, timeline, at, resources));
+        };
+        // Never start audio or advance the clock while the first visual is loading.
+        await renderFrame(origin);
+        if (cancelled) return;
         let started = performance.now();
         let audioBase: number | undefined;
-        const origin = currentTime.current;
         if (playing) {
-          audio = new AudioContext();
-          await audio.resume();
-          if (timeline.mode === "audiobook") {
+          await bounded(resume!);
+          if (cancelled || !audio) return;
+          if (timeline.mode === "audiobook" || timelineDuration(timeline) > 90) {
             audioBase = await streamEditorAudio(audio, timeline, resources, origin, audioAbort.signal, fail);
           } else {
             const cached = audioCache.current;
             const buffer =
               cached?.timeline === timeline && cached.resources === resources
                 ? cached.buffer
-                : await mixEditorAudio(timeline, resources);
+                : await bounded(mixEditorAudio(timeline, resources));
             audioCache.current = { timeline, resources, buffer };
             if (cancelled) return;
             if (buffer) {
@@ -101,7 +124,9 @@ export function EditorPreview({
           }
           started = performance.now();
         }
-        let lastDrawn = -1;
+        if (cancelled) return;
+        setLoading(false);
+        let lastDrawn = origin;
         const draw = async () => {
           if (cancelled || !canvas.current) return;
           const nextTime = playing
@@ -111,12 +136,7 @@ export function EditorPreview({
               )
             : currentTime.current;
           if (lastDrawn !== nextTime) {
-            if (composition) await composition.renderAt(nextTime); else await drawEditorFrame(
-              canvas.current,
-              timeline,
-              nextTime,
-              resources,
-            );
+            await renderFrame(nextTime);
             lastDrawn = nextTime;
           }
           if (cancelled) return;
@@ -139,6 +159,8 @@ export function EditorPreview({
     };
     const fail = (error: unknown) => {
       if (!cancelled) {
+        audioAbort.abort();
+        if (audio) void audio.close().catch(() => undefined);
         setLoading(false);
         callbacks.current.onPlaying(false);
         callbacks.current.onError(
@@ -149,6 +171,7 @@ export function EditorPreview({
     void run();
     return () => {
       cancelled = true;
+      for (const timer of pending) clearTimeout(timer);
       composition?.dispose();
       audioAbort.abort();
       cancelAnimationFrame(frame);
