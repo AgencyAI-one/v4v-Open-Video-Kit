@@ -1,0 +1,37 @@
+{
+  "id": "continuous-stage",
+  "name": "Continuous Stage",
+  "nameUk": "Безперервна сцена",
+  "category": "motion",
+  "description": "Persistent panels and continuous camera movement connect the story.",
+  "descriptionUk": "Persistent panels and continuous camera movement connect the story.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#132238",
+    "foreground": "#f1f3e9",
+    "accent": "#78d9c5",
+    "muted": "#78d9c5",
+    "font": "manrope",
+    "motif": "grid",
+    "layout": "editorial",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "zoom-through",
+    "caption": "editorial"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "grid",
+    "editorial",
+    "drift"
+  ]
+}

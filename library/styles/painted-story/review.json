@@ -1,0 +1,50 @@
+{
+  "status": "verified",
+  "reviewer": "Codex: inspected all five actual scene frames, 2026-11-08",
+  "schema": "passed",
+  "render": {
+    "frames": 360,
+    "duration": 12,
+    "width": 540,
+    "height": 960,
+    "hasAudio": false,
+    "sha256": "5522a6899cb7566f34bac7fa85284f571992105e11a478ec9561d7b8efad8740",
+    "browserVersion": "145.0.7632.6",
+    "originalRenderSha256": "87bd57f5176659cb87c91ff8ae99334e32e109c09a0a25ba59c274af3325d152"
+  },
+  "frameEvidence": [
+    {
+      "time": 1.2,
+      "sha256": "8b784c283ba6045c8d529322635cafad556a0c8fa0e98e6bcad8ed6c7045698c"
+    },
+    {
+      "time": 3.6,
+      "sha256": "c2d7e71850bd305bd5614279168493b4c5993cf77d9f0005ecdadbcfa2716e24"
+    },
+    {
+      "time": 6,
+      "sha256": "e7c743f100d696cd317a50866c04e9b2012f00e93afb52f86e9c2b5d8adf2d75"
+    },
+    {
+      "time": 8.4,
+      "sha256": "ab26a6ea607eed39ebf15fa6b401a15701d7d0ef791cdaa6ba06e31b48331915"
+    },
+    {
+      "time": 10.8,
+      "sha256": "08eee2acacb97c2f6c7072dd65a1b2e41dc56a21ebc1975566288ba73a33aadb"
+    }
+  ],
+  "visual": "All five contact-sheet frames inspected: readable text, no clipping or missing assets, coherent palette. Authored silent educational demo.",
+  "audio": "Intentionally silent; no voice-quality claim.",
+  "p0": [],
+  "acceptedP1": [
+    "Silent educational fixture; actual speech timing and production footage require a user-specific review."
+  ],
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

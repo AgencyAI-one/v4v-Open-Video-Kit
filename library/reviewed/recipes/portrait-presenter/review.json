@@ -1,0 +1,45 @@
+{
+  "recipeId": "portrait-presenter",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "heygen-skills",
+    "repository": "https://github.com/heygen-com/skills",
+    "commit": "1bd5e4d33a028dfed3abf504c5e3dd644fb9ea8a",
+    "license": "MIT",
+    "integration": "guidance",
+    "note": "Reviewed presenter workflow; photoreal avatar generation needs a separately configured service and explicit approval."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "6ddecc9853c1300f1a6b7acb377ae665f1ccdd5e02aef2b1efb7e8d319afd9a1",
+    "originalRenderSha256": "dec7010cf0d68372221ca3a2ebb11d092c7e553922935d9986737208e0ab61bf"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "6b32d2ab7de948df2438c737335c4cfb5c60a2d1576cbd66c44123a68bdc4d0a"
+    },
+    {
+      "time": 1,
+      "sha256": "c4394d33a4c52eacaeaff2a36d49cba6f17c08d2ad85888a559b0d5acdbcce0b"
+    },
+    {
+      "time": 1.6,
+      "sha256": "c4394d33a4c52eacaeaff2a36d49cba6f17c08d2ad85888a559b0d5acdbcce0b"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

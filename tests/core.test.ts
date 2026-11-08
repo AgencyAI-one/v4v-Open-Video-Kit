@@ -108,8 +108,8 @@ describe("shared timeline contract", () => {
   });
   it("discovers task-specific styles and produces deterministic randomness", () => {
     expect(searchCreativeLibrary("product photograph", "style")[0]?.id).toBe("product-focus");
-    expect(CREATIVE_STYLES.filter(s => s.category === "motion")).toHaveLength(15);
-    expect(CREATIVE_STYLES.filter(s => s.category === "product")).toHaveLength(10);
+    expect(CREATIVE_STYLES.filter(s => s.category === "motion")).toHaveLength(22);
+    expect(CREATIVE_STYLES.filter(s => s.category === "product")).toHaveLength(13);
     expect(CREATIVE_STYLES.filter(s => s.category === "era")).toHaveLength(5);
     expect(Array.from({ length: 10 }, (_, i) => seededRandom(4, i))).toEqual(Array.from({ length: 10 }, (_, i) => seededRandom(4, i)));
   });

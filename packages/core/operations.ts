@@ -275,3 +275,5 @@ function freezeLockedMotionStyles(timeline: Timeline): Timeline {
     return { ...clip, motion: { ...clip.motion, styleId, styleOverrides } };
   }) };
 }
+
+export type EditorOperation = z.infer<typeof editorOperationSchema>;

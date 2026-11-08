@@ -1,0 +1,37 @@
+{
+  "id": "aurora-depth",
+  "name": "Aurora Depth",
+  "nameUk": "Глибина сяйва",
+  "category": "motion",
+  "description": "Layered light fields and measured foreground depth.",
+  "descriptionUk": "Layered light fields and measured foreground depth.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#111c2c",
+    "foreground": "#eef8ff",
+    "accent": "#6fdfc4",
+    "muted": "#6fdfc4",
+    "font": "comfortaa",
+    "motif": "waves",
+    "layout": "center",
+    "radius": 4,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "dissolve",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "waves",
+    "center",
+    "drift"
+  ]
+}

@@ -6,23 +6,25 @@ import { clipMaskSchema } from "./clip-mask.js";
 import { sceneLayoutSchema } from "./scene-layout.js";
 import { hyperframesScene } from "./hyperframes-scenes.js";
 import { brandFontSchema } from "./brand-font.js";
+import { libraryNodeSchema, libraryScenePropsSchema } from "./library-scene-props.js";
+import { REVIEWED_SHADER_IDS } from "./reviewed-libraries-data.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
 export const STYLE_VERSION = "1.0.0";
-export const TRANSITION_IDS = ["dissolve", "dip-black", "dip-white", "wipe-left", "wipe-right", "wipe-up", "wipe-down", "slide-left", "slide-right", "slide-up", "slide-down", "iris-open", "iris-close", "zoom-in", "zoom-out", "blur", "pixelate", "diagonal", "clock", "split", "whip-left", "whip-right", "zoom-through"] as const;
+export const TRANSITION_IDS = ["dissolve", "dip-black", "dip-white", "wipe-left", "wipe-right", "wipe-up", "wipe-down", "slide-left", "slide-right", "slide-up", "slide-down", "iris-open", "iris-close", "zoom-in", "zoom-out", "blur", "pixelate", "diagonal", "clock", "split", "whip-left", "whip-right", "zoom-through", ...REVIEWED_SHADER_IDS, "brush-wipe", "paper-tear"] as const;
 export const EASING_IDS = ["linear", "ease-in", "ease-out", "ease-in-out", "back-out", "step"] as const;
-export const EFFECT_IDS = ["brightness", "contrast", "saturation", "grayscale", "sepia", "hue", "blur", "vignette", "grain", "pixelate"] as const;
+export const EFFECT_IDS = ["brightness", "contrast", "saturation", "grayscale", "sepia", "hue", "blur", "vignette", "grain", "pixelate", "halftone", "paper-texture", "rgb-split", "bloom", "ink-outline"] as const;
 export const ANIMATION_PROPERTIES = ["x", "y", "width", "height", "rotation", "opacity", "scale"] as const;
 const identifier = z.string().min(1).max(100).regex(/^[a-zA-Z0-9:_-]+$/);
 const hex = z.string().regex(/^#[\da-f]{6}$/i);
-const value = z.union([z.string().max(4000), z.number().finite(), z.boolean(), z.array(z.string().max(500)).max(30), z.array(z.number().finite()).max(100)]);
+const value = z.union([z.string().max(4000), z.number().finite(), z.boolean(), z.array(z.string().max(500)).max(30), z.array(z.number().finite()).max(100), z.array(libraryNodeSchema).max(64)]);
 
 export const effectSchema = z.object({
   id: z.enum(EFFECT_IDS),
   amount: z.number().finite().min(-360).max(360),
   enabled: z.boolean().default(true),
 }).strict().superRefine((effect, ctx) => {
-  const ranges: Record<typeof effect.id, [number, number]> = { brightness: [0, 2], contrast: [0, 3], saturation: [0, 3], grayscale: [0, 1], sepia: [0, 1], hue: [-360, 360], blur: [0, 40], vignette: [0, 1], grain: [0, 1], pixelate: [1, 80] };
+  const ranges: Record<typeof effect.id, [number, number]> = { brightness: [0, 2], contrast: [0, 3], saturation: [0, 3], grayscale: [0, 1], sepia: [0, 1], hue: [-360, 360], blur: [0, 40], vignette: [0, 1], grain: [0, 1], pixelate: [1, 80], halftone: [0,1], "paper-texture": [0,1], "rgb-split": [0,40], bloom: [0,1], "ink-outline": [0,1] };
   const [min, max] = ranges[effect.id];
   if (effect.amount < min || effect.amount > max) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${effect.id} amount must be between ${min} and ${max}.` });
 });
@@ -69,7 +71,7 @@ export const motionSchema = z.object({
   /** Installed, trusted HTML package, resolved by the host; never inline remote code. */
   htmlPackageId: identifier.optional(),
 }).strict().superRefine((motion, ctx) => {
-  const result = (hyperframesScene(motion.htmlPackageId)?.schema || motionPropsSchemas[motion.blockId]).safeParse(motion.props);
+  const result = (motion.blockId === "library" ? libraryScenePropsSchema : hyperframesScene(motion.htmlPackageId)?.schema || motionPropsSchemas[motion.blockId]).safeParse(motion.props);
   if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: "custom", message: `${motion.blockId}: ${issue.message}`, path: ["props", ...issue.path] });
 });
 export const shotSchema = z.object({
@@ -95,6 +97,7 @@ export const transitionSchema = z.object({
   duration: z.number().finite().min(0.04).max(3),
   easing: z.enum(EASING_IDS).default("ease-in-out"),
   handles: z.literal("hold").default("hold"),
+  accent: hex.optional(),
 }).strict();
 export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), overrides: brandOverrideSchema.optional() }).strict();
 export const creativeClipFields = {

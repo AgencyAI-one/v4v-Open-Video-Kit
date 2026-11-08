@@ -1,4 +1,5 @@
 import { techniqueIdSchema } from "./techniques.js";
+import { LIBRARY_RECIPES } from "./reviewed-libraries-data.js";
 import { z } from "zod";
 
 export type MotionField = { key: string; label: string; type: "text" | "paragraph" | "items" | "number" | "values" | "select" | "boolean"; options?: readonly { value: string; label: string }[]; placeholder?: string };
@@ -19,8 +20,9 @@ export const MOTION_BLOCK_DEFINITIONS = [
   { id: "timeline", name: "Milestones", description: "Reveal an ordered sequence of milestones.", fields: [title, items] },
   { id: "device", name: "Phone frame", description: "Present a capture in a portrait device frame.", media: true, fields: [title, { key: "url", label: "Displayed address", type: "text" }, items, subtitle] },
   { id: "technique", name: "Technique study", description: "An editable composition for a library technique.", fields: [title, subtitle, { key: "techniqueId", label: "Registered technique ID", type: "text" }, { key: "strength", label: "Motion range (0–1)", type: "number" }] },
+  { id: "library", name: "Creative library scene", description: "Reviewed native composition with your content and owned media.", media: true, fields: [{ key: "recipeId", label: "Composition", type: "select", options: LIBRARY_RECIPES.map(recipe => ({ value: recipe.id, label: recipe.name })) }, title, subtitle, items, { key: "tempo", label: "Visual tempo, BPM", type: "number" }] },
 ] as const satisfies ReadonlyArray<{ id: string; name: string; description: string; media?: boolean; fields: ReadonlyArray<MotionField> }>;
-export const MOTION_BLOCK_IDS = ["title", "list", "counter", "comparison", "chart", "browser", "callout", "end-card", "background", "quote", "product", "code", "timeline", "device", "technique"] as const;
+export const MOTION_BLOCK_IDS = ["title", "list", "counter", "comparison", "chart", "browser", "callout", "end-card", "background", "quote", "product", "code", "timeline", "device", "technique", "library"] as const;
 const text = z.string().max(4000).optional();
 const common = { title: text, subtitle: text, label: z.string().max(200).optional(), emptyLabel: text };
 export const motionPropsSchemas = Object.fromEntries(MOTION_BLOCK_DEFINITIONS.map(block => {
@@ -31,6 +33,7 @@ export const motionPropsSchemas = Object.fromEntries(MOTION_BLOCK_DEFINITIONS.ma
 })) as Record<typeof MOTION_BLOCK_IDS[number], z.ZodObject<Record<string, z.ZodType>>>;
 export function motionBlockDefaults(id: typeof MOTION_BLOCK_IDS[number]) {
   const base: Record<string, string | number | string[] | number[]> = { title: "Your next idea" };
+  if (id === "library") base.recipeId = "editorial-collage";
   if (["list", "timeline", "browser", "device"].includes(id)) base.items = ["First step", "Make it clear", "Share your story"];
   if (id === "technique") { base.techniqueId = "dolly-in"; base.title = "Наїзд"; base.subtitle = "Навчальна схема · не результат AI-моделі"; base.strength = 1; }
   if (id === "title") base.subtitle = "Tell a story that matters.";

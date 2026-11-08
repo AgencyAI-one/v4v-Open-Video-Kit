@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-11-08",
+  "scope": "Source inventory, static security scan, manual review of shipped adapters and runtime permissions; not a security certification.",
+  "files": [
+    {
+      "path": "packages/renderer/vendor/hyperframes-shader-common.ts",
+      "sha256": "0c623e125957e40011a3b5727681082832b67accf831cb375e8600500d4d4331",
+      "upstream": "https://github.com/heygen-com/hyperframes/blob/eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb/packages/shader-transitions/src/shaders/common.ts",
+      "upstreamSha256": "6ce641c3b00f35fa625f59252e6f588834c08f5eb6016c938d51721a3ee05692",
+      "license": "Apache-2.0",
+      "adaptation": "Static reviewed program data or pure expression sampling only; upstream process/network/browser launchers excluded."
+    },
+    {
+      "path": "packages/renderer/vendor/hyperframes-shaders.ts",
+      "sha256": "40c973fe813460729983539f4dae6f66325c56a06bbfffc4d55abf4eee8471ff",
+      "upstream": "https://github.com/heygen-com/hyperframes/blob/eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb/packages/shader-transitions/src/shaders/registry.ts",
+      "upstreamSha256": "b12fc7e88fd9917ebb5e60bbfc5681402cfe2dabd2f758ac88310d2518fcae00",
+      "license": "Apache-2.0",
+      "adaptation": "Static reviewed program data or pure expression sampling only; upstream process/network/browser launchers excluded."
+    },
+    {
+      "path": "packages/renderer/vendor/painted-expressions.ts",
+      "sha256": "30d1e3e4c38e23e3889435ab63ac150e934430089d6fb2456d7d2e4fe2408172",
+      "upstream": "https://github.com/JohnHeibel/ClaudeAnimationBase/blob/0ac8bf2b31942376cb6b8c4074715595d512acd2/src/clawd.js",
+      "upstreamSha256": "578fbd46d21cdcc92b14806f3cc8c7b1b9e9f7ea53ddda7b1c150afa9f3c512a",
+      "license": "MIT",
+      "adaptation": "Static reviewed program data or pure expression sampling only; upstream process/network/browser launchers excluded."
+    }
+  ],
+  "sources": [
+    {
+      "repository": "JohnHeibel/ClaudeAnimationBase",
+      "commit": "0ac8bf2b31942376cb6b8c4074715595d512acd2",
+      "files": 18,
+      "text_files": 14,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "2a2204ed52663cceb76d8631eb0c986a2430c29023f185096412e57f0e339136",
+      "selected_text_files": 14
+    },
+    {
+      "repository": "JohnHeibel/PDoomVideo",
+      "commit": "fa546a38092e75f2b079e6a86d6abc54dd525d17",
+      "files": 26,
+      "text_files": 24,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "0c58ae481d34556ce4de00ce18f157d1f515cdbcb8fe601b802235d95efba559",
+      "selected_text_files": 24
+    },
+    {
+      "repository": "feitangyuan/motion-web",
+      "commit": "536ef6551530ff0c6b091e2b7786d3ecc21f26fa",
+      "files": 84,
+      "text_files": 51,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "364e3998b48d6f693e25c66f55d939cc9f17ff6cfa9de2191aca10c8daf8c6ea",
+      "selected_text_files": 51
+    },
+    {
+      "repository": "feitangyuan/onetake",
+      "commit": "abb6d17279cdc749e27e99aa534a062d8fd01ced",
+      "files": 114,
+      "text_files": 47,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "e2f75880b8d34626806540ade6cb70dd191265e4b05bdae6e70eed55928a870a",
+      "selected_text_files": 47
+    },
+    {
+      "repository": "heygen-com/hyperframes-community-skills",
+      "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
+      "files": 139,
+      "text_files": 134,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "e26f213bcdbc9efbcb9acb1a8ae1f0bab34570ca806f94ef0418671cfe5966f1",
+      "selected_text_files": 134
+    },
+    {
+      "repository": "heygen-com/hyperframes",
+      "commit": "eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb",
+      "files": 9887,
+      "text_files": 8456,
+      "symlinks": [
+        "packages/cli/src/audio/scripts",
+        "packages/producer/tests/render-symlinked-assets/src/shared"
+      ],
+      "submodules": [],
+      "snapshotSha256": "b339d077f8cc2a7586c1492d5d33e2e7286afb780e8197859347a28734f6edf7",
+      "selected_text_files": 8457
+    },
+    {
+      "repository": "heygen-com/hyperframes-launch-video",
+      "commit": "930f89186b8e155d632d9afe49054c02d4d7d85a",
+      "files": 46,
+      "text_files": 24,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "a1b4677f204f4a014aa6cb579e319e4de1c9dff6a2f99742b866d2783b1f4c60",
+      "selected_text_files": 24
+    },
+    {
+      "repository": "heygen-com/skills",
+      "commit": "1bd5e4d33a028dfed3abf504c5e3dd644fb9ea8a",
+      "files": 47,
+      "text_files": 40,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "badeb68c798be8a8c065491a4dde7de4127322aa669024cd92a18a517cda43ad",
+      "selected_text_files": 40
+    },
+    {
+      "repository": "heygen-com/website-to-hyperframes-demo",
+      "commit": "b308aa01d0c48b1f7a8bb8c446cdd0c4f294d6cf",
+      "files": 52,
+      "text_files": 12,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "774a55592e3d1a6dbc025131f5788af054717776b1d3ab0224a9c7a26d200bf0",
+      "selected_text_files": 12
+    },
+    {
+      "repository": "pyang5166/gbro-collage-broll",
+      "commit": "a1a4ee2e2abf7d44e460026b706d0c72c2cf8a91",
+      "files": 14,
+      "text_files": 9,
+      "symlinks": [],
+      "submodules": [],
+      "snapshotSha256": "eb9e9c3718b08e0d3330c182ddbf530390cf005d385eaf382f0650b1a3bb9980",
+      "selected_text_files": 9
+    }
+  ],
+  "runtime": {
+    "arbitraryCode": false,
+    "arbitraryHtml": false,
+    "remoteDependencies": false,
+    "upstreamInstallers": false,
+    "historyRead": false,
+    "nativeNodeLimit": 64,
+    "shaderResolutionLimit": 4096
+  }
+}

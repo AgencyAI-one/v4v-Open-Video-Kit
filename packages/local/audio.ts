@@ -32,7 +32,7 @@ function loudnessJson(stderr: string): Record<string, string> {
   return JSON.parse(match[0]);
 }
 export async function measureLoudness(file: string, signal?: AbortSignal): Promise<Loudness> {
-  const result = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", ...SAFE_MEDIA_INPUT, "-i", file, "-vn", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { signal, timeout: 600000 });
+  const result = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", ...SAFE_MEDIA_INPUT, "-i", file, "-vn", "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json", "-f", "null", "-"], { signal, timeout: 600000 });
   const info = loudnessJson(result.stderr), number = (s: string) => Number.isFinite(Number(s)) ? Number(s) : null;
   return { integratedLufs: number(info.input_i), truePeakDbtp: number(info.input_tp), rangeLu: number(info.input_lra), silent: !Number.isFinite(Number(info.input_i)) };
 }
@@ -102,10 +102,10 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
   await ffmpeg(["-protocol_whitelist", "file,pipe", "-f", "concat", "-safe", "1", "-i", list, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", raw]);
   if (options.normalize === false) return raw;
   options.onProgress?.("normalizing_audio", 0);
-  const measurement = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-i", raw, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], { signal: options.signal, timeout: 600000 });
+  const measurement = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-i", raw, "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json", "-f", "null", "-"], { signal: options.signal, timeout: 600000 });
   const info = loudnessJson(measurement.stderr);
   if (!Number.isFinite(Number(info.input_i))) return raw;
-  const filter = `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${Number(info.input_i)}:measured_TP=${Number(info.input_tp)}:measured_LRA=${Number(info.input_lra)}:measured_thresh=${Number(info.input_thresh)}:offset=${Number(info.target_offset)}:linear=true`;
+  const filter = `loudnorm=I=-14:TP=-2:LRA=11:measured_I=${Number(info.input_i)}:measured_TP=${Number(info.input_tp)}:measured_LRA=${Number(info.input_lra)}:measured_thresh=${Number(info.input_thresh)}:offset=${Number(info.target_offset)}:linear=true`;
   await ffmpeg(["-i", raw, "-af", filter, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", output]);
   return output;
 }

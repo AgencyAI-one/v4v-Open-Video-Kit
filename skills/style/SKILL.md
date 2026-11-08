@@ -6,6 +6,8 @@ metadata:
   languages: uk,en
 ---
 
+Before a new production or substantial creative re-edit, follow [production clarification](../../docs/production-brief.md). Reuse the conversation and confirmed project choices; ask missing consequential questions together and wait for answers. A precise trim, text correction or settled export needs only its relevant details.
+
 # Style / Візуальний стиль
 
 ## English
@@ -26,3 +28,5 @@ metadata:
 Перевір кілька реальних сцен, довгий текст, українські символи, safe areas та читабельність. Пройди дев'ять ролей відповідно до обсягу; максимум два цикли виправлень. Поверни редагований проєкт, прев'ю, правила, походження референсів і звіт. Генерації та виконання невідомого пакета не є автоматично дозволеними наслідками пошуку стилю.
 
 The technique catalogue is separate from style packs. `get_technique_guide` explains 150 original studies of camera, framing, light, optics, time and transitions. Use their vocabulary and rubrics when describing a reference; the schematic previews are not evidence that a particular model reproduced it.
+
+For collage, continuous-camera, painted characters, motion design and launch treatments, read `docs/reviewed-libraries.md` and MCP `get_reviewed_library_guide` (CLI `libraries guide`). Use `plan_library_scene` with owned media and apply the returned revisioned operations. The 456 reference entries are metadata, not executable installed templates. Never run upstream scripts or import restricted source/assets. Inspect real frames.

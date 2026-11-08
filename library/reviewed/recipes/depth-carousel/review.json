@@ -1,0 +1,45 @@
+{
+  "recipeId": "depth-carousel",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "hyperframes",
+    "repository": "https://github.com/heygen-com/hyperframes",
+    "commit": "eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb",
+    "license": "Apache-2.0",
+    "integration": "adapted",
+    "note": "Existing isolated runtime plus reviewed static shaders and a reference inventory; upstream scripts are never loaded from timeline JSON."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "2ad1b703c510c8e1d377190f1fc552b9e6107418d00c4c962622bce3c38ab421",
+    "originalRenderSha256": "4c1727c643339f5adb2e50411c8ed0528009af0300b5d5eede12d68055aa9758"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "c753dcf5a2c5831c103e8dc70622402e8f072b4f81a6cdaa0e89682ade01099e"
+    },
+    {
+      "time": 1,
+      "sha256": "8d7b7259d8e21f75319042368204aa01a429f7482dec85f2b031e22078476068"
+    },
+    {
+      "time": 1.6,
+      "sha256": "33161d558f88d12e6c364b98b0d914b95e633bf701ee767320bc7c558d91c46c"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

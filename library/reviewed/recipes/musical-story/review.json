@@ -1,0 +1,45 @@
+{
+  "recipeId": "musical-story",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "pdoom",
+    "repository": "https://github.com/JohnHeibel/PDoomVideo",
+    "commit": "fa546a38092e75f2b079e6a86d6abc54dd525d17",
+    "license": "no-grant",
+    "integration": "independent",
+    "note": "Original musical story treatment. No song, lyrics, source or media included."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "61145a5d79e1fa866336ebf14dc16b00f93b1eefaf5f8c46d1bc264084138cba",
+    "originalRenderSha256": "c19e4847d7596c21fe2399af9b8248defeff790cc421d83d586491d0bb54f48c"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "8e6e3486f424cb4c5e863a20c511a3c41a61a207fd87b2879a901c8fc340a1c1"
+    },
+    {
+      "time": 1,
+      "sha256": "2d12fe26a93b5b8de913e4a826b824b9a2b1844394c07125d8bee1a4951addb1"
+    },
+    {
+      "time": 1.6,
+      "sha256": "7dc2ce21c36f5164a294cb54bc8bd4f2305151dffe3aed1838023961f1979edb"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

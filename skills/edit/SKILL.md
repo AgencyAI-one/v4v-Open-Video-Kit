@@ -6,6 +6,8 @@ metadata:
   languages: uk,en
 ---
 
+Before a new production or substantial creative re-edit, follow [production clarification](../../docs/production-brief.md). Reuse the conversation and confirmed project choices; ask missing consequential questions together and wait for answers. A precise trim, text correction or settled export needs only its relevant details.
+
 # Edit / Монтаж
 
 ## English
@@ -47,3 +49,7 @@ For a motion/HTML scene, `propose_editor_scene_layout` measures a candidate agai
 For music under voice, call propose_editor_audio_ducking with selected voice_clip_ids and music_clip_ids at the saved revision. It measures actual mixed stems and the proposed music, returning before/after RMS margins, targetMet, warnings and set_audio_envelope operations without writing or spending credits. Listen before explicitly applying at the same revision. This replaces selected music automation rather than compounding attenuation; base gain/fades remain. Recalculate after changing voice timing, gain, sources or music placement. Relative RMS and amplitude activity do not prove intelligibility. CLI: `v4v duck-music --file request.json --project ID --revision N --json`, where the file contains `voiceClipIds`, `musicClipIds` and optional `options`. In Studio use Audio → Music under voice → Propose music ducking → review → Apply music ducking. Undo or clear selected music automation to reverse it.
 
 Для балансу голосу й музики виміряй обидві групи кліпів через `propose_editor_audio_ducking`. Перевір фактичну різницю рівнів до/після, `targetMet` і попередження, прослухай та застосуй повернену криву лише на поточній ревізії. Повторне вимірювання замінює попередню криву; після зміни часу чи гучності голосу виміряй знову. RMS не засвідчує розбірливість слів.
+
+For collage, continuous-camera, painted characters, motion design and launch treatments, read `docs/reviewed-libraries.md` and MCP `get_reviewed_library_guide` (CLI `libraries guide`). Use `plan_library_scene` with owned media and apply the returned revisioned operations. The 456 reference entries are metadata, not executable installed templates. Never run upstream scripts or import restricted source/assets. Inspect real frames.
+
+Montage quality: read `docs/montage-quality.md` and `get_montage_quality_guide`. Plan real word beats, detect/rectify UI geometry without guessing coordinates, inspect one 8–12-frame contact sheet, and compare final narration with owned ASR evidence. Keep generated speech intact, preserve confirmed languages and dated facts, and report missing visual/audio evidence honestly.

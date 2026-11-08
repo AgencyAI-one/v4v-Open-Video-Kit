@@ -1,0 +1,45 @@
+{
+  "recipeId": "orbital-story",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "onetake",
+    "repository": "https://github.com/feitangyuan/onetake",
+    "commit": "abb6d17279cdc749e27e99aa534a062d8fd01ced",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "integration": "independent",
+    "note": "Original continuous-camera compositions; no upstream code or prompts shipped."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "fd318c54402882fad7379a6886db073c64ab70c8dbd608641862743e368f308b",
+    "originalRenderSha256": "7ca37a5c7ace24a9c723b82b25afb452129e497ffa341a643534dd6aaa92c955"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "c5100695e7ec50529f535b49d2e9d5067326b40c98fbe1f519dbd238a6c4d763"
+    },
+    {
+      "time": 1,
+      "sha256": "bd96c9bc32c58b9e50e92d1a0c95135a2be197957ebbffb66a21f405474a64cf"
+    },
+    {
+      "time": 1.6,
+      "sha256": "83a069bb3d6ca4eb3b2b2b596e27458081adb9542d40173f4eefbe0be3e15466"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

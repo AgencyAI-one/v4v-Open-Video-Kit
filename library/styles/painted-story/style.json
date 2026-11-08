@@ -1,0 +1,37 @@
+{
+  "id": "painted-story",
+  "name": "Painted Story",
+  "nameUk": "Мальована історія",
+  "category": "motion",
+  "description": "Warm painted surfaces and expressive character staging.",
+  "descriptionUk": "Warm painted surfaces and expressive character staging.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f5e8cd",
+    "foreground": "#43322d",
+    "accent": "#d87759",
+    "muted": "#d87759",
+    "font": "nunito",
+    "motif": "paper",
+    "layout": "center",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "brush-wipe",
+    "caption": "caption-soft"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "paper",
+    "center",
+    "spring"
+  ]
+}

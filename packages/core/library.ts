@@ -1,4 +1,5 @@
 import { CLIP_MASK_SHAPES } from "./clip-mask.js";
+import { LIBRARY_RECIPES } from "./reviewed-libraries-data.js";
 import { TECHNIQUES } from "./techniques.js";
 import { HTML_MOTION_PACKAGES } from "./html-motion.js";
 import { STYLE_VERSION, TRANSITION_IDS, EFFECT_IDS, MOTION_BLOCK_IDS } from "./creative-schema.js";
@@ -50,6 +51,16 @@ const styleInputs: StyleInput[] = [
   ["silver-shadow", "Silver Shadow", "Срібні тіні", "era", "#111113", "#e9e8e5", "#a6a4a0", "roboto-condensed", "film", "poster", "reveal", "iris-close", "Monochrome contrast, strong negative space and deliberate framing evoke noir tension."],
   ["street-journal", "Street Journal", "Вуличний щоденник", "era", "#f2eee5", "#20252a", "#b4423c", "playfair-display", "frame", "editorial", "cut", "dissolve", "Loose chapter cards and observational real footage support an intimate essay film."],
   ["balanced-world", "Balanced World", "Світ симетрії", "era", "#dfbd9d", "#394447", "#a14c42", "roboto-slab", "stripes", "center", "reveal", "wipe-right", "Centered tableaux, paired geometry and muted colors make carefully staged scenes."],
+  ["editorial-halftone", "Editorial Halftone", "Редакційний растр", "motion", "#f4e8c9", "#29232c", "#d94c3d", "playfair-display", "halftone", "poster", "spring", "paper-tear", "Paper hierarchy, halftone emphasis and deliberate cutout arrivals."],
+  ["continuous-stage", "Continuous Stage", "Безперервна сцена", "motion", "#132238", "#f1f3e9", "#78d9c5", "manrope", "grid", "editorial", "drift", "zoom-through", "Persistent panels and continuous camera movement connect the story."],
+  ["elastic-lab", "Elastic Lab", "Пружна лабораторія", "motion", "#edf3ef", "#173a36", "#e97848", "rubik", "dots", "split", "spring", "whip-left", "Controlled elastic arrivals and connected visual elements."],
+  ["painted-story", "Painted Story", "Мальована історія", "motion", "#f5e8cd", "#43322d", "#d87759", "nunito", "paper", "center", "spring", "brush-wipe", "Warm painted surfaces and expressive character staging."],
+  ["rhythm-notes", "Rhythm Notes", "Нотатки в ритмі", "motion", "#201a31", "#fff3d5", "#eebc56", "jetbrains-mono", "stripes", "terminal", "type", "wipe-left", "Readable text responds to a declared visual tempo without executing code."],
+  ["presenter-frame", "Presenter Frame", "Кадр ведучого", "product", "#e9eff3", "#16293e", "#3d85b4", "inter", "frame", "split", "reveal", "dissolve", "A real portrait or recording stays primary alongside clear supporting text."],
+  ["documentary-collage", "Documentary Collage", "Документальний колаж", "motion", "#ece8df", "#22282e", "#c5503f", "oswald", "paper", "editorial", "reveal", "paper-tear", "Owned images, sourced labels and restrained documentary cutouts."],
+  ["product-cinema", "Product Cinema", "Продукт у русі", "product", "#151d2a", "#f4f6fb", "#88b9f0", "manrope", "glass", "center", "drift", "zoom-through", "Actual product media, careful depth and a continuous visual hierarchy."],
+  ["launch-grid", "Launch Grid", "Сітка презентації", "product", "#20201e", "#f8f3e6", "#a8d471", "unbounded", "grid", "poster", "reveal", "whip-right", "Large statements and ordered feature beats for a supplied launch story."],
+  ["aurora-depth", "Aurora Depth", "Глибина сяйва", "motion", "#111c2c", "#eef8ff", "#6fdfc4", "comfortaa", "waves", "center", "drift", "dissolve", "Layered light fields and measured foreground depth."],
 ];
 
 export const CREATIVE_STYLES: CreativeStyle[] = styleInputs.map(([id, name, nameUk, category, background, foreground, accent, font, motif, layout, motion, transition, description]) => ({
@@ -72,6 +83,7 @@ export type LibraryKind = "style" | "transition" | "effect" | "animation" | "blo
 export type LibraryItem = { id: string; kind: LibraryKind; name: string; description: string; version: string; tags: string[] };
 export function creativeLibrary(): LibraryItem[] {
   return [
+    ...LIBRARY_RECIPES.map(recipe => ({ id: recipe.id, kind: "block" as const, name: recipe.name, description: `${recipe.nameUk}. ${recipe.description} Use blockId=library and props.recipeId=${recipe.id}.`, version: "1", tags: ["reviewed-library", "native", recipe.sourceId, recipe.renderer] })),
     ...TECHNIQUES.map(t => ({ id: t.id, kind: "technique" as const, name: t.name, description: `${t.nameUk}. ${t.definitionUk} ${t.useUk} ${t.direction}`, version: t.version, tags: [t.category, "schematic", "original"] })),
     ...HTML_MOTION_PACKAGES.map(pack => ({ id: pack.id, kind: "block" as const, name: pack.name, description: `${pack.description} Use motion.htmlPackageId=${pack.id} and blockId=${pack.blockId}. Supports DOM preview and Canvas raster export.`, version: String(pack.version), tags: ["html", "motion", "editable", pack.blockId] })),
     ...CREATIVE_STYLES.map(s => ({ id: s.id, kind: "style" as const, name: s.name, description: `${s.nameUk}. ${s.descriptionUk} ${s.description}`, version: s.version, tags: s.tags })),

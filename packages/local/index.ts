@@ -30,3 +30,4 @@ export * from "./brand-kits.js";
 export * from "./reference-comparison.js";
 export * from "./music.js";
 export * from "./product-examples.js";
+export * from "./montage-inspection.js";

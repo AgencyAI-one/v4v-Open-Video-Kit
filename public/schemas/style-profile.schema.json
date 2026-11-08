@@ -140,7 +140,22 @@
             "split",
             "whip-left",
             "whip-right",
-            "zoom-through"
+            "zoom-through",
+            "hf-domain-warp",
+            "hf-ridged-burn",
+            "hf-whip-pan",
+            "hf-sdf-iris",
+            "hf-ripple-waves",
+            "hf-gravitational-lens",
+            "hf-cinematic-zoom",
+            "hf-chromatic-split",
+            "hf-swirl-vortex",
+            "hf-thermal-distortion",
+            "hf-flash-through-white",
+            "hf-cross-warp-morph",
+            "hf-light-leak",
+            "brush-wipe",
+            "paper-tear"
           ]
         },
         "caption": {

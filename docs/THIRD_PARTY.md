@@ -21,3 +21,7 @@ Optional local speech runs separately installed Python processes: Piper 1.8.0 (G
 ## HyperFrames integration
 
 `@hyperframes/core` and `@hyperframes/sdk` are pinned to 0.9.13 (upstream Apache-2.0). Build copies the upstream runtime, unchanged, into `public/hyperframes/runtime.js`. The original Kit scene definitions use Web Animations and Three.js 0.184.0 (MIT); no GSAP library or upstream catalogue assets are bundled. Source: https://github.com/heygen-com/hyperframes/tree/2679bcdee71aa0b1d706fd845f399fa07fc2c48f and https://github.com/mrdoob/three.js/tree/r184. Licenses are retained in `docs/licenses`; transitive dependencies retain their respective licenses.
+
+## Reviewed creative collections (0.3.7)
+
+See [source and license review](reviewed-libraries-security-2026-11-08.md), [usage and boundaries](reviewed-libraries.md), `library/reviewed/provenance.json` and retained licenses under `docs/licenses/reviewed-libraries/`. Three adapted files have build-time SHA-256 verification. No additional runtime dependency or upstream installer is activated.
