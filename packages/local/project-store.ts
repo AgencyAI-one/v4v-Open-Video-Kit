@@ -1,5 +1,5 @@
 import { ENGINE_VERSION } from "../core/version.js";
-import { mkdir, readdir, readFile, stat, copyFile, realpath } from "node:fs/promises";
+import { mkdir, readdir, stat, copyFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -7,7 +7,7 @@ import { emptyTimeline, timelineSchema, timelineMediaIds, type EditorProject, ty
 import { applyEditorOperations } from "../core/operations.js";
 import { checkTimeline } from "../core/check.js";
 import { KitError } from "./errors.js";
-import { atomicWrite, fileLock, hashBytes, inside, jsonBytes, readJson, safeId } from "./files.js";
+import { atomicWrite, atomicCopyFile, fileLock, hashBytes, hashFile, inside, jsonBytes, readJson, safeId } from "./files.js";
 import { probeMedia } from "./probe.js";
 
 export const assetSchema = z.object({
@@ -86,9 +86,8 @@ export class ProjectStore {
     for (const item of resolved) {
       const asset = assetSchema.parse(item.asset), existing = project.assets.find(a => a.id === asset.id);
       if (existing) { if (existing.sha256 !== asset.sha256) throw new KitError("CONFLICT", `Asset ID ${asset.id} already refers to different media.`, 409); continue; }
-      const bytes = await readFile(item.file);
-      if (bytes.length !== asset.bytes || hashBytes(bytes) !== asset.sha256) throw new KitError("MISSING_ASSET", `Asset ${asset.name} failed integrity verification.`);
-      await atomicWrite(await inside(dir, `assets/${asset.sha256}`), bytes); project.assets.push(asset);
+      if (asset.bytes > MAX_ASSET_BYTES) throw new KitError("INVALID_INPUT", "Media must be at most 1 GiB.");
+      await atomicCopyFile(item.file, await inside(dir, `assets/${asset.sha256}`), asset); project.assets.push(asset);
     }
   }
   async updateResolved(id: string, revision: number, raw: unknown, resolved: ResolvedAsset[]) {
@@ -102,12 +101,12 @@ export class ProjectStore {
   async addAsset(id: string, revision: number, file: string, options: { name?: string; id?: string; provenance?: Asset["provenance"] } = {}) {
     const size = (await stat(file)).size;
     if (size > MAX_ASSET_BYTES || !size) throw new KitError("INVALID_INPUT", "Media must be between 1 byte and 1 GiB.");
-    const probe = await probeMedia(file), bytes = await readFile(file), sha256 = hashBytes(bytes);
-    const asset = assetSchema.parse({ id: options.id || randomUUID(), name: (options.name || path.basename(file)).slice(0, 255), sha256, bytes: bytes.length, kind: probe.kind, mimeType: probe.mimeType, duration: probe.duration, width: probe.width, height: probe.height, hasAudio: probe.hasAudio, provenance: options.provenance });
+    const probe = await probeMedia(file), sha256 = await hashFile(file);
+    const asset = assetSchema.parse({ id: options.id || randomUUID(), name: (options.name || path.basename(file)).slice(0, 255), sha256, bytes: size, kind: probe.kind, mimeType: probe.mimeType, duration: probe.duration, width: probe.width, height: probe.height, hasAudio: probe.hasAudio, provenance: options.provenance });
     const project = await this.mutate(id, revision, async project => {
       if (project.assets.some(a => a.id === asset.id)) throw new KitError("CONFLICT", "Asset ID already exists.", 409);
       const dir = await this.directory(id), destination = await inside(dir, `assets/${sha256}`);
-      await atomicWrite(destination, bytes); project.assets.push(asset);
+      await atomicCopyFile(file, destination, asset); project.assets.push(asset);
     });
     return { project, asset };
   }
@@ -117,7 +116,7 @@ export class ProjectStore {
     const dir = await this.directory("projectId" in project ? project.projectId : project.id);
     const file = await inside(dir, `assets/${asset.sha256}`);
     try {
-      if ((await stat(file)).size !== asset.bytes || verify && hashBytes(await readFile(file)) !== asset.sha256) throw new KitError("MISSING_ASSET", `Asset ${asset.name} failed integrity verification.`, 422);
+      if ((await stat(file)).size !== asset.bytes || verify && await hashFile(file) !== asset.sha256) throw new KitError("MISSING_ASSET", `Asset ${asset.name} failed integrity verification.`, 422);
     } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new KitError("MISSING_ASSET", `Asset ${asset.name} is missing.`, 404); throw error; }
     return file;
   }
@@ -152,7 +151,7 @@ export class ProjectStore {
     for (const asset of source.assets) {
       total += asset.bytes; if (asset.bytes > MAX_ASSET_BYTES || total > 4 * MAX_ASSET_BYTES) throw new KitError("INVALID_INPUT", "Bundle exceeds the 4 GiB import limit.");
       const file = await inside(directory, `assets/${asset.sha256}`);
-      if ((await stat(file)).size !== asset.bytes || hashBytes(await readFile(file)) !== asset.sha256) throw new KitError("MISSING_ASSET", `Bundle asset ${asset.name} failed integrity verification.`);
+      if ((await stat(file)).size !== asset.bytes || await hashFile(file) !== asset.sha256) throw new KitError("MISSING_ASSET", `Bundle asset ${asset.name} failed integrity verification.`);
       const actual = await probeMedia(file);
       if (actual.kind !== asset.kind || actual.hasAudio !== asset.hasAudio || Math.abs(actual.duration - asset.duration) > 0.1 || actual.width !== asset.width || actual.height !== asset.height || actual.mimeType !== asset.mimeType) throw new KitError("INVALID_INPUT", `Bundle metadata does not match media ${asset.name}.`);
       files.push({ asset, path: file });

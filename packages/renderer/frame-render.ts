@@ -20,14 +20,14 @@ async function audioLevel(timeline: Timeline, time: number, resources: EditorRes
     const track = timeline.tracks.find(t => t.id === source.trackId);
     const assetId = source.assetId || source.shot?.resultAssetId;
     if (!assetId || !["audio", "video", "shot"].includes(source.kind) || track?.muted || track?.hidden || source.volume === 0 || time < source.start || time >= source.start + source.duration || sourceClipId && source.id !== sourceClipId) continue;
-    const buffer = await resources.audio(assetId);
-    if (buffer) energy += (audioEnvelopeLevel(buffer, source.trimStart + (time - source.start) * source.speed) * source.volume * clipGain(source, time - source.start) * audioEnvelopeGain(source.audioEnvelope, time - source.start)) ** 2;
+    const sourceTime = source.trimStart + (time - source.start) * source.speed;
+    const { buffer, start } = await resources.audioWindow(assetId, sourceTime);
+    if (buffer) energy += (audioEnvelopeLevel(buffer, sourceTime - start) * source.volume * clipGain(source, time - source.start) * audioEnvelopeGain(source.audioEnvelope, time - source.start)) ** 2;
   }
   return Math.min(1, Math.sqrt(energy) * 3.5);
 }
-async function mediaFrame(resources: EditorResources, id: string, time: number) {
-  const resource = await resources.get(id);
-  return resource.image || (await resource.sink?.getCanvas(Math.max(0, Math.min(time, resource.duration - 0.001))))?.canvas;
+async function mediaFrame(resources: EditorResources, id: string, time: number, streamId = id) {
+  return resources.videoFrame(id, time, streamId);
 }
 export async function drawClipFrame(canvas: HTMLCanvasElement, raw: EditorClip, timeline: Timeline, time: number, resources: EditorResources) {
   const names: Record<string, string> = { brightness: "brightness", contrast: "contrast", saturation: "saturate", grayscale: "grayscale", sepia: "sepia", hue: "hue-rotate", blur: "blur" };
@@ -61,7 +61,7 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
     if (id) {
       const resource = await resources.get(id);
       if (resource.duration && clip.trimStart + clip.duration * clip.speed > resource.duration + 0.06) throw new Error(`${clip.name} extends beyond its source. Shorten the clip.`);
-      const image = await mediaFrame(resources, id, clip.trimStart + local * clip.speed);
+      const image = await mediaFrame(resources, id, clip.trimStart + local * clip.speed, clip.id);
       if (!image) throw new Error(`Cannot decode ${clip.name}. Use a supported image, MP4 or WebM.`);
       const scale = clip.fit === "cover" ? Math.max(w / image.width, h / image.height) : Math.min(w / image.width, h / image.height);
       c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip();
@@ -136,6 +136,7 @@ export async function drawKitFrame(canvas: HTMLCanvasElement, timeline: Timeline
   const activeTransitions = (timeline.transitions || []).filter(t => { const next = timeline.clips.find(c => c.id === t.toClipId)!; return time >= next.start - t.duration / 2 && time < next.start + t.duration / 2; });
   const transitionIds = new Set(activeTransitions.flatMap(t => [t.fromClipId, t.toClipId]));
   const active = timeline.clips.filter(clip => !timeline.tracks.find(t => t.id === clip.trackId)?.hidden && (transitionIds.has(clip.id) || time >= clip.start && time < clip.start + clip.duration));
+  resources.releaseVideoStreams(new Set([...active.map(clip => clip.id), ...(timeline.audioSettings?.coverAssetId ? [timeline.audioSettings.coverAssetId] : [])]));
   const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
   await Promise.all([loadEditorFonts(fonts), loadTimelineBrandFonts(timeline, active)]);
   const output = surface(canvas.width, canvas.height), c = output.getContext("2d")!;

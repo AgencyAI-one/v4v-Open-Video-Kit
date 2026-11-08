@@ -32,3 +32,8 @@ for (const [name, schema] of [["timeline", timelineSchema], ["operation", editor
   json.$comment = "Structural schema. Use checkTimeline for cross-field constraints, source bounds, locked tracks and transition relationships.";
   await writeFile(`public/schemas/${name}.schema.json`, JSON.stringify(json, null, 2) + "\n");
 }
+
+await mkdir("public/codecs", { recursive: true });
+for (const file of ["hevc-decode.js", "hevc-decode.wasm"]) await copyFile(`node_modules/@hevcjs/core/wasm/${file}`, `public/codecs/${file}`);
+
+await copyFile("docs/licenses/HEVC-MIT.txt", "public/codecs/HEVC-MIT.txt");

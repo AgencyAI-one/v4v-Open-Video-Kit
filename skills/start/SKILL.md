@@ -25,3 +25,5 @@ Begin a durable `begin_video_guide` run (`v4v guide start`) and carry the existi
 For music, preview the three original free tracks with `list_music_tracks`, propose `add_library_music`, then measure actual voice/music ducking and listen. See [music](../../docs/music.md). New generated music requires a separate quote and authorization.
 
 Finish with the MP4, portable editable project and reusable brand settings. Explain any real unresolved issue in the deliverable. Do not publish the film or contact other people merely because onboarding is complete.
+
+For a new film, resolve only missing purpose and aspect ratio. Offer advertisement, presentation, podcast/interview, tutorial/workshop, Reels/Shorts, story/event, or a custom description. Do not force recordings into advertisements or shorten them without a request. Use get_started.videoBrief and plan_graphics_overlay to propose editable, content-specific panels and picture-in-picture; preserve supplied audio and avoid faces/subtitles.

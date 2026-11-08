@@ -50,3 +50,5 @@ export * from "./guide-progress.js";
 export * from "./brand-kit.js";
 export * from "./music.js";
 export * from "./reference-pairs.js";
+export * from './video-intent.js';
+export * from './graphics-overlay.js';

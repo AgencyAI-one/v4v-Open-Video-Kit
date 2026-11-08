@@ -454,14 +454,16 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       .then(async () => {
         const epoch = session.current;
         for (const file of selectedFiles) {
-          if (file.size > 100 * 1024 * 1024) {
+          if (!host.importMedia && file.size > 100 * 1024 * 1024) {
             showError(`${file.name} exceeds the 100 MB file limit.`);
             continue;
           }
           setBusy(`Adding ${file.name}…`);
           try {
             let item: EditorMedia;
-            if (userId) {
+            if (host.importMedia) {
+              item = await host.importMedia(file);
+            } else if (userId) {
               const body = new FormData();
               body.set("file", file);
               item = (
@@ -509,7 +511,10 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     if (file.size > 20 * 1024 * 1024 || !file.type.startsWith("image/")) throw new Error("Choose a cover image under 20 MB.");
     setBusy("Adding album cover…");
     try {
-      if (userId) {
+      if (host.importMedia) {
+        const item = await host.importMedia(file);
+        if (epoch === session.current) rememberCover(item);
+      } else if (userId) {
         const body = new FormData(); body.set("file", file);
         const item = (await editorRequest<{ media: EditorMedia }>("/api/video-editor/media", { method: "POST", body })).media;
         if (epoch === session.current) rememberCover(item);
@@ -538,7 +543,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         savedLocally = true;
         if (userId) {
           if (
-            snapshot.media.some(
+            !host.allowLocalProjectSave && snapshot.media.some(
               (m) =>
                 m.id.startsWith("local:") &&
                 timelineMediaIds(snapshot.timeline).includes(m.id),

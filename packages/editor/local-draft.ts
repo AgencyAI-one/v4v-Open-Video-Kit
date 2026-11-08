@@ -41,5 +41,10 @@ export const loadDraft = (key: string) =>
   transaction<Draft | undefined>("drafts", "readonly", (s) => s.get(key));
 export const saveLocalFile = (id: string, blob: Blob) =>
   transaction("files", "readwrite", (s) => s.put(blob, id));
-export const loadLocalFile = (id: string) =>
-  transaction<Blob | undefined>("files", "readonly", (s) => s.get(id));
+export const loadLocalFile = async (id: string): Promise<Blob | undefined> => {
+  const value = await transaction<Blob | { handle: FileSystemFileHandle } | undefined>("files", "readonly", s => s.get(id));
+  return value && "handle" in value ? value.handle.getFile() : value;
+};
+/** Persist a read handle instead of copying a multi-gigabyte source into browser storage. */
+export const saveLocalFileHandle = (id: string, handle: FileSystemFileHandle) =>
+  transaction("files", "readwrite", s => s.put({ handle }, id));

@@ -15,7 +15,7 @@ const element = (tag: "div" | "span", parent: HTMLElement, text = "", style: Par
 };
 
 /** Original reviewed DOM compositions. All content is textContent; no clocks, eval, remote code or automatic CSS animation. */
-export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get">, options: { textLayoutOnly?: boolean } = {}): HtmlMotionInstance {
+export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get"> & Partial<Pick<EditorResources, "videoFrame">>, options: { textLayoutOnly?: boolean } = {}): HtmlMotionInstance {
   const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
   if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
   if (isHyperframesPackage(pack.id)) return createHyperframesMotion(mount, clip, timeline, resources, Boolean(options.textLayoutOnly));
@@ -87,7 +87,9 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
         Object.assign(mediaCanvas.style, { top: `${bar}px`, width: `${bw}px`, height: `${bh - bar}px` });
         const c = mediaCanvas.getContext("2d")!; c.clearRect(0, 0, mw, mh);
         if (motion.mediaAssetId) {
-          const media = await resources.get(motion.mediaAssetId), source = media.image || (await media.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), media.duration - .001)))?.canvas;
+          const media = await resources.get(motion.mediaAssetId), source = resources.videoFrame
+            ? await resources.videoFrame(motion.mediaAssetId, clip.trimStart + time * clip.speed, `html:${clip.id}`)
+            : media.image || (await media.sink?.getCanvas(Math.min(Math.max(0, clip.trimStart + time * clip.speed), media.duration - .001)))?.canvas;
           if (!source) throw new Error("HTML browser source could not be decoded.");
           const scale = Math.min(mw / source.width, mh / source.height); c.drawImage(source, (mw - source.width * scale) / 2, (mh - source.height * scale) / 2, source.width * scale, source.height * scale);
         } else { c.fillStyle = foreground; c.font = editorFontCss(font, 400, Math.max(minimum, u * .025), brand.customFont); c.textAlign = "center"; c.fillText("Add your product screen", mw / 2, mh / 2); }
