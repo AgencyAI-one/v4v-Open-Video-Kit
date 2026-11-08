@@ -1,0 +1,37 @@
+{
+  "id": "elastic-lab",
+  "name": "Elastic Lab",
+  "nameUk": "Пружна лабораторія",
+  "category": "motion",
+  "description": "Controlled elastic arrivals and connected visual elements.",
+  "descriptionUk": "Controlled elastic arrivals and connected visual elements.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#edf3ef",
+    "foreground": "#173a36",
+    "accent": "#e97848",
+    "muted": "#e97848",
+    "font": "rubik",
+    "motif": "dots",
+    "layout": "split",
+    "radius": 40,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "whip-left",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "dots",
+    "split",
+    "spring"
+  ]
+}

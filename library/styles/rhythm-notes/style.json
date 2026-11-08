@@ -1,0 +1,37 @@
+{
+  "id": "rhythm-notes",
+  "name": "Rhythm Notes",
+  "nameUk": "Нотатки в ритмі",
+  "category": "motion",
+  "description": "Readable text responds to a declared visual tempo without executing code.",
+  "descriptionUk": "Readable text responds to a declared visual tempo without executing code.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#201a31",
+    "foreground": "#fff3d5",
+    "accent": "#eebc56",
+    "muted": "#eebc56",
+    "font": "jetbrains-mono",
+    "motif": "stripes",
+    "layout": "terminal",
+    "radius": 4,
+    "motion": "type",
+    "intensity": 0.5,
+    "transition": "wipe-left",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "stripes",
+    "terminal",
+    "type"
+  ]
+}

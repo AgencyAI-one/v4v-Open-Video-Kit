@@ -1,0 +1,13 @@
+# Clarify before making the film
+
+A request to transform an existing recording can be a new creative production. Establish the user's intended result before deciding the story, layout, length, graphics or soundtrack. Reuse the request, prior answers and confirmed project settings; a canvas default or the conversation language is not a production choice.
+
+For a new film or a broad creative re-edit, call `get_started` with `request_kind=production|creative_edit`, known `video_type` and `aspect_ratio`, and the confirmed `creative_brief`. It reports `videoBrief.productionQuestions` and `readyForProduction`. Resolve both its basic questions and production questions before assembly. Ask in a compact group with a few understandable choices and a custom answer. The user may explicitly delegate a decision; record that choice instead of asking again. Do not fill an answer merely to make the guide ready.
+
+Resolve the intent and intended viewer, the relevant source material, output format, target length or preservation of the recording, treatment and pacing, permitted visuals, subtitles, existing or generated speech, music, and the separate output languages. Request a CTA or missing factual copy only when the film needs it. Do not infer narration or subtitle language from the UI, website or transcript. Existing speech can remain unchanged without a generated-narration language. Explicitly declining captions, music or generated media is a valid answer.
+
+For `request_kind=targeted_edit`, an exact trim, typo correction or export of the settled revision does not reopen the full brief. Clarify only what blocks the change. Adding captions still needs an output-language choice if it has not been confirmed; “keep the original language” is a valid explicit choice, with actual language detection when needed. Keep unrelated choices and manual edits.
+
+Inspection of source metadata or representative frames may help formulate a useful question; it is not permission to transform the video or buy media. Existing spending authorization remains valid, but a budget or auto-approval does not answer artistic questions. Once questions are answered, preserve the agreed result through edits and final review.
+
+CLI agents can pass the same known choices using `start --request-kind creative_edit --video-type podcast --aspect 16:9 --creative-brief '{"duration":"keep full recording","narration":"source","captions":false,"soundtrack":"none"}'`. Omit unconfirmed fields. MCP accepts the corresponding structured `creative_brief` object. This is guidance for an external agent, not an autonomous agent built into Kit.

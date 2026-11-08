@@ -21,6 +21,8 @@ export type EditorHost = {
   /** A host can recover its pre-package drafts without changing the shared storage format. */
   legacyDraftKey?: (userId: string | null) => string;
   agentUrl: string;
+  /** Prepare a host assistant draft; never submit paid work or upload originals. */
+  requestCreativeAgent?: (choice: { projectId: string; revision: number; kind: "recipe" | "reference"; id: string; name: string }) => Promise<void>;
   creativeAssetUrl: (file: string) => string;
   generationHref: (module: string) => string;
   defaultGenerationModule: string;

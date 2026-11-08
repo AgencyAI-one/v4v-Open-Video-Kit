@@ -1,6 +1,6 @@
 {
   "name": "@v4v/open-video-kit",
-  "version": "0.3.5",
+  "version": "0.3.8",
   "description": "An editable timeline for people and agents. Local video studio, renderer, CLI and MCP.",
   "license": "Apache-2.0",
   "type": "module",
@@ -12,7 +12,10 @@
     "url": "https://github.com/AgencyAI-one/v4v-Open-Video-Kit.git"
   },
   "files": [
-    "dist",
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/**/*.css",
+    "dist/**/*.py",
     "public",
     "library",
     "skills",
@@ -30,7 +33,9 @@
     "scripts/remote-upload-page.mjs",
     "scripts/remote-auth.mjs",
     ".agents/skills/start",
-    ".claude/skills/start"
+    ".claude/skills/start",
+    "packages/renderer/vendor",
+    "scripts/verify-reviewed-libraries.mjs"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -76,7 +81,7 @@
     }
   },
   "scripts": {
-    "prebuild": "node scripts/version.mjs",
+    "prebuild": "node scripts/version.mjs && node scripts/verify-reviewed-libraries.mjs",
     "build": "tsc && node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && vitest run",
@@ -88,7 +93,8 @@
     "setup": "node scripts/setup.mjs",
     "studio": "node dist/cli/index.js studio",
     "mcp": "node scripts/agent-mcp.mjs",
-    "remote": "node scripts/serve-remote.mjs"
+    "remote": "node scripts/serve-remote.mjs",
+    "libraries:check": "node scripts/verify-reviewed-libraries.mjs"
   },
   "dependencies": {
     "@hevcjs/core": "1.7.0",

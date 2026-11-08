@@ -20,6 +20,7 @@ import type { SafeArea } from "../core/layout.js";
 
 export function EditorPreview({
   safeArea,
+  labels,
   timeline,
   media,
   time,
@@ -32,6 +33,7 @@ export function EditorPreview({
   onTransform,
 }: {
   safeArea?: SafeArea;
+  labels?: { preparing?: string; failed?: string };
   timeline: Timeline;
   media: EditorMedia[];
   time: number;
@@ -164,7 +166,7 @@ export function EditorPreview({
         setLoading(false);
         callbacks.current.onPlaying(false);
         callbacks.current.onError(
-          error instanceof Error ? error.message : "Preview failed.",
+          error instanceof Error ? error.message : labels?.failed || "Preview failed.",
         );
       }
     };
@@ -273,7 +275,7 @@ export function EditorPreview({
         ) : null}
         {loading && timeline.clips.length ? (
           <div className={s.previewLoading} role="status">
-            Preparing preview…
+            {labels?.preparing || "Preparing preview…"}
           </div>
         ) : null}
       </div>

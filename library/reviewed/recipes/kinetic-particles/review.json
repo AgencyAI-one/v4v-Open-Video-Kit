@@ -1,0 +1,45 @@
+{
+  "recipeId": "kinetic-particles",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "motion-web",
+    "repository": "https://github.com/feitangyuan/motion-web",
+    "commit": "536ef6551530ff0c6b091e2b7786d3ecc21f26fa",
+    "license": "CC-BY-NC-4.0",
+    "integration": "independent",
+    "note": "Original deterministic springs, particles and camera motion; no upstream code or prompts shipped."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "d6aea93024d451a4a05992e479833ecab0ae9478e7321e65a37917b875247a84",
+    "originalRenderSha256": "395d604e56423978abcdad32bbbd76739320ccc121b82f952e83645a38111e17"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "59e7a4c9f98bf6ca4fc11f3581c70281d312c5c639ac5ebb3b8a6eaa23f1ec26"
+    },
+    {
+      "time": 1,
+      "sha256": "4542a342dedfb4b26938d9707b4f193cf8707114d999ce0e4f6a4783819d7180"
+    },
+    {
+      "time": 1.6,
+      "sha256": "66349d90a9db2aabc4d13f09586811722ee8d694ce18de58b272b39918eed9de"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

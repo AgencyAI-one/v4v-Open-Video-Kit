@@ -644,7 +644,22 @@
                     "split",
                     "whip-left",
                     "whip-right",
-                    "zoom-through"
+                    "zoom-through",
+                    "hf-domain-warp",
+                    "hf-ridged-burn",
+                    "hf-whip-pan",
+                    "hf-sdf-iris",
+                    "hf-ripple-waves",
+                    "hf-gravitational-lens",
+                    "hf-cinematic-zoom",
+                    "hf-chromatic-split",
+                    "hf-swirl-vortex",
+                    "hf-thermal-distortion",
+                    "hf-flash-through-white",
+                    "hf-cross-warp-morph",
+                    "hf-light-leak",
+                    "brush-wipe",
+                    "paper-tear"
                   ]
                 },
                 "caption": {
@@ -1174,7 +1189,22 @@
                 "split",
                 "whip-left",
                 "whip-right",
-                "zoom-through"
+                "zoom-through",
+                "hf-domain-warp",
+                "hf-ridged-burn",
+                "hf-whip-pan",
+                "hf-sdf-iris",
+                "hf-ripple-waves",
+                "hf-gravitational-lens",
+                "hf-cinematic-zoom",
+                "hf-chromatic-split",
+                "hf-swirl-vortex",
+                "hf-thermal-distortion",
+                "hf-flash-through-white",
+                "hf-cross-warp-morph",
+                "hf-light-leak",
+                "brush-wipe",
+                "paper-tear"
               ]
             },
             "duration": {
@@ -1198,6 +1228,10 @@
               "default": "hold",
               "type": "string",
               "const": "hold"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[\\da-f]{6}$"
             }
           },
           "required": [
@@ -1349,7 +1383,12 @@
                   "blur",
                   "vignette",
                   "grain",
-                  "pixelate"
+                  "pixelate",
+                  "halftone",
+                  "paper-texture",
+                  "rgb-split",
+                  "bloom",
+                  "ink-outline"
                 ]
               },
               "amount": {
@@ -2061,7 +2100,8 @@
                     "code",
                     "timeline",
                     "device",
-                    "technique"
+                    "technique",
+                    "library"
                   ]
                 },
                 "version": {
@@ -2107,6 +2147,136 @@
                         "type": "array",
                         "items": {
                           "type": "number"
+                        }
+                      },
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "rect",
+                                "ellipse",
+                                "line",
+                                "text",
+                                "image",
+                                "polygon"
+                              ]
+                            },
+                            "x": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -2,
+                              "maximum": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -2,
+                              "maximum": 2
+                            },
+                            "width": {
+                              "default": 0.2,
+                              "type": "number",
+                              "minimum": 0.001,
+                              "maximum": 3
+                            },
+                            "height": {
+                              "default": 0.2,
+                              "type": "number",
+                              "minimum": 0.001,
+                              "maximum": 3
+                            },
+                            "rotation": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
+                            },
+                            "opacity": {
+                              "default": 1,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "fill": {
+                              "default": "#ffffff",
+                              "type": "string",
+                              "pattern": "^#[a-f\\d]{6}(?:[a-f\\d]{2})?$"
+                            },
+                            "stroke": {
+                              "type": "string",
+                              "pattern": "^#[a-f\\d]{6}(?:[a-f\\d]{2})?$"
+                            },
+                            "strokeWidth": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "radius": {
+                              "default": 0.02,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 0.5
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 800
+                            },
+                            "assetId": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9:_-]{1,100}$"
+                            },
+                            "points": {
+                              "minItems": 6,
+                              "maxItems": 96,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -2,
+                                "maximum": 2
+                              }
+                            },
+                            "motion": {
+                              "default": "reveal",
+                              "type": "string",
+                              "enum": [
+                                "still",
+                                "reveal",
+                                "spring",
+                                "float",
+                                "orbit",
+                                "pulse",
+                                "pan"
+                              ]
+                            },
+                            "delay": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 600
+                            },
+                            "period": {
+                              "default": 2,
+                              "type": "number",
+                              "minimum": 0.2,
+                              "maximum": 60
+                            },
+                            "amount": {
+                              "default": 0.1,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     ]
@@ -2731,7 +2901,12 @@
                       "blur",
                       "vignette",
                       "grain",
-                      "pixelate"
+                      "pixelate",
+                      "halftone",
+                      "paper-texture",
+                      "rgb-split",
+                      "bloom",
+                      "ink-outline"
                     ]
                   },
                   "amount": {
@@ -3347,7 +3522,8 @@
                     "code",
                     "timeline",
                     "device",
-                    "technique"
+                    "technique",
+                    "library"
                   ]
                 },
                 "version": {
@@ -3393,6 +3569,136 @@
                         "type": "array",
                         "items": {
                           "type": "number"
+                        }
+                      },
+                      {
+                        "maxItems": 64,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "rect",
+                                "ellipse",
+                                "line",
+                                "text",
+                                "image",
+                                "polygon"
+                              ]
+                            },
+                            "x": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -2,
+                              "maximum": 2
+                            },
+                            "y": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -2,
+                              "maximum": 2
+                            },
+                            "width": {
+                              "default": 0.2,
+                              "type": "number",
+                              "minimum": 0.001,
+                              "maximum": 3
+                            },
+                            "height": {
+                              "default": 0.2,
+                              "type": "number",
+                              "minimum": 0.001,
+                              "maximum": 3
+                            },
+                            "rotation": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": -360,
+                              "maximum": 360
+                            },
+                            "opacity": {
+                              "default": 1,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "fill": {
+                              "default": "#ffffff",
+                              "type": "string",
+                              "pattern": "^#[a-f\\d]{6}(?:[a-f\\d]{2})?$"
+                            },
+                            "stroke": {
+                              "type": "string",
+                              "pattern": "^#[a-f\\d]{6}(?:[a-f\\d]{2})?$"
+                            },
+                            "strokeWidth": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "radius": {
+                              "default": 0.02,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 0.5
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 800
+                            },
+                            "assetId": {
+                              "type": "string",
+                              "pattern": "^[a-zA-Z0-9:_-]{1,100}$"
+                            },
+                            "points": {
+                              "minItems": 6,
+                              "maxItems": 96,
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -2,
+                                "maximum": 2
+                              }
+                            },
+                            "motion": {
+                              "default": "reveal",
+                              "type": "string",
+                              "enum": [
+                                "still",
+                                "reveal",
+                                "spring",
+                                "float",
+                                "orbit",
+                                "pulse",
+                                "pan"
+                              ]
+                            },
+                            "delay": {
+                              "default": 0,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 600
+                            },
+                            "period": {
+                              "default": 2,
+                              "type": "number",
+                              "minimum": 0.2,
+                              "maximum": 60
+                            },
+                            "amount": {
+                              "default": 0.1,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     ]
@@ -4017,7 +4323,12 @@
                       "blur",
                       "vignette",
                       "grain",
-                      "pixelate"
+                      "pixelate",
+                      "halftone",
+                      "paper-texture",
+                      "rgb-split",
+                      "bloom",
+                      "ink-outline"
                     ]
                   },
                   "amount": {

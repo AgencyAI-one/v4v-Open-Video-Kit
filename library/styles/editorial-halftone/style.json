@@ -1,0 +1,37 @@
+{
+  "id": "editorial-halftone",
+  "name": "Editorial Halftone",
+  "nameUk": "Редакційний растр",
+  "category": "motion",
+  "description": "Paper hierarchy, halftone emphasis and deliberate cutout arrivals.",
+  "descriptionUk": "Paper hierarchy, halftone emphasis and deliberate cutout arrivals.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#f4e8c9",
+    "foreground": "#29232c",
+    "accent": "#d94c3d",
+    "muted": "#d94c3d",
+    "font": "playfair-display",
+    "motif": "halftone",
+    "layout": "poster",
+    "radius": 4,
+    "motion": "spring",
+    "intensity": 0.7,
+    "transition": "paper-tear",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "motion",
+    "halftone",
+    "poster",
+    "spring"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "recipeId": "timeline-steps",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "hyperframes",
+    "repository": "https://github.com/heygen-com/hyperframes",
+    "commit": "eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb",
+    "license": "Apache-2.0",
+    "integration": "adapted",
+    "note": "Existing isolated runtime plus reviewed static shaders and a reference inventory; upstream scripts are never loaded from timeline JSON."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "7f739dc053e1f54ba77edda2212627678197ff512fcb5ce36fed72fd4245d06d",
+    "originalRenderSha256": "260c4d4be16ac2ad94e10f4ef21ab9066a9b869d9328af306cd25ef4ee3feb7b"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "acadda60ea59e18d4e876cf3b30431c5ebe09fed7bf2737cb42d869a963002e6"
+    },
+    {
+      "time": 1,
+      "sha256": "b154238cd7c4d1c5f87fbd4c91cf130607fe1ed0dababb3deee456a67f9a23cc"
+    },
+    {
+      "time": 1.6,
+      "sha256": "102a10d5aa3d321aa41dbab2cc2964d0ba4a30b9329e14c9b054d6928a9f8789"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

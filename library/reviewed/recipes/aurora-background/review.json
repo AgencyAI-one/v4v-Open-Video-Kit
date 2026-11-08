@@ -1,0 +1,45 @@
+{
+  "recipeId": "aurora-background",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "hyperframes",
+    "repository": "https://github.com/heygen-com/hyperframes",
+    "commit": "eb16510a10fbc30f230ae2b7d6e5a7ac50e31eeb",
+    "license": "Apache-2.0",
+    "integration": "adapted",
+    "note": "Existing isolated runtime plus reviewed static shaders and a reference inventory; upstream scripts are never loaded from timeline JSON."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "5bfb33601ed60531527041ff2eeae0e0d346e74b3a92c8c8c547c8899461791c",
+    "originalRenderSha256": "dccf4935bbd2d0b5e3964abb3021a46919eabf1943cd08b93d320902d6971a55"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "c90fdccee71530bd3c82e454aee2c39d1c78e821afd97f5fbfa614716195f3c3"
+    },
+    {
+      "time": 1,
+      "sha256": "8134dc16edccb68efb22071a417113bbd2b913724ef3d70f8f631b58c6e1afe3"
+    },
+    {
+      "time": 1.6,
+      "sha256": "a3beb73a312a0acc408ab6c37b34c2d4507ace2caaa51447d59e2e309c3a9a41"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

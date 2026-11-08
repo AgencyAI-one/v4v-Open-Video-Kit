@@ -92,8 +92,8 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
     } else await copyFile(video, final);
     const probe = await probeMedia(final), loudness = audio ? await measureLoudness(final, signal) : undefined;
     if (Math.abs(probe.duration - totalFrames / timeline.fps) > 1 / timeline.fps + 0.02) throw new KitError("RENDER_FAILED", "Encoded duration differs by more than one frame.");
-    const loudnessPass = !loudness || loudness.silent || loudness.integratedLufs !== null && Math.abs(loudness.integratedLufs + 14) <= 1 && loudness.truePeakDbtp !== null && loudness.truePeakDbtp <= -1;
-    if (options.normalizeAudio !== false && !loudnessPass) throw new KitError("RENDER_FAILED", "Encoded audio did not meet the -14 LUFS ±1 / ≤-1 dBTP profile.", 422, loudness);
+    const loudnessPass = !loudness || loudness.silent || loudness.integratedLufs !== null && Math.abs(loudness.integratedLufs + 14) <= 1 && loudness.truePeakDbtp !== null && loudness.truePeakDbtp <= -1.5;
+    if (options.normalizeAudio !== false && !loudnessPass) throw new KitError("RENDER_FAILED", "Encoded audio did not meet the -14 LUFS ±1 / ≤-1.5 dBTP profile.", 422, loudness);
     const version = await runProcess(ffmpegPath(), ["-version"], { timeout: 10000 });
     const report = { projectId: id, revision, snapshotId: snapshot.id, timelineHash: snapshot.timelineHash, engineVersion: snapshot.engineVersion, rendererSha256: hashBytes(await readFile(path.join(packageRoot, "dist/browser/renderer.js"))), browserVersion, composition, ffmpegVersion: version.stdout.split("\n")[0], output, format, width: probe.width, height: probe.height, fps: timeline.fps, frames: totalFrames, duration: probe.duration, hasAudio: probe.hasAudio, loudness, audioProfile: options.normalizeAudio === false ? "source-levels" : "social--14LUFS", checks: checkTimeline(timeline, snapshot.assets.map(a => a.id)), elapsedMs: Date.now() - startedAt, bytes: (await stat(final)).size, sha256: hashBytes(await readFile(final)) };
     await copyFile(final, output, options.overwrite ? 0 : constants.COPYFILE_EXCL);

@@ -1,0 +1,45 @@
+{
+  "recipeId": "living-painting",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "community",
+    "repository": "https://github.com/heygen-com/hyperframes-community-skills",
+    "commit": "ba7a0bb6d3567d124c51f6074625043bfe0b32eb",
+    "license": "Apache-2.0",
+    "integration": "adapted",
+    "note": "Native versions of community visual workflows. No history readers, installers, remote scripts or executable music code."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "285bdabd35ad544de7fe842a110e658c92428c0e3e35bd93ecfb04c7b4960f96",
+    "originalRenderSha256": "9527c62a715f530b77b50048f6a8806a387a7b79257a21d4fb7adff43f51e9a6"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "3f11e007ffe43d52ea25657512eaee9a6c7bfcce05c8a173eaf061b1d06bcb08"
+    },
+    {
+      "time": 1,
+      "sha256": "613e4ffda7e357af7317ef179a16d8ac3847e00e6ae19daa216dfbda0e45b964"
+    },
+    {
+      "time": 1.6,
+      "sha256": "9cc8c1fc4b2db2a3cfeaedccc09787e318ab69d93429af353a7bfa01db6cda5d"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

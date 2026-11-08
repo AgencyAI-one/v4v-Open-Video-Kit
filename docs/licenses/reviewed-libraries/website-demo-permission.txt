@@ -1,0 +1,13 @@
+Source: https://github.com/heygen-com/website-to-hyperframes-demo/blob/b308aa01d0c48b1f7a8bb8c446cdd0c4f294d6cf/README.md
+
+
+
+The composition source (`README.md`, `SCRIPT.md`, `STORYBOARD.md`, `index.html`,
+`compositions/*.html`, and all animation code) is released under **MIT**.
+
+Bundled media retains its own license as noted in Credits — Pixabay Content License
+for music + SFX permits free commercial use without attribution, and the captured
+clips in `compositions/act-3-clips/` contain third-party brand content used editorially.
+
+If you fork this for your own launch video, the animation code (HTML + GSAP + timing
+data) is yours to reuse under MIT; swap the media before shipping.

@@ -1,0 +1,45 @@
+{
+  "recipeId": "editorial-collage",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "gbro",
+    "repository": "https://github.com/pyang5166/gbro-collage-broll",
+    "commit": "a1a4ee2e2abf7d44e460026b706d0c72c2cf8a91",
+    "license": "MIT",
+    "integration": "adapted",
+    "note": "Editorial paper collage; generation uses the existing approved media workflow."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "3527ab6b43e102e4e7d43ebea2c480b4139eb3044ae6159c28031886c6044600",
+    "originalRenderSha256": "8182438017fda4ce571f81c1df31a844dcc2838472d6e7582512dcdbcccac3d0"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "373633ebb2e6b613a941c9b87e032baf36328082dd9c1d80418ee65fad7665c7"
+    },
+    {
+      "time": 1,
+      "sha256": "4575837f04fc8bb39c83a30852b89b8a3cf2ed7b7d435955a4f2a18e7cf8b2ed"
+    },
+    {
+      "time": 1.6,
+      "sha256": "4575837f04fc8bb39c83a30852b89b8a3cf2ed7b7d435955a4f2a18e7cf8b2ed"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

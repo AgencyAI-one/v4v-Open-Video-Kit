@@ -8,6 +8,10 @@ import type { EditorTransition } from "../core/creative-schema.js";
 import { audioEnvelopeLevel, drawEditorText } from "./text-render.js";
 import { applyClipMask } from "./clip-mask.js";
 import { drawMotionFrame } from "./motion-render.js";
+import { libraryScenePropsSchema, librarySceneAssetIds } from "../core/library-scene-props.js";
+import { libraryRecipe } from "../core/reviewed-libraries.js";
+import { compositeReviewedShader, reviewedShaderTransition } from "./reviewed-transitions.js";
+import { applyReviewedEffects } from "./reviewed-effects.js";
 import type { EditorResources } from "./render.js";
 
 const surface = (width: number, height: number) => {
@@ -50,7 +54,20 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
     if (clip.motion?.htmlPackageId) c.drawImage(await resources.htmlFrame(raw, timeline, local, w, h), -w / 2, -h / 2, w, h);
     else {
       const media = clip.motion?.mediaAssetId ? await mediaFrame(resources, clip.motion.mediaAssetId, clip.trimStart + local * clip.speed) : undefined;
-      drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
+      if (clip.motion?.blockId === "library") {
+        const props = libraryScenePropsSchema.parse(clip.motion.props), recipe = libraryRecipe(props.recipeId)!;
+        const primaryIds = props.assetIds.length ? props.assetIds : clip.motion.mediaAssetId ? [clip.motion.mediaAssetId] : [];
+        if (primaryIds.length < recipe.minMedia) throw new Error(`${recipe.name} requires ${recipe.minMedia} owned media files.`);
+        const ids = [...new Set([...primaryIds, ...librarySceneAssetIds(props)])];
+        const frames = await Promise.all(ids.map(async id => {
+          const resource = await resources.get(id);
+          if (resource.duration && clip.trimStart + clip.duration * clip.speed > resource.duration + .06) throw new Error("Creative scene exceeds a source video's actual duration.");
+          const frame = await mediaFrame(resources,id,clip.trimStart+local*clip.speed);
+          if (!frame) throw new Error("Could not decode the creative scene's owned media.");
+          return frame;
+        }));
+        drawMotionFrame(c, clip, timeline, local, w, h, media || undefined, undefined, { ids, frames });
+      } else drawMotionFrame(c, clip, timeline, local, w, h, media || undefined);
     }
   } else if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) {
     c.fillStyle = "#1e293b"; c.fillRect(-w / 2, -h / 2, w, h);
@@ -88,12 +105,20 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
     small.getContext("2d")!.drawImage(canvas, 0, 0, small.width, small.height);
     c.clearRect(0, 0, canvas.width, canvas.height); c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, canvas.width, canvas.height); c.imageSmoothingEnabled = true;
   }
+  applyReviewedEffects(canvas,effects,raw.motion?.seed||7);
 }
 
 export function compositeTransition(c: CanvasRenderingContext2D, a: HTMLCanvasElement, b: HTMLCanvasElement, transition: EditorTransition, progress: number) {
   const p = Math.max(0, Math.min(1, ease(progress, transition.easing))), w = a.width, h = a.height, kind = transition.kind;
   c.save();
-  if (kind === "dip-black" || kind === "dip-white") {
+  if (reviewedShaderTransition(kind)) {
+    compositeReviewedShader(c,a,b,transition,p); c.restore(); return;
+  } else if (kind === "brush-wipe" || kind === "paper-tear") {
+    c.drawImage(a,0,0);c.beginPath();
+    if (kind === "brush-wipe") for(let row=0;row<12;row++){const edge=w*p+Math.sin(p*Math.PI)*Math.sin(row*2.4)*w*.08;c.rect(0,row*h/12,Math.max(0,edge),h/12+1);}
+    else {c.moveTo(0,0);for(let row=0;row<=32;row++)c.lineTo(w*p+Math.sin(p*Math.PI)*Math.sin(row*2.2)*w*.025,row*h/32);c.lineTo(0,h);c.closePath();}
+    c.clip();c.drawImage(b,0,0);
+  } else if (kind === "dip-black" || kind === "dip-white") {
     c.fillStyle = kind === "dip-black" ? "#000000" : "#ffffff"; c.fillRect(0, 0, w, h); c.globalAlpha = Math.abs(p * 2 - 1); c.drawImage(p < 0.5 ? a : b, 0, 0);
   } else if (kind === "whip-left" || kind === "whip-right") {
     const direction = kind === "whip-left" ? -1 : 1;

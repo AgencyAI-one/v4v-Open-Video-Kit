@@ -9,6 +9,8 @@ import type { EditorResources } from "./render.js";
 import { drawClipFrame, compositeTransition } from "./frame-render.js";
 import { clipMaskCss } from "./clip-mask.js";
 import { createHtmlMotion, type HtmlMotionInstance } from "./html-motion.js";
+import { requiresRasterTransition } from "./reviewed-transitions.js";
+import { reviewedRasterEffect } from "./reviewed-effects.js";
 
 export const hasHtmlMotion = (timeline: Timeline) => timeline.clips.some(clip => Boolean(clip.motion?.htmlPackageId) && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
 const position = (node: HTMLElement, width: number, height: number) => Object.assign(node.style, { position: "absolute", left: "0", top: "0", width: `${width}px`, height: `${height}px`, margin: "0", padding: "0", pointerEvents: "none" });
@@ -42,7 +44,7 @@ export class CompositionHost {
     if (!layer) {
       const wrapper = document.createElement("div"); position(wrapper, this.width, this.height); layer = { wrapper }; this.layers.set(raw.id, layer);
       this.content.append(wrapper);
-      const raster = raw.effects?.some(effect => effect.enabled && effect.id === "pixelate" && effect.amount > 1) || this.timeline.transitions?.some(transition => transition.kind === "pixelate" && [transition.fromClipId, transition.toClipId].includes(raw.id));
+      const raster = raw.effects?.some(effect => effect.enabled && (reviewedRasterEffect(effect.id) || effect.id === "pixelate" && effect.amount > 1)) || this.timeline.transitions?.some(transition => requiresRasterTransition(transition.kind) && [transition.fromClipId, transition.toClipId].includes(raw.id));
       if (raw.motion?.htmlPackageId && !raster) {
         layer.content = document.createElement("div"); wrapper.append(layer.content);
         layer.motion = createHtmlMotion(layer.content, raw, this.timeline, this.resources); await layer.motion.prepare();

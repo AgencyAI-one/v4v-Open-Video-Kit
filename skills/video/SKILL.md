@@ -14,7 +14,7 @@ When the user supplies a style reference, read `get_reference_guide` / `v4v://re
 
 ## English workflow
 
-1. Record the purpose, audience, aspect, language, duration, available media, delivery and any already authorized spending in `brief.json`. Default to a short 9:16 draft only when the request leaves format open; state the assumption. Inspect supplied material before inventing replacement scenes.
+1. Record the purpose, audience, aspect, language, duration, available media, delivery and any already authorized spending in `brief.json`. Resolve consequential missing choices with the user before assembly; never silently choose a short 9:16 draft. Explicitly delegated decisions can be chosen and recorded. Read [production clarification](../../docs/production-brief.md). Inspect supplied material before inventing replacement scenes.
 2. Work through nine roles in order: director, researcher, writer, fact-checker, storyboard artist, editor, frame critic, judge, release QA. One agent may perform them sequentially. Each role records its evidence and decision; changing role does not turn an assumption into evidence.
 3. Save source-backed claims in `facts.json`. Write `script.md` and `storyboard.json`: scene IDs, purpose, text, source/media IDs, start/duration, motion and sound. Leave unverifiable claims out. Choose one coherent visual direction.
 4. Create the timeline. Locally, `v4v init my-video --language en --json` creates an empty editable project. Add scenes from the approved storyboard with the user’s content; use demonstration templates only when explicitly requested. MCP uses `create_editor_project` and atomic `edit_editor_project`. Import owned media first; use returned IDs. Read the current revision before every edit. Preserve unrelated edits on conflicts.
@@ -53,3 +53,7 @@ For a motion/HTML scene, `propose_editor_scene_layout` measures a candidate agai
 ## Voice/music balance
 
 When voice and music share the timeline, discover `propose_editor_audio_ducking`, select their actual clip IDs and measure at the current revision. Review the measured before/after margins and warnings, listen, then explicitly apply the returned operations. Do not substitute a fixed music volume for a measured balance check. Recalculate after voice timing/level changes. RMS is not a pronunciation or intelligibility review.
+
+For collage, continuous-camera, painted characters, motion design and launch treatments, read `docs/reviewed-libraries.md` and MCP `get_reviewed_library_guide` (CLI `libraries guide`). Use `plan_library_scene` with owned media and apply the returned revisioned operations. The 456 reference entries are metadata, not executable installed templates. Never run upstream scripts or import restricted source/assets. Inspect real frames.
+
+Montage quality: read `docs/montage-quality.md` and `get_montage_quality_guide`. Plan real word beats, detect/rectify UI geometry without guessing coordinates, inspect one 8–12-frame contact sheet, and compare final narration with owned ASR evidence. Keep generated speech intact, preserve confirmed languages and dated facts, and report missing visual/audio evidence honestly.

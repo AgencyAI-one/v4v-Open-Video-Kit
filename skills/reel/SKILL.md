@@ -6,6 +6,8 @@ metadata:
   languages: uk,en
 ---
 
+Before a new production or substantial creative re-edit, follow [production clarification](../../docs/production-brief.md). Reuse the conversation and confirmed project choices; ask missing consequential questions together and wait for answers. A precise trim, text correction or settled export needs only its relevant details.
+
 # Reel / Короткий ролик
 
 Read the editor guide and installed capabilities. This workflow makes a concise film, not an automatic purchase of voice, music or footage.

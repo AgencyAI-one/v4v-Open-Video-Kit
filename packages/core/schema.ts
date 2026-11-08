@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { librarySceneAssetIds, libraryScenePropsSchema } from "./library-scene-props.js";
 import { creativeClipFields, transitionSchema, brandSchema, styleBindingSchema } from "./creative-schema.js";
 import { sliceAnimations } from "./animation.js";
 import { textStyleSchema, textPreset, type TextPresetId } from "./text-style.js";
@@ -194,6 +195,7 @@ export function emptyTimeline(mode: "video" | "audiobook" = "video"): Timeline {
 export const timelineDuration = (timeline: Timeline) =>
   Math.max(0, ...timeline.clips.map((c) => c.start + c.duration));
 export const timelineMediaIds = (timeline: Timeline) => [...new Set([
+  ...timeline.clips.flatMap(clip => clip.motion?.blockId === "library" ? librarySceneAssetIds(clip.motion.props) : []),
   ...timeline.clips.flatMap(clip => clip.assetId ? [clip.assetId] : []),
   ...timeline.clips.flatMap(clip => [clip.motion?.mediaAssetId, clip.motion?.styleOverrides?.logoAssetId, clip.shot?.resultAssetId].filter((id): id is string => Boolean(id))),
   ...(timeline.brand?.logoAssetId ? [timeline.brand.logoAssetId] : []),
@@ -209,6 +211,11 @@ export function remapTimelineMedia(timeline: Timeline, ids: ReadonlyMap<string, 
   for (const clip of result.clips) {
     if (clip.assetId) clip.assetId = replace(clip.assetId);
     if (clip.motion?.mediaAssetId) clip.motion.mediaAssetId = replace(clip.motion.mediaAssetId);
+    if (clip.motion?.blockId === "library") {
+      const props = libraryScenePropsSchema.parse(clip.motion.props);
+      clip.motion.props.assetIds = props.assetIds.map(replace);
+      clip.motion.props.nodes = props.nodes.map(node => node.assetId ? { ...node, assetId: replace(node.assetId) } : node);
+    }
     if (clip.motion?.styleOverrides?.logoAssetId) clip.motion.styleOverrides.logoAssetId = replace(clip.motion.styleOverrides.logoAssetId);
     if (clip.shot?.resultAssetId) clip.shot.resultAssetId = replace(clip.shot.resultAssetId);
   }

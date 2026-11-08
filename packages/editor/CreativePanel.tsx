@@ -1,6 +1,7 @@
 "use client";
 import { techniqueExampleTimeline } from "../core/technique-example.js";
 import { useEffect, useRef, useState } from "react";
+import { LibraryPanel, type CreativeAgentChoice } from "./LibraryPanel.js";
 import { CREATIVE_STYLES, profileCreativeStyle, type CreativeStyle } from "../core/library.js";
 import { styleProfileSchema, type StyleProfile } from "../core/style-profile.js";
 import { applyEditorOperations } from "../core/operations.js";
@@ -37,12 +38,12 @@ function StylePreview({ style, profiles }: { style: CreativeStyle; profiles?: St
   }, [style.id, profiles]);
   return <canvas ref={ref} width={320} height={180} className={c.stylePreview} aria-hidden="true" />;
 }
-const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1] };
+const effectRanges: Record<typeof EFFECT_IDS[number], [number, number, number, number]> = { brightness: [0, 2, 0.05, 1], contrast: [0, 3, 0.05, 1], saturation: [0, 3, 0.05, 1], grayscale: [0, 1, 0.05, 0], sepia: [0, 1, 0.05, 0], hue: [-360, 360, 1, 0], blur: [0, 40, 1, 0], vignette: [0, 1, 0.05, 0], grain: [0, 1, 0.05, 0], pixelate: [1, 80, 1, 1], halftone: [0,1,.05,0], "paper-texture": [0,1,.05,0], "rgb-split": [0,40,1,0], bloom: [0,1,.05,0], "ink-outline": [0,1,.05,0] };
 const labels = { x: "Horizontal position", y: "Vertical position", width: "Width", height: "Height", rotation: "Rotation", opacity: "Opacity", scale: "Scale" };
-export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError, ...guides }: TextGuideControls & { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void }) {
+export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, onSelect, onError, onAgent, ...guides }: TextGuideControls & { timeline: Timeline; selectedIds: string[]; media: EditorMedia[]; time: number; onTimeline: (timeline: Timeline) => unknown; onSelect: (id: string) => void; onError: (message: string) => void; onAgent: (choice: CreativeAgentChoice) => Promise<string|undefined> }) {
   const host = useEditorHost(), [previewStyle, setPreviewStyle] = useState<string | null>(null), dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (previewStyle) dialog.current?.showModal(); }, [previewStyle]);
-  const [tab, setTab] = useState<"styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
+  const [tab, setTab] = useState<"libraries" | "styles" | "scenes" | "effects" | "animate" | "transitions" | "check">("styles");
   const [scope, setScope] = useState<"project" | "selection">("project"), [query, setQuery] = useState("");
   const [category, setCategory] = useState("all"), [property, setProperty] = useState<typeof ANIMATION_PROPERTIES[number]>("opacity");
   const [sceneChoice, setSceneChoice] = useState<SceneChoice | null>(null), [sceneStyle, setSceneStyle] = useState<string>();
@@ -75,7 +76,8 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
   return <div className={c.panel}>
     <div className={s.panelHeading}><h2>Design your film</h2></div>
     {feedback ? <p role="status" className={c.feedback}>{feedback}</p> : null}
-    <div className={c.tabs} role="tablist" aria-label="Creative tools">{(["styles", "scenes", "effects", "animate", "transitions", "check"] as const).map(item => <button key={item} role="tab" aria-selected={tab === item} className={tab === item ? c.active : ""} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+    <div className={c.tabs} role="tablist" aria-label="Creative tools">{(["libraries", "styles", "scenes", "effects", "animate", "transitions", "check"] as const).map(item => <button key={item} role="tab" aria-selected={tab === item} className={tab === item ? c.active : ""} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}</div>
+    {tab === "libraries" ? <LibraryPanel timeline={timeline} media={media} time={time} onAgent={onAgent} onApply={operations=>{const next=apply(operations);if(!next)return false;const added=operations.find(operation=>operation.type==="add_clip");if(added?.type==="add_clip")showClip(added.clip.id,next);return true;}} /> : null}
     {tab === "styles" ? <>
       <label className={s.field}><span>Apply to</span><select value={scope} onChange={e => setScope(e.target.value as typeof scope)}><option value="project">Entire project</option><option value="selection" disabled={!selectedIds.length}>Selected clips ({selectedIds.length})</option></select></label>
       <p className={s.mutedHint}>Styles format editable scenes and text. Add your content in Scenes; photos and videos keep their appearance.</p>
@@ -119,7 +121,7 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
     {tab === "scenes" ? <>
       {sceneChoice ? <SceneComposer key={`${sceneChoice.htmlPackageId || sceneChoice.blockId}:${sceneStyle || "project"}`} choice={sceneChoice} timeline={timeline} media={media} styleId={sceneStyle} onAdd={addScene} onCancel={() => setSceneChoice(null)} /> : <>
         <p className={s.panelIntro}>Choose a layout, write your content, then add it to your film.</p>
-        <div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.filter(block => block.id !== "technique").map(block => <button key={block.id} className={c.scene} onClick={() => setSceneChoice({ blockId: block.id, name: block.name })}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">→</span></button>)}</div>
+        <div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.filter(block => block.id !== "technique" && block.id !== "library").map(block => <button key={block.id} className={c.scene} onClick={() => setSceneChoice({ blockId: block.id, name: block.name })}><strong>{block.name}</strong><span>{block.description}</span><span aria-hidden="true">→</span></button>)}</div>
         <p className={s.panelIntro}>More animated layouts</p>
         <div className={c.sceneList}>{HTML_MOTION_PACKAGES.map(pack => <button key={pack.id} className={c.scene} onClick={() => setSceneChoice({ blockId: pack.blockId, name: pack.name, htmlPackageId: pack.id })}><strong>{pack.name}</strong><span>{pack.description}</span><span aria-hidden="true">→</span></button>)}</div>
       </>}

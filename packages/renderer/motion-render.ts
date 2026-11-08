@@ -7,6 +7,7 @@ import { ease, seededRandom } from "../core/animation.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
 import type { StyleMotif } from "../core/library.js";
 import { readableColor, contrastRatio } from "../core/color.js";
+import { drawReviewedScene, type LibraryMediaFrame } from "./reviewed-scenes.js";
 
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius = 0) {
   c.beginPath(); c.roundRect(x, y, Math.max(0, w), Math.max(0, h), radius); c.fill();
@@ -76,7 +77,7 @@ export function drawMotif(c: CanvasRenderingContext2D, motif: StyleMotif, w: num
 }
 
 /** Trusted native blocks: deterministic Canvas drawing, editable through JSON props. */
-export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, timeline: Timeline, local: number, w: number, h: number, media?: CanvasImageSource & { width: number; height: number }, onTextBox?: (box?: LayoutBounds) => void) {
+export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, timeline: Timeline, local: number, w: number, h: number, media?: CanvasImageSource & { width: number; height: number }, onTextBox?: (box?: LayoutBounds) => void, libraryFrames?: { ids: string[]; frames: LibraryMediaFrame[] }) {
   const motion = clip.motion!, outerWidth = w, outerHeight = h, layout = resolveSceneLayout(clip, timeline, w, h);
   w = layout.width; h = layout.height;
   local += motion.timeOffset || 0;
@@ -97,6 +98,13 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const reveal = tokens.motion === "cut" ? 1 : Math.min(1, enter);
   c.save(); c.translate(-outerWidth / 2, -outerHeight / 2);
   c.beginPath(); c.rect(0, 0, outerWidth, outerHeight); c.clip();
+  if (motion.blockId === "library") {
+    c.translate(layout.left, layout.top);
+    drawReviewedScene(c, { ...p, ...(staticProfile ? { intensity: 0 } : {}) }, local, w, h, libraryFrames?.frames || (media ? [media] : []),
+      (value,x,y,width,height,size,align="left") => text(c,value,x,y,width,height,size,fontTemplate,align,layout.minFontSize,onTextBox),
+      { background, foreground, accent }, motion.seed, libraryFrames?.ids || (motion.mediaAssetId ? [motion.mediaAssetId] : []));
+    c.restore(); return;
+  }
   c.fillStyle = brand.background || tokens.background; c.fillRect(0, 0, outerWidth, outerHeight);
   if (motion.blockId !== "technique") drawMotif(c, tokens.motif, outerWidth, outerHeight, staticProfile ? 0 : local * intensity, motion.seed, accent);
   c.translate(layout.left, layout.top);

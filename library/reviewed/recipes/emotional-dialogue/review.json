@@ -1,0 +1,45 @@
+{
+  "recipeId": "emotional-dialogue",
+  "status": "poster-reviewed",
+  "content": "Original authored demonstration, not a finished user film",
+  "source": {
+    "id": "animation-base",
+    "repository": "https://github.com/JohnHeibel/ClaudeAnimationBase",
+    "commit": "0ac8bf2b31942376cb6b8c4074715595d512acd2",
+    "license": "MIT",
+    "integration": "adapted",
+    "note": "Reviewed expression sampling adapted for the native renderer; no external browser launcher."
+  },
+  "render": {
+    "frames": 48,
+    "duration": 2,
+    "width": 640,
+    "height": 360,
+    "hasAudio": false,
+    "sha256": "ba2c440d17892ea59ed87b51d4a5fb876f854c71ae713ad244b7e2749d552f61",
+    "originalRenderSha256": "fe0354fa7aac24ae8a48bf23bb51a0ac036076dc85a445631b17bd9f1030f57a"
+  },
+  "frames": [
+    {
+      "time": 0.45,
+      "sha256": "2db4bd570d043b8fe044dbabb2d849fc24e232381af2641c50c167e79325873a"
+    },
+    {
+      "time": 1,
+      "sha256": "0dd68f4ae64d1fd3d4f930a3a43d58593db8ec7bd84980fe043becb80f888246"
+    },
+    {
+      "time": 1.6,
+      "sha256": "3def83d550f50e748996497dc0516b84a12d15c9158e108fc88de674b1bef2ad"
+    }
+  ],
+  "visual": "Actual poster inspected: content remains inside the frame, paper/bubble/panel text contrast corrected. Deterministic animation seeks, split continuity and FFmpeg exports verified separately. User-specific footage, typography and speech still require review.",
+  "reviewer": "Codex: actual poster inspection, 2026-11-08",
+  "previewEncoding": {
+    "codec": "h264",
+    "crf": 28,
+    "resolution": "unchanged",
+    "duration": "unchanged",
+    "note": "Bundled demonstration only; editable scene and user export settings are unchanged."
+  }
+}

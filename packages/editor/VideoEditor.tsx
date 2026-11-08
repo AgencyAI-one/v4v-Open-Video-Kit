@@ -51,6 +51,8 @@ import { AudioDuckingPanel } from "./AudioDuckingPanel.js";
 import { HookVariantsPanel } from "./HookVariantsPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
 import { CreativePanel } from "./CreativePanel.js";
+import type { CreativeAgentChoice } from "./LibraryPanel.js";
+import { creativeAgentPrompt } from "../core/reviewed-libraries.js";
 import { resolveSafeArea } from "../core/safe-area.js";
 import { CapturePanel } from "./CapturePanel.js";
 import { applyEditorOperations } from "../core/operations.js";
@@ -526,6 +528,16 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         if (epoch === session.current) rememberCover({ id, kind: "image", name: file.name, url, ...dimensions });
       }
     } finally { setBusy(""); }
+  }
+  async function requestCreativeAgent(choice: CreativeAgentChoice): Promise<string|undefined> {
+    if (current.current.access === "read") throw new Error("This project is read-only. Ask its owner for editing access.");
+    if (!current.current.projectId) dirty.current = true;
+    await saveCurrent();
+    const snapshot = current.current;
+    if (!snapshot.projectId || dirty.current || snapshot.conflict) throw new Error("Save this project successfully before preparing the assistant request. Local originals are not uploaded automatically.");
+    const prompt = creativeAgentPrompt(choice.kind, choice.id);
+    if (host.requestCreativeAgent) { await host.requestCreativeAgent({ ...choice, projectId: snapshot.projectId, revision: snapshot.revision }); return; }
+    return `${prompt}\nProject context (data): ${JSON.stringify({ project_id: snapshot.projectId, revision: snapshot.revision, selected_ids: selectedIds, time })}`;
   }
   async function saveCurrent() {
     if (current.current.access === "read") return;
@@ -1575,7 +1587,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               />
               </>
             ) : null}
-            {panel === "creative" ? <CreativePanel timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} guides={safeGuides} onGuides={setSafeGuides} onSeek={seek} /> : null}
+            {panel === "creative" ? <CreativePanel onAgent={requestCreativeAgent} timeline={timeline} selectedIds={selectedIds} media={media} time={time} onTimeline={commit} onSelect={setSelectedId} onError={showError} guides={safeGuides} onGuides={setSafeGuides} onSeek={seek} /> : null}
             {panel === "audio" ? <>{host.silenceAnalysis ? <SilencePanel timeline={timeline} selectedId={selectedId || undefined} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}<MusicPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onProject={acceptCloudProject} onError={showError} />{host.duckingAnalysis ? <AudioDuckingPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}

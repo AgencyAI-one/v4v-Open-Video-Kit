@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import { getMontageQualityGuide, planMontageBeats, montageBeatSchema, compareNarrationText, voiceComparisonSchema } from "../core/montage-quality.js";
+import { analyzeProjectUi, rectifyProjectUi, detectProjectScenes } from "../local/montage-inspection.js";
+import { getReviewedLibraryGuide, LIBRARY_RECIPES, REVIEWED_SOURCES, searchReviewedReferences, getLibraryReference } from "../core/reviewed-libraries.js";
+import { planLibraryScene, libraryScenePlanSchema } from "../core/library-scene-plan.js";
 import { techniqueExampleTimeline } from "../core/technique-example.js";
 import { techniquePrompt, techniquePromptSchema, getTechniqueGuide } from "../core/techniques.js";
 import { V4VCloudClient, CloudAttempts, getCloudGuide, generationRequestSchema, shotSubmissionSchema } from "../cloud/index.js";
@@ -59,6 +63,8 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
 
   start [--kind app|website|physical-product|service|personal-brand]
         [--source-type product|reference|recording] [--language en|uk]
+        [--request-kind production|creative_edit|targeted_edit] [--video-type TYPE]
+        [--aspect 9:16|16:9|1:1|4:5] [--creative-brief JSON]
   init [project-id] [--template product|reel|video] [--title text] [--language uk|en]
   list | get --project ID
   media FILE --project ID --revision N
@@ -138,6 +144,10 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   speech get RUN | cancel RUN        durable local CPU inference
   speech attach RUN --project ID --revision N
   speech captions RUN --project ID --revision N --source-clip ID
+  montage guide|beats|ui|rectify|scenes|compare-voice  quality tools (montage guide for inputs)
+  libraries list|guide|references   discover reviewed native compositions
+  libraries reference ID           read a reference; does not execute its code
+  libraries plan --file JSON       plan native operations (--project, --revision)
   doctor                            check Node, Chromium, FFmpeg and fonts
   studio [--port 4242]              start the local browser editor
   mcp                               start MCP on stdio
@@ -151,6 +161,7 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 `;
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
+stringOptions.push("request-kind", "video-type", "creative-brief", "query", "offset", "limit");
 stringOptions.push("family", "license", "font-weight");
 stringOptions.push("recipe", "reference-id", "source-url");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
@@ -203,7 +214,31 @@ async function main() {
     if (first === "choose") { const choice = z.object({ chosenIds: z.array(z.string()).max(3).default([]), done: z.boolean().default(false) }).strict().parse(await readJson(path.resolve(arg("file", true)!))); await factory.chooseImprovements(run, revision(), choice.chosenIds, choice.done); return factory.get(run); }
     throw new KitError("INVALID_INPUT", "Use guide start/get/offer/choose/metrics.");
   }
-  if (command === "start") return getLocalStarted(store, getStartedInputSchema.parse({ product_type: arg("kind"), path: arg("source-type"), language: arg("language") }));
+  if (command === "montage") {
+    const action = positional();
+    if (action === "guide") return getMontageQualityGuide();
+    const p = await store.get(projectId());
+    if (p.revision !== revision()) throw new KitError("CONFLICT", "Read the current project revision.");
+    const input = arg("file") ? await readJson(path.resolve(arg("file")!)) : {};
+    if (action === "beats") return planMontageBeats(p.timeline, montageBeatSchema.parse(input));
+    if (action === "ui") return analyzeProjectUi(store, p.id, p.revision, arg("asset-id", true)!);
+    if (action === "rectify") { const value = z.object({ assetId:z.string(),fingerprint:z.string(),regionId:z.string() }).strict().parse(input); return rectifyProjectUi(store,p.id,p.revision,value.assetId,value.fingerprint,value.regionId); }
+    if (action === "scenes") { const value = z.object({ assetId:z.string(),sourceStart:z.number().min(0).default(0),duration:z.number().positive().max(600) }).strict().parse(input); return detectProjectScenes(store,p.id,p.revision,value.assetId,value.sourceStart,value.duration); }
+    if (action === "compare-voice") return { ...compareNarrationText(voiceComparisonSchema.parse(input)), evidence: "caller-supplied transcript; use MCP speech_run_id to verify owned ASR evidence" };
+    throw new KitError("INVALID_INPUT", "Read montage guide for the supported commands.");
+  }
+  if (command === "libraries") {
+    if (!first || first === "list") return { sources: REVIEWED_SOURCES, recipes: LIBRARY_RECIPES };
+    if (first === "guide") return getReviewedLibraryGuide();
+    if (first === "references") return searchReviewedReferences(arg("query") || "", z.number().int().min(0).max(10000).parse(Number(arg("offset") || 0)), z.number().int().min(1).max(100).parse(Number(arg("limit") || 30)));
+    if (first === "reference") return getLibraryReference(second || "");
+    if (first === "plan") {
+      const project = await store.get(projectId()); if (project.revision !== revision()) throw new Error("Read the current revision before planning.");
+      return { project_id: project.id, revision: project.revision, ...planLibraryScene(project.timeline, libraryScenePlanSchema.parse(await readJson(path.resolve(arg("file", true)!), 1024 * 1024)), store.view(project).media) };
+    }
+    throw new Error("Use libraries list, guide, references, reference ID, or plan --project ID --revision N --file plan.json.");
+  }
+  if (command === "start") return getLocalStarted(store, getStartedInputSchema.parse({ product_type: arg("kind"), path: arg("source-type"), language: arg("language"), video_type: arg("video-type"), aspect_ratio: arg("aspect"), request_kind: arg("request-kind"), creative_brief: arg("creative-brief") ? JSON.parse(arg("creative-brief")!) : undefined }));
   if (command === "hooks") {
     if (first === "list") return { hooks: PRODUCT_HOOKS };
     if (first === "get" && second) return getProductHook(second);

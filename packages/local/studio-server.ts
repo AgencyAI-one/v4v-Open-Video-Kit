@@ -1,3 +1,4 @@
+import { libraryRecipe } from "../core/reviewed-libraries.js";
 import { techniqueExampleTimeline } from "../core/technique-example.js";
 import { TECHNIQUES, techniqueIdSchema } from "../core/techniques.js";
 import { ENGINE_VERSION } from "../core/version.js";
@@ -238,6 +239,8 @@ export async function startStudio(root: string, options: { port?: number; captur
         const directory = bundledProductExampleDirectory(kind as "hooks" | "recipes", id);
         await serveFile(req, res, path.join(directory, name), name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".png") ? "image/png" : name.endsWith(".zip") ? "application/zip" : "application/json"); return;
       }
+      const reviewedAsset = route.match(/^\/creative-assets\/reviewed\/recipes\/([a-z0-9-]+)\/(poster\.png|preview\.mp4)$/);
+      if (reviewedAsset && libraryRecipe(reviewedAsset[1])) { await serveFile(req, res, path.join(packageRoot, "library/reviewed/recipes", reviewedAsset[1], reviewedAsset[2]), reviewedAsset[2].endsWith(".png") ? "image/png" : "video/mp4"); return; }
       if (route === "/creative-assets/techniques/models.json") { await serveFile(req, res, path.join(packageRoot, "library/techniques/models.json"), "application/json"); return; }
       const music = route.match(/^\/creative-assets\/music\/([a-z0-9-]+)\/(track\.mp3|manifest\.json|LICENSE\.txt)$/);
       if (music && MUSIC_TRACKS.some(m => m.id === music[1])) { await serveFile(req, res, path.join(packageRoot, "library/music", music[1], music[2]), music[2].endsWith(".mp3") ? "audio/mpeg" : music[2].endsWith(".json") ? "application/json" : "text/plain; charset=utf-8"); return; }

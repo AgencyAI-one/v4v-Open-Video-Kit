@@ -1,4 +1,10 @@
 .panel { padding-bottom: 24px; }
+.libraryCard { min-width: 0; }
+.libraryActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; align-items: center; }
+.libraryActions button { font-size: 11px; padding: 8px; }
+.libraryMedia { border: 1px solid var(--line); margin: 16px 0; padding: 12px; }
+.libraryMedia label { display: flex; gap: 8px; margin: 8px 0; align-items: center; overflow-wrap: anywhere; }
+.agentDraft { display: block; width: 100%; box-sizing: border-box; resize: vertical; padding: 10px; font-size: 12px; border: 1px solid var(--line); border-radius: 5px; }
 .marginFields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 0 20px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .tabs button, .filters button { border: 0; background: transparent; color: #625d70; padding: 7px 5px; border-radius: 5px; }

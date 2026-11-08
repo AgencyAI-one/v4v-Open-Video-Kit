@@ -1,0 +1,37 @@
+{
+  "id": "presenter-frame",
+  "name": "Presenter Frame",
+  "nameUk": "Кадр ведучого",
+  "category": "product",
+  "description": "A real portrait or recording stays primary alongside clear supporting text.",
+  "descriptionUk": "A real portrait or recording stays primary alongside clear supporting text.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#e9eff3",
+    "foreground": "#16293e",
+    "accent": "#3d85b4",
+    "muted": "#3d85b4",
+    "font": "inter",
+    "motif": "frame",
+    "layout": "split",
+    "radius": 4,
+    "motion": "reveal",
+    "intensity": 0.5,
+    "transition": "dissolve",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "frame",
+    "split",
+    "reveal"
+  ]
+}

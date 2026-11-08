@@ -1,0 +1,37 @@
+{
+  "id": "product-cinema",
+  "name": "Product Cinema",
+  "nameUk": "Продукт у русі",
+  "category": "product",
+  "description": "Actual product media, careful depth and a continuous visual hierarchy.",
+  "descriptionUk": "Actual product media, careful depth and a continuous visual hierarchy.",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "source": "V4V original",
+  "tokens": {
+    "background": "#151d2a",
+    "foreground": "#f4f6fb",
+    "accent": "#88b9f0",
+    "muted": "#88b9f0",
+    "font": "manrope",
+    "motif": "glass",
+    "layout": "center",
+    "radius": 28,
+    "motion": "drift",
+    "intensity": 0.25,
+    "transition": "zoom-through",
+    "caption": "classic"
+  },
+  "formats": [
+    "9:16",
+    "16:9",
+    "1:1",
+    "4:5"
+  ],
+  "tags": [
+    "product",
+    "glass",
+    "center",
+    "drift"
+  ]
+}

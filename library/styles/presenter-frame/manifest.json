@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "kind": "style",
+  "id": "presenter-frame",
+  "version": "1.0.0",
+  "status": "verified",
+  "compatibility": {
+    "timelineVersions": [
+      2
+    ],
+    "fps": [
+      24,
+      25,
+      30,
+      60
+    ],
+    "aspects": [
+      "9:16",
+      "16:9",
+      "1:1",
+      "4:5"
+    ],
+    "runtime": "reviewed-native-blocks"
+  },
+  "attribution": "V4V Open Video Kit contributors. Original code, text and illustrative media.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "font": "inter",
+    "fontLicense": "OFL-1.1",
+    "blocks": [
+      "title",
+      "list",
+      "counter",
+      "browser",
+      "end-card"
+    ]
+  },
+  "example": "example.json",
+  "preview": "preview.mp4",
+  "poster": "poster.png",
+  "previewInfo": {
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "duration": 12,
+    "audio": "silent"
+  },
+  "assets": [
+    {
+      "id": "style-illustration",
+      "file": "assets/illustration.png",
+      "source": "Original Canvas illustration in scripts/build-library.mjs; fictional workshop interface, not a captured product",
+      "license": "Apache-2.0",
+      "sha256": "b1fb3920e8e1499345b166c9c7aced5bb4e3c22ff7c96ec214be23ce4705eaa8"
+    }
+  ],
+  "files": [
+    {
+      "path": "STYLE.md",
+      "sha256": "5ca5acf6224cdfa82549e5d58255648d8b24b53754bd3e3da2ba25d8d3140a30",
+      "bytes": 2671
+    },
+    {
+      "path": "assets/illustration.png",
+      "sha256": "b1fb3920e8e1499345b166c9c7aced5bb4e3c22ff7c96ec214be23ce4705eaa8",
+      "bytes": 58296
+    },
+    {
+      "path": "blocks/browser.json",
+      "sha256": "c8935eaeb6074d0f1baa2fba22ac117b018d967f15dc12a01c3b3d08c07d8b7c",
+      "bytes": 1598
+    },
+    {
+      "path": "blocks/counter.json",
+      "sha256": "2f801d2671f67baf2cc1bef47e56e426d6cc6e1e3c26dfbcc4af2710b2e4a532",
+      "bytes": 1533
+    },
+    {
+      "path": "blocks/end-card.json",
+      "sha256": "f5fb09717fa8ed00dee9a751b81734f302422719d4e284d456ab371e49ba23b0",
+      "bytes": 1498
+    },
+    {
+      "path": "blocks/list.json",
+      "sha256": "38137e76d04b494912f551dc1a78057246b1a3bfaf14a14c2912b19a7d3e1c28",
+      "bytes": 1569
+    },
+    {
+      "path": "blocks/title.json",
+      "sha256": "0c08517dd776ab193b2e89dcd059d9b1327d29cfa874b3eef4c4c0f5b68efbb9",
+      "bytes": 1498
+    },
+    {
+      "path": "blocks/transition.json",
+      "sha256": "7579c53061ea89fcecf43adeaddab57f18ea960449d5dc09f761984c64b4e9f4",
+      "bytes": 93
+    },
+    {
+      "path": "contact-sheet.png",
+      "sha256": "7cb4f20659248c3bb1c85b37d87511f6118e68b3e66f70475b0f6d08802481fd",
+      "bytes": 101364
+    },
+    {
+      "path": "example.json",
+      "sha256": "8a079aae0ce1d37172a7ba5f066b6f4d7b1dedd9f4b2c2a87e7fbb78259c6e7c",
+      "bytes": 11070
+    },
+    {
+      "path": "poster.png",
+      "sha256": "6a86d173d041fc5efc3f1655fdec353929f1566a24e812f11dfcdb279291e375",
+      "bytes": 30861
+    },
+    {
+      "path": "preview.mp4",
+      "sha256": "4e67ea9725356b10e448f348d4e7f2af11eae30a513f01c7765982ddebf67e9a",
+      "bytes": 115376
+    },
+    {
+      "path": "prompt.md",
+      "sha256": "106d9a0c101ffbb5b783191a081959f0ce2b3edd41b81285ef5469ac4e5d9d76",
+      "bytes": 1176
+    },
+    {
+      "path": "props.schema.json",
+      "sha256": "c79b84ac967677d29daeff7097fe6785f1be655d832e2b233e00f11b366170b2",
+      "bytes": 3057
+    },
+    {
+      "path": "review.json",
+      "sha256": "427635653afb33c542ca66839361e3a27ab9efa0d60051b5c9c37afb4bbcc75b",
+      "bytes": 1636
+    },
+    {
+      "path": "rubric.md",
+      "sha256": "a4b78082766b9c4f4db5dad8b1db34f69c4cc787da1110e7a06836cc0e6aecd5",
+      "bytes": 1434
+    },
+    {
+      "path": "style.json",
+      "sha256": "edd9ea14c41fa998d157a9573869c1ddf6d59d28780021ed24b28edb984d6a08",
+      "bytes": 842
+    }
+  ],
+  "verification": {
+    "review": "review.json",
+    "rendererVersion": "0.3.7",
+    "rendererSha256": "deb95bef2566267cef1dc417d2c8ef862241c5a22534801a61dba8618342cac5",
+    "source": "original editable fixture; no AI generation or third-party media"
+  }
+}
