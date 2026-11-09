@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { chromium, type Browser } from "playwright";
+import { chromium, devices, type Browser } from "playwright";
 import { z } from "zod";
 import { CREATIVE_STYLES } from "../core/library.js";
 import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
@@ -13,7 +13,8 @@ import { capturedBrandFonts } from "./capture-fonts.js";
 import { brandFontFormat } from "../core/brand-font.js";
 
 export const captureOptionsSchema = z.object({
-  viewport: z.object({ width: z.number().int().min(320).max(1920), height: z.number().int().min(320).max(1920) }).strict().default({ width: 1280, height: 800 }),
+  device: z.enum(["desktop", "mobile"]).default("desktop"),
+  viewport: z.object({ width: z.number().int().min(320).max(1920), height: z.number().int().min(320).max(1920) }).strict().optional(),
   selector: z.string().min(1).max(300).optional(),
   settleMs: z.number().int().min(0).max(3000).default(750),
   maxImages: z.number().int().min(0).max(8).default(4),
@@ -33,12 +34,13 @@ const colorDistance = (a: string, b: string) => [1, 3, 5].reduce((sum, i) => sum
 
 /** Read-only public-page capture. No session cookies, form submissions, account login or browser DNS. */
 export async function capturePublicPage(urlValue: string, outputDirectory: string, input: CaptureOptions = {}, ports: CapturePorts = {}, parentSignal?: AbortSignal) {
-  const requestedUrl = parsePublicUrl(urlValue).href, options = captureOptionsSchema.parse(input), directory = path.resolve(outputDirectory);
+  const requestedUrl = parsePublicUrl(urlValue).href, parsed = captureOptionsSchema.parse(input), options = { ...parsed, viewport: parsed.viewport || (parsed.device === "mobile" ? { width: 390, height: 844 } : { width: 1280, height: 800 }) }, directory = path.resolve(outputDirectory);
   const request = ports.request || requestPublicResource, signal = AbortSignal.any([AbortSignal.timeout(45000), ...(parentSignal ? [parentSignal] : [])]);
   if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
   await mkdir(path.dirname(directory), { recursive: true }); await mkdir(directory, { recursive: false });
   let browser: Browser | undefined, succeeded = false, bytesRead = 0, requests = 0;
   let resourcesActive = 0, reservedBytes = 0;
+  let userAgent: string | undefined, stage = "browser";
   const waiting: Array<() => void> = [];
   const blocked: Array<{ url: string; reason: string }> = [], cache = new Map<string, PublicResponse>();
   const abort = () => { void browser?.close(); }; signal.addEventListener("abort", abort, { once: true });
@@ -51,7 +53,7 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     if (limit < 1) throw new KitError("INVALID_INPUT", "Capture exceeded 60 MiB of page resources.", 413);
     resourcesActive++; reservedBytes += limit;
     try {
-      const response = await request(url, { maxBytes: limit, followRedirects: false, signal, timeoutMs: 15000 });
+      const response = await request(url, { maxBytes: limit, followRedirects: false, signal, timeoutMs: 15000, userAgent });
       if (response.body.length > limit) throw new KitError("INVALID_INPUT", "Capture resource exceeded its reserved budget.", 413);
       bytesRead += response.body.length;
       if (response.status >= 200 && response.status < 300) {
@@ -64,7 +66,7 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
   try {
     browser = await (ports.browser || sandboxedBrowser)();
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
-    const context = await browser.newContext({ viewport: options.viewport, deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", serviceWorkers: "block", acceptDownloads: false });
+    const context = await browser.newContext({ viewport: options.viewport, ...(options.device === "mobile" ? { isMobile: true, hasTouch: true, userAgent: devices["Pixel 7"].userAgent } : {}), deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", serviceWorkers: "block", acceptDownloads: false });
     await context.routeWebSocket("**/*", socket => socket.close());
     await context.route("**/*", async route => {
       const req = route.request();
@@ -79,13 +81,23 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
       }
     });
     const page = await context.newPage(); page.setDefaultTimeout(15000);
+    userAgent = await page.evaluate(() => navigator.userAgent);
     context.on("page", popup => { if (popup !== page) void popup.close(); });
     page.on("dialog", dialog => { void dialog.dismiss(); });
+    stage = "navigation";
     const response = await page.goto(requestedUrl, { waitUntil: "domcontentloaded", timeout: 25000 });
-    if (!response || !response.ok()) throw new KitError("IO_ERROR", `Page did not return a successful response (${response?.status() || "blocked"}).`);
+    if (!response || !response.ok()) throw new KitError("IO_ERROR", `Page did not return a successful response (${response?.status() || "blocked"}).`, 422, { stage, httpStatus: response?.status() });
     const url = parsePublicUrl(page.url()).href;
+    stage = "page_ready";
     await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 4000))]));
-    if (options.settleMs) await page.waitForTimeout(options.settleMs);
+    if (options.settleMs) {
+      await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => undefined);
+      await page.waitForTimeout(options.settleMs);
+      await page.evaluate(() => Promise.race([
+        Promise.all([...document.images].filter(image => { const r = image.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).slice(0, 30).map(image => image.decode().catch(() => undefined))),
+        new Promise(resolve => setTimeout(resolve, 2000)),
+      ]));
+    }
     const observations = await page.evaluate(() => {
       const colors = new Map<string, number>(), fonts = new Map<string, number>();
       const color = (value: string) => {
@@ -112,12 +124,14 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
         colors: [...colors].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, occurrences]) => ({ value, occurrences })),
         fonts: [...fonts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([value, occurrences]) => ({ value, occurrences })), facts, images };
     });
+    stage = "screenshot";
     let screenshot: Buffer;
     if (options.selector) {
       const element = page.locator(options.selector).first(); await element.scrollIntoViewIfNeeded(); const bounds = await element.boundingBox();
       if (!bounds || bounds.width * bounds.height > 1920 ** 2 || bounds.width > 1920 || bounds.height > 3840) throw new KitError("INVALID_INPUT", "Selected capture region exceeds the screenshot size limit.");
       screenshot = await element.screenshot({ type: "png", animations: "disabled", timeout: 10000 });
     } else screenshot = await page.screenshot({ type: "png", fullPage: false, animations: "disabled", caret: "hide", timeout: 10000 });
+    stage = "artifacts";
     await atomicWrite(path.join(directory, "screen.png"), screenshot);
     const brandFonts = await capturedBrandFonts(page, cache);
     await mkdir(path.join(directory, "fonts"));
@@ -145,13 +159,17 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     const palette = observations.colors.map(c => c.value);
     const matches = CREATIVE_STYLES.map(style => ({ id: style.id, score: palette.length ? Math.min(...palette.map(color => colorDistance(color, style.tokens.background))) + Math.min(...palette.map(color => colorDistance(color, style.tokens.accent))) : 0 })).sort((a, b) => a.score - b.score).slice(0, 3);
     const styleAnalysis = { format: "v4v-style-observations", version: 1, source: { url, capturedAt }, colors: observations.colors, fonts: observations.fonts, capturedFontFiles: brandFonts.map((font, index) => ({ family: font.family, file: `fonts/font-${index + 1}.json`, license: font.license })), inferredStyleCandidates: matches, inference: "Nearest installed palettes only; layout, motion and brand equivalence require visual review. Captured font files can be selected explicitly; capture does not determine their license." };
-    const manifest = { format: "v4v-capture", version: 1, id, requestedUrl, url, capturedAt, viewport: options.viewport, selector: options.selector, title: observations.title, description: observations.description, language: observations.language,
+    const manifest = { format: "v4v-capture", version: 1, id, requestedUrl, url, capturedAt, viewport: options.viewport, device: options.device, selector: options.selector, title: observations.title, description: observations.description, language: observations.language,
       screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, brandFonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead };
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled or timed out.", 499);
     await atomicWrite(path.join(directory, "facts.json"), jsonBytes({ format: "v4v-facts", version: 1, facts }));
     await atomicWrite(path.join(directory, "style-analysis.json"), jsonBytes(styleAnalysis));
     await atomicWrite(path.join(directory, "capture.json"), jsonBytes(manifest));
     succeeded = true; return { ...manifest, directory };
+  } catch (error) {
+    if (error instanceof KitError) throw error;
+    if (signal.aborted || (error instanceof Error && error.name === "TimeoutError")) throw new KitError(parentSignal?.aborted ? "CANCELLED" : "RENDER_TIMEOUT", "Page capture timed out or was cancelled.", parentSignal?.aborted ? 499 : 504, { stage });
+    throw new KitError(stage === "browser" ? "UNSUPPORTED_CAPABILITY" : "IO_ERROR", `Page capture failed during ${stage}.`, 503, { stage });
   } finally {
     signal.removeEventListener("abort", abort); await browser?.close(); if (!succeeded) await rm(directory, { recursive: true, force: true });
   }

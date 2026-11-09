@@ -47,8 +47,15 @@ export async function capturePageForHost(url: string, output: string, options: C
         child.stderr.on("data", data => { stderr = (stderr + data).slice(-2000); });
         child.stdin.on("error", () => undefined); child.stdin.end(JSON.stringify({ url, options }));
         const cleanup = () => { clearTimeout(timeout); signal?.removeEventListener("abort", cancel); };
-        child.on("error", error => { cleanup(); reject(new KitError("UNSUPPORTED_CAPABILITY", `Cannot start capture worker: ${error.message}`, 503)); });
-        child.on("close", code => { cleanup(); if (failure) reject(failure); else if (code !== 0) reject(new KitError("IO_ERROR", `Capture worker failed: ${stderr}`, 503)); else resolve(); });
+        child.on("error", error => { cleanup(); reject(new KitError("UNSUPPORTED_CAPABILITY", "Cannot start the isolated capture worker. Check its executable and permissions.", 503)); });
+        child.on("close", code => { cleanup(); if (failure) reject(failure); else if (code !== 0) {
+          try {
+            const error = JSON.parse(stderr);
+            const codes = ["INVALID_INPUT", "CONFLICT", "NOT_FOUND", "MISSING_ASSET", "UNSUPPORTED_CAPABILITY", "RENDER_FAILED", "RENDER_TIMEOUT", "CANCELLED", "IO_ERROR", "CLOUD_ERROR"];
+            if (!codes.includes(error.code) || typeof error.message !== "string" || error.message.length > 1000 || !Number.isInteger(error.status) || error.status < 400 || error.status > 599) throw new Error("Invalid capture error");
+            reject(new KitError(error.code, error.message, error.status, error.details));
+          } catch { reject(new KitError("IO_ERROR", "Capture worker exited before returning a valid result.", 503)); }
+        } else resolve(); });
       });
       // Copy only bounded regular files from the exited worker, never follow its symlinks.
       const source = path.join(temporary, "capture");
@@ -58,7 +65,7 @@ export async function capturePageForHost(url: string, output: string, options: C
         try { const stat = await file.stat(); if (!stat.isFile() || stat.size > limit) throw new KitError("INVALID_INPUT", "Invalid capture worker artifact."); return await file.readFile(); }
         finally { await file.close(); }
       };
-      const report = JSON.parse((await read("capture.json", 2 * 1024 ** 2)).toString()) as Awaited<ReturnType<typeof capturePublicPage>>;
+      const report = JSON.parse((await read("capture.json", 16 * 1024 ** 2)).toString()) as Awaited<ReturnType<typeof capturePublicPage>>;
       if (report.format !== "v4v-capture" || report.version !== 1 || report.screenshot.file !== "screen.png" || report.assets.length > 8) throw new KitError("INVALID_INPUT", "Invalid capture worker report.");
       for (const asset of [report.screenshot, ...report.assets]) {
         if (asset.file !== "screen.png" && !/^images\/[a-f0-9]{64}\.(png|jpg|webp|bmp)$/.test(asset.file)) throw new KitError("INVALID_INPUT", "Invalid capture artifact path.");
