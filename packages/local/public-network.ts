@@ -47,16 +47,17 @@ export async function resolvePublicUrl(value: string, signal?: AbortSignal) {
   finally { clearTimeout(timer); if (cancel) signal?.removeEventListener("abort", cancel); }
 }
 export type PublicResponse = { url: string; status: number; headers: Record<string, string>; body: Buffer };
-export type PublicRequestOptions = { maxBytes: number; signal?: AbortSignal; redirects?: number; followRedirects?: boolean; timeoutMs?: number };
+export type PublicRequestOptions = { maxBytes: number; signal?: AbortSignal; redirects?: number; followRedirects?: boolean; timeoutMs?: number; userAgent?: string };
 /** Only GET, no ambient cookies, credentials or arbitrary headers. Bounded before and after decompression. */
 export async function requestPublicResource(value: string, options: PublicRequestOptions): Promise<PublicResponse> {
   if (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 1 || options.maxBytes > 100 * 1024 ** 2) throw new KitError("INVALID_INPUT", "Resource limit must be between 1 byte and 100 MiB.");
+  if (options.userAgent !== undefined && (!options.userAgent || options.userAgent.length > 512 || /[\x00-\x1f\x7f]/.test(options.userAgent))) throw new KitError("INVALID_INPUT", "Invalid capture user agent.");
   const { url, address } = await resolvePublicUrl(value, options.signal);
   const response = await new Promise<PublicResponse>((resolve, reject) => {
     const request = (url.protocol === "https:" ? https : http).request(url, {
       method: "GET", agent: false, family: address.family, signal: options.signal,
       lookup: (_hostname, lookupOptions, callback) => lookupOptions.all ? callback(null, [address]) : callback(null, address.address, address.family),
-      headers: { "Accept-Encoding": "identity", "User-Agent": `V4V-Open-Video-Kit/${ENGINE_VERSION} (+https://github.com/AgencyAI-one/v4v-Open-Video-Kit)` },
+      headers: { "Accept-Encoding": "identity", "User-Agent": options.userAgent || `V4V-Open-Video-Kit/${ENGINE_VERSION} (+https://github.com/AgencyAI-one/v4v-Open-Video-Kit)` },
     }, incoming => {
       if (Number(incoming.headers["content-length"]) > options.maxBytes) { incoming.destroy(); reject(new KitError("INVALID_INPUT", "Resource exceeds the size limit.", 413)); return; }
       const chunks: Buffer[] = []; let length = 0;

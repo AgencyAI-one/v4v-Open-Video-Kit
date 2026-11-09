@@ -26,6 +26,14 @@ function transport(replies: Reply[]) {
 }
 afterEach(() => vi.restoreAllMocks());
 describe("public capture network boundary", () => {
+  it("forwards only the validated browser user agent across redirects, never arbitrary headers", async () => {
+    const { seen } = transport([{ status: 302, headers: { location: "/mobile" } }, { body: Buffer.from("mobile") }]);
+    await requestPublicResource("https://example.com", { maxBytes: 100, userAgent: "Mozilla/5.0 Mobile" });
+    expect(seen).toHaveLength(2);
+    expect(seen.every(item => (item.options.headers as Record<string, string>)["User-Agent"] === "Mozilla/5.0 Mobile")).toBe(true);
+    await expect(requestPublicResource("https://example.com", { maxBytes: 100, userAgent: "Mobile\r\nAuthorization: secret" })).rejects.toMatchObject({ code: "INVALID_INPUT" });
+    expect(seen).toHaveLength(2);
+  });
   it("rejects private, mapped, credentialed and non-HTTP URLs before opening a connection", () => {
     for (const url of ["file:///etc/passwd", "ftp://example.com", "http://localhost.", "http://host.local", "http://127.0.0.1", "http://2130706433", "http://0x7f000001", "http://10.2.3.4", "http://169.254.169.254", "http://[::1]", "http://[::ffff:127.0.0.1]", "https://example.com:444", "https://name:secret@example.com", "http://internal"]) expect(() => parsePublicUrl(url), url).toThrow();
     expect(parsePublicUrl("https://example.com/page").hostname).toBe("example.com");

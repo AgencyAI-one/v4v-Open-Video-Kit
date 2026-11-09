@@ -1,4 +1,5 @@
 import path from "node:path";
+import { KitError } from "./errors.js";
 import { capturePublicPage } from "./capture.js";
 
 // Only the trusted host starts this entrypoint with an owned temporary directory.
@@ -9,4 +10,4 @@ async function main() {
   const { url, options } = JSON.parse(input);
   await capturePublicPage(url, path.join(process.argv[2], "capture"), options);
 }
-void main().catch(error => { process.stderr.write(error instanceof Error ? error.message : String(error)); process.exitCode = 1; });
+void main().catch(error => { process.stderr.write(JSON.stringify(error instanceof KitError ? { code: error.code, message: error.message, status: error.status, details: error.details } : { code: "IO_ERROR", message: "Capture worker could not finish.", status: 503 })); process.exitCode = 1; });

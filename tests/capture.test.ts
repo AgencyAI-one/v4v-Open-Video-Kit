@@ -22,6 +22,33 @@ beforeAll(async () => {
 afterAll(async () => { await rm(directory, { recursive: true, force: true }); });
 const html = `<!doctype html><html lang="uk"><head><title>Місто Нотатки</title><meta name="description" content="Original fictional product fixture"><style>body{margin:0;background:#f4eedf;color:#27221e;font:24px Arial,sans-serif;padding:32px}h1{font-size:48px}p{max-width:700px}.hidden{display:none}</style></head><body><main><img src="/logo.png" alt="Місто Нотатки logo"><h1>Нотатки для ваших ідей</h1><p>Збирайте думки в одному місці.<span class="hidden">INVISIBLE CLAIM</span></p><p>Тестовий продукт для демонстрації.</p></main><img src="http://127.0.0.1/private"><script>fetch('http://169.254.169.254/latest/meta-data/').catch(()=>{});fetch('/submit',{method:'POST',body:'blocked'}).catch(()=>{});new WebSocket('wss://socket.example.test/');</script></body></html>`;
 describe("public product capture", () => {
+  it("captures separate desktop/mobile pixels with a matching HTTP user agent and real touch emulation", async () => {
+    const reports = [];
+    for (const device of ["desktop", "mobile"] as const) {
+      const seen: string[] = [];
+      const report = await capturePublicPage("https://product.example.test/", path.join(directory, device), { device, maxImages: 0, settleMs: 0 }, {
+        browser: () => chromium.launch({ headless: true, args: [...CAPTURE_BROWSER_ARGS, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] }),
+        request: async (url, options) => {
+          seen.push(options.userAgent || "");
+          return { url, status: 200, headers: { "content-type": "text/html" }, body: Buffer.from(`<meta name="viewport" content="width=device-width,initial-scale=1"><title>Device fixture</title><style>body{background:${device === "mobile" ? "#9f4f6d" : "#314e8a"}}</style><h1>${/Mobile/.test(options.userAgent || "") ? "Mobile HTTP" : "Desktop HTTP"}</h1><p id="mode"></p><script>document.getElementById('mode').textContent='touch='+navigator.maxTouchPoints+', width='+innerWidth+', coarse='+matchMedia('(pointer:coarse)').matches</script>`) };
+        },
+      });
+      expect(report.device).toBe(device);
+      expect(report.viewport).toEqual(device === "mobile" ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+      expect(report.facts.map(item => item.claim).join(" ")).toContain(device === "mobile" ? "touch=1, width=390, coarse=true" : "touch=0, width=1280, coarse=false");
+      expect(seen.every(ua => /Mobile/.test(ua) === (device === "mobile"))).toBe(true);
+      const png = await readFile(path.join(report.directory, "screen.png"));
+      expect(png.readUInt32BE(16)).toBe(report.viewport.width); expect(png.readUInt32BE(20)).toBe(report.viewport.height);
+      reports.push(report);
+    }
+    expect(reports[0].screenshot.sha256).not.toBe(reports[1].screenshot.sha256);
+  }, 45000);
+  it("keeps a website HTTP denial distinct from browser/render failures", async () => {
+    await expect(capturePublicPage("https://product.example.test/", path.join(directory, "denied"), { maxImages: 0 }, {
+      browser: () => chromium.launch({ headless: true, args: [...CAPTURE_BROWSER_ARGS, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] }),
+      request: async url => ({ url, status: 403, headers: { "content-type": "text/html" }, body: Buffer.from("Access denied") }),
+    })).rejects.toMatchObject({ code: "IO_ERROR", status: 422, details: { stage: "navigation", httpStatus: 403 } });
+  }, 30000);
   it("preserves an actually loaded web font for explicit selection and offline project transfer", async () => {
     const face = fontManifest.find(f => f.id === "oswald")!.faces.find(f => f.path.includes("latin."))!;
     const bytes = await readFile(path.join(process.cwd(), "public", face.path));
@@ -77,7 +104,7 @@ describe("public product capture", () => {
   it("rejects internal top-level URLs and cleans a newly created capture after a startup failure", async () => {
     await expect(capturePublicPage("http://localhost/", path.join(directory, "private"))).rejects.toMatchObject({ code: "INVALID_INPUT" });
     await expect(stat(path.join(directory, "private"))).rejects.toMatchObject({ code: "ENOENT" });
-    await expect(capturePublicPage("https://example.com/", path.join(directory, "failed"), {}, { browser: async () => { throw new Error("Browser unavailable"); } })).rejects.toThrow("Browser unavailable");
+    await expect(capturePublicPage("https://example.com/", path.join(directory, "failed"), {}, { browser: async () => { throw new Error("Browser unavailable"); } })).rejects.toMatchObject({ code: "UNSUPPORTED_CAPABILITY", details: { stage: "browser" } });
     await expect(stat(path.join(directory, "failed"))).rejects.toMatchObject({ code: "ENOENT" });
   });
   it("preserves captured files after a concurrent edit without overwriting the timeline or partially importing assets", async () => {
