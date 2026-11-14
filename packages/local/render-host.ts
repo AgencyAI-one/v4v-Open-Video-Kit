@@ -22,7 +22,7 @@ export async function serveFile(req: IncomingMessage, res: ServerResponse, file:
   if (req.method === "HEAD") { res.end(); return; }
   const stream = createReadStream(file, { start, ...(size ? { end } : {}) }); stream.on("error", () => res.destroy()); res.on("close", () => stream.destroy()); stream.pipe(res);
 }
-export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; metrics: () => { backend: "dom" | "canvas"; capturedFrames: number; reusedFrames: number }; close: () => Promise<void> };
+export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; batch: (times: number[]) => Promise<Buffer[]>; metrics: () => { backend: "dom" | "canvas"; capturedFrames: number; reusedFrames: number }; close: () => Promise<void> };
 /** A private, short-lived asset origin. The browser cannot request external URLs. */
 export async function openFrameSession(store: ProjectStore, snapshot: RenderSnapshot, signal?: AbortSignal): Promise<FrameSession> {
   const token = randomBytes(24).toString("hex"), assets = new Map<string, { path: string; mime: string }>();
@@ -76,6 +76,31 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
       const data = await page.evaluate(async t => { await window.__v4vKit.frame(t); return (document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]; }, time);
       capturedFrames++; return Buffer.from(data, "base64");
     };
-    return { page, browserVersion: browser.version(), frame, metrics: () => ({ backend: htmlCapture ? "dom" : "canvas", capturedFrames, reusedFrames }), close };
+    const batch = async (times: number[]) => {
+      if (htmlCapture) { const result: Buffer[] = []; for (const time of times) result.push(await frame(time)); return result; }
+      if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
+      // Amortize the browser transport without retaining an entire movie in memory.
+      const data = await page.evaluate(async times => {
+        const result: string[] = [];
+        for (const time of times) {
+          await window.__v4vKit.frame(time);
+          result.push((document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]);
+        }
+        return result;
+      }, times);
+      capturedFrames += data.length; return data.map(value => Buffer.from(value, "base64"));
+    };
+    return { page, browserVersion: browser.version(), frame, batch, metrics: () => ({ backend: htmlCapture ? "dom" : "canvas", capturedFrames, reusedFrames }), close };
   } catch (error) { await close(); throw error; }
+}
+
+/** Bound queued raw pixels to 16 MiB (at least one frame), never the whole timeline. */
+export async function* renderFrames(session: FrameSession, start: number, end: number, fps: number, width: number, height: number, signal: AbortSignal) {
+  const count = session.metrics().backend === "dom" ? 1 : Math.max(1, Math.min(16, Math.floor(16 * 1024 ** 2 / (width * height * 4))));
+  for (let first = start; first < end; first += count) {
+    signal.throwIfAborted();
+    const times = Array.from({ length: Math.min(count, end - first) }, (_, index) => (first + index) / fps);
+    const frames = await session.batch(times);
+    for (const [index, bytes] of frames.entries()) { signal.throwIfAborted(); yield { frame: first + index, bytes }; }
+  }
 }

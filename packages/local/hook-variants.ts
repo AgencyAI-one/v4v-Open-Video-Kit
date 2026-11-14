@@ -11,6 +11,7 @@ import { audibleClips, mixAudio, ffmpegPath, measureLoudness, type AudioSource }
 import { probeMedia } from "./probe.js";
 import { runProcess } from "./process.js";
 import { KitError } from "./errors.js";
+import { createRenderBudget } from "./render-budget.js";
 
 export const hookBatchSchema = z.object({
   format: z.literal("v4v-hook-batch"), version: z.literal(1), id: z.string(), requestHash: z.string(), createdAt: z.string().datetime(),
@@ -72,8 +73,8 @@ export async function renderHookBatch(store: ProjectStore, batchId: string, dire
   if (batch.variants.some(v => !v.snapshot)) throw new KitError("CONFLICT", "Finish building all variants before rendering.", 409);
   for (const variant of batch.variants) assertSharedHookBody(source.timeline, variant.snapshot!.timeline, variant.openingClipId, batch.openingFrames);
   await mkdir(path.dirname(directory), { recursive: true });
-  const temporary = await mkdtemp(path.join(path.dirname(directory), ".v4v-hooks-")), timeout = AbortSignal.timeout(1800000);
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+  const temporary = await mkdtemp(path.join(path.dirname(directory), ".v4v-hooks-"));
+  const budget = createRenderBudget(batch.totalFrames + 2 * batch.openingFrames, undefined, options.signal), signal = budget.signal;
   try {
     const sources = new Map<string, AudioSource>();
     for (const clip of audibleClips(source.timeline)) {
@@ -113,6 +114,6 @@ export async function renderHookBatch(store: ProjectStore, batchId: string, dire
       await atomicWrite(path.join(directory, "batch.json"), jsonBytes(batch));
     } catch (error) { await rm(directory, { recursive: true, force: true }); throw error; }
     options.onProgress?.({ stage: "completed", progress: 1 }); return report;
-  } catch (error) { if (timeout.aborted) throw new KitError("RENDER_TIMEOUT", "Hook batch exceeded its time limit.", 503); throw error; }
-  finally { await rm(temporary, { recursive: true, force: true }); }
+  } catch (error) { if (signal.aborted) throw budget.error(); throw error; }
+  finally { budget.dispose(); await rm(temporary, { recursive: true, force: true }); }
 }
