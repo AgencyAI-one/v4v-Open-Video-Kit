@@ -21,6 +21,8 @@ describe("real Chromium and FFmpeg rendering", () => {
     const snapshot = await store.snapshot(project.id, project.revision), session = await openFrameSession(store, snapshot);
     try {
       const first = await session.frame(0.8); await session.frame(1.6); expect(hashBytes(await session.frame(0.8))).toBe(hashBytes(first));
+      const times = [0, .4, .8, 1.2, 1.8], batch = await session.batch(times);
+      for (const [index, time] of times.entries()) expect(hashBytes(batch[index])).toBe(hashBytes(await session.frame(time)));
       const split = splitClip(project.timeline, "a", 0.5, "b");
       await session.page.evaluate(async timeline => window.__v4vKit.prepare(timeline, []), split);
       expect(hashBytes(await session.frame(0.8))).toBe(hashBytes(first));
@@ -44,6 +46,14 @@ describe("real Chromium and FFmpeg rendering", () => {
     const review = await snapshotProject(store, next.id, next.revision, path.join(directory, "review"), { times: [0, 0.2, 0.4] }); expect(review.frames).toHaveLength(3); expect((await readFile(review.contactSheet)).length).toBeGreaterThan(1000);
     await expect(renderProject(store, next.id, next.revision, mp4.output)).rejects.toMatchObject({ code: "CONFLICT" });
   }, 120000);
+  it("honors a hard deadline and caller cancellation without publishing a partial export", async () => {
+    const project = await store.create(motion());
+    await expect(renderProject(store, project.id, project.revision, path.join(directory, "timeout.mp4"), { timeoutMs: 1 })).rejects.toMatchObject({ code: "RENDER_TIMEOUT" });
+    const controller = new AbortController(); controller.abort();
+    await expect(renderProject(store, project.id, project.revision, path.join(directory, "cancelled.mp4"), { signal: controller.signal })).rejects.toMatchObject({ code: "CANCELLED" });
+    await expect(readFile(path.join(directory, "timeout.mp4"))).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(readFile(path.join(directory, "cancelled.mp4"))).rejects.toMatchObject({ code: "ENOENT" });
+  });
   it("renders trimmed, sped-up v1 media with normalized audio and original caption timings", async () => {
     const source = path.join(directory, "source.mp4");
     await runProcess("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=4", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=4", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-threads", "2", "-c:a", "aac", "-shortest", source]);

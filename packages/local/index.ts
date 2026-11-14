@@ -5,6 +5,7 @@ export * from "./project-store.js";
 export * from "./audio.js";
 export * from "./audio-export.js";
 export * from "./render.js";
+export * from "./render-budget.js";
 export * from "./text-layout.js";
 export * from "./silence.js";
 export * from "./ducking.js";

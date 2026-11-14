@@ -4,13 +4,14 @@ import { mkdir, mkdtemp, readFile, copyFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { snapshotTimes, checkTimeline } from "../core/check.js";
 import { timelineDuration } from "../core/schema.js";
-import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
+import { atomicWrite, hashBytes, hashFile, jsonBytes } from "./files.js";
 import { ProjectStore, renderSnapshotSchema, type RenderSnapshot } from "./project-store.js";
-import { openFrameSession, packageRoot } from "./render-host.js";
+import { openFrameSession, renderFrames, packageRoot } from "./render-host.js";
 import { audibleClips, ffmpegPath, measureLoudness, mixAudio, type AudioSource } from "./audio.js";
 import { probeMedia } from "./probe.js";
 import { runProcess } from "./process.js";
 import { KitError } from "./errors.js";
+import { createRenderBudget } from "./render-budget.js";
 
 export type RenderProgress = { stage: string; progress: number; frame?: number; totalFrames?: number };
 export type RenderOptions = { format?: "mp4" | "webm"; normalizeAudio?: boolean; overwrite?: boolean; signal?: AbortSignal; timeoutMs?: number; onProgress?: (progress: RenderProgress) => void; snapshot?: RenderSnapshot };
@@ -40,23 +41,24 @@ async function prepareOutput(output: string, overwrite: boolean) {
   return absolute;
 }
 /** Encode an absolute frame range without rebasing motion, transitions or media time. */
-export async function renderSnapshotVideoRange(store: ProjectStore, snapshot: RenderSnapshot, output: string, startFrame: number, endFrame: number, options: Pick<RenderOptions, "signal" | "onProgress"> = {}) {
+export async function renderSnapshotVideoRange(store: ProjectStore, snapshot: RenderSnapshot, output: string, startFrame: number, endFrame: number, options: Pick<RenderOptions, "signal" | "onProgress" | "timeoutMs"> = {}) {
   renderSnapshotSchema.parse(snapshot);
   const total = Math.ceil(timelineDuration(snapshot.timeline) * snapshot.timeline.fps);
   if (!Number.isInteger(startFrame) || !Number.isInteger(endFrame) || startFrame < 0 || endFrame > total || endFrame <= startFrame) throw new KitError("INVALID_INPUT", "Choose a nonempty frame range inside the saved timeline.");
-  const signal = options.signal || AbortSignal.timeout(1800000);
-  signal.throwIfAborted();
-  const session = await openFrameSession(store, snapshot, signal);
-  let encoding: ReturnType<typeof encoder> | undefined;
+  const budget = createRenderBudget(endFrame - startFrame, options.timeoutMs, options.signal), signal = budget.signal;
+  let session: Awaited<ReturnType<typeof openFrameSession>> | undefined, encoding: ReturnType<typeof encoder> | undefined;
   try {
+    signal.throwIfAborted(); budget.progress();
+    session = await openFrameSession(store, snapshot, signal);
     encoding = encoder(output, snapshot.timeline.width, snapshot.timeline.height, snapshot.timeline.fps, "mp4", signal);
-    for (let frame = startFrame; frame < endFrame; frame++) {
-      signal.throwIfAborted(); await encoding.write(await session.frame(frame / snapshot.timeline.fps));
+    for await (const { frame, bytes } of renderFrames(session, startFrame, endFrame, snapshot.timeline.fps, snapshot.timeline.width, snapshot.timeline.height, signal)) {
+      await encoding.write(bytes); budget.progress();
       if ((frame - startFrame) % Math.max(1, Math.floor(snapshot.timeline.fps / 2)) === 0 || frame === endFrame - 1) options.onProgress?.({ stage: "rendering", progress: (frame - startFrame + 1) / (endFrame - startFrame), frame: frame - startFrame + 1, totalFrames: endFrame - startFrame });
     }
     await encoding.finish(); encoding = undefined;
     return { startFrame, endFrame, frames: endFrame - startFrame, browserVersion: session.browserVersion, composition: session.metrics() };
-  } finally { await encoding?.cancel(); await session.close(); }
+  } catch (error) { if (signal.aborted) throw budget.error(); throw error; }
+  finally { budget.dispose(); await encoding?.cancel(); await session?.close(); }
 }
 export async function renderProject(store: ProjectStore, id: string, revision: number, destination: string, options: RenderOptions = {}) {
   const startedAt = Date.now(), output = await prepareOutput(destination, Boolean(options.overwrite));
@@ -64,10 +66,12 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
   const snapshot = renderSnapshotSchema.parse(options.snapshot || await store.snapshot(id, revision));
   if (snapshot.projectId !== id || snapshot.revision !== revision) throw new KitError("INVALID_INPUT", "Render snapshot does not match the requested project revision.");
   const timeline = snapshot.timeline, duration = timelineDuration(timeline), totalFrames = Math.ceil(duration * timeline.fps);
-  const temporary = await mkdtemp(path.join(path.dirname(output), ".v4v-render-"));
-  const timeout = AbortSignal.timeout(options.timeoutMs || 1800000), signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
+  const budget = createRenderBudget(totalFrames, options.timeoutMs, options.signal), signal = budget.signal;
+  let temporary: string | undefined;
   let session: Awaited<ReturnType<typeof openFrameSession>> | undefined, encoding: ReturnType<typeof encoder> | undefined;
   try {
+    signal.throwIfAborted();
+    temporary = await mkdtemp(path.join(path.dirname(output), ".v4v-render-"));
     options.onProgress?.({ stage: "preparing", progress: 0 });
     const sources = new Map<string, AudioSource>();
     for (const clip of audibleClips(timeline)) {
@@ -75,15 +79,15 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
       if (!sources.has(assetId)) { const file = await store.assetPath(snapshot, assetId, true), probe = await probeMedia(file); sources.set(assetId, { path: file, hasAudio: probe.hasAudio, duration: probe.duration }); }
     }
     const audio = await mixAudio(timeline, sources, temporary, { normalize: options.normalizeAudio, signal, onProgress: (stage, progress) => options.onProgress?.({ stage, progress }) });
+    budget.progress();
     session = await openFrameSession(store, snapshot, signal);
     const video = path.join(temporary, `video.${format}`);
     encoding = encoder(video, timeline.width, timeline.height, timeline.fps, format, signal);
-    for (let frame = 0; frame < totalFrames; frame++) {
-      if (signal.aborted) throw new KitError(timeout.aborted ? "RENDER_TIMEOUT" : "CANCELLED", "Render interrupted.", 503);
-      await encoding.write(await session.frame(frame / timeline.fps));
+    for await (const { frame, bytes } of renderFrames(session, 0, totalFrames, timeline.fps, timeline.width, timeline.height, signal)) {
+      await encoding.write(bytes); budget.progress();
       if (frame % Math.max(1, Math.floor(timeline.fps / 2)) === 0 || frame === totalFrames - 1) options.onProgress?.({ stage: "rendering", progress: (frame + 1) / totalFrames, frame: frame + 1, totalFrames });
     }
-    await encoding.finish(); encoding = undefined;
+    await encoding.finish(); encoding = undefined; budget.pause();
     const browserVersion = session.browserVersion, composition = session.metrics(); await session.close(); session = undefined;
     const final = path.join(temporary, `result.${format}`);
     if (audio) {
@@ -95,14 +99,15 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
     const loudnessPass = !loudness || loudness.silent || loudness.integratedLufs !== null && Math.abs(loudness.integratedLufs + 14) <= 1 && loudness.truePeakDbtp !== null && loudness.truePeakDbtp <= -1.5;
     if (options.normalizeAudio !== false && !loudnessPass) throw new KitError("RENDER_FAILED", "Encoded audio did not meet the -14 LUFS ±1 / ≤-1.5 dBTP profile.", 422, loudness);
     const version = await runProcess(ffmpegPath(), ["-version"], { timeout: 10000 });
-    const report = { projectId: id, revision, snapshotId: snapshot.id, timelineHash: snapshot.timelineHash, engineVersion: snapshot.engineVersion, rendererSha256: hashBytes(await readFile(path.join(packageRoot, "dist/browser/renderer.js"))), browserVersion, composition, ffmpegVersion: version.stdout.split("\n")[0], output, format, width: probe.width, height: probe.height, fps: timeline.fps, frames: totalFrames, duration: probe.duration, hasAudio: probe.hasAudio, loudness, audioProfile: options.normalizeAudio === false ? "source-levels" : "social--14LUFS", checks: checkTimeline(timeline, snapshot.assets.map(a => a.id)), elapsedMs: Date.now() - startedAt, bytes: (await stat(final)).size, sha256: hashBytes(await readFile(final)) };
+    const report = { projectId: id, revision, snapshotId: snapshot.id, timelineHash: snapshot.timelineHash, engineVersion: snapshot.engineVersion, rendererSha256: hashBytes(await readFile(path.join(packageRoot, "dist/browser/renderer.js"))), browserVersion, composition, ffmpegVersion: version.stdout.split("\n")[0], output, format, width: probe.width, height: probe.height, fps: timeline.fps, frames: totalFrames, duration: probe.duration, hasAudio: probe.hasAudio, loudness, audioProfile: options.normalizeAudio === false ? "source-levels" : "social--14LUFS", checks: checkTimeline(timeline, snapshot.assets.map(a => a.id)), elapsedMs: Date.now() - startedAt, bytes: (await stat(final)).size, sha256: await hashFile(final), timeoutMs: budget.timeoutMs };
+    signal.throwIfAborted();
     await copyFile(final, output, options.overwrite ? 0 : constants.COPYFILE_EXCL);
     await atomicWrite(`${output}.snapshot.json`, jsonBytes(snapshot)); await atomicWrite(`${output}.report.json`, jsonBytes(report));
     options.onProgress?.({ stage: "completed", progress: 1 }); return report;
   } catch (error) {
-    if (signal.aborted) throw new KitError(timeout.aborted ? "RENDER_TIMEOUT" : "CANCELLED", timeout.aborted ? "Render exceeded its time limit." : "Render cancelled.", 503);
+    if (signal.aborted) throw budget.error();
     throw error;
-  } finally { await encoding?.cancel(); await session?.close(); await rm(temporary, { recursive: true, force: true }); }
+  } finally { budget.dispose(); await encoding?.cancel(); await session?.close(); if (temporary) await rm(temporary, { recursive: true, force: true }); }
 }
 export async function snapshotProject(store: ProjectStore, id: string, revision: number, directory: string, options: { times?: number[]; limit?: number; signal?: AbortSignal } = {}) {
   const snapshot = await store.snapshot(id, revision), duration = timelineDuration(snapshot.timeline);
