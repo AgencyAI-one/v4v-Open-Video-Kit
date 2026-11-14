@@ -4,7 +4,7 @@ const MINIMUM_MS = 30 * 60 * 1000;
 const MAXIMUM_MS = 24 * 60 * 60 * 1000;
 export const FRAME_STALL_MS = 5 * 60 * 1000;
 
-/** Rendering is offline: allow 500 ms per frame plus preparation, up to a day.
+/** Rendering is offline: allow one second per frame plus preparation, up to a day.
  * An explicit operator/CLI timeout remains a hard deadline. */
 export function renderTimeoutMs(frames: number, explicit?: number) {
   if (!Number.isFinite(frames) || frames <= 0) throw new KitError("INVALID_INPUT", "Render must contain frames.");
@@ -12,7 +12,7 @@ export function renderTimeoutMs(frames: number, explicit?: number) {
     if (!Number.isFinite(explicit) || explicit < 1 || explicit > MAXIMUM_MS) throw new KitError("INVALID_INPUT", "Render timeout must be between 1 ms and 24 hours.");
     return Math.ceil(explicit);
   }
-  return Math.min(MAXIMUM_MS, Math.max(MINIMUM_MS, 5 * 60 * 1000 + Math.ceil(frames) * 500));
+  return Math.min(MAXIMUM_MS, Math.max(MINIMUM_MS, 5 * 60 * 1000 + Math.ceil(frames) * 1000));
 }
 
 /** A wall deadline and a separate watchdog for stalled browser/encoder frames.

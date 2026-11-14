@@ -4,7 +4,7 @@ import { createRenderBudget, renderTimeoutMs, FRAME_STALL_MS } from "../packages
 afterEach(() => vi.useRealTimers());
 it("scales the deadline for 5, 30 and 60 minute exports and preserves explicit limits", () => {
   expect(renderTimeoutMs(30)).toBe(1800000);
-  for (const seconds of [300, 1800, 3600]) expect(renderTimeoutMs(seconds * 30)).toBe(300000 + seconds * 30 * 500);
+  for (const seconds of [300, 1800, 3600]) expect(renderTimeoutMs(seconds * 30)).toBe(Math.min(86400000, 300000 + seconds * 30 * 1000));
   expect(renderTimeoutMs(3600 * 60)).toBe(86400000);
   expect(renderTimeoutMs(108000, 1000)).toBe(1000);
   for (const value of [0, -1, NaN, Infinity, 86400001]) expect(() => renderTimeoutMs(30, value)).toThrow();
