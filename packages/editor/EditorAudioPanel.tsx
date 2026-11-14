@@ -56,7 +56,7 @@ export function EditorAudioPanel({ timeline, media, authenticated, onTimeline, o
     <div className={s.panelHeading}><h2>Audio & audiobook</h2></div>
     <p className={s.panelIntro}>Assemble voices, narration and music on separate layers. Export one MP3, or an MP4 that shows the cover throughout.</p>
     <label className={s.field}><span>Project mode</span><select aria-label="Project mode" value={timeline.mode || "video"} onChange={event => onTimeline({ mode: event.target.value as "video" | "audiobook" })}>
-      <option value="video">Video · up to 10 minutes</option><option value="audiobook">Audiobook · up to 2 hours</option>
+      <option value="video">Video · up to 1 hour</option><option value="audiobook">Audiobook · up to 2 hours</option>
     </select></label>
     <p className={s.mutedHint}>In Audiobook mode, uploaded audio and Library selections append to your chosen audio layer. Add a layer for each voice, or arrange all parts in sequence on one layer.</p>
     <h3 className={s.audioSectionTitle}>Album cover</h3>
