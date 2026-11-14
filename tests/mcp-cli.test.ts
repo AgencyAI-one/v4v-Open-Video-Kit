@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { runProcess } from "../packages/local/process.js";
 import { getExport, startExport } from "../packages/local/jobs.js";
 import { ProjectStore } from "../packages/local/project-store.js";
-import { clipSchema, emptyTimeline } from "../packages/core/schema.js";
+import { clipSchema, emptyTimeline, EDITOR_MAX_SECONDS } from "../packages/core/schema.js";
 import { quietAudio, musicAudio } from "./fixtures/quiet-audio.js";
 
 let directory: string, client: Client, transport: StdioClientTransport;
@@ -22,6 +22,14 @@ async function command(args: string[]) { const { stdout } = await runProcess(pro
 async function tool(name: string, args: Record<string, unknown> = {}) { const result = await client.callTool({ name, arguments: args }); return { result, data: result.structuredContent as Record<string, unknown> }; }
 
 describe("CLI and MCP protocol parity", () => {
+  it("advertises the shared one-hour native render limit through actual MCP", async () => {
+    const capabilities = await tool("get_editor_capabilities");
+    expect(capabilities.result.isError).not.toBe(true);
+    expect(capabilities.data.maxVideoSeconds).toBe(EDITOR_MAX_SECONDS);
+    expect(capabilities.data.maxVideoSeconds).toBe(3600);
+    const guide = await tool("get_editor_guide");
+    expect(JSON.stringify(guide.data)).toContain("up to one hour of video");
+  });
   it("imports portable brand fonts and builds the same keyword cuts through CLI and actual MCP", async () => {
     const store = new ProjectStore(directory), source = path.join(directory, "keyword-voice.wav"); await writeFile(source, quietAudio());
     let project = await store.create(emptyTimeline(), "keyword-parity");
