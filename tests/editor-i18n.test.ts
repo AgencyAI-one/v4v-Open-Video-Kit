@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EditorHostProvider } from "../packages/editor/host.js";
 import { EditorMessage, normalizeEditorMessage } from "../packages/editor/i18n.js";
+import VideoEditor from "../packages/editor/VideoEditor.js";
 import { EditorInspector } from "../packages/editor/EditorInspector.js";
 import { emptyTimeline } from "../packages/core/schema.js";
 
@@ -18,6 +19,11 @@ describe("host interface translations", () => {
     expect(messages.length).toBeGreaterThan(10);
     expect(output).toContain("Проєкт");
     expect(timeline.title).toBe("My original Ukrainian project");
+  });
+  it("translates the editor navigation as well as inspector fields", () => {
+    const messages: Record<string,string> = { Media: "Медіафайли", Design: "Оформлення", Generate: "Генерація", "Untitled film": "Фільм без назви" };
+    const html = renderToStaticMarkup(createElement(VideoEditor, { userId: null, host: { translate: message => messages[message] || message } }));
+    expect(html).toContain("Фільм без назви"); expect(html).toContain("Медіафайли"); expect(html).toContain("Оформлення"); expect(html).not.toContain(">Design<");
   });
   it("normalizes variable UI summaries without rewriting their values", () => {
     expect(normalizeEditorMessage("План: 4 кліпів, 2 переходів. Заблоковано: 1; медіа без автоматичного перефарбування: 3. Текст, джерела, монтаж і звук зберігаються. Бренд і ручні перевизначення мають пріоритет.")).toBe("Plan: 4 clips, 2 transitions. Blocked: 1; media without automatic recoloring: 3. Text, sources, editing, and sound are preserved. Brand and manual overrides take priority.");

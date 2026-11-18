@@ -6,6 +6,7 @@ import { snapTimelinePosition } from "../core/snapping.js";
 import { sliceAudioEnvelope } from "../core/audio-envelope.js";
 import {
   editorMaxSeconds,
+  emptyTimeline,
   roundTime,
   timelineDuration,
   type EditorClip,
@@ -15,6 +16,7 @@ import {
 } from "../core/schema.js";
 import { Icon } from "./EditorIcon.js";
 import s from "./editor.module.css";
+const defaultTrackNames = Object.fromEntries(emptyTimeline().tracks.map(track => [track.id, track.name]));
 export const formatTime = (seconds: number) =>
   `${seconds >= 3600 ? `${Math.floor(seconds / 3600)}:` : ""}${(Math.floor(seconds / 60) % (seconds >= 3600 ? 60 : Infinity))
     .toString()
@@ -526,12 +528,12 @@ export function EditorTimeline({
                 ) : (
                   <button className={s.layerNameButton} title={uiT("Rename {p0}", {p0: String(track.name)})} aria-label={uiT("Rename layer {p0}", {p0: String(track.name)})}
                     disabled={readOnly || track.locked} onClick={() => setRenamingLayer(track.id)}>
-                    <span>{track.name}</span><Icon name="rename" size={11} />
+                    <span>{defaultTrackNames[track.id] === track.name ? uiT(track.name) : track.name}</span><Icon name="rename" size={11} />
                   </button>
                 )}
                 <div className={s.trackActions}>
                   <button
-                    aria-label={`${track.muted ? "Unmute" : "Mute"} ${track.name}`}
+                    aria-label={uiT(track.muted ? "Unmute {name}" : "Mute {name}", { name: track.name })}
                     title={uiT("Mute layer")}
                     className={track.muted ? s.toggled : ""}
                     disabled={readOnly}
@@ -540,7 +542,7 @@ export function EditorTimeline({
                     <Icon name={track.muted ? "muted" : "volume"} size={12} />
                   </button>
                   <button
-                    aria-label={`${track.hidden ? "Show" : "Hide"} ${track.name}`}
+                    aria-label={uiT(track.hidden ? "Show {name}" : "Hide {name}", { name: track.name })}
                     title={uiT("Hide layer")}
                     className={track.hidden ? s.toggled : ""}
                     disabled={readOnly}
@@ -549,7 +551,7 @@ export function EditorTimeline({
                     <Icon name="eye" size={12} />
                   </button>
                   <button
-                    aria-label={`${track.locked ? "Unlock" : "Lock"} ${track.name}`}
+                    aria-label={uiT(track.locked ? "Unlock {name}" : "Lock {name}", { name: track.name })}
                     title={uiT("Lock layer")}
                     className={track.locked ? s.toggled : ""}
                     disabled={readOnly}

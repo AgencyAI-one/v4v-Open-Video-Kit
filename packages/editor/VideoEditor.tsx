@@ -79,7 +79,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   const host = useEditorHost(), editorRequest = host.request;
   const buildLabHref = host.generationHref, DEFAULT_LAB_MODULE_ID = host.defaultGenerationModule;
   const initialProjectId = useRef(host.initialProjectId || (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("project") : null));
-  const [timeline, setTimeline] = useState<Timeline>(emptyTimeline);
+  const [timeline, setTimeline] = useState<Timeline>(() => ({ ...emptyTimeline(), title: uiT("Untitled film") }));
   const [media, setMedia] = useState<EditorMedia[]>([]);
   const [projectId, setProjectId] = useState<string | null>(
     initialProjectId.current,
@@ -1034,7 +1034,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         "timeline-backup.json",
       );
     session.current++;
-    const next = emptyTimeline();
+    const next = { ...emptyTimeline(), title: uiT("Untitled film") };
     setExported(null);
     setTimeline(next);
     setMedia([]);
@@ -1394,7 +1394,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           />
           <span>
             <i className={conflict ? s.warningDot : s.savedDot} />
-            {saveState}
+            {<EditorMessage text={saveState} />}
           </span>
         </div>
         <div className={s.headerActions}>
@@ -1488,7 +1488,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       {busy ? (
         <div className={s.busy} role="status">
           <span className={s.spinner} />
-          {busy}
+          {<EditorMessage text={busy} />}
         </div>
       ) : null}
       <nav className={s.mobileTabs} aria-label={uiT("Editor panels")}>
@@ -1528,7 +1528,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               }}
             >
               <Icon name={tool.icon} size={21} />
-              <span>{tool.name}</span>
+              <span>{<EditorMessage text={tool.name} />}</span>
             </button>
           ))}
           <a href={host.agentUrl} className={s.agentLink} title={uiT("Build with an AI agent")}>
