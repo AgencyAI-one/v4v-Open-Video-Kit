@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useState } from "react";
 import { useEditorHost } from "./host.js";
 import type { EditorMedia } from "../core/schema.js";
@@ -26,6 +28,8 @@ export function EditorLibrary({
   onUpload: () => void;
   onError: (message: string) => void;
 }) {
+  const uiT = useEditorTranslator();
+
   const { request: editorRequest } = useEditorHost();
   const [tab, setTab] = useState<"project" | "library">("project");
   const [query, setQuery] = useState("");
@@ -87,37 +91,29 @@ export function EditorLibrary({
   return (
     <>
       <div className={s.panelHeading}>
-        <h2>Your media</h2>
+        <h2><EditorMessage text={"Your media"} /></h2>
         <span>
-          {media.length ? `${media.length} in project` : "Make it yours"}
+          {media.length ? uiT("{p0} in project", {p0: String(media.length)}) : uiT("Make it yours")}
         </span>
       </div>
       <button className={s.uploadButton} onClick={onUpload}>
-        <Icon name="upload" />
-        Upload files
-      </button>
-      <p className={s.mutedHint}>
-        Or drop files anywhere · ⌘ / Ctrl V to paste
-      </p>
+        <Icon name="upload" /><EditorMessage text={"Upload files"} /></button>
+      <p className={s.mutedHint}><EditorMessage text={"Or drop files anywhere · ⌘ / Ctrl V to paste"} /></p>
       <div className={s.tabs}>
         <button
           className={tab === "project" ? s.activeTab : ""}
           onClick={() => setTab("project")}
-        >
-          This project
-        </button>
+        ><EditorMessage text={"This project"} /></button>
         <button
           className={tab === "library" ? s.activeTab : ""}
           onClick={() => setTab("library")}
-        >
-          Library
-        </button>
+        ><EditorMessage text={"Library"} /></button>
       </div>
       <label className={s.search}>
         <Icon name="search" size={16} />
         <input
-          placeholder="Search media"
-          aria-label="Search media"
+          placeholder={uiT("Search media")}
+          aria-label={uiT("Search media")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -130,25 +126,23 @@ export function EditorLibrary({
             className={kind === value ? s.activeFilter : ""}
           >
             {value === "all"
-              ? "All"
+              ? uiT("All")
               : value === "image"
-                ? "Images"
+                ? uiT("Images")
                 : value === "video"
-                  ? "Video"
-                  : "Audio"}
+                  ? uiT("Video")
+                  : uiT("Audio")}
           </button>
         ))}
       </div>
       {tab === "library" && !authenticated ? (
         <p className={s.panelMessage}>
-          <a href="/login?next=/video-editor">Sign in</a> to add media from your
-          Library.
-        </p>
+          <a href="/login?next=/video-editor"><EditorMessage text={"Sign in"} /></a><EditorMessage text={"to add media from your Library."} /></p>
       ) : null}
       {error ? (
         <div className={s.panelMessage} role="alert">
-          {error}
-          <button onClick={() => void load()}>Try again</button>
+          {<EditorMessage text={error} />}
+          <button onClick={() => void load()}><EditorMessage text={"Try again"} /></button>
         </div>
       ) : null}
       <div className={s.mediaGrid}>
@@ -162,7 +156,7 @@ export function EditorLibrary({
               e.dataTransfer.setData("v4v-media", item.id);
               e.dataTransfer.effectAllowed = "copy";
             }}
-            title={`Add ${item.displayName} to timeline`}
+            title={uiT("Add {p0} to timeline", {p0: String(item.displayName)})}
           >
             <div className={s.mediaThumb}>
               {item.assetKind === "image" ||
@@ -199,19 +193,17 @@ export function EditorLibrary({
         ))}
       </div>
       {loading ? (
-        <p className={s.panelMessage} role="status">
-          Loading Library…
-        </p>
+        <p className={s.panelMessage} role="status"><EditorMessage text={"Loading Library…"} /></p>
       ) : !shown.length && !error ? (
         <div className={s.mediaEmpty}>
           <Icon name="media" size={34} />
           <strong>
-            {query ? "No matching media" : "A home for every take"}
+            {query ? uiT("No matching media") : uiT("A home for every take")}
           </strong>
           <p>
             {query
-              ? "Try another search or media type."
-              : "Upload a clip, choose from Library, or create with AI."}
+              ? uiT("Try another search or media type.")
+              : uiT("Upload a clip, choose from Library, or create with AI.")}
           </p>
         </div>
       ) : null}
@@ -220,9 +212,7 @@ export function EditorLibrary({
           className={s.secondaryButton}
           disabled={loading}
           onClick={() => void load(cursor).catch((e) => onError(String(e)))}
-        >
-          Load more
-        </button>
+        ><EditorMessage text={"Load more"} /></button>
       ) : null}
     </>
   );

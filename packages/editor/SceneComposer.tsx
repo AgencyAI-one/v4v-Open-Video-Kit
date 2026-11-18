@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useState } from "react";
 import { MOTION_BLOCK_DEFINITIONS, type MotionField } from "../core/motion-blocks.js";
 import { clipSchema, newId, timelineDuration, type EditorClip, type EditorMedia, type Timeline } from "../core/schema.js";
@@ -15,6 +17,8 @@ export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCance
   choice: SceneChoice; timeline: Timeline; media: EditorMedia[]; styleId?: string;
   onAdd: (clip: EditorClip) => void; onCancel: () => void;
 }) {
+  const uiT = useEditorTranslator();
+
   const definition = hyperframesScene(choice.htmlPackageId) || MOTION_BLOCK_DEFINITIONS.find(block => block.id === choice.blockId)!;
   const [values, setValues] = useState<Record<string, string>>({}), [duration, setDuration] = useState(hyperframesScene(choice.htmlPackageId) ? "1.5" : "5"), [mediaId, setMediaId] = useState("");
   const [error, setError] = useState("");
@@ -43,16 +47,16 @@ export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCance
       onAdd(clip);
     } catch (error) { setError(error instanceof Error ? error.message : String(error)); }
   };
-  return <form aria-label="Create your scene" className={c.composer} onSubmit={event => { event.preventDefault(); add(); }}>
-    <h3>{choice.name}</h3><p className={s.mutedHint}>Write your content. This creates an editable scene at the end of your film.</p>
-    <p className={s.mutedHint}>Style: {selectedStyle.name}</p>
-    {fields.map(field => <label className={s.field} key={field.key}><span>{field.label}{field === firstText ? " *" : ""}</span>
-      {field.type === "select" ? <select aria-label={field.label} value={values[field.key] || ""} onChange={event => setValues({ ...values, [field.key]: event.target.value })}><option value="">Scene default</option>{field.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : field.type === "boolean" ? <input aria-label={field.label} type="checkbox" checked={values[field.key] === "true"} onChange={event => setValues({ ...values, [field.key]: String(event.target.checked) })} /> : ["paragraph", "items", "values"].includes(field.type) ? <textarea aria-label={field.label} value={values[field.key] || ""} rows={3} maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} /> : <input aria-label={field.label} autoFocus={field === firstText} value={values[field.key] || ""} placeholder={field.placeholder} type={field.type === "number" ? "number" : "text"} step="any" maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} />}
+  return <form aria-label={uiT("Create your scene")} className={c.composer} onSubmit={event => { event.preventDefault(); add(); }}>
+    <h3>{choice.name}</h3><p className={s.mutedHint}><EditorMessage text={"Write your content. This creates an editable scene at the end of your film."} /></p>
+    <p className={s.mutedHint}><EditorMessage text={"Style:"} />{" "}{selectedStyle.name}</p>
+    {fields.map(field => <label className={s.field} key={field.key}><span>{<EditorMessage text={field.label} />}{field === firstText ? " *" : ""}</span>
+      {field.type === "select" ? <select aria-label={uiT(field.label)} value={values[field.key] || ""} onChange={event => setValues({ ...values, [field.key]: event.target.value })}><option value="">{uiT("Scene default")}</option>{field.options?.map(option => <option key={option.value} value={option.value}>{<EditorMessage text={option.label} />}</option>)}</select> : field.type === "boolean" ? <input aria-label={uiT(field.label)} type="checkbox" checked={values[field.key] === "true"} onChange={event => setValues({ ...values, [field.key]: String(event.target.checked) })} /> : ["paragraph", "items", "values"].includes(field.type) ? <textarea aria-label={uiT(field.label)} value={values[field.key] || ""} rows={3} maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} /> : <input aria-label={uiT(field.label)} autoFocus={field === firstText} value={values[field.key] || ""} placeholder={uiT(field.placeholder)} type={field.type === "number" ? "number" : "text"} step="any" maxLength={4000} required={field === firstText} onChange={event => setValues({ ...values, [field.key]: event.target.value })} />}
     </label>)}
-    {"media" in definition && definition.media ? <label className={s.field}><span>Your image or video</span><select value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">Choose from your Library</option>{media.filter(item => item.kind !== "audio").map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><small>{"requiredMedia" in definition && definition.requiredMedia ? "Upload your file in Media first, then choose it here." : "Upload your file in Media first, or attach it after adding the scene."}</small></label> : null}
-    <label className={s.field}><span>Scene duration, seconds</span><input type="number" min={1 / timeline.fps} max={600} step="any" required value={duration} onChange={event => setDuration(event.target.value)} /></label>
-    {!track ? <p role="alert">Add or unlock a visible video layer first.</p> : null}
-    {error ? <p role="alert">{error}</p> : null}
-    <div className={c.actions}><button type="submit" className={s.primaryButton} disabled={!track}>Add scene</button><button type="button" className={s.secondaryButton} onClick={onCancel}>Cancel</button></div>
+    {"media" in definition && definition.media ? <label className={s.field}><span><EditorMessage text={"Your image or video"} /></span><select value={mediaId} onChange={event => setMediaId(event.target.value)}><option value="">{uiT("Choose from your Library")}</option>{media.filter(item => item.kind !== "audio").map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><small>{"requiredMedia" in definition && definition.requiredMedia ? uiT("Upload your file in Media first, then choose it here.") : uiT("Upload your file in Media first, or attach it after adding the scene.")}</small></label> : null}
+    <label className={s.field}><span><EditorMessage text={"Scene duration, seconds"} /></span><input type="number" min={1 / timeline.fps} max={600} step="any" required value={duration} onChange={event => setDuration(event.target.value)} /></label>
+    {!track ? <p role="alert"><EditorMessage text={"Add or unlock a visible video layer first."} /></p> : null}
+    {error ? <p role="alert">{<EditorMessage text={error} />}</p> : null}
+    <div className={c.actions}><button type="submit" className={s.primaryButton} disabled={!track}><EditorMessage text={"Add scene"} /></button><button type="button" className={s.secondaryButton} onClick={onCancel}><EditorMessage text={"Cancel"} /></button></div>
   </form>;
 }

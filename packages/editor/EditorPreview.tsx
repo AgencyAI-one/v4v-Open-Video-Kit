@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useRef, useState } from "react";
 import {
   EditorResources,
@@ -45,6 +47,8 @@ export function EditorPreview({
   onError: (message: string) => void;
   onTransform: (changes: Partial<EditorClip>) => void;
 }) {
+  const uiT = useEditorTranslator();
+
   const canvas = useRef<HTMLCanvasElement>(null);
   const compositionMount = useRef<HTMLDivElement>(null), html = hasHtmlMotion(timeline);
   const host = useEditorHost();
@@ -204,22 +208,22 @@ export function EditorPreview({
           height={Math.round(
             timeline.height * Math.min(1, 960 / timeline.width),
           )}
-          aria-label="Video preview"
+          aria-label={uiT("Video preview")}
           style={html ? { visibility: "hidden" } : undefined}
         />
-        {html ? <div ref={compositionMount} role="img" aria-label="Video composition preview" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }} /> : null}
-        {safeArea ? <div aria-label="Editorial safe-area guide" style={{ position: "absolute", pointerEvents: "none", left: `${safeArea.left * 100}%`, right: `${safeArea.right * 100}%`, top: `${safeArea.top * 100}%`, bottom: `${safeArea.bottom * 100}%`, border: "1px dashed #fff", boxShadow: "0 0 0 1px #0008", zIndex: 2 }} /> : null}
+        {html ? <div ref={compositionMount} role="img" aria-label={uiT("Video composition preview")} style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }} /> : null}
+        {safeArea ? <div aria-label={uiT("Editorial safe-area guide")} style={{ position: "absolute", pointerEvents: "none", left: `${safeArea.left * 100}%`, right: `${safeArea.right * 100}%`, top: `${safeArea.top * 100}%`, bottom: `${safeArea.bottom * 100}%`, border: "1px dashed #fff", boxShadow: "0 0 0 1px #0008", zIndex: 2 }} /> : null}
         {!timeline.clips.length ? (
           <div className={s.emptyCanvas}>
             <Icon name="video" size={38} />
-            <strong>Your story starts here</strong>
-            <span>Add your first clip, or make something new with AI.</span>
+            <strong><EditorMessage text={"Your story starts here"} /></strong>
+            <span><EditorMessage text={"Add your first clip, or make something new with AI."} /></span>
           </div>
         ) : null}
         {visible && !playing && !locked ? (
           <div
             className={s.selection}
-            aria-label="Move selected layer"
+            aria-label={uiT("Move selected layer")}
             role="button"
             tabIndex={0}
             style={{

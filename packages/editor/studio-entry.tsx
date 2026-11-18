@@ -1,3 +1,5 @@
+
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
 import { createRoot } from "react-dom/client";
 import VideoEditor from "./VideoEditor.js";
 import { editorRequest } from "./client.js";
@@ -20,7 +22,7 @@ async function start() {
   }
   if (window.location.pathname === "/gallery") { root.render(<CreativeGallery initialTechniqueId={new URLSearchParams(location.search).get("technique") || undefined} initialId={new URLSearchParams(location.search).get("style") || undefined} assetUrl={file => `/creative-assets/${file}`} onOpenTechnique={async techniqueId => { const project = await editorRequest<EditorProject>("/api/kit/technique-example", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ techniqueId }) }); location.assign(`/video-editor?project=${encodeURIComponent(project.id)}`); }} onOpenExample={async styleId => { const project = await editorRequest<EditorProject>("/api/kit/style-example", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ styleId }) }); location.assign(`/video-editor?project=${encodeURIComponent(project.id)}`); }} />); return; }
   if (window.location.pathname === "/assets") { root.render(<LibraryPage />); return; }
-  if (window.location.pathname === "/mcp") { root.render(<main className="kit-help"><a href="/video-editor">← Back to Studio</a><h1>Work with an agent</h1><p>Your agent and Studio edit the same saved timeline. Read the editor guide, inspect the latest revision, then apply focused changes.</p><p>Start the local MCP server from your checkout:</p><pre>node dist/cli/index.js mcp --root /path/to/your/workspace</pre><p>Useful tools: get_editor_guide, get_editor_project, edit_editor_project, get_creative_library, apply_style, check_editor_project, preview_editor_project and export_editor_project.</p><p>The CLI command <code>v4v --help</code> lists all supported local commands.</p></main>); return; }
+  if (window.location.pathname === "/mcp") { root.render(<main className="kit-help"><a href="/video-editor"><EditorMessage text={"← Back to Studio"} /></a><h1><EditorMessage text={"Work with an agent"} /></h1><p><EditorMessage text={"Your agent and Studio edit the same saved timeline. Read the editor guide, inspect the latest revision, then apply focused changes."} /></p><p><EditorMessage text={"Start the local MCP server from your checkout:"} /></p><pre>node dist/cli/index.js mcp --root /path/to/your/workspace</pre><p><EditorMessage text={"Useful tools: get_editor_guide, get_editor_project, edit_editor_project, get_creative_library, apply_style, check_editor_project, preview_editor_project and export_editor_project."} /></p><p><EditorMessage text={"The CLI command"} />{" "}<code>v4v --help</code>{" "}<EditorMessage text={"lists all supported local commands."} /></p></main>); return; }
   const host: Partial<EditorHost> = {
     draftNamespace: config.namespace, capabilities: config.capabilities,
     localSpeech: { voice: config.speech.voice, voices: config.speech.voices },
@@ -51,4 +53,4 @@ async function start() {
   };
   root.render(<VideoEditor userId={`local-${config.namespace}`} host={host} />);
 }
-void start().catch(error => root.render(<main className="kit-help"><h1>Studio could not open</h1><p>{error instanceof Error ? error.message : String(error)}</p><button onClick={() => window.location.reload()}>Try again</button></main>));
+void start().catch(error => root.render(<main className="kit-help"><h1><EditorMessage text={"Studio could not open"} /></h1><p>{error instanceof Error ? error.message : String(error)}</p><button onClick={() => window.location.reload()}><EditorMessage text={"Try again"} /></button></main>));

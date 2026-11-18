@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PRODUCT_HOOKS } from "../core/product-hooks.js";
 import { planHookVariants, type HookVariantsInput } from "../core/hook-variants.js";
@@ -14,6 +16,8 @@ const labels: Record<RecipeCopyKey, string> = { product: "Product name", audienc
 export function HookVariantsPanel({ timeline, media, projectId, revision, prepare }: {
   timeline: Timeline; media: EditorMedia[]; projectId: string | null; revision: number; prepare: () => Promise<{ id: string; revision: number }>;
 }) {
+  const uiT = useEditorTranslator();
+
   const host = useEditorHost(), [language, setLanguage] = useState<"en" | "uk">("en");
   const [ids, setIds] = useState(["pain-still", "demo-no-intro", "curiosity-detail"]), [values, setValues] = useState<Partial<Record<RecipeCopyKey, string>>>({});
   const [sources, setSources] = useState({ proof: "", price: "" }), [verified, setVerified] = useState({ proof: false, price: false });
@@ -68,29 +72,29 @@ export function HookVariantsPanel({ timeline, media, projectId, revision, prepar
     finally { if (alive.current) setBusy(false); }
   }
   const running = job && ["queued", "rendering"].includes(job.status);
-  return <section className={s.panel} aria-label="Three hook variants">
-    <p>Try three on-screen openings with the same body and audio. Each becomes an editable project. Rendering uses no credits.</p>
-    {batch ? <button type="button" onClick={() => setEditing(!editing)}>{editing ? "Show comparison" : "Choose three more hooks"}</button> : null}
+  return <section className={s.panel} aria-label={uiT("Three hook variants")}>
+    <p><EditorMessage text={"Try three on-screen openings with the same body and audio. Each becomes an editable project. Rendering uses no credits."} /></p>
+    {batch ? <button type="button" onClick={() => setEditing(!editing)}>{editing ? uiT("Show comparison") : uiT("Choose three more hooks")}</button> : null}
     {editing ? <fieldset disabled={busy || Boolean(running)}>
       <div className={s.fields}>
-        <label>Hook language<select aria-label="Hook language" value={language} onChange={e => { setLanguage(e.target.value as "en" | "uk"); invalidate(); }}><option value="en">English</option><option value="uk">Українська</option></select></label>
-        <label>Opening seconds<input type="number" min=".5" max="3" step=".1" value={seconds} onChange={e => { setSeconds(e.target.value); invalidate(); }} /></label>
+        <label><EditorMessage text={"Hook language"} /><select aria-label={uiT("Hook language")} value={language} onChange={e => { setLanguage(e.target.value as "en" | "uk"); invalidate(); }}><option value="en">{uiT("English")}</option><option value="uk"><EditorMessage text={"Українська"} /></option></select></label>
+        <label><EditorMessage text={"Opening seconds"} /><input type="number" min=".5" max="3" step=".1" value={seconds} onChange={e => { setSeconds(e.target.value); invalidate(); }} /></label>
       </div>
-      {ids.map((id, index) => <label key={index}>Hook {index + 1}<select aria-label={`Hook ${index + 1}`} value={id} onChange={e => { setIds(ids.map((v, i) => i === index ? e.target.value : v)); invalidate(); }}>{PRODUCT_HOOKS.map(h => <option key={h.id} value={h.id}>{h.name[language]}</option>)}</select></label>)}
-      <label>Product image or video<select aria-label="Product image or video" value={mediaId} onChange={e => { setMediaId(e.target.value); invalidate(); }}><option value="">Choose your media</option>{media.filter(m => m.kind !== "audio").map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      {ids.map((id, index) => <label key={index}><EditorMessage text={"Hook"} />{" "}{index + 1}<select aria-label={uiT("Hook {p0}", {p0: String(index + 1)})} value={id} onChange={e => { setIds(ids.map((v, i) => i === index ? e.target.value : v)); invalidate(); }}>{PRODUCT_HOOKS.map(h => <option key={h.id} value={h.id}>{h.name[language]}</option>)}</select></label>)}
+      <label><EditorMessage text={"Product image or video"} /><select aria-label={uiT("Product image or video")} value={mediaId} onChange={e => { setMediaId(e.target.value); invalidate(); }}><option value="">{uiT("Choose your media")}</option>{media.filter(m => m.kind !== "audio").map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       <div className={s.fields}>{keys.map(k => <label key={k}>{labels[k]}<input maxLength={300} value={values[k] || ""} onChange={e => { setValues({ ...values, [k]: e.target.value }); if (k === "proof" || k === "price") setVerified({ ...verified, [k]: false }); invalidate(); }} /></label>)}</div>
-      {(["proof", "price"] as const).filter(k => keys.includes(k)).map(k => <div key={k}><label>Source for {k}<input value={sources[k]} onChange={e => { setSources({ ...sources, [k]: e.target.value }); setVerified({ ...verified, [k]: false }); invalidate(); }} /></label><label className={s.check}><input type="checkbox" checked={verified[k]} onChange={e => { setVerified({ ...verified, [k]: e.target.checked }); invalidate(); }} />I checked this exact {k} against the source.</label></div>)}
-      <button type="button" onClick={() => { try { setPreview(planHookVariants(timeline, input(), media)); setError(""); } catch (e) { setError((e as Error).message); } }}>Review three openings</button>
-      {preview ? <div className={s.preview}><ol>{preview.variants.map(v => <li key={v.hookId}>{v.title}</li>)}</ol><p>{preview.audio}</p><button type="button" onClick={() => void create()}>Create three editable versions</button></div> : null}
+      {(["proof", "price"] as const).filter(k => keys.includes(k)).map(k => <div key={k}><label><EditorMessage text={"Source for"} />{" "}{k}<input value={sources[k]} onChange={e => { setSources({ ...sources, [k]: e.target.value }); setVerified({ ...verified, [k]: false }); invalidate(); }} /></label><label className={s.check}><input type="checkbox" checked={verified[k]} onChange={e => { setVerified({ ...verified, [k]: e.target.checked }); invalidate(); }} /><EditorMessage text={"I checked this exact"} />{" "}{k}{" "}<EditorMessage text={"against the source."} /></label></div>)}
+      <button type="button" onClick={() => { try { setPreview(planHookVariants(timeline, input(), media)); setError(""); } catch (e) { setError((e as Error).message); } }}><EditorMessage text={"Review three openings"} /></button>
+      {preview ? <div className={s.preview}><ol>{preview.variants.map(v => <li key={v.hookId}>{v.title}</li>)}</ol><p>{preview.audio}</p><button type="button" onClick={() => void create()}><EditorMessage text={"Create three editable versions"} /></button></div> : null}
     </fieldset> : null}
     {batch ? <div className={s.results}>
-      <p>Saved from revision {batch.sourceRevision} · {batch.openingSeconds}s openings. Later edits to these projects are exported separately.</p>
-      {batch.sourceRevision !== revision ? <p>The source project now has a different revision. This batch keeps its saved version.</p> : null}
-      <div className={s.comparison}>{batch.variants.map(v => { const rendered = job?.status === "completed" ? job.variants?.find(item => item.hookId === v.hookId) : undefined; return <article key={v.projectId}><h3>{v.title}</h3>{rendered ? <video src={rendered.playbackUrl} poster={rendered.posterUrl} controls preload="metadata" playsInline aria-label={`Preview ${v.title}`} /> : null}<a href={host.projectUrl(v.projectId)}>Open editable version</a>{rendered ? <a href={rendered.downloadUrl} download>Download MP4</a> : null}</article>; })}</div>
-      {running ? <p role="status">Rendering three versions… You can close this dialog and return to the same job.</p> : <button type="button" disabled={busy} onClick={() => void render()}>{job?.status === "failed" ? "Retry export" : job?.status === "completed" ? "Recover exports" : "Render all three · free"}</button>}
+      <p><EditorMessage text={"Saved from revision"} />{" "}{batch.sourceRevision} · {batch.openingSeconds}<EditorMessage text={"s openings. Later edits to these projects are exported separately."} /></p>
+      {batch.sourceRevision !== revision ? <p><EditorMessage text={"The source project now has a different revision. This batch keeps its saved version."} /></p> : null}
+      <div className={s.comparison}>{batch.variants.map(v => { const rendered = job?.status === "completed" ? job.variants?.find(item => item.hookId === v.hookId) : undefined; return <article key={v.projectId}><h3>{v.title}</h3>{rendered ? <video src={rendered.playbackUrl} poster={rendered.posterUrl} controls preload="metadata" playsInline aria-label={uiT("Preview {p0}", {p0: String(v.title)})} /> : null}<a href={host.projectUrl(v.projectId)}><EditorMessage text={"Open editable version"} /></a>{rendered ? <a href={rendered.downloadUrl} download><EditorMessage text={"Download MP4"} /></a> : null}</article>; })}</div>
+      {running ? <p role="status"><EditorMessage text={"Rendering three versions… You can close this dialog and return to the same job."} /></p> : <button type="button" disabled={busy} onClick={() => void render()}>{job?.status === "failed" ? uiT("Retry export") : job?.status === "completed" ? uiT("Recover exports") : uiT("Render all three · free")}</button>}
     </div> : null}
-    {busy ? <p role="status">Saving…</p> : null}
-    {error || job?.error ? <p role="alert">{error || job?.error?.message}</p> : null}
+    {busy ? <p role="status"><EditorMessage text={"Saving…"} /></p> : null}
+    {error || job?.error ? <p role="alert">{uiT(error || job?.error?.message)}</p> : null}
     {job?.warning ? <p role="status">{job.warning}</p> : null}
   </section>;
 }
