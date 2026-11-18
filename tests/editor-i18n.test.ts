@@ -34,3 +34,13 @@ describe("host interface translations", () => {
     expect(seen).toEqual(["Copied"]);
   });
 });
+
+describe("filmmaking source terminology", () => {
+  it("keeps continuous takes distinct from wide framing", () => {
+    expect(normalizeEditorMessage("Довгий план")).toBe("Long take");
+    expect(normalizeEditorMessage("Деталь-вставка")).toBe("Insert shot");
+    expect(normalizeEditorMessage("Наїзд")).toBe("Push-in");
+    expect(normalizeEditorMessage("Склейка по дії")).toBe("Match on action");
+    expect(normalizeEditorMessage("Світлові контури й повільний рух для атмосферного вступу.")).toContain("slow movement");
+  });
+});
