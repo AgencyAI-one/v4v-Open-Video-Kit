@@ -28,10 +28,129 @@
     },
     "language": {
       "type": "string",
-      "enum": [
-        "en",
-        "uk"
-      ]
+      "minLength": 2,
+      "maxLength": 35
+    },
+    "productionDefaults": {
+      "type": "object",
+      "properties": {
+        "voice": {
+          "type": "object",
+          "properties": {
+            "voice": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "delivery": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "voice",
+            "delivery"
+          ],
+          "additionalProperties": false
+        },
+        "musicTrackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "captions": {
+          "type": "object",
+          "properties": {
+            "preset": {
+              "type": "string",
+              "enum": [
+                "classic",
+                "cinema-gold",
+                "creator-pop",
+                "neon-pulse",
+                "editorial",
+                "kinetic",
+                "karaoke",
+                "word-pop",
+                "word-shake",
+                "word-swing",
+                "word-spin",
+                "caption-marker",
+                "caption-underline",
+                "caption-outline",
+                "caption-soft",
+                "title-clean",
+                "title-condensed",
+                "title-magazine",
+                "title-tech",
+                "title-sticker"
+              ]
+            },
+            "fontSize": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 240
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[\\da-f]{6}$"
+            },
+            "backgroundColor": {
+              "type": "string",
+              "pattern": "^#[\\da-f]{6}$"
+            },
+            "accentColor": {
+              "type": "string",
+              "pattern": "^#[\\da-f]{6}$"
+            }
+          },
+          "required": [
+            "preset"
+          ],
+          "additionalProperties": false
+        },
+        "avatarId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "languages": {
+          "minItems": 1,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          }
+        },
+        "tone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "cta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "productLinks": {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "derivedUi": {
       "maxItems": 100,

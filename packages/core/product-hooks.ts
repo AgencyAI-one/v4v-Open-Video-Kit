@@ -73,7 +73,9 @@ export const PRODUCT_HOOKS: readonly ProductHook[] = rows.map(([id, category, en
 export function getProductHook(id: string) {
   const hook = PRODUCT_HOOKS.find(item => item.id === id); if (!hook) throw new Error(`Unknown hook ${id}. List the original hook library first.`); return structuredClone(hook);
 }
-export function fillHookFormula(hook: ProductHook, language: "en" | "uk", values: Partial<Record<RecipeCopyKey, string>>, verifiedFacts: ReadonlyArray<{ key: "proof" | "price"; value: string; verified: true }>) {
+export function fillHookFormula(hook: ProductHook, language: "en" | "uk", values: Partial<Record<RecipeCopyKey, string>>, verifiedFacts: ReadonlyArray<{ key: "proof" | "price"; value: string; verified: true }>, localized?: string) {
   for (const key of hook.requiredFacts) if (!values[key] || !verifiedFacts.some(fact => fact.key === key && fact.value === values[key] && fact.verified)) throw new Error(`Verify the exact ${key} before using this hook.`);
-  return hook.formula[language].replace(/\{\{([a-z]+)\}\}/g, (_, key: RecipeCopyKey) => { const value = values[key]?.trim(); if (!value) throw new Error(`Supply your own ${key} for this hook.`); return value; });
+  const placeholders = (formula: string) => [...formula.matchAll(/\{\{([^}]+)\}\}/g)].map(match => match[1]).sort().join(",");
+  if (localized && placeholders(localized) !== placeholders(hook.formula[language])) throw new Error("Keep the original placeholders in the localized hook formula.");
+  return (localized || hook.formula[language]).replace(/\{\{([a-z]+)\}\}/g, (_, key: RecipeCopyKey) => { const value = values[key]?.trim(); if (!value) throw new Error(`Supply your own ${key} for this hook.`); return value; });
 }

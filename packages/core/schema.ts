@@ -7,6 +7,7 @@ import { audioSettingsSchema } from "./audio-settings.js";
 import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
 import { audioEnvelopeSchema, sliceAudioEnvelope } from "./audio-envelope.js";
+import { captionDefaultsStyle, productionDefaultsSchema, videoLanguageSchema } from "./production-defaults.js";
 
 export const EDITOR_MAX_SECONDS = 3600;
 export const EDITOR_AUDIO_MAX_SECONDS = 7200;
@@ -67,7 +68,8 @@ export const timelineSchema = z
     version: z.union([z.literal(1), z.literal(2)]),
     title: z.string().trim().min(1).max(160),
     mode: z.enum(["video", "audiobook"]).optional(),
-    language: z.enum(["en", "uk"]).optional(),
+    language: videoLanguageSchema.optional(),
+    productionDefaults: productionDefaultsSchema.optional(),
     derivedUi: z.array(z.object({
       assetId: z.string().min(1).max(120), sourceAssetId: z.string().min(1).max(120),
     }).strict()).max(100).optional(),
@@ -396,7 +398,7 @@ export function addCaptions(
   timeline: Timeline,
   cues: Caption[],
   sourceClipId?: string,
-  stylePreset: TextPresetId = "word-pop",
+  stylePreset?: TextPresetId,
   maxWordsPerCaption = 3,
 ): Timeline {
   z.number().int().min(1).max(8).parse(maxWordsPerCaption);
@@ -440,7 +442,7 @@ export function addCaptions(
         width: 0.88,
         height: 0.24,
         fontSize: 90,
-        ...textPreset(stylePreset, timeline),
+        ...(stylePreset || !timeline.productionDefaults?.captions ? textPreset(stylePreset || "word-pop", timeline) : captionDefaultsStyle(timeline.productionDefaults.captions, timeline)),
         wordTimings,
       }),
     ];

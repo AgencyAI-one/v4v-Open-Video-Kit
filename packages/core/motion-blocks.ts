@@ -54,6 +54,6 @@ export function motionBlockDefaults(id: typeof MOTION_BLOCK_IDS[number]) {
   return base;
 }
 
-export function formatCounterValue(value: number, decimals: number, language?: "en" | "uk") {
-  return value.toLocaleString(language === "uk" ? "uk-UA" : "en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+export function formatCounterValue(value: number, decimals: number, language?: string) {
+  return value.toLocaleString(language || "en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }

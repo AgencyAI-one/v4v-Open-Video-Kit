@@ -113,7 +113,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     const p = duration === 0 || config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / duration, 0, 1);
     const value = mix(num("counterFrom", 0), num("counterTo", 100), ease(p, String(config.props.counterEasing || "linear")));
     const decimals = num("counterDecimals", 0), main = value.toFixed(decimals), complement = (100 - Number(main)).toFixed(decimals);
-    const format = (number: string) => `${String(config.props.counterPrefix || "")}${config.language === "uk" ? formatCounterValue(Number(number), decimals, config.language) : number}${String(config.props.counterSuffix || "")}`;
+    const format = (number: string) => `${String(config.props.counterPrefix || "")}${config.language && !/^en(?:-|$)/i.test(config.language) ? formatCounterValue(Number(number), decimals, config.language) : number}${String(config.props.counterSuffix || "")}`;
     const paired = config.props.counterComplement === true;
     node("counter").textContent = paired ? `${format(main)} / ${format(complement)}` : format(main);
     const focus = config.packageId === "hf-screen-focus";

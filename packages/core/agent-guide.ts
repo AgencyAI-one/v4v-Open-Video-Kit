@@ -21,8 +21,8 @@ export type GuideEnvironment = {
   credits: number | null; galleryRecipeIds: string[];
 };
 const free = { kind: "free" as const, credits: 0 as const }, quote = { kind: "quote_required" as const };
-export function nextSuggestions(stage: "start" | "assembled" | "exported" | "hooks", language: "en" | "uk" = "en"): NextSuggestion[] {
-  const uk = language === "uk";
+export function nextSuggestions(stage: "start" | "assembled" | "exported" | "hooks", language = "en"): NextSuggestion[] {
+  const uk = /^uk(?:-|$)/i.test(language);
   const item = (id: string, en: string, ua: string, reasonEn: string, reasonUk: string, tool: string) => nextSuggestionSchema.parse({ id, title: uk ? ua : en, reason: uk ? reasonUk : reasonEn, tool, price: free, requiresUserChoice: true });
   if (stage === "start") return [
     item("choose-structure", "Choose three directions", "Обрати три напрямки", "Match an original structure to the product and available media.", "Підібрати власну структуру до продукту та наявних матеріалів.", "list_product_recipes"),
