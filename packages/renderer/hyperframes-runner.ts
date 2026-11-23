@@ -1,3 +1,4 @@
+import { renderHyperframesStyle } from "./hyperframes-style.js";
 import * as THREE from "three";
 import { HF_BRIDGE, type SceneConfig, type FrameRequest, type FrameState } from "./hyperframes-protocol.js";
 import { fitHyperframesText as fit, renderProductScene, renderSceneTags } from "./hyperframes-product-scenes.js";
@@ -69,6 +70,7 @@ async function frame(request: FrameRequest): Promise<FrameState[]> {
   }
   renderProductScene(config, request);
   renderSceneTags(config, request);
+  renderHyperframesStyle(config, request);
   if (renderer) {
     const cw = Math.max(1, Math.round(w * .9)), ch = Math.max(1, Math.round(h * .44));
     style("three", { left: `${w * .05}px`, top: `${h * .39}px`, width: `${cw}px`, height: `${ch}px`, display: media ? "block" : "none" });

@@ -1,6 +1,6 @@
 import { inlineFont } from "./font-inline.js";
 import { FONT_PROBES } from "../core/font-probes.js";
-import { creativeStyle } from "../core/library.js";
+import { resolveMotionStyle } from "../core/product-style.js";
 import { editorFontCss, type EditorFontId } from "../core/fonts.js";
 import type { BrandFont } from "../core/brand-font.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
@@ -35,8 +35,9 @@ export class HtmlRasterProxy {
     this.mount = document.createElement("div"); Object.assign(this.mount.style, { position: "relative", overflow: "hidden" }); shadow.append(reset, this.mount); document.body.append(this.container);
     try { this.motion = createHtmlMotion(this.mount, clip, timeline, resources); }
     catch (error) { this.container.remove(); throw error; }
-    const font = clip.motion!.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion!.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font;
-    this.customFont = { ...timeline.brand, ...timeline.style?.overrides, ...clip.motion!.styleOverrides }.customFont;
+    const { style, brand } = resolveMotionStyle(clip.motion!, timeline);
+    const font = brand.font || style.tokens.font;
+    this.customFont = brand.customFont;
     this.fontId = font; this.font = inlineFont(font, this.customFont);
   }
   async prepare() {

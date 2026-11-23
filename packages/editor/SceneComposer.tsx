@@ -1,4 +1,5 @@
 "use client";
+import type { StyleColors } from "../core/product-style.js";
 import { useState } from "react";
 import { MOTION_BLOCK_DEFINITIONS, type MotionField } from "../core/motion-blocks.js";
 import { clipSchema, newId, timelineDuration, type EditorClip, type EditorMedia, type Timeline } from "../core/schema.js";
@@ -11,8 +12,8 @@ import c from "./creative.module.css";
 export type SceneChoice = { blockId: typeof MOTION_BLOCK_DEFINITIONS[number]["id"]; name: string; htmlPackageId?: typeof HTML_MOTION_PACKAGES[number]["id"] };
 
 /** Compose user content before committing a scene. Gallery films never enter this path. */
-export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCancel }: {
-  choice: SceneChoice; timeline: Timeline; media: EditorMedia[]; styleId?: string;
+export function SceneComposer({ choice, timeline, media, styleId, styleColors, onAdd, onCancel }: {
+  choice: SceneChoice; timeline: Timeline; media: EditorMedia[]; styleId?: string; styleColors?: StyleColors;
   onAdd: (clip: EditorClip) => void; onCancel: () => void;
 }) {
   const definition = hyperframesScene(choice.htmlPackageId) || MOTION_BLOCK_DEFINITIONS.find(block => block.id === choice.blockId)!;
@@ -38,7 +39,7 @@ export function SceneComposer({ choice, timeline, media, styleId, onAdd, onCance
       // Empty fields stay empty; no demo slogans, stock artwork or teaching footage.
       const clip = clipSchema.parse({ id: newId(), trackId: track.id, kind: "motion", name: choice.name,
         start: timelineDuration(timeline), duration: Math.round(seconds * timeline.fps) / timeline.fps,
-        motion: { blockId: choice.blockId, ...(choice.htmlPackageId ? { htmlPackageId: choice.htmlPackageId } : {}), styleId: selectedStyle.id, props, ...(mediaId ? { mediaAssetId: mediaId } : {}) },
+        motion: { blockId: choice.blockId, ...(choice.htmlPackageId ? { htmlPackageId: choice.htmlPackageId } : {}), styleId: selectedStyle.id, styleColors: styleColors ?? timeline.style?.colors, props, ...(mediaId ? { mediaAssetId: mediaId } : {}) },
       });
       onAdd(clip);
     } catch (error) { setError(error instanceof Error ? error.message : String(error)); }

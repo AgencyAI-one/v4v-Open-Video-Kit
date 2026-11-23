@@ -1,3 +1,6 @@
+import { projectImageCamera } from "../core/image-camera.js";
+import { colorCardSurface, legibleInk } from "../core/product-style.js";
+import { formatCounterValue } from "../core/motion-blocks.js";
 import { ease } from "../core/animation.js";
 import type { FrameRequest, SceneConfig } from "./hyperframes-protocol.js";
 
@@ -19,7 +22,9 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   if (!["hf-screen-focus", "hf-image-camera", "hf-media-hook", "hf-color-card", "hf-brand-outro"].includes(config.packageId)) return false;
   const { width: w, height: h, minFontSize: minimum, time, media } = request, u = Math.min(w, h);
   const num = (key: string, fallback: number) => typeof config.props[key] === "number" ? config.props[key] as number : fallback;
-  const progress = config.intensity === 0 || config.packageId === "hf-screen-focus" && config.props.holdCard === true ? 1 : 1 - (1 - clamp(time / num("moveSeconds", .65), 0, 1)) ** 3;
+  const treatment = config.treatment;
+  const entry = clamp(time / num("moveSeconds", .65), 0, 1);
+  const progress = config.intensity === 0 || config.packageId === "hf-screen-focus" && config.props.holdCard === true ? 1 : treatment?.motion === "drift" ? ease(entry, "ease-in-out") : treatment?.motion === "type" ? entry : 1 - (1 - entry) ** (treatment?.motion === "spring" ? 5 : 3);
   const image = node("media") as HTMLImageElement;
   const iw = image.naturalWidth || w, ih = image.naturalHeight || h;
   for (const id of ["three", "line", "empty", "focus", "focus-2", "focus-3", "counter", "bar", "pin", "tags", "cta", "dim"]) style(id, { display: "none" });
@@ -37,7 +42,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
   if (config.packageId === "hf-screen-focus") {
     const backdrop = Array.isArray(config.props.backgroundCrop) ? cropBackdrop(config.props.backgroundCrop as number[]) : undefined;
     if (node("label").textContent?.trim()) style("title", { top: `${Math.max(h * .1, node("label").offsetTop + node("label").offsetHeight + u * .02)}px` });
-    style("dim", { display: "block", zIndex: "1", opacity: String(num("dim", .65) * progress) });
+    style("dim", { display: "block", zIndex: "1", opacity: String(num("dim", .65) * progress), ...(treatment ? { background: config.background } : {}) });
     const crops = [[num("cropX", .15), num("cropY", .2), num("cropWidth", .7), num("cropHeight", .35)]],
       outlines = [[num("highlightX", .05), num("highlightY", .1), num("highlightWidth", .9), num("highlightHeight", .8)]];
     for (const i of [2, 3]) if (Array.isArray(config.props[`card${i}Crop`])) { crops.push(config.props[`card${i}Crop`] as number[]); outlines.push(config.props[`card${i}Highlight`] as number[] || [.05, .1, .9, .8]); }
@@ -51,38 +56,38 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
       const width = mix(iw * cw * base, endWidth, progress), height = mix(ih * ch * base, endHeight, progress);
       const left = mix((backdrop?.left ?? (w - iw * base) / 2) + x * iw * base, (w - endWidth) / 2, progress);
       const top = mix((backdrop?.top ?? (h - ih * base) / 2) + y * ih * base, rowTop, progress); rowTop += endHeight + gap;
-      style(`focus${suffix}`, { display: media ? "block" : "none", zIndex: String(2 + i), left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${u * .018 * progress}px`, boxShadow: `0 ${u * .035}px ${u * .09}px #0009` });
+      style(`focus${suffix}`, { display: media ? "block" : "none", zIndex: String(2 + i), left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, borderRadius: `${u * (treatment?.radius ?? .018) * progress}px`, ...(treatment ? { outline: `${Math.max(1, u * .002 * treatment.outline)}px solid ${config.accent}` } : {}), boxShadow: `0 ${u * .035}px ${u * .09}px #0009` });
       const canvas = node(`detail${suffix}`) as HTMLCanvasElement;
       if (media) { canvas.width = Math.max(1, Math.round(iw * cw)); canvas.height = Math.max(1, Math.round(ih * ch)); canvas.getContext("2d")!.drawImage(image, x * iw, y * ih, iw * cw, ih * ch, 0, 0, canvas.width, canvas.height); }
       const from = config.props[i ? `card${i + 1}HighlightFrom` : "highlightFrom"] as number[] | undefined;
       const highlightProgress = config.intensity === 0 ? 1 : ease(clamp(time / num("highlightDuration", .22), 0, 1), "ease-in-out");
       const [hx, hy, hw, hh] = from ? outlines[i].map((target, axis) => mix(from[axis], target, highlightProgress)) : outlines[i];
-      style(`outline${suffix}`, { left: `${hx * 100}%`, top: `${hy * 100}%`, width: `${hw * 100}%`, height: `${hh * 100}%`, border: `${Math.max(2, u * .006)}px solid ${config.accent}`, borderRadius: `${u * .006}px`, opacity: String(progress) });
+      style(`outline${suffix}`, { left: `${hx * 100}%`, top: `${hy * 100}%`, width: `${hw * 100}%`, height: `${hh * 100}%`, border: `${Math.max(2, u * .006 * (treatment?.outline ?? 1))}px solid ${config.accent}`, borderRadius: `${u * .006}px`, opacity: String(progress) });
     });
   } else if (config.packageId === "hf-image-camera") {
-    const [sx, sy, sw, sh] = config.props.backgroundCrop as number[] || [num("safeX", 0), num("safeY", 0), num("safeWidth", 1 - num("safeX", 0)), num("safeHeight", 1 - num("safeY", 0))];
-    const zoom = mix(num("fromZoom", 1), num("zoom", 2.5), progress), base = Math.max(w / (iw * sw), h / (ih * sh)) * zoom;
-    const width = iw * base, height = ih * base, tx = num("targetX", .5), ty = num("targetY", .5);
-    const left = clamp(w / 2 - mix(num("fromX", .5), tx, progress) * width, w - (sx + sw) * width, -sx * width);
-    const top = clamp(h / 2 - mix(num("fromY", .5), ty, progress) * height, h - (sy + sh) * height, -sy * height);
+    const sourceAspect = num("uiTextAspect", iw / ih);
+    const { left, top, width, height } = projectImageCamera(config.props, w, h, media ? iw : sourceAspect, media ? ih : 1, progress);
+    const tx = num("targetX", .5), ty = num("targetY", .5);
     style("media", { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, objectFit: "fill" });
     style("dim", { display: "block", zIndex: "1", background: "linear-gradient(transparent 50%,#000c)", opacity: "1" });
     const radius = Math.max(8, u * .022);
     style("pin", { display: media ? "block" : "none", zIndex: "2", left: `${left + num("pinX", tx) * width - radius}px`, top: `${top + num("pinY", ty) * height - radius}px`, width: `${radius * 2}px`, height: `${radius * 2}px`, boxSizing: "border-box", borderRadius: "50%", background: config.accent, border: `${Math.max(2, u * .004)}px solid #fff`, boxShadow: `0 0 0 ${radius * .7}px ${config.accent}55`, opacity: String(progress), transform: `scale(${.7 + progress * .3})` });
-    style("title", { top: `${h * .72}px` }); fitHyperframesText("title", u * .095, h * .1, minimum);
+    style("title", { top: `${h * .72}px` }); fitHyperframesText("title", u * num("titleSize", .095), h * .1, minimum);
+    if (typeof config.props.titleY === "number") style("title", { top: `${h * config.props.titleY - node("title").offsetHeight / 2}px` });
   } else if (config.packageId === "hf-media-hook" || config.packageId === "hf-color-card") {
     const hook = config.packageId === "hf-media-hook";
-    style("stage", { background: hook ? config.background : config.accent });
+    const fill = hook ? config.background : colorCardSurface(config.props.surface, config.accent, config.background, config.foreground, Boolean(treatment));
+    style("stage", { background: fill, color: legibleInk(fill, config.foreground) });
     style("media", { display: hook && media ? "block" : "none", objectFit: "cover" });
     if (hook && Array.isArray(config.props.mediaCrop)) cropBackdrop(config.props.mediaCrop as number[]);
-    style("dim", { display: hook ? "block" : "none", zIndex: "1", background: "#000", opacity: String(num("dim", .55)) });
-    style("label", { color: config.foreground });
+    style("dim", { display: hook ? "block" : "none", zIndex: "1", background: treatment ? config.background : "#000", opacity: String(num("dim", .55)) });
+    style("label", { color: hook && !treatment ? config.foreground : legibleInk(fill, config.foreground) });
     style("title", { top: `${h * .24}px`, fontWeight: "900", lineHeight: "1.05", textShadow: hook ? `0 ${u * .006}px ${u * .025}px #0008` : "none" });
     fitHyperframesText("title", u * num("titleSize", .19), h * .5, minimum);
     // Centre the actual measured heading, not a mostly empty fixed text box.
-    style("title", { top: `${h * num("titleY", .5) - node("title").offsetHeight / 2}px` });
+    style("title", { top: `${h * num("titleY", treatment?.titleY ?? .5) - node("title").offsetHeight / 2}px` });
     if (hook) for (const [index, word] of [...node("title").querySelectorAll<HTMLElement>("span")].entries()) {
-      const reveal = Array.isArray(config.props.wordTimes) ? Number(config.props.wordTimes[index]) : index * .12;
+      const reveal = Array.isArray(config.props.wordTimes) ? Number(config.props.wordTimes[index]) : index * (treatment?.motion === "type" ? .15 : treatment?.motion === "spring" ? .08 : .12);
       const p = config.intensity === 0 ? 1 : clamp((time - reveal) / .16, 0, 1);
       Object.assign(word.style, { opacity: String(p), transform: `translateY(${(1 - p) * u * .04}px) scale(${.9 + p * .1})` });
     }
@@ -95,7 +100,7 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     style("media", { left: `${w * .2}px`, top: `${h * (reveal ? .12 : .25)}px`, width: `${w * .6}px`, height: `${h * (reveal ? .2 : .3)}px`, objectFit: "contain", filter: `drop-shadow(0 0 ${u * .06 * num("glow", .5)}px ${config.accent})` });
     style("tags", { display: "flex", zIndex: "3", justifyContent: "center", flexWrap: "wrap", gap: `${u * .018}px`, left: `${w * .08}px`, top: `${h * .61}px`, width: `${w * .84}px`, fontSize: `${Math.max(minimum, u * .04)}px`, fontWeight: "700" });
     for (let i = 0; i < 6; i++) style(`tag-${i}`, { display: node(`tag-${i}`).textContent ? "block" : "none", color: config.foreground, padding: `${u * .012}px ${u * .025}px`, border: `${Math.max(1, u * .002)}px solid ${config.accent}`, borderRadius: `${u * .008}px` });
-    style("cta", { display: node("cta").textContent ? "block" : "none", zIndex: "3", left: `${w * .15}px`, top: `${h * (reveal ? .8 : .73)}px`, width: `${w * .7}px`, background: config.accent, color: config.foreground, padding: `${u * .025}px`, borderRadius: `${u * .018}px`, boxSizing: "border-box", lineHeight: "1.15" });
+    style("cta", { display: node("cta").textContent ? "block" : "none", zIndex: "3", left: `${w * .15}px`, top: `${h * (reveal ? .8 : .73)}px`, width: `${w * .7}px`, background: config.accent, color: legibleInk(config.accent, config.foreground), padding: `${u * .025}px`, borderRadius: `${u * (treatment?.radius ?? .018)}px`, boxSizing: "border-box", lineHeight: "1.15" });
     fitHyperframesText("cta", u * .055, h * .13, minimum);
     style("media", { transform: `scale(${.92 + progress * .08})`, opacity: String(progress) });
     style("tags", { opacity: String(progress) }); style("cta", { opacity: String(progress) }); style("title", { opacity: String(progress) });
@@ -108,11 +113,11 @@ export function renderProductScene(config: SceneConfig, request: FrameRequest) {
     const p = duration === 0 || config.intensity === 0 ? 1 : clamp((time - num("counterStart", 0)) / duration, 0, 1);
     const value = mix(num("counterFrom", 0), num("counterTo", 100), ease(p, String(config.props.counterEasing || "linear")));
     const decimals = num("counterDecimals", 0), main = value.toFixed(decimals), complement = (100 - Number(main)).toFixed(decimals);
-    const format = (number: string) => `${String(config.props.counterPrefix || "")}${number}${String(config.props.counterSuffix || "")}`;
+    const format = (number: string) => `${String(config.props.counterPrefix || "")}${config.language === "uk" ? formatCounterValue(Number(number), decimals, config.language) : number}${String(config.props.counterSuffix || "")}`;
     const paired = config.props.counterComplement === true;
     node("counter").textContent = paired ? `${format(main)} / ${format(complement)}` : format(main);
     const focus = config.packageId === "hf-screen-focus";
-    style("counter", { display: "block", zIndex: "6", left: `${w * .075}px`, width: `${w * .85}px`, color: config.foreground, lineHeight: "1.05" });
+    style("counter", { display: "block", zIndex: "6", left: `${w * .075}px`, width: `${w * .85}px`, color: focus ? config.foreground : legibleInk(colorCardSurface(config.props.surface, config.accent, config.background, config.foreground, Boolean(treatment)), config.foreground), lineHeight: "1.05" });
     fitHyperframesText("counter", u * (focus ? .095 : .22), h * .25, minimum);
     style("counter", { top: `${h * num("counterY", focus ? .79 : .5) - node("counter").offsetHeight / 2}px` });
     if (!focus) {
@@ -157,7 +162,7 @@ export function renderSceneTags(config: SceneConfig, request: FrameRequest) {
     if (node("subtitle").textContent) {
       const subtitleTop = Math.min(parseFloat(node("subtitle").style.top), top - node("subtitle").offsetHeight - u * .025);
       style("subtitle", { top: `${subtitleTop}px` });
-      if (config.packageId === "hf-image-camera") style("title", { top: `${Math.min(parseFloat(node("title").style.top), subtitleTop - node("title").offsetHeight - u * .025)}px` });
+      if (config.packageId === "hf-image-camera" && config.props.titleY === undefined) style("title", { top: `${Math.min(parseFloat(node("title").style.top), subtitleTop - node("title").offsetHeight - u * .025)}px` });
     }
   }
 }

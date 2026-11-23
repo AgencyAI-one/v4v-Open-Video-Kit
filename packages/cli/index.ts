@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { getMontageQualityGuide, planMontageBeats, montageBeatSchema, compareNarrationText, voiceComparisonSchema } from "../core/montage-quality.js";
+import { styleColorsSchema } from "../core/creative-schema.js";
+import { previewProjectStyle } from "../local/style-preview.js";
 import { analyzeProjectUi, rectifyProjectUi, detectProjectScenes } from "../local/montage-inspection.js";
 import { getReviewedLibraryGuide, LIBRARY_RECIPES, REVIEWED_SOURCES, searchReviewedReferences, getLibraryReference } from "../core/reviewed-libraries.js";
 import { planLibraryScene, libraryScenePlanSchema } from "../core/library-scene-plan.js";
@@ -72,7 +74,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   update --file timeline.json --project ID --revision N
   edit --file operations.json --project ID --revision N
   captions FILE --project ID --revision N [--source-clip ID]
-  apply-style STYLE --project ID --revision N [--dry-run]
+  apply-style STYLE --project ID --revision N [--colors style|brand] [--dry-run]
   add STYLE                         install a bundled style and example locally
   technique-example ID             create an editable original teaching study
   technique-prompt ID [--file JSON]  build a prompt without calling a model
@@ -99,6 +101,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   remix --recipe ID --project ID --revision N --file bindings.json [--apply]
                                     defaults to dry run; --dry-run is also explicit
   style get ID | frame ID --time SECONDS [--output frame.png]
+  style preview STYLE --project ID --revision N --output DIR [--colors style|brand]
   style review ID --file review.json [--output profile.json]
   style apply ID --profile-id PROFILE --project ID --revision N [--dry-run]
   style profile ID --profile-id PROFILE [--output profile.json]
@@ -163,7 +166,7 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 stringOptions.push("request-kind", "video-type", "creative-brief", "query", "offset", "limit");
-stringOptions.push("device");
+stringOptions.push("device", "colors");
 stringOptions.push("family", "license", "font-weight");
 stringOptions.push("recipe", "reference-id", "source-url");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
@@ -224,7 +227,10 @@ async function main() {
     const input = arg("file") ? await readJson(path.resolve(arg("file")!)) : {};
     if (action === "beats") return planMontageBeats(p.timeline, montageBeatSchema.parse(input));
     if (action === "ui") return analyzeProjectUi(store, p.id, p.revision, arg("asset-id", true)!);
-    if (action === "rectify") { const value = z.object({ assetId:z.string(),fingerprint:z.string(),regionId:z.string() }).strict().parse(input); return rectifyProjectUi(store,p.id,p.revision,value.assetId,value.fingerprint,value.regionId); }
+    if (action === "rectify") { const value = z.union([
+      z.object({ assetId: z.string(), fingerprint: z.string(), regionId: z.string() }).strict(),
+      z.object({ assetId: z.string(), fingerprint: z.string(), corners: z.array(z.number().min(0).max(1)).length(8) }).strict(),
+    ]).parse(input); return rectifyProjectUi(store, p.id, p.revision, value.assetId, value.fingerprint, "corners" in value ? value.corners : value.regionId); }
     if (action === "scenes") { const value = z.object({ assetId:z.string(),sourceStart:z.number().min(0).default(0),duration:z.number().positive().max(600) }).strict().parse(input); return detectProjectScenes(store,p.id,p.revision,value.assetId,value.sourceStart,value.duration); }
     if (action === "compare-voice") return { ...compareNarrationText(voiceComparisonSchema.parse(input)), evidence: "caller-supplied transcript; use MCP speech_run_id to verify owned ASR evidence" };
     throw new KitError("INVALID_INPUT", "Read montage guide for the supported commands.");
@@ -278,6 +284,17 @@ async function main() {
   if (command === "style") {
     const references = new ReferenceStyleStore(root);
     if (first === "guide") return getReferenceGuide();
+    if (first === "preview" && second) {
+      const directory = path.resolve(output());
+      const { frames, ...preview } = await previewProjectStyle(store, projectId(), revision(), second, styleColorsSchema.optional().parse(arg("colors")));
+      const paths = [];
+      for (const [index, frame] of frames.entries()) {
+        const file = path.join(directory, `${preview.styleId}-${preview.colors}-${index + 1}.png`);
+        await atomicWrite(file, frame.png);
+        paths.push({ time: frame.time, path: file });
+      }
+      return { ...preview, frames: paths };
+    }
     if (!second) throw new KitError("INVALID_INPUT", "Read style guide; provide a source or reference ID.");
     if (first === "from") {
       const source = /^https?:\/\//i.test(second) ? { type: z.enum(["video", "image", "page"]).parse(arg("source-type") || (/\.(png|jpe?g|webp|bmp)$/i.test(new URL(second).pathname) ? "image" : "video")), url: second } : { type: "file" as const, file: path.resolve(second) };
@@ -333,6 +350,7 @@ async function main() {
   if (command === "init") {
     const template = arg("template"), aspect = z.enum(["9:16", "16:9", "1:1", "4:5"]).parse(arg("aspect") || "9:16");
     let timeline = arg("file") ? timelineSchema.parse(await readJson(path.resolve(arg("file")!))) : template ? demoTimeline({ template: z.enum(["product", "reel", "video"]).parse(template), title: arg("title"), language: z.enum(["uk", "en"]).parse(arg("language") || "uk"), aspect, styleId: arg("style") }) : { ...emptyTimeline(), title: arg("title") || "Untitled film", width: ASPECTS[aspect][0], height: ASPECTS[aspect][1] };
+    if (arg("language")) timeline = timelineSchema.parse({ ...timeline, language: z.enum(["uk", "en"]).parse(arg("language")) });
     if (arg("fps")) timeline = timelineSchema.parse({ ...timeline, fps: Number(arg("fps")), ...(Number(arg("fps")) === 60 ? { version: 2 } : {}) });
     if (arg("size")) { const size = arg("size")!.match(/^(\d+)x(\d+)$/); if (!size) throw new KitError("INVALID_INPUT", "Size must be WIDTHxHEIGHT, for example 540x960."); timeline = timelineSchema.parse({ ...timeline, width: Number(size[1]), height: Number(size[2]) }); }
     const project = await store.create(timeline, first || arg("id")); return { ...store.view(project), path: path.join(await store.directory(project.id), "project.json") };
@@ -345,8 +363,9 @@ async function main() {
   if (command === "captions") return store.view(await store.edit(projectId(), revision(), [{ type: "add_captions", cues: parseCaptionImport(await readFile(path.resolve(positional()), "utf8")), sourceClipId: arg("source-clip") }]));
   if (command === "apply-style") {
     const project = await store.get(projectId()); if (project.revision !== revision()) throw new KitError("CONFLICT", "Project changed. Read its latest revision.", 409);
-    const plan = planStyleApplication(project.timeline, positional());
-    return values["dry-run"] ? { dryRun: true, revision: project.revision, ...plan } : store.view(await store.edit(project.id, project.revision, [{ type: "apply_style", styleId: positional() }]));
+    const colors = styleColorsSchema.optional().parse(arg("colors"));
+    const plan = planStyleApplication(project.timeline, positional(), { colors });
+    return values["dry-run"] ? { dryRun: true, revision: project.revision, ...plan } : store.view(await store.edit(project.id, project.revision, [{ type: "apply_style", styleId: positional(), colors }]));
   }
   if (command === "add") return installStylePack(root, positional());
   if (command === "technique-example") return store.view(await store.create(techniqueExampleTimeline(positional())));

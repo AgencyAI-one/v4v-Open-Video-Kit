@@ -1,3 +1,4 @@
+import { creativeStyle } from "./library.js";
 import { z } from "zod";
 import { captionWordSchema, clipSchema, newId, type Timeline } from "./schema.js";
 import { HYPERFRAMES_PACKAGES } from "./hyperframes.js";
@@ -75,13 +76,19 @@ export function buildKeywordScenes(timeline: Timeline, raw: KeywordScenePlan) {
   }
   for (const clip of clips) if (timeline.clips.some(existing => existing.trackId === clip.trackId && existing.start < clip.start + clip.duration - .000001 && existing.start + existing.duration > clip.start + .000001)) throw new Error("Keyword scenes overlap existing clips. Choose an empty visual layer or clear the intended range first.");
   const operations = clips.map(clip => ({ type: "add_clip" as const, clip }));
+  const styleTransition = timeline.style?.colors ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens.transition : undefined;
+  const defaultTransition = styleTransition && styleTransition !== "cut" ? { kind: styleTransition, duration: .2 } : undefined;
   const transitions = clips.slice(1).flatMap((clip, i) => {
     if (beats[i + 1].continueCard) return [];
-    const choice = beats[i + 1].transition === undefined ? plan.transition : beats[i + 1].transition;
+    const requested = beats[i + 1].transition === undefined ? plan.transition : beats[i + 1].transition;
+    const choice = requested === undefined ? defaultTransition : requested;
     if (!choice) return [];
     // A conservative full-duration cap also prevents neighbouring transition windows from overlapping.
     const duration = Math.floor((Math.min(choice.duration, clips[i].duration, clip.duration) + 1e-8) * timeline.fps) / timeline.fps;
-    if (duration < .04) throw new Error("The chosen transition is shorter than a renderable frame interval.");
+    if (duration < .04) {
+      if (requested) throw new Error("The chosen transition is shorter than a renderable frame interval.");
+      return [];
+    }
     return [{ type: "set_transition" as const, transition: transitionSchema.parse({ ...choice, duration, id: newId(), fromClipId: clips[i].id, toClipId: clip.id }) }];
   });
   if (operations.length + transitions.length > 100) throw new Error("Keep each keyword build within 100 operations (scenes plus transitions). Split the plan into smaller builds.");

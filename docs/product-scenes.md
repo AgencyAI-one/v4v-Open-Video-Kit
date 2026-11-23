@@ -172,3 +172,45 @@ Add `transition` to the keyword plan to set the default for incoming cuts. A bea
 ```
 
 Combine this fragment with `voiceClipId` and actual word timings. `whip-left` / `whip-right` slide both scenes with blur; `zoom-through` enlarges the outgoing logo/scene while the incoming scene appears. Existing transition kinds also work. Transitions use symmetric held handles around the selected keyword and preserve all cut frames, narration timing and total duration. The builder rounds transition duration down to frames and caps it to the shorter adjacent scene; each atomic build supports at most 100 operations, counting scenes and transitions. All transition controls also remain available in Studio's Transitions panel.
+
+## Applying a style to a product film
+
+Open **Design → Styles** and select a style. Studio renders four frames of the
+current film before applying it. **Use style colours** is the gallery default.
+**Keep brand colours** uses the saved palette with the style's scene treatment.
+Previewing preserves the current revision. Applying is one Undo step.
+
+```sh
+v4v style preview blueprint-lines --project demo --revision 7 --output review
+v4v apply-style blueprint-lines --project demo --revision 7 --colors style --dry-run
+```
+
+The local MCP equivalents are `preview_editor_style` and `apply_style`.
+A dry run reports changes to each visible scene and warns with
+`STYLE_NO_VISIBLE_EFFECT` when the requested treatment has no visible effect.
+Locked scenes keep their styling. Source media, text, timing and audio remain
+editable and the style can be changed again.
+
+Set a colour card's `surface` to `accent` or `background` to override the
+automatic choice. The renderer chooses readable ink for that surface and for
+the outro button. For an exact native counter use `counterDuration: 0`, with
+`counterDecimals` if a fixed number of places is needed. The timeline's optional
+`language` selects English or Ukrainian number formatting.
+
+Under **Media → Extract a screen or UI card**, select a screenshot, detect
+its edges and choose a region. Use **Adjust corners** to drag four handles
+when the automatic boundary is unclear. Review the candidate before saving a linked
+flat image. Run detection again on that flat image to extract a smaller card.
+Use the derived image as a scene source. If the detector reports ambiguous
+edges, confirm the marked boundary visually before using it. CLI
+`montage ui` / `montage rectify` and local MCP
+`analyze_ui_regions` / `rectify_ui_region` use the same geometry. Rectification
+accepts a detected region ID or eight normalized corner coordinates, clockwise
+from the top-left corner.
+
+A camera heading accepts `titleSize` and `titleY`. To check verified UI text
+positions, supply `uiTextAspect` (source width divided by source height) and
+`uiTextRegions` (normalised left, top, width, height values, four per box).
+`check-text` projects these boxes through the camera and reports a heading
+over a box or a partial frame-edge crop. The checker uses the supplied
+geometry and does not perform OCR.

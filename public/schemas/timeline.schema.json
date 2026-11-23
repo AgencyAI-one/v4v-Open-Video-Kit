@@ -26,6 +26,37 @@
         "audiobook"
       ]
     },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "uk"
+      ]
+    },
+    "derivedUi": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "sourceAssetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "assetId",
+          "sourceAssetId"
+        ],
+        "additionalProperties": false
+      }
+    },
     "audioSettings": {
       "type": "object",
       "properties": {
@@ -284,6 +315,13 @@
         "version": {
           "type": "string",
           "const": "1.0.0"
+        },
+        "colors": {
+          "type": "string",
+          "enum": [
+            "style",
+            "brand"
+          ]
         },
         "overrides": {
           "type": "object",
@@ -1715,6 +1753,13 @@
                 "minLength": 1,
                 "maxLength": 100,
                 "pattern": "^[a-zA-Z0-9:_-]+$"
+              },
+              "styleColors": {
+                "type": "string",
+                "enum": [
+                  "style",
+                  "brand"
+                ]
               },
               "styleOverrides": {
                 "type": "object",

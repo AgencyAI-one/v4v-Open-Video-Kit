@@ -40,12 +40,21 @@ it("measures real voice/music stems, previews actual attenuation, preserves gap 
     await expect(inspectProjectDucking(store, project.id, project.revision, selection)).rejects.toMatchObject({ code: "CONFLICT" });
     const repeated = await inspectProjectDucking(store, saved.id, saved.revision, selection);
     expect(repeated.operations).toEqual([]); expect(repeated.applicable).toBe(false); expect(repeated.after.marginDb).toBeCloseTo(proposal.after.marginDb!, 6);
-    const archive = await exportProjectArchive(store, saved.id, saved.revision), imported = await importProjectArchive(store, archive);
-    expect(imported.timeline).toEqual(saved.timeline); expect(imported.assets.map(a => a.sha256)).toEqual(saved.assets.map(a => a.sha256));
+    const cut = await store.edit(saved.id, saved.revision, [{ type: "remove_time_ranges", ranges: [{ start: 39 / 30, end: 53 / 30 }] }]);
+    const cutSelection = {
+      voiceClipIds: cut.timeline.clips.filter(clip => clip.trackId === "voice").map(clip => clip.id),
+      musicClipIds: cut.timeline.clips.filter(clip => clip.trackId === "music").map(clip => clip.id),
+    };
+    expect(cutSelection.voiceClipIds).toHaveLength(2);
+    const recalculate = await inspectProjectDucking(store, cut.id, cut.revision, cutSelection);
+    expect(recalculate.duration).toBeCloseTo(106 / 30);
+    expect(recalculate.intervals.length).toBeGreaterThan(0);
+    const archive = await exportProjectArchive(store, cut.id, cut.revision), imported = await importProjectArchive(store, archive);
+    expect(imported.timeline).toEqual(cut.timeline); expect(imported.assets.map(a => a.sha256)).toEqual(cut.assets.map(a => a.sha256));
     expect(await readFile(voiceFile)).toEqual(quietAudio());
-    await expect(inspectProjectDucking(store, saved.id, saved.revision, { voiceClipIds: ["voice"], musicClipIds: ["voice"] })).rejects.toThrow(/different/);
-    const locked = await store.edit(saved.id, saved.revision, [{ type: "update_track", trackId: "music", changes: { locked: true } }]);
-    await expect(inspectProjectDucking(store, locked.id, locked.revision, selection)).rejects.toThrow(/Unlock/);
+    await expect(inspectProjectDucking(store, cut.id, cut.revision, { voiceClipIds: [cutSelection.voiceClipIds[0]], musicClipIds: [cutSelection.voiceClipIds[0]] })).rejects.toThrow(/different/);
+    const locked = await store.edit(cut.id, cut.revision, [{ type: "update_track", trackId: "music", changes: { locked: true } }]);
+    await expect(inspectProjectDucking(store, locked.id, locked.revision, cutSelection)).rejects.toThrow(/Unlock/);
     expect(() => duckingOptionsSchema.parse({ minimumReductionDb: 12, maximumReductionDb: 6 })).toThrow();
   } finally { await rm(directory, { recursive: true, force: true }); }
 }, 60000);

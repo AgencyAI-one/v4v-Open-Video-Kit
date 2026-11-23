@@ -1,7 +1,7 @@
 import { loadEditorFonts } from "../core/fonts.js";
 import { loadTimelineBrandFonts } from "./brand-fonts.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
-import { creativeStyle } from "../core/library.js";
+import { motionFont } from "../core/product-style.js";
 import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
 import { audioEnvelopeGain } from "../core/audio-envelope.js";
 import type { EditorTransition } from "../core/creative-schema.js";
@@ -162,7 +162,7 @@ export async function drawKitFrame(canvas: HTMLCanvasElement, timeline: Timeline
   const transitionIds = new Set(activeTransitions.flatMap(t => [t.fromClipId, t.toClipId]));
   const active = timeline.clips.filter(clip => !timeline.tracks.find(t => t.id === clip.trackId)?.hidden && (transitionIds.has(clip.id) || time >= clip.start && time < clip.start + clip.duration));
   resources.releaseVideoStreams(new Set([...active.map(clip => clip.id), ...(timeline.audioSettings?.coverAssetId ? [timeline.audioSettings.coverAssetId] : [])]));
-  const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(clip.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []);
+  const fonts = active.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [motionFont(clip.motion, timeline)] : clip.kind === "shot" ? ["inter" as const] : []);
   await Promise.all([loadEditorFonts(fonts), loadTimelineBrandFonts(timeline, active)]);
   const output = surface(canvas.width, canvas.height), c = output.getContext("2d")!;
   c.fillStyle = timeline.background; c.fillRect(0, 0, output.width, output.height);

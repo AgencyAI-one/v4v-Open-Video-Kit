@@ -1,5 +1,5 @@
 import { hyperframesDocument } from "../core/hyperframes-document.js";
-import { creativeStyle } from "../core/library.js";
+import { colorCardSurface, productStyleTreatment, resolveMotionStyle } from "../core/product-style.js";
 import { loadEditorFont, TEXT_FONTS } from "../core/fonts.js";
 import { customFontFamily } from "../core/brand-font.js";
 import { resolveSceneLayout } from "../core/scene-layout.js";
@@ -12,11 +12,13 @@ import { HF_BRIDGE, type FrameState, type SceneConfig } from "./hyperframes-prot
 
 /** The sandbox owns animation time; a mirror preserves native layer composition and browser raster export. */
 export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, timeline: Timeline, resources: Pick<EditorResources, "get">, textOnly = false): HtmlMotionInstance {
-  const motion = clip.motion!, design = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles);
-  const brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides }, font = brand.font || design.tokens.font;
+  const motion = clip.motion!, { style: design, brand, colors } = resolveMotionStyle(motion, timeline);
+  const { tokens } = design, font = brand.font || tokens.font;
+  const background = brand.background || tokens.background, foreground = brand.foreground || tokens.foreground, accent = brand.accent || tokens.accent;
+  const treatment = colors ? productStyleTreatment(tokens) : undefined;
   // Text insets must not turn a full-frame colour statement into an inset card.
   const backdrop = motion.htmlPackageId === "hf-color-card" ? document.createElement("div") : undefined;
-  if (backdrop) { Object.assign(backdrop.style, { position: "absolute", inset: "0", background: brand.accent || design.tokens.accent }); mount.append(backdrop); }
+  if (backdrop) { Object.assign(backdrop.style, { position: "absolute", inset: "0", background: colorCardSurface(motion.props.surface, accent, background, foreground, Boolean(treatment)) }); mount.append(backdrop); }
   const mirror = document.createElement("div"); Object.assign(mirror.style, { position: "absolute", inset: "0", overflow: "hidden" }); mount.append(mirror);
   const iframe = document.createElement("iframe"); iframe.setAttribute("sandbox", "allow-scripts"); iframe.setAttribute("aria-hidden", "true"); iframe.title = "HyperFrames composition runtime";
   Object.assign(iframe.style, { position: "fixed", left: "-100000px", top: "0", width: "1080px", height: "1920px", border: "0", pointerEvents: "none" });
@@ -48,7 +50,7 @@ export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, ti
     let timer: ReturnType<typeof setTimeout> | undefined;
     try { await Promise.race([hello, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("HyperFrames preview did not start. The browser may be blocking the embedded preview, or its runtime files may have failed to load. Check the browser console for details.")), 15000); })]); }
     finally { clearTimeout(timer); }
-    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, props: motion.props, fontCss, font: brand.customFont ? `"${customFontFamily(brand.customFont)}"` : TEXT_FONTS[font], background: brand.background || design.tokens.background, foreground: brand.foreground || design.tokens.foreground, accent: brand.accent || design.tokens.accent, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
+    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, props: motion.props, fontCss, font: brand.customFont ? `"${customFontFamily(brand.customFont)}"` : TEXT_FONTS[font], background, foreground, accent, treatment, language: timeline.language, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
     await call("init", config);
   }
   return {

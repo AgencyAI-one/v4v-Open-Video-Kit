@@ -1,3 +1,4 @@
+import type { UiRegionSelection } from "../core/ui-regions.js";
 import path from "node:path";
 import {mkdir,writeFile,rm} from "node:fs/promises";
 import {randomUUID} from "node:crypto";
@@ -19,9 +20,9 @@ async function imageSession(store:ProjectStore,id:string,revision:number,assetId
 export async function analyzeProjectUi(store:ProjectStore,id:string,revision:number,assetId:string){
  const{asset,session}=await imageSession(store,id,revision,assetId);try{return{projectId:id,revision,sourceSha256:asset.sha256,...await session.page.evaluate(assetId=>window.__v4vKit.analyzeUi(assetId),assetId)};}finally{await session.close();}
 }
-export async function rectifyProjectUi(store:ProjectStore,id:string,revision:number,assetId:string,fingerprint:string,regionId:string){
+export async function rectifyProjectUi(store:ProjectStore,id:string,revision:number,assetId:string,fingerprint:string,regionId:UiRegionSelection){
  const{project,asset,session}=await imageSession(store,id,revision,assetId),directory=path.join(await store.directory(id),'derived-ui',randomUUID());
- try{const{png,...report}=await session.page.evaluate(({assetId,fingerprint,regionId})=>window.__v4vKit.rectifyUi(assetId,fingerprint,regionId),{assetId,fingerprint,regionId});await mkdir(directory,{recursive:true});const file=path.join(directory,'ui.png');await writeFile(file,Buffer.from(png,'base64'));const added=await store.addAsset(id,revision,file,{name:`${project.timeline.title||'Film'} · UI ${regionId} · unplaced`,provenance:{source:`Rectified owned asset ${assetId}; SHA-256 ${asset.sha256}; decoded sample ${fingerprint}`,license:asset.provenance?.license||'user-provided'}});return{project:store.view(added.project),assetId:added.asset.id,...report};}finally{await session.close();await rm(directory,{recursive:true,force:true});}
+ try{const{png,...report}=await session.page.evaluate(({assetId,fingerprint,regionId})=>window.__v4vKit.rectifyUi(assetId,fingerprint,regionId),{assetId,fingerprint,regionId});await mkdir(directory,{recursive:true});const file=path.join(directory,'ui.png');await writeFile(file,Buffer.from(png,'base64'));const added=await store.addAsset(id,revision,file,{derivedFrom:assetId,name:`${project.timeline.title||'Film'} · UI ${report.regionId} · unplaced`,provenance:{source:`Rectified owned asset ${assetId}; SHA-256 ${asset.sha256}; decoded sample ${fingerprint}`,license:asset.provenance?.license||'user-provided'}});return{project:store.view(added.project),assetId:added.asset.id,...report};}finally{await session.close();await rm(directory,{recursive:true,force:true});}
 }
 export async function detectProjectScenes(store:ProjectStore,id:string,revision:number,assetId:string,start=0,duration=120){
  const project=await store.get(id);if(project.revision!==revision)throw new KitError('CONFLICT','Read the current revision.');const asset=project.assets.find(item=>item.id===assetId);if(!asset||asset.kind!=='video')throw new KitError('NOT_FOUND','Choose a video owned by this project.');if(!Number.isFinite(start)||start<0||!Number.isFinite(duration)||duration<=0||duration>600||start>=asset.duration)throw new KitError('INVALID_INPUT','Choose a retained source window of up to 600 seconds.');

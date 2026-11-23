@@ -7,6 +7,7 @@ import { TEXT_STYLE_PRESETS } from "./text-style.js";
 import { clipSchema, emptyTimeline, timelineSchema, type Timeline } from "./schema.js";
 import { ASPECTS, applyTemplateSceneLayout } from "./templates.js";
 import { applyEditorOperations } from "./operations.js";
+import { productStyleTreatment, resolveMotionStyle, type StyleColors } from "./product-style.js";
 import type { BrandOverride } from "./creative-schema.js";
 
 export const styleDefinitionSchema = z.object({
@@ -47,16 +48,59 @@ export function styleExampleTimeline(id: string, aspect: keyof typeof ASPECTS = 
 }
 
 /** Same operation as commit; previewing never mutates the supplied timeline. */
-export function planStyleApplication(timeline: Timeline, styleId: string, options: { clipIds?: string[]; overrides?: BrandOverride } = {}) {
+export function planStyleApplication(timeline: Timeline, styleId: string, options: { clipIds?: string[]; overrides?: BrandOverride; colors?: StyleColors } = {}) {
   const next = applyEditorOperations(timeline, [{ type: "apply_style", styleId, ...options }]);
   const scope = timeline.clips.filter(c => !options.clipIds || options.clipIds.includes(c.id));
+  const visibleChanges = scope.flatMap(clip => {
+    const track = timeline.tracks.find(t => t.id === clip.trackId);
+    if (clip.styleLocked || track?.locked || track?.hidden) return [];
+    const after = next.clips.find(c => c.id === clip.id)!;
+    const changes: string[] = [];
+    if (clip.motion && after.motion) {
+      const a = resolveMotionStyle(clip.motion, timeline), b = resolveMotionStyle(after.motion, next);
+      const tokens = (s: typeof a) => ({ ...s.style.tokens, ...s.brand });
+      const from = tokens(a), to = tokens(b);
+      for (const key of ["background", "foreground", "accent", "font", "customFont"] as const) {
+        if (JSON.stringify(from[key]) !== JSON.stringify(to[key])) changes.push(key);
+      }
+      const treatment = (s: typeof a) => clip.motion?.htmlPackageId && !s.colors ? null : productStyleTreatment(s.style.tokens);
+      if (JSON.stringify(treatment(a)) !== JSON.stringify(treatment(b))) changes.push("scene treatment");
+    } else if (clip.kind === "text") {
+      for (const key of ["fontFamily", "customFont", "useBrandFont", "color", "accentColor", "backgroundColor", "textBackground", "textAnimation", "activeWordEffect", "fontWeight"] as const) {
+        if (JSON.stringify(clip[key]) !== JSON.stringify(after[key])) changes.push(key);
+      }
+    }
+    return changes.length ? [{ clipId: clip.id, changes }] : [];
+  });
+  const candidates = scope.filter(clip => clip.kind !== "audio" && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden).length;
+  const warnings = !visibleChanges.length
+    ? [{ code: "STYLE_NO_VISIBLE_EFFECT", message: "The selected clips are locked, hidden, unsupported, or already use this treatment." }]
+    : visibleChanges.length < candidates * .2
+      ? [{ code: "STYLE_NO_VISIBLE_EFFECT", message: `Only ${visibleChanges.length} of ${candidates} visible clips change. Check the selected clips and style locks.` }]
+      : [];
   return {
-    style: creativeStyle(styleId, timeline.styleProfiles), timeline: next,
+    style: creativeStyle(styleId, timeline.styleProfiles), visibleChanges, warnings, timeline: next,
     changedClipIds: timeline.clips.filter((c, i) => !c.styleLocked && !timeline.tracks.find(t => t.id === c.trackId)?.locked && JSON.stringify(c) !== JSON.stringify(next.clips[i])).map(c => c.id),
     preservedClipIds: scope.filter(c => c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked).map(c => c.id),
     unsupportedClipIds: scope.filter(c => !c.motion && c.kind !== "text" && c.kind !== "audio").map(c => c.id),
     transitions: [...new Set([...(timeline.transitions || []).filter(t => JSON.stringify(t) !== JSON.stringify(next.transitions?.find(after => after.id === t.id))).map(t => t.id), ...(next.transitions || []).filter(t => JSON.stringify(t) !== JSON.stringify(timeline.transitions?.find(before => before.id === t.id))).map(t => t.id)])],
     preserves: ["clip start/duration", "source trim/speed", "text", "media", "audio timing", "manual effects/keyframes"],
-    note: "Media footage is not recolored automatically. Brand overrides and locked clips retain their precedence. One operation creates one undo step.",
+    note: "Media footage is not recolored automatically. The colour choice controls the project palette. Locked clips keep their treatment. One operation creates one undo step.",
   };
+}
+
+/** Sample editable picture beats and avoid transition boundaries where possible. */
+export function stylePreviewTimes(timeline: Timeline) {
+  const count = 4;
+  const visible = timeline.clips.filter(clip => clip.kind !== "audio" && clip.kind !== "text" && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden).sort((a, b) => a.start - b.start);
+  const clips = visible.length ? visible : timeline.clips.filter(clip => clip.kind === "text" && !timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
+  if (!clips.length) return [];
+  if (clips.length >= count) return Array.from({ length: count }, (_, i) => {
+    const clip = clips[Math.round(i * (clips.length - 1) / (count - 1))];
+    return clip.start + clip.duration * .55;
+  });
+  return Array.from({ length: count }, (_, i) => {
+    const position = (i + .5) * clips.length / count, index = Math.floor(position);
+    return clips[index].start + clips[index].duration * (position - index);
+  }).sort((a, b) => a - b);
 }
