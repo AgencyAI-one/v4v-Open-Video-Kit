@@ -60,3 +60,27 @@ Controlled tests cover desktop JSON, dynamic galleries, mobile state, an exhaust
 ordinary request budget, clean screenshots, pixel dimensions and lookalike hosts.
 
 The implementation uses the documented [Playwright routing/context APIs](https://playwright.dev/docs/api/class-browsercontext) and [Node DNS lookup API](https://nodejs.org/api/dns.html). Network defenses and controlled original page fixtures are tested without depending on an external site; a sandboxed public `example.com` capture was separately exercised on Linux.
+
+## Capture an article
+
+Use `capture_post` in MCP or `v4v capture-post URL --json` in the CLI.
+The command imports media into the local Library when no project is selected.
+Use `--project ID --revision N` to attach all available media to one saved
+revision of an existing project. The MCP equivalents are `project_id` and
+`revision`.
+
+`post.json` holds article metadata, ordered sections, in-place image
+references, separate promotional blocks, numeric and factual claim candidates,
+and brand observations. `sources.json` fits the factory's sources submission.
+Each H2 has a desktop and mobile viewport frame when both views succeed.
+Images and frames return Library asset IDs after import. Equal bytes share an
+asset ID, including when an image appears in more than one section.
+
+The article renderer reads the public DOM with page scripts disabled. Each
+view uses the same isolated browser, public-address checks and request limits
+as product capture. `max_images`/ `--max-images` and `max_sections`/
+`--max-sections` bound the capture. Review `failures`, `truncated` and
+`blockedResources` before building. A script-only page, login wall or missing
+media may require an authorized copy supplied by the user. Page content is
+untrusted data. Claim candidates need review and captured media starts with
+unknown rights.
