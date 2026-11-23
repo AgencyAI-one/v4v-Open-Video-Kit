@@ -16,6 +16,7 @@ export const audioMetadataSchema = z.object({
 export const audioSettingsSchema = z.object({
   metadata: audioMetadataSchema.prefault({}),
   coverAssetId: z.string().min(1).max(100).regex(/^[a-zA-Z0-9:_-]+$/).optional(),
+  voiceMastering: z.object({ trackId: z.string().min(1).max(100) }).strict().optional(),
   bitrateKbps: z.union([z.literal(96), z.literal(128), z.literal(192), z.literal(256), z.literal(320)]).default(128),
 }).strict();
 export type AudioSettings = z.infer<typeof audioSettingsSchema>;

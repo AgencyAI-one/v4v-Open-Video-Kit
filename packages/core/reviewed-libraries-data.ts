@@ -1,3 +1,5 @@
+import { EDITORIAL_RECIPES, EDITORIAL_SCENE_IDS } from "./editorial-scenes.js";
+
 // Pinned source review: 2026-11-08. Data only; no upstream installer or skill is executed.
 export const REVIEWED_SOURCES = [
   {
@@ -361,7 +363,8 @@ export const LIBRARY_RECIPES = [
     "minMedia": 0,
     "maxMedia": 8,
     "description": "Bounded native graphic nodes and declared motion, without executable scripts."
-  }
+  },
+  ...EDITORIAL_RECIPES.map(recipe => ({ ...recipe, sourceId: "kit-editorial" as const, renderer: "editorial" as const })),
 ] as const;
-export const LIBRARY_RECIPE_IDS = ["editorial-collage", "cutout-assembly", "continuous-camera", "orbital-story", "spring-panels", "kinetic-particles", "painted-character", "emotional-dialogue", "musical-story", "portrait-presenter", "collage-explainer", "spatial-captions", "handwriting-reveal", "living-painting", "day-scrapbook", "paired-screens", "token-score", "session-story", "profile-card", "website-showcase", "feature-walkthrough", "code-to-product", "launch-sequence", "data-story", "timeline-steps", "depth-carousel", "aurora-background", "custom-layers"] as const;
+export const LIBRARY_RECIPE_IDS = ["editorial-collage", "cutout-assembly", "continuous-camera", "orbital-story", "spring-panels", "kinetic-particles", "painted-character", "emotional-dialogue", "musical-story", "portrait-presenter", "collage-explainer", "spatial-captions", "handwriting-reveal", "living-painting", "day-scrapbook", "paired-screens", "token-score", "session-story", "profile-card", "website-showcase", "feature-walkthrough", "code-to-product", "launch-sequence", "data-story", "timeline-steps", "depth-carousel", "aurora-background", "custom-layers", ...EDITORIAL_SCENE_IDS] as const;
 export const REVIEWED_SHADER_IDS = ["hf-domain-warp", "hf-ridged-burn", "hf-whip-pan", "hf-sdf-iris", "hf-ripple-waves", "hf-gravitational-lens", "hf-cinematic-zoom", "hf-chromatic-split", "hf-swirl-vortex", "hf-thermal-distortion", "hf-flash-through-white", "hf-cross-warp-morph", "hf-light-leak"] as const;

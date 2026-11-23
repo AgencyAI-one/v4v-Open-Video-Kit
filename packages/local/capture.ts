@@ -13,12 +13,13 @@ import { capturedBrandFonts } from "./capture-fonts.js";
 import { brandFontFormat } from "../core/brand-font.js";
 import { amazonProductImages, hideAmazonAppInterstitial, isAmazonProductPage } from "./capture-amazon.js";
 
+export const MAX_CAPTURE_IMAGES = 16;
 export const captureOptionsSchema = z.object({
   device: z.enum(["desktop", "mobile"]).default("desktop"),
   viewport: z.object({ width: z.number().int().min(320).max(1920), height: z.number().int().min(320).max(1920) }).strict().optional(),
   selector: z.string().min(1).max(300).optional(),
   settleMs: z.number().int().min(0).max(3000).default(750),
-  maxImages: z.number().int().min(0).max(8).default(4),
+  maxImages: z.number().int().min(0).max(MAX_CAPTURE_IMAGES).default(4),
 }).strict();
 export type CaptureOptions = z.input<typeof captureOptionsSchema>;
 /** Host ports are trusted application code, never accepted from CLI/MCP/HTTP input. */

@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { timelineDuration, editorMaxSeconds, type EditorClip, type Timeline } from "../core/schema.js";
 import { KitError } from "./errors.js";
@@ -47,6 +47,17 @@ export async function measureAudioSignal(file: string, signal?: AbortSignal) {
   };
   const peakDbfs = value("Peak"), rmsDbfs = value("RMS"); return { peakDbfs, rmsDbfs, silent: peakDbfs === null };
 }
+async function normalizeLoudness(file: string, output: string, target: number, signal?: AbortSignal) {
+  const base = `loudnorm=I=${target}:TP=-2:LRA=11`;
+  const command = (args: string[]) => runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-y", "-i", file, ...args], { signal, timeout: 600000 });
+  const measurement = await command(["-af", base + ":print_format=json", "-f", "null", "-"]);
+  const info = loudnessJson(measurement.stderr);
+  if (!Number.isFinite(Number(info.input_i))) return file;
+  const filter = `${base}:measured_I=${Number(info.input_i)}:measured_TP=${Number(info.input_tp)}:measured_LRA=${Number(info.input_lra)}:measured_thresh=${Number(info.input_thresh)}:offset=${Number(info.target_offset)}:linear=true`;
+  await command(["-af", filter, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", output]);
+  return output;
+}
+
 /** Sample-bounded windows preserve absolute fades and don't add codec padding between clips. */
 export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSource>, directory: string, options: { normalize?: boolean; durationSeconds?: number; signal?: AbortSignal; onProgress?: (stage: string, progress: number) => void } = {}) {
   const originalDuration = timelineDuration(timeline), duration = options.durationSeconds ?? originalDuration;
@@ -60,6 +71,23 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
   });
   if (!clips.length) return undefined;
   const ffmpeg = (args: string[]) => runProcess(ffmpegPath(), ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-threads", "2", ...args], { signal: options.signal, timeout: 600000 });
+  const voiceTrackId = timeline.audioSettings?.voiceMastering?.trackId;
+  if (options.normalize !== false && voiceTrackId) {
+    if (!timeline.tracks.some(track => track.id === voiceTrackId && track.kind === "audio") || !clips.some(clip => clip.trackId === voiceTrackId)) throw new KitError("INVALID_INPUT", "Select an audible voice track for mastering.");
+    options.onProgress?.("mastering_voice", 0);
+    const mixStem = async (name: string, voice: boolean) => {
+      const work = path.join(directory, name);
+      await mkdir(work);
+      return mixAudio({ ...timeline, clips: clips.filter(clip => (clip.trackId === voiceTrackId) === voice) }, sources, work, { normalize: false, durationSeconds: duration, signal: options.signal });
+    };
+    const voice = await mixStem("voice-stem", true);
+    const mastered = await normalizeLoudness(voice!, path.join(directory, "mastered-voice.wav"), -14.2, options.signal);
+    const backing = await mixStem("backing-stem", false);
+    if (!backing) return mastered;
+    const joined = path.join(directory, "joined-stems.wav");
+    await ffmpeg(["-i", mastered, "-i", backing, "-filter_complex", "amix=inputs=2:normalize=0:dropout_transition=0", "-c:a", "pcm_f32le", joined]);
+    return normalizeLoudness(joined, path.join(directory, "normalized.wav"), -14, options.signal);
+  }
   const chunks: string[] = [];
   // FFmpeg 7+ reads option arguments with -/name; newer releases removed the old
   // filter_complex_script alias. Keep file input to avoid Windows command limits.
@@ -102,10 +130,5 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
   await ffmpeg(["-protocol_whitelist", "file,pipe", "-f", "concat", "-safe", "1", "-i", list, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", raw]);
   if (options.normalize === false) return raw;
   options.onProgress?.("normalizing_audio", 0);
-  const measurement = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-i", raw, "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json", "-f", "null", "-"], { signal: options.signal, timeout: 600000 });
-  const info = loudnessJson(measurement.stderr);
-  if (!Number.isFinite(Number(info.input_i))) return raw;
-  const filter = `loudnorm=I=-14:TP=-2:LRA=11:measured_I=${Number(info.input_i)}:measured_TP=${Number(info.input_tp)}:measured_LRA=${Number(info.input_lra)}:measured_thresh=${Number(info.input_thresh)}:offset=${Number(info.target_offset)}:linear=true`;
-  await ffmpeg(["-i", raw, "-af", filter, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", output]);
-  return output;
+  return normalizeLoudness(raw, output, -14, options.signal);
 }

@@ -102,7 +102,8 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     c.translate(layout.left, layout.top);
     drawReviewedScene(c, { ...p, ...(staticProfile ? { intensity: 0 } : {}) }, local, w, h, libraryFrames?.frames || (media ? [media] : []),
       (value,x,y,width,height,size,align="left") => text(c,value,x,y,width,height,size,fontTemplate,align,layout.minFontSize,onTextBox),
-      { background, foreground, accent }, motion.seed, libraryFrames?.ids || (motion.mediaAssetId ? [motion.mediaAssetId] : []));
+      { background, foreground, accent }, motion.seed, libraryFrames?.ids || (motion.mediaAssetId ? [motion.mediaAssetId] : []),
+      { duration: motion.sourceDuration || clip.duration, font: size => fontTemplate.replace("SIZE", `${size}px`) });
     c.restore(); return;
   }
   c.fillStyle = brand.background || tokens.background; c.fillRect(0, 0, outerWidth, outerHeight);

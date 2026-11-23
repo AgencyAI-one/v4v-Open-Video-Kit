@@ -59,3 +59,7 @@ export * from './graphics-overlay.js';
 export * from "./montage-quality.js";
 export * from "./ui-regions.js";
 export * from "./montage-taste.js";
+
+export * from "./editorial-scenes.js";
+export * from "./editorial-animation.js";
+export * from "./narration-alignment.js";

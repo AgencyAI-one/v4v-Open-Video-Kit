@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { mkdir, mkdtemp, readFile, copyFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { ENGINE_VERSION } from "../core/version.js";
-import { snapshotTimes, checkTimeline } from "../core/check.js";
+import { sceneMidpointTimes, snapshotTimes, checkTimeline } from "../core/check.js";
 import { timelineDuration } from "../core/schema.js";
 import { atomicWrite, hashBytes, hashFile, jsonBytes } from "./files.js";
 import { ProjectStore, renderSnapshotSchema, type RenderSnapshot } from "./project-store.js";
@@ -111,9 +111,9 @@ export async function renderProject(store: ProjectStore, id: string, revision: n
     throw error;
   } finally { budget.dispose(); await encoding?.cancel(); await session?.close(); if (temporary) await rm(temporary, { recursive: true, force: true }); }
 }
-export async function snapshotProject(store: ProjectStore, id: string, revision: number, directory: string, options: { times?: number[]; limit?: number; signal?: AbortSignal } = {}) {
+export async function snapshotProject(store: ProjectStore, id: string, revision: number, directory: string, options: { times?: number[]; limit?: number; sceneMidpoints?: boolean; signal?: AbortSignal } = {}) {
   const snapshot = await store.snapshot(id, revision), duration = timelineDuration(snapshot.timeline);
-  const times = options.times || snapshotTimes(snapshot.timeline, options.limit || 12);
+  const times = options.times || (options.sceneMidpoints ? sceneMidpointTimes : snapshotTimes)(snapshot.timeline, options.limit || 12);
   if (!times.length || times.length > 100 || times.some(t => !Number.isFinite(t) || t < 0 || t >= duration)) throw new KitError("INVALID_INPUT", "Choose 1–100 snapshot times inside the timeline.");
   await mkdir(path.dirname(directory), { recursive: true }); await mkdir(directory, { recursive: false });
   const session = await openFrameSession(store, snapshot, options.signal), frames: Array<{ time: number; path: string; sha256: string }> = [];

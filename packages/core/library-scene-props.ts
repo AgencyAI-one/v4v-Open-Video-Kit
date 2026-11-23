@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EDITORIAL_SCENE_IDS, editorialSettingsSchema } from "./editorial-scenes.js";
 import { LIBRARY_RECIPE_IDS } from "./reviewed-libraries-data.js";
 
 export const PAINTED_EMOTIONS = ["neutral", "happy", "excited", "laugh", "love", "shy", "proud", "smug", "relieved", "sad", "cry", "angry", "furious", "scared", "surprised", "confused", "thinking", "idea", "determined", "sleepy", "bored", "nervous", "suspicious", "disgusted", "dizzy", "cool", "starstruck", "ko", "playful", "mischief", "hopeful"] as const;
@@ -31,9 +32,11 @@ export const libraryScenePropsSchema = z.object({
   emotion: z.enum(PAINTED_EMOTIONS).default("happy"), emotion2: z.enum(PAINTED_EMOTIONS).default("thinking"),
   tempo: z.number().finite().min(40).max(240).default(108), intensity: z.number().finite().min(0).max(1).default(.7),
   transparent: z.boolean().default(false), accent: color.optional(), background: color.optional(), foreground: color.optional(),
+  editorial: editorialSettingsSchema.optional(),
   nodes: z.array(libraryNodeSchema).max(64).default([]),
 }).strict().superRefine((props, ctx) => {
   if (new Set([...props.assetIds,...props.nodes.flatMap(node=>node.assetId?[node.assetId]:[])]).size > 8) ctx.addIssue({code:"custom",path:["nodes"],message:"Use at most eight distinct owned media files per scene."});
+  if (props.editorial && !EDITORIAL_SCENE_IDS.some(id => id === props.recipeId)) ctx.addIssue({ code: "custom", path: ["editorial"], message: "Choose an editorial composition for these settings." });
   if (props.recipeId === "data-story" && (!props.values?.length || !props.source?.trim())) ctx.addIssue({ code: "custom", path: ["values"], message: "Data scenes require supplied values and their source." });
 });
 export type LibrarySceneProps = z.infer<typeof libraryScenePropsSchema>;

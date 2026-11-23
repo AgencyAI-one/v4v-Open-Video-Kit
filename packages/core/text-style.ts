@@ -35,12 +35,13 @@ export const textStyleSchema = z.object({
   audioSourceClipId: z.string().min(1).max(100).regex(/^[a-zA-Z0-9:_-]+$/).optional(),
 }).strict();
 export type TextStyle = z.infer<typeof textStyleSchema>;
-export const TEXT_PRESET_IDS = ["classic", "cinema-gold", "creator-pop", "neon-pulse", "editorial", "kinetic", "karaoke", "word-pop", "word-shake", "word-swing", "word-spin", "caption-marker", "caption-underline", "caption-outline", "caption-soft", "title-clean", "title-condensed", "title-magazine", "title-tech", "title-sticker"] as const;
+export const TEXT_PRESET_IDS = ["classic", "cinema-gold", "creator-pop", "neon-pulse", "editorial", "kinetic", "karaoke", "word-pop", "word-shake", "word-swing", "word-spin", "caption-marker", "caption-underline", "caption-outline", "caption-soft", "caption-brand-pill", "title-clean", "title-condensed", "title-magazine", "title-tech", "title-sticker"] as const;
 export type TextPresetId = typeof TEXT_PRESET_IDS[number];
 export type TextPreset = { id: TextPresetId; label: string; category: "captions" | "titles"; use: string; supportsWordTiming: true; style: TextStyle & { fontSize: number } };
-function caption(id: TextPresetId, label: string, use: string, settings: Partial<TextStyle> = {}): TextPreset {
+function caption(id: TextPresetId, label: string, use: string, settings: Partial<TextStyle> & { fontSize?: number } = {}): TextPreset {
+  const { fontSize = 100, ...style } = settings;
   return { id, label, category: "captions", use, supportsWordTiming: true, style: {
-    ...textStyleSchema.parse({ fontFamily: "montserrat", fontWeight: 900, color: "#ffffff", strokeWidth: 4, strokeColor: "#101014", textBackground: false, textShadow: true, lineHeight: 1.12, letterSpacing: -0.02, textTransform: "uppercase", activeWordEffect: "pop", accentColor: "#a3e635", animationIntensity: 0.6, ...settings }), fontSize: 100,
+    ...textStyleSchema.parse({ fontFamily: "montserrat", fontWeight: 900, color: "#ffffff", strokeWidth: 4, strokeColor: "#101014", textBackground: false, textShadow: true, lineHeight: 1.12, letterSpacing: -0.02, textTransform: "uppercase", activeWordEffect: "pop", accentColor: "#a3e635", animationIntensity: 0.6, ...style }), fontSize,
   } };
 }
 function title(id: TextPresetId, label: string, use: string, settings: Partial<TextStyle> & { fontSize?: number }): TextPreset {
@@ -58,6 +59,7 @@ export const TEXT_STYLE_PRESETS: TextPreset[] = [
   caption("caption-outline", "Bold outline", "Condensed lettering, strong black edge and cyan word lift. Busy footage.", { fontFamily: "roboto-condensed", strokeWidth: 8, accentColor: "#67e8f9", animationIntensity: 0.45 }),
   caption("caption-underline", "Underline", "Manrope with a warm moving underline. Clean educational videos.", { fontFamily: "manrope", fontWeight: 800, strokeWidth: 2, activeWordEffect: "underline", accentColor: "#fbbf24" }),
   caption("editorial", "Podcast panel", "A fitted charcoal panel with an ivory active-word marker. Long-form interviews.", { fontFamily: "manrope", fontWeight: 800, strokeWidth: 0, textBackground: true, backgroundColor: "#171923", backgroundOpacity: 0.9, backgroundFit: "text", backgroundRadius: 20, activeWordEffect: "box", accentColor: "#faf8f3", animationIntensity: 0.2 }),
+  caption("caption-brand-pill", "Brand pill", "Compact dark captions with the spoken word in the brand accent.", { fontFamily: "inter", fontWeight: 700, fontSize: 60, strokeWidth: 0, textShadow: false, lineHeight: 1.12, textTransform: "none", textBackground: true, backgroundColor: "#101318", backgroundOpacity: .92, backgroundFit: "text", backgroundRadius: 80, activeWordEffect: "color", accentColor: "#fde047" }),
   caption("karaoke", "Lime focus", "Rounded Rubik and a clean lime word highlight. Readable everyday captions.", { fontFamily: "rubik", fontWeight: 800, strokeWidth: 3, textAnimation: "karaoke", activeWordEffect: "color" }),
   caption("neon-pulse", "Neon glow", "Wide Unbounded lettering with a cyan glow on the spoken word. Music and tech.", { fontFamily: "unbounded", fontWeight: 700, strokeWidth: 2, activeWordEffect: "glow", accentColor: "#67e8f9", textShadow: false }),
   caption("caption-soft", "Soft lilac", "Rounded Nunito with a lilac word marker. Lifestyle and friendly explainers.", { fontFamily: "nunito", strokeWidth: 0, activeWordEffect: "box", accentColor: "#ddd6fe", activeWordColor: "#2e1065", animationIntensity: 0.25 }),
@@ -74,12 +76,12 @@ export const TEXT_STYLE_PRESETS: TextPreset[] = [
 ];
 export const CAPTION_STYLE_PRESETS = TEXT_STYLE_PRESETS.filter(preset => preset.category === "captions");
 /** Preset pixel dimensions use a 1080-pixel short edge. Existing saved clips are never rescaled. */
-export function textPreset(id: TextPresetId, canvas?: { width: number; height: number }): TextStyle & { fontSize?: number } {
+export function textPreset(id: TextPresetId, canvas?: { width: number; height: number; brand?: { accent?: string } }): TextStyle & { fontSize?: number } {
   const style = { ...TEXT_STYLE_PRESETS.find(preset => preset.id === id)!.style };
   if (!canvas) return style;
   if (![canvas.width, canvas.height].every(size => Number.isFinite(size) && size > 0)) throw new Error("Text presets need positive canvas dimensions.");
   const scale = Math.min(canvas.width, canvas.height) / 1080;
-  return { ...style, fontSize: Math.max(8, Math.min(240, style.fontSize * scale)), strokeWidth: Math.min(24, style.strokeWidth * scale), shadowBlur: Math.min(40, style.shadowBlur * scale), shadowOffsetY: Math.min(20, style.shadowOffsetY * scale), backgroundRadius: Math.min(80, style.backgroundRadius * scale) };
+  return { ...style, ...(id === "caption-brand-pill" && canvas.brand?.accent ? { accentColor: canvas.brand.accent } : {}), fontSize: Math.max(8, Math.min(240, style.fontSize * scale)), strokeWidth: Math.min(24, style.strokeWidth * scale), shadowBlur: Math.min(40, style.shadowBlur * scale), shadowOffsetY: Math.min(20, style.shadowOffsetY * scale), backgroundRadius: Math.min(80, style.backgroundRadius * scale) };
 }
 
 /** Per-word animation uses real word time and is identical when seeking/exporting. */

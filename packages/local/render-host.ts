@@ -25,6 +25,31 @@ export async function serveFile(req: IncomingMessage, res: ServerResponse, file:
 export type FrameSession = { page: Page; browserVersion: string; frame: (time: number) => Promise<Buffer>; batch: (times: number[]) => Promise<Buffer[]>; metrics: () => { backend: "dom" | "canvas"; capturedFrames: number; reusedFrames: number }; close: () => Promise<void> };
 /** A private, short-lived asset origin. The browser cannot request external URLs. */
 export async function openFrameSession(store: ProjectStore, snapshot: RenderSnapshot, signal?: AbortSignal): Promise<FrameSession> {
+  const timeline = snapshot.timeline, hidden = new Set(timeline.tracks.filter(track => track.hidden || track.kind === "audio").map(track => track.id));
+  const visible = timeline.clips.filter(clip => !hidden.has(clip.trackId) && clip.kind !== "audio");
+  const byId = new Map(visible.map(clip => [clip.id, clip]));
+  const assetsById = new Map(snapshot.assets.map(asset => [asset.id, asset]));
+  const joins = (timeline.transitions ?? []).flatMap(transition => {
+    const next = byId.get(transition.toClipId);
+    return next ? [{ start: next.start - transition.duration / 2, end: next.start + transition.duration / 2 }] : [];
+  });
+  const staticKey = (time: number) => {
+    if (joins.some(join => time >= join.start && time < join.end)) return undefined;
+    const active = visible.filter(clip => time >= clip.start && time < clip.start + clip.duration);
+    for (const clip of active) {
+      if (clip.fadeIn || clip.fadeOut || clip.animations?.length || clip.effects?.some(effect => effect.enabled && effect.id === "grain" && effect.amount !== 0)) return undefined;
+      if (clip.kind === "image") continue;
+      const overview = clip.motion?.blockId === "library" && clip.motion.props.recipeId === "overview-lens";
+      if (!overview) return undefined;
+      const ids = clip.motion?.props.assetIds;
+      const assetId = Array.isArray(ids) && typeof ids[0] === "string" ? ids[0] : clip.motion?.mediaAssetId;
+      if (!assetId || assetsById.get(assetId)?.kind !== "image") return undefined;
+      const title = clip.motion?.props.title;
+      const words = typeof title === "string" ? title.trim().split(/\s+/).filter(Boolean).length : 0;
+      if (clip.motion?.props.intensity !== 0 && time - clip.start + (clip.motion?.timeOffset ?? 0) < .28 + Math.max(0, words - 1) * .12) return undefined;
+    }
+    return JSON.stringify(active.map(clip => clip.id));
+  };
   const token = randomBytes(24).toString("hex"), assets = new Map<string, { path: string; mime: string }>();
   for (const asset of snapshot.assets) assets.set(asset.id, { path: await store.assetPath(snapshot, asset.id), mime: asset.mimeType });
   const server = createServer(async (req, res) => {
@@ -76,19 +101,29 @@ export async function openFrameSession(store: ProjectStore, snapshot: RenderSnap
       const data = await page.evaluate(async t => { await window.__v4vKit.frame(t); return (document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]; }, time);
       capturedFrames++; return Buffer.from(data, "base64");
     };
+    let canvasKey: string | undefined, canvasFrame: Buffer | undefined;
     const batch = async (times: number[]) => {
       if (htmlCapture) { const result: Buffer[] = []; for (const time of times) result.push(await frame(time)); return result; }
       if (signal?.aborted) throw new KitError("CANCELLED", "Render cancelled.", 499);
+      const keys = times.map(staticKey), captures = times.filter((_, index) => keys[index] === undefined || keys[index] !== (index === 0 ? canvasKey : keys[index - 1]));
       // Amortize the browser transport without retaining an entire movie in memory.
-      const data = await page.evaluate(async times => {
+      const data = captures.length ? await page.evaluate(async times => {
         const result: string[] = [];
         for (const time of times) {
           await window.__v4vKit.frame(time);
           result.push((document.getElementById("canvas") as HTMLCanvasElement).toDataURL("image/png").split(",")[1]);
         }
         return result;
-      }, times);
-      capturedFrames += data.length; return data.map(value => Buffer.from(value, "base64"));
+      }, captures) : [];
+      let captureIndex = 0;
+      return keys.map(key => {
+        if (key === undefined || key !== canvasKey || !canvasFrame) {
+          canvasFrame = Buffer.from(data[captureIndex++], "base64");
+          capturedFrames++;
+        } else reusedFrames++;
+        canvasKey = key;
+        return Buffer.from(canvasFrame);
+      });
     };
     return { page, browserVersion: browser.version(), frame, batch, metrics: () => ({ backend: htmlCapture ? "dom" : "canvas", capturedFrames, reusedFrames }), close };
   } catch (error) { await close(); throw error; }
