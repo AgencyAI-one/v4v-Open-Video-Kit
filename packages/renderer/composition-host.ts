@@ -2,7 +2,7 @@ import { clipGain, type EditorClip, type Timeline } from "../core/schema.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
 import { loadEditorFonts } from "../core/fonts.js";
 import { loadTimelineBrandFonts } from "./brand-fonts.js";
-import { creativeStyle } from "../core/library.js";
+import { motionFont } from "../core/product-style.js";
 import { checkTimeline } from "../core/check.js";
 import type { EditorTransition } from "../core/creative-schema.js";
 import type { EditorResources } from "./render.js";
@@ -37,7 +37,7 @@ export class CompositionHost {
     if (issues.length) throw new Error(issues.map(issue => issue.message).join(" "));
     const clips = this.timeline.clips.filter(clip => !this.timeline.tracks.find(track => track.id === clip.trackId)?.hidden);
     await loadTimelineBrandFonts(this.timeline, clips);
-    await loadEditorFonts(clips.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [clip.motion.styleOverrides?.font || this.timeline.style?.overrides?.font || this.timeline.brand?.font || creativeStyle(clip.motion.styleId || this.timeline.style?.id || "signal-type", this.timeline.styleProfiles).tokens.font] : clip.kind === "shot" ? ["inter" as const] : []));
+    await loadEditorFonts(clips.flatMap(clip => clip.kind === "text" ? [clip.fontFamily] : clip.motion ? [motionFont(clip.motion, this.timeline)] : clip.kind === "shot" ? ["inter" as const] : []));
   }
   private async layer(raw: EditorClip, time: number) {
     let layer = this.layers.get(raw.id);

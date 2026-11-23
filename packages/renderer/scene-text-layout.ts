@@ -9,12 +9,16 @@ import type { TextPaint } from "./text-render.js";
 type Point = { x: number; y: number };
 const corners = (left: number, top: number, right: number, bottom: number): Point[] => [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }];
 const transform = (points: Point[], m: DOMMatrix) => points.map(p => ({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f }));
+function opaqueHex(color: string) {
+  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+  return match && "#" + match.slice(1).map(value => Number(value).toString(16).padStart(2, "0")).join("");
+}
 const contains = (outer: DOMRect, inner: DOMRect) => inner.left >= outer.left - 1 && inner.top >= outer.top - 1 && inner.right <= outer.right + 1 && inner.bottom <= outer.bottom + 1;
 
 export function summarizeTextPaints(paints: TextPaint[], outsideBox: boolean) {
   const glyphs = paints.filter(p => p.kind === "glyph"), points = paints.flatMap(p => p.points);
   const bounds: LayoutBounds | undefined = points.length ? { left: Math.min(...points.map(p => p.x)), top: Math.min(...points.map(p => p.y)), right: Math.max(...points.map(p => p.x)), bottom: Math.max(...points.map(p => p.y)) } : undefined;
-  return { paints, glyphs, bounds, outsideBox, minFontSize: glyphs.length ? Math.min(...glyphs.map(p => p.fontSize)) : undefined, minLineFit: glyphs.length ? Math.min(...glyphs.map(p => p.lineFit)) : undefined };
+  return { paints, glyphs, bounds, outsideBox, uiText: [] as Array<{ bounds: LayoutBounds; clipped: boolean }>, minFontSize: glyphs.length ? Math.min(...glyphs.map(p => p.fontSize)) : undefined, minLineFit: glyphs.length ? Math.min(...glyphs.map(p => p.lineFit)) : undefined };
 }
 
 /** Observes the trusted renderer's actual draw calls; never modifies global Canvas prototypes. */
@@ -77,7 +81,7 @@ export class SceneTextMeasurer {
     Object.assign(mount.style, { position: "absolute", left: `${clip.x * this.timeline.width}px`, top: `${clip.y * this.timeline.height}px`, width: `${w}px`, height: `${h}px`, opacity: String(clip.opacity * clipGain(clip, local)), transform: `rotate(${clip.rotation}deg) scale(${clip.scale})`, transformOrigin: "center center" });
     await instance.renderAt(local, w, h);
     const origin = this.root!.getBoundingClientRect(); let outsideBox = false;
-    const textGroups = new Map<Element, string>();
+    const textGroups = new Map<Element, string>(), measuredPanels = new Set<Element>();
     const words = new Intl.Segmenter(undefined, { granularity: "word" });
     const walker = document.createTreeWalker(mount, NodeFilter.SHOW_TEXT);
     let node: Node | null;
@@ -97,6 +101,14 @@ export class SceneTextMeasurer {
       // them with one another would mistake normal word animation for a collision.
       let block = parent;
       while (block.parentElement && block.parentElement !== mount && ["inline", "inline-block", "contents"].includes(getComputedStyle(block).display)) block = block.parentElement;
+      if (!measuredPanels.has(block)) {
+        measuredPanels.add(block);
+        const css = getComputedStyle(block), color = opaqueHex(css.backgroundColor);
+        if (color && css.backgroundImage === "none" && parseFloat(css.borderRadius) === 0) {
+          const rect = block.getBoundingClientRect();
+          paints.push({ kind: "background", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color, alpha, fontSize: 0, lineFit: 1 });
+        }
+      }
       if (!textGroups.has(block)) textGroups.set(block, block.id || `text-${textGroups.size + 1}`);
       const textGroup = textGroups.get(block)!;
       const blockRect = block.getBoundingClientRect();
@@ -120,12 +132,28 @@ export class SceneTextMeasurer {
           // ascent/descent metrics. Keep those conservative bounds for overflow,
           // but do not treat that extra font space as a neighbouring text block.
           const top = Math.max(rect.top, blockRect.top), bottom = Math.max(top, Math.min(rect.bottom, blockRect.bottom));
-          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1, textGroup, brokenWord, overlapPoints: corners(rect.left - origin.left, top - origin.top, rect.right - origin.left, bottom - origin.top) });
+          paints.push({ kind: "glyph", points: corners(rect.left - origin.left, rect.top - origin.top, rect.right - origin.left, rect.bottom - origin.top), color: opaqueHex(style.color) || style.color, alpha, fontSize: parseFloat(style.fontSize) * scale, lineFit: 1, textGroup, brokenWord, overlapPoints: corners(rect.left - origin.left, top - origin.top, rect.right - origin.left, bottom - origin.top) });
         }
       }
       range.detach();
     }
-    return summarizeTextPaints(paints, outsideBox);
+    const report = summarizeTextPaints(paints, outsideBox);
+    const regions = clip.motion.props.uiTextRegions;
+    if (clip.motion.htmlPackageId === "hf-image-camera" && Array.isArray(regions)) {
+      const image = mount.querySelector<HTMLElement>("#hf-media")!, stage = mount.querySelector<HTMLElement>("#hf-stage")!;
+      const viewport = stage.getBoundingClientRect(), imageStyle = image.style;
+      const width = parseFloat(imageStyle.width) * clip.scale, height = parseFloat(imageStyle.height) * clip.scale;
+      const left = viewport.left - origin.left + parseFloat(imageStyle.left) * clip.scale;
+      const top = viewport.top - origin.top + parseFloat(imageStyle.top) * clip.scale;
+      for (let i = 0; i < regions.length; i += 4) {
+        const [x, y, w, h] = regions.slice(i, i + 4).map(Number);
+        const box = { left: left + x * width, top: top + y * height, right: left + (x + w) * width, bottom: top + (y + h) * height };
+        const frame = { left: viewport.left - origin.left, right: viewport.right - origin.left, top: viewport.top - origin.top, bottom: viewport.bottom - origin.top };
+        const bounds = { left: Math.max(frame.left, box.left), top: Math.max(frame.top, box.top), right: Math.min(frame.right, box.right), bottom: Math.min(frame.bottom, box.bottom) };
+        if (bounds.left < bounds.right && bounds.top < bounds.bottom) report.uiText.push({ bounds, clipped: bounds.left > box.left + 1 || bounds.top > box.top + 1 || bounds.right < box.right - 1 || bounds.bottom < box.bottom - 1 });
+      }
+    }
+    return report;
   }
   dispose() { for (const layer of this.html.values()) layer.instance.dispose(); this.html.clear(); this.surface?.remove(); this.root = undefined; this.surface = undefined; }
 }

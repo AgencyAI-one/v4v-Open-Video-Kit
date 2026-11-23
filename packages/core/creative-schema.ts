@@ -57,12 +57,15 @@ export const brandSchema = z.object({
 // Overrides must not fill an omitted name with "" and erase the existing brand.
 export const brandOverrideSchema = brandSchema.extend({ name: z.string().max(160).optional(), customFont: brandFontSchema.nullable().optional() });
 
+export const styleColorsSchema = z.enum(["style", "brand"]);
+
 export const motionSchema = z.object({
   blockId: z.enum(MOTION_BLOCK_IDS),
   version: z.literal(1).default(1),
   seed: z.number().int().min(0).max(2147483647).default(1),
   props: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/), value).default({}),
   styleId: identifier.optional(),
+  styleColors: styleColorsSchema.optional(),
   styleOverrides: brandOverrideSchema.optional(),
   layout: sceneLayoutSchema.optional(),
   timeOffset: z.number().finite().nonnegative().optional(),
@@ -99,7 +102,7 @@ export const transitionSchema = z.object({
   handles: z.literal("hold").default("hold"),
   accent: hex.optional(),
 }).strict();
-export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), overrides: brandOverrideSchema.optional() }).strict();
+export const styleBindingSchema = z.object({ id: identifier, version: z.literal(STYLE_VERSION), colors: styleColorsSchema.optional(), overrides: brandOverrideSchema.optional() }).strict();
 export const creativeClipFields = {
   motion: motionSchema.optional(), shot: shotSchema.optional(), capture: captureSchema.optional(),
   mask: clipMaskSchema.optional(),

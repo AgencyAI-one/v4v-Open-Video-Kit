@@ -23,6 +23,17 @@ export function checkTimeline(raw: unknown, assets?: Iterable<string>): CheckRep
       const installed = htmlMotionPackage(clip.motion.htmlPackageId);
       if (!installed || installed.blockId !== clip.motion.blockId) issues.push({ ...at, severity: "P0", code: "HTML_PACKAGE_UNAVAILABLE", message: "This HTML package is not installed or does not match the motion block." });
     }
+    if (clip.motion?.htmlPackageId === "hf-screen-focus" && Array.isArray(clip.motion.props.backgroundCrop)) {
+      const props = clip.motion.props;
+      const [x, y, width, height] = (props.backgroundCrop as number[]);
+      const cards = [[props.cropX ?? .15, props.cropY ?? .2, props.cropWidth ?? .7, props.cropHeight ?? .35], props.card2Crop, props.card3Crop];
+      const outside = cards.some(card => {
+        if (!Array.isArray(card)) return false;
+        const [left, top, w, h] = card.map(Number);
+        return left < x - .0001 || top < y - .0001 || left + w > x + width + .0001 || top + h > y + height + .0001;
+      });
+      if (outside) issues.push({ ...at, severity: "P1", code: "SCENE_CROP_OUTSIDE_SCREEN", message: "A detail crop extends beyond the chosen screen rectangle. Check for included device surround or marketing art." });
+    }
     if (clip.motion && ["product", "callout"].includes(clip.motion.blockId) && !clip.motion.mediaAssetId) issues.push({ ...at, severity: "P1", code: "MOTION_MISSING_MEDIA", message: "This block needs a product image or capture. Its media area is currently empty." });
     if (clip.motion?.blockId === "chart" && !(Array.isArray(clip.motion.props.values) && clip.motion.props.values.length)) issues.push({ ...at, severity: "P1", code: "CHART_MISSING_DATA", message: "Add verified chart values and their source; default statistics are not invented." });
     if (clip.kind === "shot" && !(clip.assetId || clip.shot?.resultAssetId)) issues.push({ ...at, severity: "P1", code: "SHOT_PLACEHOLDER", message: "This shot is a labelled placeholder. Generate it or replace it with your own video." });

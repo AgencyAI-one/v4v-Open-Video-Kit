@@ -843,6 +843,13 @@
         "styleId": {
           "type": "string"
         },
+        "colors": {
+          "type": "string",
+          "enum": [
+            "style",
+            "brand"
+          ]
+        },
         "clipIds": {
           "minItems": 1,
           "maxItems": 500,
@@ -2288,6 +2295,13 @@
                   "maxLength": 100,
                   "pattern": "^[a-zA-Z0-9:_-]+$"
                 },
+                "styleColors": {
+                  "type": "string",
+                  "enum": [
+                    "style",
+                    "brand"
+                  ]
+                },
                 "styleOverrides": {
                   "type": "object",
                   "properties": {
@@ -3709,6 +3723,13 @@
                   "minLength": 1,
                   "maxLength": 100,
                   "pattern": "^[a-zA-Z0-9:_-]+$"
+                },
+                "styleColors": {
+                  "type": "string",
+                  "enum": [
+                    "style",
+                    "brand"
+                  ]
                 },
                 "styleOverrides": {
                   "type": "object",

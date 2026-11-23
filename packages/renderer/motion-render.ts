@@ -1,7 +1,8 @@
 import { resolveSceneLayout } from "../core/scene-layout.js";
 import type { LayoutBounds } from "../core/layout.js";
 import { drawTechniqueStudy } from "./technique-render.js";
-import { creativeStyle } from "../core/library.js";
+import { formatCounterValue } from "../core/motion-blocks.js";
+import { legibleInk, resolveMotionStyle } from "../core/product-style.js";
 import { editorFontCss } from "../core/fonts.js";
 import { ease, seededRandom } from "../core/animation.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
@@ -81,8 +82,8 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   const motion = clip.motion!, outerWidth = w, outerHeight = h, layout = resolveSceneLayout(clip, timeline, w, h);
   w = layout.width; h = layout.height;
   local += motion.timeOffset || 0;
-  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles);
-  const tokens = style.tokens, brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
+  const { style, brand, colors } = resolveMotionStyle(motion, timeline);
+  const tokens = style.tokens;
   const profile = timeline.styleProfiles?.find(item => item.id === style.id), intensity = profile ? tokens.intensity : 1;
   const p = motion.props;
   const str = (key: string, fallback = "") => typeof p[key] === "string" ? p[key] as string : fallback;
@@ -115,10 +116,10 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   }
   c.globalAlpha *= reveal;
   c.translate(0, (1 - enter) * unit * 0.06 * intensity);
-  const center = tokens.layout === "center" || tokens.layout === "poster";
+  const center = p.align === "center" || (p.align !== "left" && (tokens.layout === "center" || tokens.layout === "poster"));
   const align = center ? "center" : "left";
   const write = (value: string, x: number, y: number, width: number, height: number, size = unit * 0.075, alignment: CanvasTextAlign = align) => text(c, value, x, y, width, height, size, fontTemplate, alignment, layout.minFontSize, onTextBox);
-  const label = () => { c.fillStyle = readableColor(background, accent, foreground); write(str("label", brand.name || ""), margin, margin, inner, unit * 0.06, unit * 0.022, "left"); };
+  const label = () => { c.fillStyle = readableColor(background, accent, foreground); write(str("label", brand.name || ""), margin, margin, inner, unit * (colors ? .09 : .06), unit * (colors ? .04 : .022), colors ? align : "left"); };
   const image = (x: number, y: number, iw: number, ih: number) => {
     c.save(); c.fillStyle = media ? background : accent; c.globalAlpha *= media ? 1 : 0.12; box(c, x, y, iw, ih, tokens.radius);
     if (media) { c.beginPath(); c.rect(x, y, iw, ih); c.clip(); const s = Math.min(iw / media.width, ih / media.height); c.drawImage(media, x + (iw - media.width * s) / 2, y + (ih - media.height * s) / 2, media.width * s, media.height * s); }
@@ -128,10 +129,15 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   switch (motion.blockId) {
     case "background": break;
     case "counter": {
-      write(title, margin, h * 0.2, inner, h * 0.16);
-      c.fillStyle = readableColor(background, accent, foreground, 3); const amount = num("value", 0), count = Math.round(amount * ease(local / Math.min(2, motion.sourceDuration || clip.duration), "ease-out"));
-      write(`${count.toLocaleString("en-US")}${str("suffix")}`, margin, h * 0.42, inner, h * 0.25, unit * 0.22);
-      c.fillStyle = foreground; write(subtitle, margin, h * 0.74, inner, h * 0.12, unit * 0.035); break;
+      write(title, margin, h * .2, inner, h * .16, unit * num("titleSize", colors ? .105 : .075));
+      const amount = num("value", 0), initial = num("counterFrom", 0);
+      const duration = num("counterDuration", colors ? 0 : Math.min(2, motion.sourceDuration || clip.duration));
+      const count = duration === 0 ? amount : initial + (amount - initial) * ease(local / duration, "ease-out");
+      const decimals = num("counterDecimals", Math.min(4, (String(amount).split(".")[1] || "").length));
+      const display = formatCounterValue(count, decimals, timeline.language);
+      c.fillStyle = legibleInk(background, readableColor(background, accent, foreground));
+      write(`${display}${str("suffix")}`, margin, h * .42, inner, h * .25, unit * .22);
+      c.fillStyle = foreground; write(subtitle, margin, h * .74, inner, h * .12, unit * (colors ? .05 : .035)); break;
     }
     case "list": case "timeline": {
       write(title, margin, h * 0.14, inner, h * 0.17);
@@ -194,9 +200,9 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
       write(title, margin, h * 0.3, inner, h * 0.25, unit * 0.11); c.fillStyle = accent; box(c, w * 0.18, h * 0.65, w * 0.64, unit * 0.12, tokens.radius); c.fillStyle = contrastRatio(accent, background) > contrastRatio(accent, foreground) ? background : foreground; write(str("cta", "Learn more"), w * 0.21, h * 0.65 + unit * 0.03, w * 0.58, unit * 0.07, unit * 0.045, "center"); break;
     case "title": default: {
       const visible = tokens.motion === "type" && !staticProfile ? title.slice(0, Math.floor(local * 24)) : title;
-      write(visible, margin, h * (tokens.layout === "editorial" ? 0.24 : 0.32), inner, h * 0.31, unit * (tokens.layout === "poster" ? 0.14 : 0.1));
+      write(visible, margin, h * (tokens.layout === "editorial" ? 0.24 : 0.32), inner, h * 0.31, unit * num("titleSize", tokens.layout === "poster" ? .14 : colors ? .13 : .1));
       c.fillStyle = accent; box(c, center ? w * 0.4 : margin, h * 0.67, center ? w * 0.2 : unit * 0.16, unit * 0.008, 0);
-      c.fillStyle = foreground; write(subtitle, margin, h * 0.73, inner, h * 0.14, unit * 0.04); break;
+      c.fillStyle = foreground; write(subtitle, margin, h * 0.73, inner, h * 0.14, unit * (colors ? .055 : .04)); break;
     }
   }
   c.restore();

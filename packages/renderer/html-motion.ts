@@ -1,6 +1,6 @@
 import { editorFontCss, loadEditorFont } from "../core/fonts.js";
 import { loadBrandFont } from "../core/brand-font.js";
-import { creativeStyle } from "../core/library.js";
+import { resolveMotionStyle } from "../core/product-style.js";
 import { resolveSceneLayout } from "../core/scene-layout.js";
 import { clipAtTime, ease, seededRandom } from "../core/animation.js";
 import { htmlMotionPackage } from "../core/html-motion.js";
@@ -19,7 +19,7 @@ export function createHtmlMotion(mount: HTMLElement, clip: EditorClip, timeline:
   const motion = clip.motion!, pack = htmlMotionPackage(motion.htmlPackageId || "");
   if (!pack || pack.blockId !== motion.blockId) throw new Error("HTML motion package is unavailable or incompatible with the block.");
   if (isHyperframesPackage(pack.id)) return createHyperframesMotion(mount, clip, timeline, resources, Boolean(options.textLayoutOnly));
-  const style = creativeStyle(motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles), brand = { ...timeline.brand, ...timeline.style?.overrides, ...motion.styleOverrides };
+  const { style, brand } = resolveMotionStyle(motion, timeline);
   const background = brand.background || style.tokens.background, foreground = brand.foreground || style.tokens.foreground, accent = brand.accent || style.tokens.accent, font = brand.font || style.tokens.font;
   const profile = timeline.styleProfiles?.find(item => item.id === style.id), intensity = profile ? style.tokens.intensity : 1;
   const progressAt = (time: number, duration: number) => profile && (intensity === 0 || style.tokens.motion === "cut") ? 1 : ease(time / (profile ? duration * (1.3 - intensity) : duration), profile && style.tokens.motion === "spring" ? "back-out" : "ease-out");

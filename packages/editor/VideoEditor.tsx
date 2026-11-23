@@ -50,6 +50,7 @@ import { MusicPanel } from "./MusicPanel.js";
 import { AudioDuckingPanel } from "./AudioDuckingPanel.js";
 import { HookVariantsPanel } from "./HookVariantsPanel.js";
 import { EditorAudioExport } from "./EditorAudioExport.js";
+import { ScreenPreparationPanel } from "./ScreenPreparationPanel.js";
 import { CreativePanel } from "./CreativePanel.js";
 import type { CreativeAgentChoice } from "./LibraryPanel.js";
 import { creativeAgentPrompt } from "../core/reviewed-libraries.js";
@@ -528,6 +529,33 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         if (epoch === session.current) rememberCover({ id, kind: "image", name: file.name, url, ...dimensions });
       }
     } finally { setBusy(""); }
+  }
+  async function saveFlattenedScreen(source: EditorMedia, image: Blob) {
+    const epoch = session.current;
+    if (current.current.access === "read") throw new Error("This project is read-only.");
+    if ((current.current.timeline.derivedUi || []).length >= 100) throw new Error("This project already has 100 derived UI images.");
+    const file = new File([image], `${source.name.replace(/\.[^.]+$/, "").slice(0, 180)} · flattened.png`, { type: "image/png" });
+    let item: EditorMedia;
+    if (host.importMedia) item = await host.importMedia(file);
+    else if (userId) {
+      const body = new FormData();
+      body.set("file", file);
+      item = (await editorRequest<{ media: EditorMedia }>("/api/video-editor/media", { method: "POST", body })).media;
+    } else {
+      const id = `local:${newId()}`, dimensions = await probeLocalMedia(file, "image");
+      await saveLocalFile(id, file);
+      const url = URL.createObjectURL(file);
+      objectUrls.current.push(url);
+      item = { id, kind: "image", name: file.name, url, ...dimensions };
+    }
+    if (epoch !== session.current) throw new Error("Project changed. The flattened image remains in the library.");
+    const next = [...current.current.media.filter(value => value.id !== item.id), item];
+    current.current.media = next;
+    setMedia(next);
+    if (!commit(timeline => ({
+      ...timeline, version: 2,
+      derivedUi: [...(timeline.derivedUi || []).filter(value => value.assetId !== item.id), { assetId: item.id, sourceAssetId: source.id }],
+    }))) throw new Error("Could not link the flattened image to the project.");
   }
   async function requestCreativeAgent(choice: CreativeAgentChoice): Promise<string|undefined> {
     if (current.current.access === "read") throw new Error("This project is read-only. Ask its owner for editing access.");
@@ -1578,6 +1606,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 current.current.media = media; setMedia(media);
                 if (commit(next)) { setSelectedId(clip.id); setReplaceId(null); current.current.replaceId = null; setMobileView("preview"); }
               }} /> : null}
+              {access !== "read" && timeline.mode !== "audiobook" ? <ScreenPreparationPanel media={media} onSave={saveFlattenedScreen} /> : null}
               <EditorLibrary
                 authenticated={Boolean(userId)}
                 media={media}

@@ -66,3 +66,10 @@ it("continues the same card and source time while moving only its highlight", ()
   expect(() => buildKeywordScenes(timeline, invalid({ transition: { kind: "whip-left", duration: .2 } }))).toThrow("incoming transition");
   expect(() => buildKeywordScenes(timeline, invalid({ props: { ...beats[0].props, moveSeconds: 2 } }, 0))).toThrow("settle");
 });
+
+it("uses the applied project's style transition for future keyword joins", () => {
+  const timeline = applyEditorOperations(film(), [{ type: "apply_style", styleId: "blueprint-lines", colors: "style" }]);
+  const built = buildKeywordScenes(timeline, { ...plan, beats: [plan.beats[0], { ...plan.beats[1], transition: null }, plan.beats[2]] });
+  const edited = applyEditorOperations(timeline, built.operations);
+  expect(edited.transitions?.map(transition => transition.kind)).toEqual(["wipe-right"]);
+});

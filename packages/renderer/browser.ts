@@ -1,3 +1,4 @@
+import type { UiRegionSelection } from "../core/ui-regions.js";
 import { analyzeBrowserUi, rectifyBrowserUi } from "./montage-inspection.js";
 import { timelineSchema, type EditorMedia, type Timeline } from "../core/schema.js";
 import { EditorResources, drawEditorFrame } from "./render.js";
@@ -25,7 +26,7 @@ const api = {
     if (composition) await composition.renderAt(time); else await drawEditorFrame(canvas, timeline, time, resources);
   },
   async analyzeUi(assetId:string) { if(!resources)throw new Error("Prepare the owned media first.");return analyzeBrowserUi(resources,assetId); },
-  async rectifyUi(assetId:string,fingerprint:string,regionId:string) { if(!resources)throw new Error("Prepare the owned media first.");const {blob,...report}=await rectifyBrowserUi(resources,assetId,fingerprint,regionId);return {...report,png:await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);})}; },
+  async rectifyUi(assetId:string,fingerprint:string,regionId:UiRegionSelection) { if(!resources)throw new Error("Prepare the owned media first.");const {blob,...report}=await rectifyBrowserUi(resources,assetId,fingerprint,regionId);return {...report,png:await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);})}; },
   async frameSignature() { return composition?.frameSignature(); },
   async textLayout(options: Partial<LayoutOptions> = {}, raw: unknown = timeline) { return inspectTextLayout(raw, options); },
   async textFit(clipId: string, options: Partial<LayoutOptions> = {}, raw: unknown = timeline) { return proposeTextFit(raw, clipId, options); },

@@ -38,3 +38,18 @@ export function detectSampledSceneCuts(frames:Array<{time:number;pixels:PixelFra
  for(let i=1;i<frames.length;i++){const a=frames[i-1],b=frames[i];validate(a.pixels,160*90);validate(b.pixels,160*90);if(b.time<=a.time||a.pixels.width!==b.pixels.width||a.pixels.height!==b.pixels.height)throw new Error("Scene samples need matching dimensions and increasing times.");let delta=0;const histA=new Uint32Array(48),histB=new Uint32Array(48),n=a.pixels.width*a.pixels.height;for(let p=0;p<n;p++)for(let ch=0;ch<3;ch++){const av=a.pixels.rgba[p*4+ch],bv=b.pixels.rgba[p*4+ch];delta+=Math.abs(av-bv);histA[ch*16+(av>>4)]++;histB[ch*16+(bv>>4)]++;}let hd=0;for(let j=0;j<48;j++)hd+=Math.abs(histA[j]-histB[j]);const score=Math.max(delta/(n*3*255),hd/(n*6)*.8);if(score>=threshold&&b.time-last>=minShot){cuts.push({time:b.time,score});last=b.time;}}
  return{cuts,precisionSeconds:Math.max(...frames.slice(1).map((f,i)=>f.time-frames[i].time)),method:"sampled RGB histogram and pixel difference",limitations:"Candidate shot changes, not semantic scene understanding. Fast motion/lighting can trigger candidates; sampled analysis may miss brief cuts."};
 }
+
+/** Confirmed normalized corners ordered top-left, top-right, bottom-right, bottom-left. */
+export function manualUiQuad(corners: readonly number[], sample: { width: number; height: number }): UiRegion["quad"] {
+  if (corners.length !== 8 || corners.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+    throw new Error("Supply four screen corners in normalized source coordinates.");
+  }
+  const points = [0, 2, 4, 6].map(index => ({ x: corners[index] * (sample.width - 1), y: corners[index + 1] * (sample.height - 1) })) as UiRegion["quad"];
+  if (points.some((a, i) => {
+    const b = points[(i + 1) % 4], c = points[(i + 2) % 4];
+    return (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x) <= 4;
+  })) throw new Error("Choose four distinct clockwise corners of a convex screen.");
+  return points;
+}
+
+export type UiRegionSelection = string | readonly number[];

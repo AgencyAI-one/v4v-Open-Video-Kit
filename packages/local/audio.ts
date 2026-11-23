@@ -86,7 +86,8 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
         envelopeInputs.set(i, active.length + envelopeInputs.size);
         inputs.push("-protocol_whitelist", "file,pipe", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", file);
       }
-      const filter = active.map((clip, i) => segmentFilter(clip, i, from, length, envelopeInputs.get(i))).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,apad=whole_dur=${length},atrim=end_sample=${Math.round(length * 48000)}[mix]`;
+      const sampleCount = Math.round(length * 48000);
+      const filter = active.map((clip, i) => segmentFilter(clip, i, from, length, envelopeInputs.get(i))).join(";\n") + `;\n${active.map((_, i) => `[a${i}]`).join("")}amix=inputs=${active.length}:normalize=0:dropout_transition=0,asetpts=N/SR/TB,apad=whole_len=${sampleCount},atrim=end_sample=${sampleCount}[mix]`;
       const script = path.join(directory, "mix.txt"); await writeFile(script, filter);
       const encode = () => ffmpeg([...inputs, "-filter_complex_threads", "1", filterOption, script, "-map", "[mix]", "-c:a", "flac", "-sample_fmt", "s32", "-ar", "48000", destination]);
       try { await encode(); }
@@ -99,7 +100,7 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
   }
   const list = path.join(directory, "segments.txt"); await writeFile(list, chunks.map(name => `file '${name}'`).join("\n"));
   const raw = path.join(directory, "mixed.wav"), output = path.join(directory, "normalized.wav");
-  await ffmpeg(["-protocol_whitelist", "file,pipe", "-f", "concat", "-safe", "1", "-i", list, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", raw]);
+  await ffmpeg(["-protocol_whitelist", "file,pipe", "-f", "concat", "-safe", "1", "-i", list, "-af", `asetpts=N/SR/TB,apad=whole_len=${Math.round(duration * 48000)},atrim=end_sample=${Math.round(duration * 48000)}`, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", raw]);
   if (options.normalize === false) return raw;
   options.onProgress?.("normalizing_audio", 0);
   const measurement = await runProcess(ffmpegPath(), ["-hide_banner", "-nostdin", "-i", raw, "-af", "loudnorm=I=-14:TP=-2:LRA=11:print_format=json", "-f", "null", "-"], { signal: options.signal, timeout: 600000 });

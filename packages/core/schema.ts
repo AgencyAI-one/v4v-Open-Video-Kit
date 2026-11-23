@@ -67,6 +67,10 @@ export const timelineSchema = z
     version: z.union([z.literal(1), z.literal(2)]),
     title: z.string().trim().min(1).max(160),
     mode: z.enum(["video", "audiobook"]).optional(),
+    language: z.enum(["en", "uk"]).optional(),
+    derivedUi: z.array(z.object({
+      assetId: z.string().min(1).max(120), sourceAssetId: z.string().min(1).max(120),
+    }).strict()).max(100).optional(),
     audioSettings: audioSettingsSchema.optional(),
     safeAreaProfile: safeAreaProfileSchema.optional(),
     width: z.number().int().min(128).max(1920).multipleOf(2),
@@ -198,6 +202,7 @@ export const timelineMediaIds = (timeline: Timeline) => [...new Set([
   ...timeline.clips.flatMap(clip => clip.motion?.blockId === "library" ? librarySceneAssetIds(clip.motion.props) : []),
   ...timeline.clips.flatMap(clip => clip.assetId ? [clip.assetId] : []),
   ...timeline.clips.flatMap(clip => [clip.motion?.mediaAssetId, clip.motion?.styleOverrides?.logoAssetId, clip.shot?.resultAssetId].filter((id): id is string => Boolean(id))),
+  ...(timeline.derivedUi || []).flatMap(item => [item.assetId, item.sourceAssetId]),
   ...(timeline.brand?.logoAssetId ? [timeline.brand.logoAssetId] : []),
   ...(timeline.style?.overrides?.logoAssetId ? [timeline.style.overrides.logoAssetId] : []),
   ...(timeline.audioSettings?.coverAssetId ? [timeline.audioSettings.coverAssetId] : []),
@@ -219,6 +224,7 @@ export function remapTimelineMedia(timeline: Timeline, ids: ReadonlyMap<string, 
     if (clip.motion?.styleOverrides?.logoAssetId) clip.motion.styleOverrides.logoAssetId = replace(clip.motion.styleOverrides.logoAssetId);
     if (clip.shot?.resultAssetId) clip.shot.resultAssetId = replace(clip.shot.resultAssetId);
   }
+  if (result.derivedUi) result.derivedUi = result.derivedUi.map(item => ({ assetId: replace(item.assetId), sourceAssetId: replace(item.sourceAssetId) }));
   if (result.brand?.logoAssetId) result.brand.logoAssetId = replace(result.brand.logoAssetId);
   if (result.style?.overrides?.logoAssetId) result.style.overrides.logoAssetId = replace(result.style.overrides.logoAssetId);
   if (result.audioSettings?.coverAssetId) result.audioSettings.coverAssetId = replace(result.audioSettings.coverAssetId);

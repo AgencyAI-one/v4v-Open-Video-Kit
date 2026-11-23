@@ -5,7 +5,7 @@ import { clipGain, timelineSchema, type EditorClip, type Timeline } from "../cor
 import { resolveLayoutOptions, textContrast, type LayoutBounds, type LayoutIssue, type LayoutOptions, type TextLayoutReport } from "../core/layout.js";
 import { drawEditorText, type TextPaint } from "./text-render.js";
 import { resolveSafeArea } from "../core/safe-area.js";
-import { creativeStyle } from "../core/library.js";
+import { motionFont } from "../core/product-style.js";
 import { SceneTextMeasurer } from "./scene-text-layout.js";
 import { isOpaqueHookLayer } from "../core/hook-variants.js";
 import { planSceneLayout } from "../core/scene-layout.js";
@@ -58,7 +58,7 @@ export function measureTextFrame(ctx: CanvasRenderingContext2D, raw: EditorClip,
   drawEditorText(ctx, clip.useBrandFont ? { ...clip, customFont: timeline.brand?.customFont } : clip, Math.max(0, local), clip.width * timeline.width, 1, audioLevel, paint => paints.push(paint)); ctx.restore();
   const inverse = m.inverse(), outsideBox = paints.filter(p => p.kind === "glyph").some(p => !contains(box, boundsOf(p.points.map(v => ({ x: inverse.a * v.x + inverse.c * v.y + inverse.e, y: inverse.b * v.x + inverse.d * v.y + inverse.f })))));
   const glyphs = paints.filter(p => p.kind === "glyph"), bounds = paints.reduce<LayoutBounds | undefined>((b, p) => union(b, boundsOf(p.points)), undefined);
-  return { paints, glyphs, bounds, outsideBox, minFontSize: glyphs.length ? Math.min(...glyphs.map(p => p.fontSize)) : undefined, minLineFit: glyphs.length ? Math.min(...glyphs.map(p => p.lineFit)) : undefined };
+  return { paints, glyphs, bounds, outsideBox, uiText: [] as Array<{ bounds: LayoutBounds; clipped: boolean }>, minFontSize: glyphs.length ? Math.min(...glyphs.map(p => p.fontSize)) : undefined, minLineFit: glyphs.length ? Math.min(...glyphs.map(p => p.lineFit)) : undefined };
 }
 
 export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptions> = {}, signal?: AbortSignal): Promise<TextLayoutReport> {
@@ -66,7 +66,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
   const timeline = timelineSchema.parse(raw), options = resolveLayoutOptions(timeline, input);
   await loadTimelineBrandFonts(timeline);
   const clips = timeline.clips.filter(c => (c.kind === "text" && c.text.trim() || c.kind === "motion") && !timeline.tracks.find(t => t.id === c.trackId)?.hidden);
-  await loadEditorFonts([...new Set(clips.map(c => c.motion ? c.motion.styleOverrides?.font || timeline.style?.overrides?.font || timeline.brand?.font || creativeStyle(c.motion.styleId || timeline.style?.id || "signal-type", timeline.styleProfiles).tokens.font : c.fontFamily))]);
+  await loadEditorFonts([...new Set(clips.map(c => c.motion ? motionFont(c.motion, timeline) : c.fontFamily))]);
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
   const ctx = canvas.getContext("2d")!, scenes = new SceneTextMeasurer(ctx, timeline), profile = resolveSafeArea(timeline);
   const full = { left: 0, top: 0, right: timeline.width, bottom: timeline.height }, safe = { left: options.safeArea.left * timeline.width, top: options.safeArea.top * timeline.height, right: (1 - options.safeArea.right) * timeline.width, bottom: (1 - options.safeArea.bottom) * timeline.height };
@@ -96,6 +96,10 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
       if (++measurements > 40000) { limited = true; measurements--; break outer; }
       const measure = clip.motion ? await scenes.measure(clip, time) : measureTextFrame(ctx, clip, timeline, time), stat = stats.get(clip.id)!;
       stat.samples++;
+      for (const region of measure.uiText) {
+        if (region.clipped) add({ clipId: clip.id, time, code: "SCENE_UI_TEXT_CLIPPED", bounds: region.bounds, message: "The camera crop clips a verified UI text region. Reduce zoom or adjust the camera target." });
+        if (measure.glyphs.some(glyph => glyph.textGroup === "hf-title" && intersects(boundsOf(glyph.points), region.bounds))) add({ clipId: clip.id, time, code: "SCENE_TITLE_COVERS_UI_TEXT", bounds: region.bounds, message: "The camera heading covers a verified UI text region. Move the heading or adjust the camera." });
+      }
       if (!measure.bounds || !measure.glyphs.length) continue;
       stat.bounds = union(stat.bounds, measure.bounds); stat.minFontSize = Math.min(stat.minFontSize ?? Infinity, measure.minFontSize!); stat.minLineFit = Math.min(stat.minLineFit ?? 1, measure.minLineFit!);
       const at = { clipId: clip.id, time, bounds: measure.bounds };
@@ -163,7 +167,7 @@ export async function inspectTextLayout(raw: unknown, input: Partial<LayoutOptio
     if (clip.motion && (clip.rotation || clip.animations?.some(a => a.property === "rotation"))) add({ code: "SCENE_ROTATION_REVIEW", clipId: clip.id, message: "Review rotated scene clipping: HTML bounds are axis-aligned line rectangles and internal Canvas clips are not reconstructed." });
     if (clip.audioReactive) add({ code: "TEXT_AUDIO_REACTIVE_REVIEW", clipId: clip.id, message: "Bounds use audio level zero. Inspect actual audio-reactive frames before release." });
   }
-  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Fully opaque, untransformed built-in hook layers exclude covered lower-layer text from measurements. Other occlusion, scene contrast, rotated clipping and transitions require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
+  return { needsReview: issues.size > 0, options, profile, units: "canvas-pixels", scope: clips.some(c => c.motion) ? "editable-text-clips" : "native-text-clips", coverage: { sampledFrames, candidateFrames: samples.count, clipMeasurements: measurements, limited, unmeasuredClipIds }, clips: [...stats.values()], issues: [...issues.values()], limitations: ["Sampled native text and motion Canvas glyphs, plus HTML DOM line boxes. Shadows, unannotated text inside images/video, browser media placeholders, faces and platform UI are excluded; no media is downloaded.", "Canvas glyph rectangles include stroke and transforms; HTML word-fragment line boxes exclude trailing wrap spaces but still include vertical font space, not exact ink. Fully opaque, untransformed built-in hook layers exclude covered lower-layer text from measurements. Other occlusion, scene contrast, rotated clipping and transitions require actual frame review. Separate HTML text blocks within one scene are also compared; native scene draw calls are not grouped for internal collision checks. Cross-clip overlaps involving an active transition scene are excluded within its compositor window; internal HTML collisions and unrelated layers remain checked. Intentional overlaps outside transitions and entrance motion can trigger review.", "Editorial safe-area guides are configurable, not official platform specifications. Contrast is measured only against an opaque own flat panel."] };
 }
 
 /** A dry-run only. Timing, wording, position and word timings are never changed. */

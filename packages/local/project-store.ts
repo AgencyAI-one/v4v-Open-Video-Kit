@@ -98,7 +98,7 @@ export class ProjectStore {
     try { project.timeline = applyEditorOperations(project.timeline, operations); }
     catch (error) { if (error instanceof z.ZodError) throw error; throw new KitError("INVALID_INPUT", error instanceof Error ? error.message : String(error)); }
   }); }
-  async addAsset(id: string, revision: number, file: string, options: { name?: string; id?: string; provenance?: Asset["provenance"] } = {}) {
+  async addAsset(id: string, revision: number, file: string, options: { name?: string; id?: string; provenance?: Asset["provenance"]; derivedFrom?: string } = {}) {
     const size = (await stat(file)).size;
     if (size > MAX_ASSET_BYTES || !size) throw new KitError("INVALID_INPUT", "Media must be between 1 byte and 1 GiB.");
     const probe = await probeMedia(file), sha256 = await hashFile(file);
@@ -106,6 +106,10 @@ export class ProjectStore {
     const project = await this.mutate(id, revision, async project => {
       if (project.assets.some(a => a.id === asset.id)) throw new KitError("CONFLICT", "Asset ID already exists.", 409);
       const dir = await this.directory(id), destination = await inside(dir, `assets/${sha256}`);
+      if (options.derivedFrom) {
+        if (!project.assets.some(source => source.id === options.derivedFrom && source.kind === "image")) throw new KitError("MISSING_ASSET", "Choose a source image from this project.");
+        project.timeline = timelineSchema.parse({ ...project.timeline, version: 2, derivedUi: [...(project.timeline.derivedUi || []), { assetId: asset.id, sourceAssetId: options.derivedFrom }] });
+      }
       await atomicCopyFile(file, destination, asset); project.assets.push(asset);
     });
     return { project, asset };
