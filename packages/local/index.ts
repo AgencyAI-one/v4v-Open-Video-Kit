@@ -16,6 +16,7 @@ export * from "./bundle.js";
 export * from "./capture.js";
 export * from "./capture-project.js";
 export * from "./capture-host.js";
+export * from "./capture-post.js";
 export * from "./factory.js";
 export * from "./factory-review.js";
 export * from "./factory-export.js";

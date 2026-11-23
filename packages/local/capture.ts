@@ -9,6 +9,7 @@ import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
 import { KitError } from "./errors.js";
 import { probeMedia } from "./probe.js";
 import { parsePublicUrl, requestPublicResource, type PublicResponse, type PublicRequestOptions } from "./public-network.js";
+import { extractArticleDom } from "./capture-article-dom.js";
 import { capturedBrandFonts } from "./capture-fonts.js";
 import { brandFontFormat } from "../core/brand-font.js";
 
@@ -19,6 +20,16 @@ export const captureOptionsSchema = z.object({
   settleMs: z.number().int().min(0).max(3000).default(750),
   maxImages: z.number().int().min(0).max(8).default(4),
 }).strict();
+export const postCaptureOptionsSchema = z.object({
+  maxImages: z.number().int().min(0).max(24).default(16),
+  maxSections: z.number().int().min(1).max(16).default(12),
+}).strict();
+export type PostCaptureOptions = z.input<typeof postCaptureOptionsSchema>;
+export type CaptureMode = "product" | "article";
+const articleViewOptions = captureOptionsSchema.extend({ maxImages: postCaptureOptionsSchema.shape.maxImages, maxSections: postCaptureOptionsSchema.shape.maxSections });
+export type ArticleViewOptions = z.input<typeof articleViewOptions>;
+export const captureViewOptions = (options: CaptureOptions | ArticleViewOptions, mode: CaptureMode) =>
+  mode === "article" ? articleViewOptions.parse(options) : { ...captureOptionsSchema.parse(options), maxSections: 0 };
 export type CaptureOptions = z.input<typeof captureOptionsSchema>;
 /** Host ports are trusted application code, never accepted from CLI/MCP/HTTP input. */
 export type CapturePorts = {
@@ -33,8 +44,8 @@ async function sandboxedBrowser() {
 const colorDistance = (a: string, b: string) => [1, 3, 5].reduce((sum, i) => sum + (parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) ** 2, 0);
 
 /** Read-only public-page capture. No session cookies, form submissions, account login or browser DNS. */
-export async function capturePublicPage(urlValue: string, outputDirectory: string, input: CaptureOptions = {}, ports: CapturePorts = {}, parentSignal?: AbortSignal) {
-  const requestedUrl = parsePublicUrl(urlValue).href, parsed = captureOptionsSchema.parse(input), options = { ...parsed, viewport: parsed.viewport || (parsed.device === "mobile" ? { width: 390, height: 844 } : { width: 1280, height: 800 }) }, directory = path.resolve(outputDirectory);
+export async function capturePublicPage(urlValue: string, outputDirectory: string, input: CaptureOptions | ArticleViewOptions = {}, ports: CapturePorts = {}, parentSignal?: AbortSignal, mode: CaptureMode = "product") {
+  const requestedUrl = parsePublicUrl(urlValue).href, parsed = captureViewOptions(input, mode), options = { ...parsed, viewport: parsed.viewport || (parsed.device === "mobile" ? { width: 390, height: 844 } : { width: 1280, height: 800 }) }, directory = path.resolve(outputDirectory);
   const request = ports.request || requestPublicResource, signal = AbortSignal.any([AbortSignal.timeout(45000), ...(parentSignal ? [parentSignal] : [])]);
   if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
   await mkdir(path.dirname(directory), { recursive: true }); await mkdir(directory, { recursive: false });
@@ -66,11 +77,15 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
   try {
     browser = await (ports.browser || sandboxedBrowser)();
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
-    const context = await browser.newContext({ viewport: options.viewport, ...(options.device === "mobile" ? { isMobile: true, hasTouch: true, userAgent: devices["Pixel 7"].userAgent } : {}), deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", serviceWorkers: "block", acceptDownloads: false });
+    const context = await browser.newContext({ viewport: options.viewport, ...(options.device === "mobile" ? { isMobile: true, hasTouch: true, userAgent: devices["Pixel 7"].userAgent } : {}), deviceScaleFactor: 1, locale: "en-US", timezoneId: "UTC", serviceWorkers: "block", acceptDownloads: false, ...(mode === "article" ? { javaScriptEnabled: false } : {}) });
     await context.routeWebSocket("**/*", socket => socket.close());
     await context.route("**/*", async route => {
       const req = route.request();
       try {
+        if (mode === "article" && (req.resourceType() === "script" || req.isNavigationRequest() && req.frame().parentFrame())) {
+          await route.abort("blockedbyclient");
+          return;
+        }
         if (!["GET", "HEAD"].includes(req.method())) throw new KitError("INVALID_INPUT", "Capture blocks requests that can submit data.");
         let redirects = 0; for (let previous = req.redirectedFrom(); previous; previous = previous.redirectedFrom()) if (++redirects > 5) throw new KitError("INVALID_INPUT", "Too many page redirects.");
         const response = await fetchResource(req.url(), req.isNavigationRequest() ? 4 * 1024 ** 2 : 8 * 1024 ** 2);
@@ -97,6 +112,14 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
         Promise.all([...document.images].filter(image => { const r = image.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).slice(0, 30).map(image => image.decode().catch(() => undefined))),
         new Promise(resolve => setTimeout(resolve, 2000)),
       ]));
+    }
+    const article = mode === "article" ? await page.evaluate(extractArticleDom) : undefined;
+    if (article && (!article.metadata.title || !article.sections.some(section => section.blocks.some(block => block.kind !== "image")))) {
+      throw new KitError("INVALID_INPUT", "No public article body was found. The page may require login or client-side rendering.", 422);
+    }
+    if (article?.metadata.canonicalUrl) {
+      try { article.metadata.canonicalUrl = parsePublicUrl(article.metadata.canonicalUrl).href; }
+      catch { article.metadata.canonicalUrl = null; }
     }
     const observations = await page.evaluate(() => {
       const colors = new Map<string, number>(), fonts = new Map<string, number>();
@@ -133,6 +156,29 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     } else screenshot = await page.screenshot({ type: "png", fullPage: false, animations: "disabled", caret: "hide", timeout: 10000 });
     stage = "artifacts";
     await atomicWrite(path.join(directory, "screen.png"), screenshot);
+    const sectionScreenshots: Array<{ sectionId: string; heading: string; file: string; sha256: string; bytes: number }> = [];
+    const sectionFailures: Array<{ sectionId: string; reason: string }> = [];
+    if (article) {
+      const headings = article.sections.filter(section => section.level === 2);
+      if (headings.length > options.maxSections) article.truncated = true;
+      const selected = headings.slice(0, options.maxSections);
+      if (selected.length) await mkdir(path.join(directory, "sections"));
+      for (const section of selected) {
+        try {
+          const marker = page.locator(`[data-v4v-article-section="${section.id}"]`).first();
+          await marker.evaluate(element => {
+            scrollTo({ top: scrollY + element.getBoundingClientRect().top - 48, behavior: "instant" });
+          }, undefined, { timeout: 2000 });
+          const frame = await page.screenshot({ type: "png", animations: "disabled", caret: "hide", timeout: 5000 });
+          const file = `sections/${section.id}.png`;
+          await atomicWrite(path.join(directory, file), frame);
+          sectionScreenshots.push({ sectionId: section.id, heading: section.heading!, file, sha256: hashBytes(frame), bytes: frame.length });
+        } catch (error) {
+          if (signal.aborted) throw error;
+          sectionFailures.push({ sectionId: section.id, reason: "Section screenshot could not be captured." });
+        }
+      }
+    }
     const brandFonts = await capturedBrandFonts(page, cache);
     await mkdir(path.join(directory, "fonts"));
     for (const [index, font] of brandFonts.entries()) {
@@ -141,7 +187,11 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     }
     const id = randomUUID(), capturedAt = new Date().toISOString(), assets: Array<{ sourceUrl: string; alt: string; file: string; sha256: string; bytes: number; width?: number; height?: number; logoCandidate: boolean; license: "unknown" }> = [];
     await mkdir(path.join(directory, "images"));
-    const candidates = [...new Map(observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate)).map(image => [image.url, image])).values()].slice(0, options.maxImages);
+    const detectedImages = article ? article.images.map(image => ({ url: image.url, alt: image.alt, logoCandidate: image.role === "logo" }))
+      : observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate));
+    const uniqueImages = [...new Map(detectedImages.map(image => [image.url, image])).values()];
+    if (article && uniqueImages.length > options.maxImages) article.truncated = true;
+    const candidates = uniqueImages.slice(0, options.maxImages);
     for (const candidate of candidates) {
       const temp = await mkdtemp(path.join(tmpdir(), "v4v-capture-image-"));
       try {
@@ -160,7 +210,8 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     const matches = CREATIVE_STYLES.map(style => ({ id: style.id, score: palette.length ? Math.min(...palette.map(color => colorDistance(color, style.tokens.background))) + Math.min(...palette.map(color => colorDistance(color, style.tokens.accent))) : 0 })).sort((a, b) => a.score - b.score).slice(0, 3);
     const styleAnalysis = { format: "v4v-style-observations", version: 1, source: { url, capturedAt }, colors: observations.colors, fonts: observations.fonts, capturedFontFiles: brandFonts.map((font, index) => ({ family: font.family, file: `fonts/font-${index + 1}.json`, license: font.license })), inferredStyleCandidates: matches, inference: "Nearest installed palettes only; layout, motion and brand equivalence require visual review. Captured font files can be selected explicitly; capture does not determine their license." };
     const manifest = { format: "v4v-capture", version: 1, id, requestedUrl, url, capturedAt, viewport: options.viewport, device: options.device, selector: options.selector, title: observations.title, description: observations.description, language: observations.language,
-      screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, brandFonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead };
+      screenshot: { file: "screen.png", sha256: hashBytes(screenshot), bytes: screenshot.length }, assets, colors: observations.colors, fonts: observations.fonts, brandFonts, facts, styleAnalysis, factsFile: "facts.json", styleAnalysisFile: "style-analysis.json", blockedResources: blocked, requests, bytesRead,
+      ...(article ? { article: { ...article, sectionScreenshots, sectionFailures } } : {}) };
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled or timed out.", 499);
     await atomicWrite(path.join(directory, "facts.json"), jsonBytes({ format: "v4v-facts", version: 1, facts }));
     await atomicWrite(path.join(directory, "style-analysis.json"), jsonBytes(styleAnalysis));
