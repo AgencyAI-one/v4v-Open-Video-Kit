@@ -43,7 +43,7 @@ export class ProductRecipeStore {
     if (source.type === "page") throw new KitError("INVALID_INPUT", "Upload the reference video or use its direct media URL. A page screenshot is not a video reference.");
     if (source.type !== "file" && /(^|\.)(instagram\.com|tiktok\.com)$/i.test(new URL(source.url).hostname)) throw new KitError("INVALID_INPUT", "Upload the authorized video file; social-page downloading is not part of this workflow.", 422, { nextAction: "upload_reference" });
     const result = await this.references.analyze(id, source, options, signal);
-    if (result.analysis.source.kind !== "video" || result.analysis.source.duration < 3) throw new KitError("INVALID_INPUT", "Choose a complete reference video of 3–600 seconds.");
+    if (result.analysis.source.kind !== "video") throw new KitError("INVALID_INPUT", "Choose a complete reference video of at most 600 seconds.");
     if (sourceUrl) {
       const directory = await this.references.directory(id), file = await inside(directory, "provenance.json");
       await fileLock(`${file}.lock`, async () => {
@@ -51,10 +51,13 @@ export class ProductRecipeStore {
         catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; await atomicWrite(file, jsonBytes({ sourceUrl, recordedAt: new Date().toISOString() })); }
       });
     }
-    return { ...result, provenance: await this.provenance(id), status: "needs_review" as const, next: "Inspect the evidence frames and submit review_reference_video. No semantic recipe has been inferred from pixel measurements." };
+    return { ...result, provenance: await this.provenance(id), status: "needs_review" as const, next: result.analysis.source.duration < 3
+      ? "Inspect the evidence frames. Saving a reusable product recipe requires a reference of at least three seconds."
+      : "Inspect the evidence frames and submit review_reference_video. No semantic recipe has been inferred from pixel measurements." };
   }
   async review(id: string, input: unknown) {
     const review = referenceVideoReviewSchema.parse(input), { analysis, analysisSha256 } = await this.references.get(id);
+    if (analysis.source.kind !== "video" || analysis.source.duration < 3) throw new KitError("INVALID_INPUT", "Saving a reusable product recipe requires a reference video of at least three seconds.", 422);
     for (const frame of review.inspectedFrames) if ((await this.references.frame(id, frame.time)).sha256 !== frame.sha256) throw new KitError("INVALID_INPUT", "The review cites a different reference frame.");
     const reviewSha256 = hashBytes(jsonBytes(review)), directory = await this.references.directory(id);
     if (hashBytes(await readReferenceBytes(await inside(directory, "source.bin"))) !== analysis.source.sha256) throw new KitError("INVALID_INPUT", "Reference source changed before review.");
