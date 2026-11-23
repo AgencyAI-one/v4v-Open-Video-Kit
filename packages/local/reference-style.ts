@@ -30,6 +30,13 @@ export async function readReferenceBytes(file: string, limit = MAX_REFERENCE_BYT
   } finally { await handle.close(); }
 }
 const absent = (error: unknown) => (error as NodeJS.ErrnoException).code === "ENOENT";
+async function decodeReference<T>(operation: Promise<T>, failure: string) {
+  try { return await operation; }
+  catch (error) {
+    if (error instanceof KitError && error.code === "RENDER_FAILED") throw new KitError("INVALID_INPUT", failure, 422);
+    throw error;
+  }
+}
 function proposal(report: Awaited<ReturnType<typeof scanReference>>) {
   const background = report.palette[0].color, rgb = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16));
   const linear = rgb.map(v => v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
@@ -66,12 +73,13 @@ export class ReferenceStyleStore {
           else { const response = await requestPublicResource(url.href, { maxBytes: MAX_REFERENCE_BYTES, timeoutMs: 60000, signal }); if (response.status < 200 || response.status >= 300) throw new KitError("IO_ERROR", "Reference URL did not return successful media."); bytes = response.body; }
         }
         const sourcePath = path.join(temporary, "source.bin"); await atomicWrite(sourcePath, bytes);
-        const probe = await probeMedia(sourcePath);
+        const probe = await decodeReference(probeMedia(sourcePath), "Could not read the reference container or codec. Use a complete MP4 or WebM video, or a supported image.");
         if (probe.kind === "audio" || !probe.width || !probe.height || probe.duration > 600) throw new KitError("INVALID_INPUT", "Reference must be an image or a complete video of at most 600 seconds.");
         if (kind && (kind === "page" ? probe.kind !== "image" : kind !== probe.kind)) throw new KitError("INVALID_INPUT", "Reference type does not match decoded content.");
-        const measured = await scanReference(sourcePath, probe.duration, options, signal);
-        const maxTime = Math.max(0, probe.duration - 1 / (probe.fps || options.sampleFps));
-        const times = !probe.duration ? [0] : [...new Set([0, maxTime, maxTime / 2, maxTime / 4, maxTime * 0.75, ...measured.cuts.slice(0, 3).flatMap(c => [Math.max(0, c.time - 1 / options.sampleFps), Math.min(maxTime, c.time + 1 / options.sampleFps)])].map(t => Math.round(t * 1000000) / 1000000))].sort((a, b) => a - b);
+        const videoDuration = probe.videoDuration ?? probe.duration;
+        const measured = await decodeReference(scanReference(sourcePath, videoDuration, options, signal), "Could not decode the reference pictures. Check that the video is complete and uses a supported codec.");
+        const maxTime = Math.max(0, videoDuration - 1 / (probe.fps || options.sampleFps));
+        const times = !videoDuration ? [0] : [...new Set([0, maxTime, maxTime / 2, maxTime / 4, maxTime * 0.75, ...measured.cuts.slice(0, 3).flatMap(c => [Math.max(0, c.time - 1 / options.sampleFps), Math.min(maxTime, c.time + 1 / options.sampleFps)])].map(t => Math.round(t * 1000000) / 1000000))].sort((a, b) => a - b);
         const frames = [];
         for (const time of times) frames.push(await this.extract(temporary, time, signal));
         const analysis = referenceAnalysisSchema.parse({ format: "v4v-reference-analysis", version: 1, id, observedAt: new Date().toISOString(), source: { kind: kind || probe.kind, label, sha256: hashBytes(bytes), bytes: bytes.length, width: probe.width, height: probe.height, duration: probe.duration }, options, ...measured, frames, proposal: proposal(measured), limitations: [
@@ -79,6 +87,7 @@ export class ReferenceStyleStore {
           "Possible cuts and shot lengths are heuristic. Motion, flashes and lighting changes can create false boundaries; gradual transitions can be missed.",
           "Typography, layout, transition type and camera movement are not recognized automatically. Proposed bundled Inter and layout are new design choices, not identified source properties.",
           "Pixel change is not optical flow. A static page/image provides no rhythm or motion evidence.",
+          ...(videoDuration < probe.duration ? ["Picture evidence ends with the video stream. The complete clip may continue with audio."] : []),
           "Review frames are evidence for an agent or person; this report is not creative approval or a license to copy reference content.",
         ] });
         const analysisBytes = jsonBytes(analysis), analysisSha256 = hashBytes(analysisBytes);
@@ -88,10 +97,25 @@ export class ReferenceStyleStore {
     });
   }
   private async extract(directory: string, time: number, signal?: AbortSignal) {
-    const temporary = path.join(directory, `${randomUUID()}.png`);
+    const temporary = path.join(directory, `${randomUUID()}.png`), input = path.join(directory, "source.bin");
+    const ffmpeg = process.env.V4V_FFMPEG || "ffmpeg";
+    const scale = "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease";
+    const extract = (args: string[]) => decodeReference(runProcess(ffmpeg, args, { signal, timeout: 30000 }), "Could not decode a reference frame. Check that the source video is complete and uses a supported codec.");
     try {
-      await runProcess(process.env.V4V_FFMPEG || "ffmpeg", ["-v", "error", "-xerror", ...SAFE_MEDIA_INPUT, "-i", path.join(directory, "source.bin"), "-ss", String(time), "-frames:v", "1", "-vf", "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease", "-y", temporary], { signal, timeout: 30000 });
-      const bytes = await readReferenceBytes(temporary, 8 * 1024 ** 2), sha256 = hashBytes(bytes), file = `frames/${sha256}.png`, probe = await probeMedia(temporary);
+      await extract(["-v", "error", "-xerror", ...SAFE_MEDIA_INPUT, "-i", input, "-map", "0:V:0", "-ss", String(time), "-frames:v", "1", "-vf", scale, "-y", temporary]);
+      let bytes = await readReferenceBytes(temporary, 8 * 1024 ** 2).catch(error => {
+        if (!absent(error)) throw error;
+      });
+      if (!bytes && time > 0) {
+        // At the tail, output seeking can succeed without a frame. Keep the last
+        // picture still displayed at that time, with a bounded lookback.
+        await extract(["-v", "error", "-xerror", ...SAFE_MEDIA_INPUT, "-ss", String(Math.max(0, time - 2)), "-i", input, "-map", "0:V:0", "-vsync", "0", "-vf", scale, "-update", "1", "-y", temporary]);
+        bytes = await readReferenceBytes(temporary, 8 * 1024 ** 2).catch(error => {
+          if (!absent(error)) throw error;
+        });
+      }
+      if (!bytes?.length) throw new KitError("INVALID_INPUT", "No decodable picture exists near the requested reference time. Choose an earlier time within the video stream.", 422);
+      const sha256 = hashBytes(bytes), file = `frames/${sha256}.png`, probe = await probeMedia(temporary);
       await atomicWrite(await inside(directory, file), bytes);
       return referenceFrameSchema.parse({ time, file, sha256, width: probe.width, height: probe.height });
     } finally { await rm(temporary, { force: true }); }
