@@ -48,7 +48,7 @@ export function createHyperframesMotion(mount: HTMLElement, clip: EditorClip, ti
     let timer: ReturnType<typeof setTimeout> | undefined;
     try { await Promise.race([hello, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("HyperFrames preview did not start. The browser may be blocking the embedded preview, or its runtime files may have failed to load. Check the browser console for details.")), 15000); })]); }
     finally { clearTimeout(timer); }
-    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, props: motion.props, fontCss, font: brand.customFont ? `"${customFontFamily(brand.customFont)}"` : TEXT_FONTS[font], background: brand.background || design.tokens.background, foreground: brand.foreground || design.tokens.foreground, accent: brand.accent || design.tokens.accent, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
+    const config: SceneConfig = { html, packageId: motion.htmlPackageId!, props: motion.props, fontCss, font: brand.customFont ? `"${customFontFamily(brand.customFont)}"` : TEXT_FONTS[font], background: brand.background || design.tokens.background, foreground: brand.foreground || design.tokens.foreground, accent: brand.accent || design.tokens.accent, language: timeline.language, duration: motion.sourceDuration || clip.duration + (motion.timeOffset || 0), fps: timeline.fps, textOnly, intensity: design.tokens.motion === "cut" ? 0 : design.tokens.intensity };
     await call("init", config);
   }
   return {

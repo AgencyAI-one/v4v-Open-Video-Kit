@@ -55,7 +55,8 @@ export async function mixAudio(timeline: Timeline, sources: Map<string, AudioSou
     const source = sources.get((clip.assetId || clip.shot?.resultAssetId)!);
     if (!source) throw new KitError("MISSING_ASSET", `Audio source is missing: ${clip.name}.`);
     if (!source.hasAudio && clip.kind === "audio") throw new KitError("INVALID_INPUT", `No audio stream in ${clip.name}.`);
-    if (source.hasAudio && clip.trimStart + clip.duration * clip.speed > source.duration + 0.06) throw new KitError("INVALID_INPUT", `Trim exceeds the audio source: ${clip.name}.`);
+    const overrun = clip.trimStart + clip.duration * clip.speed - source.duration;
+    if (source.hasAudio && overrun > 0.06) throw new KitError("INVALID_INPUT", `Audio clip ${clip.name} (${clip.id}) exceeds its source by ${overrun.toFixed(3)} s. Shorten it to ${Math.max(0, (source.duration - clip.trimStart) / clip.speed).toFixed(3)} s or less.`);
     return source.hasAudio;
   });
   if (!clips.length) return undefined;

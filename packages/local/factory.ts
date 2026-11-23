@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, stat, readdir } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { FACTORY_ROLES, FACTORY_STAGES, factoryRunSchema, factorySubmissionSchema, factoryBriefSchema, factoryFactsSchema, factoryAssemblySchema, factoryJudgementSchema, factoryFrameReviewSchema, type FactoryRun, type FactorySubmission } from "../core/factory-schema.js";
+import { FACTORY_ROLES, FACTORY_STAGES, canRepairFactoryStage, factoryRunSchema, factorySubmissionSchema, factoryBriefSchema, factoryFactsSchema, factoryAssemblySchema, factoryJudgementSchema, factoryFrameReviewSchema, type FactoryRun, type FactorySubmission } from "../core/factory-schema.js";
 import { validateFactoryStage } from "../core/factory-rules.js";
 import { BrandKitStore } from "./brand-kits.js";
 import { ProjectStore } from "./project-store.js";
@@ -49,12 +49,15 @@ export class FactoryStore {
   }
   private expected(run: FactoryRun, revision: number) { if (run.revision !== revision) throw new KitError("CONFLICT", `Expected run revision ${revision}; current revision is ${run.revision}.`, 409); }
   private async locked<T>(id: string, action: (run: FactoryRun) => Promise<T>) { const directory = await this.directory(id); return fileLock(path.join(directory, ".lock"), async () => action(await this.load(id))); }
-  async create(request: string, id: string = randomUUID(), onboarding?: Pick<GuideProgress, "path" | "language">) {
+  async create(request: string, id: string = randomUUID(), onboarding?: Pick<GuideProgress, "path" | "language">, brandKitId?: string) {
     const directory = await this.directory(id); await mkdir(directory, { recursive: true });
     return fileLock(path.join(directory, ".lock"), async () => {
       const file = await inside(directory, "run.json");
       try { await stat(file); throw new KitError("CONFLICT", "Factory run already exists.", 409); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
-      const now = new Date().toISOString(), run = factoryRunSchema.parse({ format: "v4v-factory-run", version: 1, id, request, revision: 1, iteration: 0, stage: "brief", status: "active", createdAt: now, updatedAt: now, records: [], repairReasons: [], ...(onboarding ? { onboarding: guideProgressSchema.parse(onboarding) } : {}) });
+      const brands = new BrandKitStore(this.projects);
+      const preferred = brandKitId || (await brands.list()).filter(kit => kit.hasDefaults).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.id;
+      const brand = preferred ? await brands.get(preferred) : undefined;
+      const now = new Date().toISOString(), run = factoryRunSchema.parse({ format: "v4v-factory-run", version: 1, id, request, revision: 1, iteration: 0, stage: "brief", status: "active", createdAt: now, updatedAt: now, records: [], repairReasons: [], ...(onboarding ? { onboarding: guideProgressSchema.parse(onboarding) } : {}), ...(brand ? { brandKitId: brand.id, productionDefaults: brand.defaults } : {}) });
       await atomicWrite(file, jsonBytes(run)); return run;
     });
   }
@@ -178,7 +181,7 @@ export class FactoryStore {
     reason = z.string().trim().min(1).max(10000).parse(reason);
     if (FACTORY_STAGES.indexOf(restartStage) < 0 || FACTORY_STAGES.indexOf(restartStage) > 5) invalid("A repair must restart at brief, sources, script, facts, storyboard or assembly.");
     return this.locked(id, async run => {
-      this.expected(run, revision); if (run.status === "completed" || FACTORY_STAGES.indexOf(run.stage) < 5) invalid("Repair is available after assembly and before final release.");
+      this.expected(run, revision); if (run.status === "completed" || !canRepairFactoryStage(run.stage, restartStage)) invalid("Before assembly, restart at brief after saving the original brief. Other repair stages open after assembly.");
       if (run.exportId && ["queued", "rendering"].includes((await getExport(this.projects, run.exportId)).status)) invalid("Cancel or finish the current export before repairing.");
       if (run.onboarding?.stoppedByUserAt) invalid("The user finished this guided run. Do not start another improvement round.");
       if (run.iteration >= 2) invalid("Two repair passes have been used. Keep the unresolved draft; start a separately requested run for further work.");

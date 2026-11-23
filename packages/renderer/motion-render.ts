@@ -130,7 +130,7 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
     case "counter": {
       write(title, margin, h * 0.2, inner, h * 0.16);
       c.fillStyle = readableColor(background, accent, foreground, 3); const amount = num("value", 0), count = Math.round(amount * ease(local / Math.min(2, motion.sourceDuration || clip.duration), "ease-out"));
-      write(`${count.toLocaleString("en-US")}${str("suffix")}`, margin, h * 0.42, inner, h * 0.25, unit * 0.22);
+      write(`${count.toLocaleString(timeline.language || "en-US")}${str("suffix")}`, margin, h * 0.42, inner, h * 0.25, unit * 0.22);
       c.fillStyle = foreground; write(subtitle, margin, h * 0.74, inner, h * 0.12, unit * 0.035); break;
     }
     case "list": case "timeline": {

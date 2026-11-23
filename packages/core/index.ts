@@ -48,6 +48,8 @@ export * from "./hook-variants.js";
 export * from "./agent-guide.js";
 export * from "./guide-progress.js";
 export * from "./brand-kit.js";
+export * from "./production-defaults.js";
+export * from "./project-versions.js";
 export * from "./music.js";
 export * from "./reference-pairs.js";
 export * from './video-intent.js';

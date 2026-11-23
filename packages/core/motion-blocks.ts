@@ -43,3 +43,7 @@ export function motionBlockDefaults(id: typeof MOTION_BLOCK_IDS[number]) {
   if (id === "quote") { base.quote = "Add a real quotation."; base.author = "Add the source"; }
   return base;
 }
+
+export function formatCounterValue(value: number, decimals: number, language?: string) {
+  return value.toLocaleString(language || "en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
