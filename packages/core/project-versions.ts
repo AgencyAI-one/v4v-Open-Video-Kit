@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { addCaptions, captionSchema, timelineSchema, type Timeline } from "./schema.js";
+import { addCaptions, captionSchema, timelineSchema, type EditorClip, type Timeline } from "./schema.js";
+import { clipAtTime } from "./animation.js";
 import { resolveSafeArea, type SafeAreaProfileBinding } from "./safe-area.js";
 import { checkTimeline } from "./check.js";
 import { isLibraryLandscapeOnly } from "./library-scene-plan.js";
@@ -7,6 +8,40 @@ import { videoLanguageSchema } from "./production-defaults.js";
 
 export const reframeDimensionsSchema = z.object({ width: timelineSchema.shape.width, height: timelineSchema.shape.height });
 const within = (position: number, size: number, inset: number, limit: number) => Math.max(inset, Math.min(limit - size, position));
+
+const geometryProperties = new Set(["x", "y", "width", "height", "rotation", "scale"]);
+const isFullBleed = (clip: EditorClip) => clip.x === 0 && clip.y === 0 && clip.width === 1 && clip.height === 1;
+const hasFrameMedia = (clip: EditorClip) => ["image", "video", "capture", "shot"].includes(clip.kind) && Boolean(clip.assetId || clip.shot?.resultAssetId);
+
+function frameGeometryIssue(clip: EditorClip, width: number, height: number, fps: number, fullBleed: boolean) {
+  const last = Math.max(0, (Math.ceil((clip.start + clip.duration) * fps - 1e-8) - 1) / fps - clip.start);
+  const times = new Set([0, last / 2, last]);
+  for (const track of clip.animations ?? []) {
+    for (const key of track.keyframes) {
+      const time = key.time - (track.timeOffset || 0);
+      if (time > 0 && time < last) times.add(time);
+    }
+  }
+  let clipped = false;
+  for (const time of times) {
+    const frame = clipAtTime(clip, time);
+    if (frame.opacity < .05) continue;
+    const angle = frame.rotation * Math.PI / 180;
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    const cx = (frame.x + frame.width / 2) * width, cy = (frame.y + frame.height / 2) * height;
+    const hw = frame.width * width * frame.scale / 2, hh = frame.height * height * frame.scale / 2;
+    const rx = Math.abs(cos) * hw + Math.abs(sin) * hh, ry = Math.abs(sin) * hw + Math.abs(cos) * hh;
+    if (cx + rx <= 0 || cx - rx >= width || cy + ry <= 0 || cy - ry >= height) return "The clip moves completely outside the destination frame.";
+    if (fullBleed && hasFrameMedia(clip) && !clip.mask) {
+      for (const x of [0, width]) for (const y of [0, height]) {
+        if (Math.abs((x - cx) * cos + (y - cy) * sin) > hw + .5 || Math.abs((y - cy) * cos - (x - cx) * sin) > hh + .5) {
+          return "The clip's position, scale or rotation leaves part of the destination frame uncovered.";
+        }
+      }
+    } else if (!fullBleed && (cx - rx < -.5 || cx + rx > width + .5 || cy - ry < -.5 || cy + ry > height + .5)) clipped = true;
+  }
+  return clipped ? "The clip's position or rotation extends past the destination frame." : undefined;
+}
 
 export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeDimensionsSchema>) {
   const dimensions = reframeDimensionsSchema.parse(raw);
@@ -19,28 +54,36 @@ export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeD
   const { safeArea, minFontSize } = resolveSafeArea(target);
   const shortScale = Math.min(width, height) / Math.min(timeline.width, timeline.height);
   const cannotFit: { clipId: string; reason: string }[] = [];
+  const hidden = new Set(timeline.tracks.filter(track => track.hidden).map(track => track.id));
   const clips = timeline.clips.map(clip => {
     if (clip.kind === "audio") return clip;
-    const motionGeometry = clip.animations?.some(track => ["x", "y", "width", "height", "rotation", "scale"].includes(track.property));
-    if (motionGeometry || clip.rotation) {
-      cannotFit.push({ clipId: clip.id, reason: "Rotated or keyframed geometry needs frame review at the new aspect ratio." });
-      return clip;
-    }
+    const warn = (reason: string) => { if (!hidden.has(clip.trackId)) cannotFit.push({ clipId: clip.id, reason }); };
     if (clip.motion?.blockId === "library" && isLibraryLandscapeOnly(clip.motion.props.recipeId) && Math.abs(width * 9 - height * 16) > 16) {
-      cannotFit.push({ clipId: clip.id, reason: "This library composition requires a 16:9 canvas." });
+      warn("This library composition requires a 16:9 canvas.");
       return clip;
     }
-    if (clip.kind === "motion") {
-      cannotFit.push({ clipId: clip.id, reason: "Review text and graphics inside this motion composition at the new size." });
+    const fullBleed = isFullBleed(clip);
+    const targetClip = fullBleed && hasFrameMedia(clip) && !clip.mask && clip.fit === "contain" && width * timeline.height !== height * timeline.width
+      ? { ...clip, fit: "contain-blur" as const }
+      : clip;
+    const motionGeometry = clip.animations?.some(track => geometryProperties.has(track.property));
+    if (motionGeometry || clip.rotation) {
+      const issue = frameGeometryIssue(targetClip, width, height, timeline.fps, fullBleed);
+      if (issue) warn(issue);
+      return targetClip;
     }
-    const fullBleed = clip.x === 0 && clip.y === 0 && clip.width === 1 && clip.height === 1;
-    if (fullBleed && clip.kind !== "text") return clip.kind === "motion" ? clip : { ...clip, fit: "contain" as const };
+    if (fullBleed && clip.kind !== "text") return targetClip;
     const safeWidth = 1 - safeArea.left - safeArea.right, safeHeight = 1 - safeArea.top - safeArea.bottom;
     const boxWidth = Math.max(.01, Math.min(safeWidth, clip.width * timeline.width * shortScale / width));
     const boxHeight = Math.max(.01, Math.min(safeHeight, clip.height * timeline.height * shortScale / height));
     const fontSize = clip.kind === "text" ? Math.max(8, Math.min(240, clip.fontSize * shortScale)) : clip.fontSize;
-    if (clip.kind === "text" && (fontSize < minFontSize * Math.min(width, height) / 1080 || fontSize * clip.lineHeight > boxHeight * height)) {
-      cannotFit.push({ clipId: clip.id, reason: "The text box needs manual layout to meet the target font size or line height." });
+    if (clip.kind === "text" && clip.text.trim()) {
+      const explicitLines = clip.text.split("\n").length;
+      if (explicitLines * fontSize * clip.lineHeight > boxHeight * height) {
+        warn("The text's existing lines exceed the destination text box height.");
+      } else if (fontSize < minFontSize * Math.min(width, height) / 1080) {
+        warn("The text is smaller than the destination safe area's minimum font size.");
+      }
     }
     return { ...clip, width: boxWidth, height: boxHeight, x: within(clip.x + (clip.width - boxWidth) / 2, boxWidth, safeArea.left, 1 - safeArea.right),
       y: within(clip.y + (clip.height - boxHeight) / 2, boxHeight, safeArea.top, 1 - safeArea.bottom), fontSize };
