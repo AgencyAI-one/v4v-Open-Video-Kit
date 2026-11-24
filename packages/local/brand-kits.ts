@@ -71,7 +71,7 @@ export class BrandKitStore {
           resolved.push({ file, asset: assetSchema.parse({ id: logoId, name: kit.logo.name, kind: "image", mimeType: probe.mimeType, duration: 0, hasAudio: false, width: probe.width, height: probe.height, bytes: bytes.length, sha256: hashBytes(bytes), provenance: { source: kit.logo.source, license: kit.logo.license } }) });
         }
       }
-      const operations = [{ type: "set_brand" as const, brand }], timeline = applyProductionDefaults(applyEditorOperations(project.timeline, operations), kit.defaults);
+      const operations = [{ type: "set_brand" as const, brand, replace: true }], timeline = applyProductionDefaults(applyEditorOperations(project.timeline, operations), kit.defaults);
       return { kitId: id, projectId, revision, dryRun, operations, productionDefaults: kit.defaults, assetsToImport: resolved.map(r => r.asset),
         changes: "Uses the standard brand operation: updates brand-driven typography and colours, preserves locked styles, timing and source media. Review the proposed frames.",
         ...(dryRun ? {} : { project: this.projects.view(await this.projects.updateResolved(projectId, revision, timeline, resolved)) }) };

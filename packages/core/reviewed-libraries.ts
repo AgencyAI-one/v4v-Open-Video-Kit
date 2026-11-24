@@ -31,6 +31,7 @@ export function getReviewedLibraryGuide() {
       "Clarify the actual brief before production. Use existing choices and owned media; a style does not authorize new generation or upload.",
       "Search installed recipes or the reference inventory. Native recipes are directly executable. Reference entries describe upstream work; they are NOT installed executable templates.",
       "Read get_creative_item(kind=block,id=recipe ID) for exact native props, or use the bounded custom-layers vocabulary to build an original equivalent. Do not download or execute upstream HTML, scripts, prompts or shader strings.",
+      "Check each recipe’s requiredAspect before planning. Recipes marked 16:9 require a landscape canvas.",
       "Call plan_library_scene with the user's project/revision, content and actual owned media IDs. Inspect its read-only operations, apply through edit_editor_project at that revision, then check and inspect real preview frames.",
       "Use set_transition with an installed hf-* shader ID for adjacent scenes. GPU support is required; a missing capability is reported rather than silently changing the effect.",
       "Keep original timing, source audio, manual edits and ownership. Supplied text is plain text, including code tokens. Caption animation is not measured speech alignment; use genuine transcript word timings for synchronized subtitles.",

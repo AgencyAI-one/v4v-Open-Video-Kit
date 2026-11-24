@@ -3,6 +3,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { clipSchema, emptyTimeline, type Timeline } from "../packages/core/schema.js";
+import { applyEditorOperations } from "../packages/core/operations.js";
+import { errorResult } from "../packages/local/errors.js";
 import { applyProductionDefaults } from "../packages/core/production-defaults.js";
 import { planLanguageVersion, reframeTimeline, summarizeTimelineEdit } from "../packages/core/project-versions.js";
 import { planLibraryScene } from "../packages/core/library-scene-plan.js";
@@ -118,3 +120,18 @@ it("renders full-bleed cover and blurred contain at both destination aspect rati
     }
   } finally { await rm(root, { recursive: true, force: true }); }
 }, 30000);
+
+
+it("names a cross-track transition and reports it as invalid input", () => {
+  const from = clipSchema.parse({ id: "opening", trackId: "visual", kind: "image", start: 0, duration: 2, assetId: "photo" });
+  const to = clipSchema.parse({ ...from, id: "composition", trackId: "overlay", start: 2 });
+  const timeline = { ...emptyTimeline(), clips: [from, to] };
+  const edit = () => applyEditorOperations(timeline, [{ type: "set_transition", transition: {
+    id: "intro-cut", fromClipId: from.id, toClipId: to.id, kind: "dissolve", duration: .3,
+  } }]);
+  expect(edit).toThrow(/intro-cut.*opening.*composition.*different tracks/);
+  try { edit(); }
+  catch (error) {
+    expect(errorResult(error).error).toMatchObject({ code: "INVALID_INPUT", message: expect.stringContaining("Move both clips to the same visual track.") });
+  }
+});

@@ -5,7 +5,7 @@ import { resolveSafeArea, type SafeAreaProfileBinding } from "./safe-area.js";
 import { editorialCropWarnings } from "./editorial-photo.js";
 import { libraryScenePropsSchema } from "./library-scene-props.js";
 import { checkTimeline } from "./check.js";
-import { isLibraryLandscapeOnly } from "./library-scene-plan.js";
+import { isLibraryLandscape, isLibraryLandscapeOnly } from "./library-scene-plan.js";
 import { videoLanguageSchema } from "./production-defaults.js";
 
 export const reframeDimensionsSchema = z.object({ width: timelineSchema.shape.width, height: timelineSchema.shape.height });
@@ -60,7 +60,7 @@ export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeD
   const clips = timeline.clips.map(clip => {
     if (clip.kind === "audio") return clip;
     const warn = (reason: string) => { if (!hidden.has(clip.trackId)) cannotFit.push({ clipId: clip.id, reason }); };
-    if (clip.motion?.blockId === "library" && isLibraryLandscapeOnly(clip.motion.props.recipeId) && Math.abs(width * 9 - height * 16) > 16) {
+    if (clip.motion?.blockId === "library" && isLibraryLandscapeOnly(clip.motion.props.recipeId) && !isLibraryLandscape(width, height)) {
       warn("This library composition requires a 16:9 canvas.");
       return clip;
     }

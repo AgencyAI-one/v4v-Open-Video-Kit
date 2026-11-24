@@ -17,6 +17,7 @@ export const EDITOR_UI_MESSAGE_KEYS = [
   ". Saved with the project; guide changes do not move clips.",
   "00:04 · no sound",
   "00:12 · 9:16 · no sound",
+  "16:9 only",
   "1\n00:00:00,000 --> 00:00:02,000\nYour first line",
   "1 or 1/12",
   "1 to 5 token notification cards slide-settle into a vertical stack on cues, newest on top; one card grows slightly and brightens as the focus while the rest dim by position.",

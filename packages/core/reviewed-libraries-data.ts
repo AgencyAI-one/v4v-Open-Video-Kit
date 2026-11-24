@@ -266,6 +266,7 @@ export const LIBRARY_RECIPES = [
   },
   {
     "id": "profile-card",
+    "requiredAspect": "16:9",
     "name": "Animated profile card",
     "nameUk": "Анімована картка профілю",
     "sourceId": "community",
@@ -276,6 +277,7 @@ export const LIBRARY_RECIPES = [
   },
   {
     "id": "website-showcase",
+    "requiredAspect": "16:9",
     "name": "Website showcase",
     "nameUk": "Презентація сайту",
     "sourceId": "website-demo",
@@ -306,6 +308,7 @@ export const LIBRARY_RECIPES = [
   },
   {
     "id": "launch-sequence",
+    "requiredAspect": "16:9",
     "name": "Launch sequence",
     "nameUk": "Презентаційний монтаж",
     "sourceId": "launch-demo",
@@ -316,6 +319,7 @@ export const LIBRARY_RECIPES = [
   },
   {
     "id": "data-story",
+    "requiredAspect": "16:9",
     "name": "Source-backed data",
     "nameUk": "Дані з джерелом",
     "sourceId": "hyperframes",
@@ -326,6 +330,7 @@ export const LIBRARY_RECIPES = [
   },
   {
     "id": "timeline-steps",
+    "requiredAspect": "16:9",
     "name": "Timeline steps",
     "nameUk": "Кроки на таймлайні",
     "sourceId": "hyperframes",

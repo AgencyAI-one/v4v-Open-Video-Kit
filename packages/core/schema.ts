@@ -151,9 +151,14 @@ export const timelineSchema = z
       }
       for (const transition of timeline.transitions) {
         const a = timeline.clips.find(c => c.id === transition.fromClipId), b = timeline.clips.find(c => c.id === transition.toClipId);
-        if (!a || !b || a.id === b.id || a.trackId !== b.trackId || ["text", "audio"].includes(a.kind) || ["text", "audio"].includes(b.kind)) { fail("Transitions require two different visual clips on the same track."); continue; }
-        if (Math.abs(a.start + a.duration - b.start) > 0.001) fail("Transitions require adjacent clips. Trim or move the clips first.");
-        if (transition.duration / 2 > Math.min(a.duration, b.duration)) fail("Transition handles exceed the clips.");
+        if (!a || !b || a.id === b.id || ["text", "audio"].includes(a.kind) || ["text", "audio"].includes(b.kind)) {
+          fail(`Transition "${transition.id}" requires two different visual clips.`); continue;
+        }
+        if (a.trackId !== b.trackId) {
+          fail(`Transition "${transition.id}" joins "${a.id}" and "${b.id}" on different tracks. Move both clips to the same visual track.`); continue;
+        }
+        if (Math.abs(a.start + a.duration - b.start) > 0.001) fail(`Transition "${transition.id}" requires adjacent clips. Trim or move the clips first.`);
+        if (transition.duration / 2 > Math.min(a.duration, b.duration)) fail(`Transition "${transition.id}" exceeds the clip handles. Shorten the transition.`);
       }
     }
   });
