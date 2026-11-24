@@ -33,6 +33,30 @@ export V4V_CAPTURE_CHROMIUM=/opt/chromium/chrome
 
 Use an existing dedicated service account. The Node 22+ executable, installed Kit package and browser must be readable/executable by that account; paths under a private root home will not work. Configuration is host-controlled, never a tool or HTTP argument. Each request gets a fresh temporary home, no inherited credentials or `NODE_OPTIONS`, a sandboxed browser and a 55-second process limit. The host copies bounded, hash-verified regular files after the worker exits and removes its temporary directory. The public-page browser is never silently started with `--no-sandbox`.
 
-The network gateway allows HTTP(S) on standard ports, rejects private/reserved and mixed DNS answers, pins connections to validated addresses and validates every redirect. Browser network requests are fulfilled through this gateway; browser DNS, WebSockets, service workers, downloads and non-read methods are blocked. Limits: two captures per host process, four resource reads per capture, 120 requests, 60 MiB total resources, bounded wire and decoded response sizes, and 45 seconds per capture. V4V also limits captures per account. Server operators should apply their normal container/network resource controls around the service.
+The network gateway allows HTTP(S) on standard ports, rejects private/reserved and mixed DNS answers, pins connections to validated addresses and validates every redirect. Browser network requests are fulfilled through this gateway; browser DNS, WebSockets, service workers, downloads and non-read methods are blocked. Limits: two captures per host process, four resource reads per capture, 120 ordinary resource requests, 60 MiB total resources, bounded wire and decoded response sizes, and 45 seconds per capture. Amazon product galleries have a separate reserve of at most 16 original-image requests, within those same byte, time and network limits. V4V also limits captures per account. Server operators should apply their normal container/network resource controls around the service.
+
+## Amazon product galleries
+
+Version 0.3.12 reads product images from `#landingImage`, `#imageBlock`, dynamic-image
+attributes, `colorImages` JSON and mobile gallery state. Gallery discovery does not
+depend on thumbnail loading. The gallery reserve can retrieve originals after the
+ordinary page budget is exhausted; it applies only to supported Amazon product
+URLs and known Amazon image-CDN paths. App icons and other page logos are excluded.
+The actual downloaded image must have a long edge of at least 1000 pixels; removing
+a thumbnail transform requests the source original and never upscales its pixels.
+Missing/blocked originals remain failures, rather than being replaced with logos.
+`maxImages` still limits the returned photos, including an explicit zero or one.
+
+The capture hides Amazon's app interstitial and app-install banner before taking
+the screenshot. It preserves the listing, product data and normal shopping UI.
+This is public-page capture, not a logged-in Amazon session or an approval of
+image reuse. Review rights and product accuracy before including images in a film.
+
+Validated on 2026-11-16 with `https://www.amazon.com/dp/B09B8V1LZ3`: mobile capture
+returned four distinct 1200×1920 originals and a screenshot without the app banner,
+despite more than 400 page resource attempts. The consuming V4V app also verified
+the real unprivileged host-worker path, Library imports and font-free MCP metadata.
+Controlled tests cover desktop JSON, dynamic galleries, mobile state, an exhausted
+ordinary request budget, clean screenshots, pixel dimensions and lookalike hosts.
 
 The implementation uses the documented [Playwright routing/context APIs](https://playwright.dev/docs/api/class-browsercontext) and [Node DNS lookup API](https://nodejs.org/api/dns.html). Network defenses and controlled original page fixtures are tested without depending on an external site; a sandboxed public `example.com` capture was separately exercised on Linux.

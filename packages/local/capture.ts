@@ -11,6 +11,7 @@ import { probeMedia } from "./probe.js";
 import { parsePublicUrl, requestPublicResource, type PublicResponse, type PublicRequestOptions } from "./public-network.js";
 import { capturedBrandFonts } from "./capture-fonts.js";
 import { brandFontFormat } from "../core/brand-font.js";
+import { amazonProductImages, hideAmazonAppInterstitial, isAmazonProductPage } from "./capture-amazon.js";
 
 export const captureOptionsSchema = z.object({
   device: z.enum(["desktop", "mobile"]).default("desktop"),
@@ -39,14 +40,18 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
   if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
   await mkdir(path.dirname(directory), { recursive: true }); await mkdir(directory, { recursive: false });
   let browser: Browser | undefined, succeeded = false, bytesRead = 0, requests = 0;
-  let resourcesActive = 0, reservedBytes = 0;
+  let resourcesActive = 0, reservedBytes = 0, pageRequests = 0, productImageRequests = 0;
+  const priorityImages = new Set<string>();
   let userAgent: string | undefined, stage = "browser";
   const waiting: Array<() => void> = [];
   const blocked: Array<{ url: string; reason: string }> = [], cache = new Map<string, PublicResponse>();
   const abort = () => { void browser?.close(); }; signal.addEventListener("abort", abort, { once: true });
   const fetchResource = async (url: string, maxBytes: number) => {
     parsePublicUrl(url);
-    if (++requests > 120) throw new KitError("INVALID_INPUT", "Capture exceeded 120 resource requests.");
+    requests++;
+    if (priorityImages.has(url)) {
+      if (++productImageRequests > 16) throw new KitError("INVALID_INPUT", "Capture exceeded 16 priority product image requests.");
+    } else if (++pageRequests > 120) throw new KitError("INVALID_INPUT", "Capture exceeded 120 resource requests.");
     while (resourcesActive >= 4) await new Promise<void>(resolve => waiting.push(resolve));
     if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
     const limit = Math.min(maxBytes, 60 * 1024 ** 2 - bytesRead - reservedBytes);
@@ -73,7 +78,7 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
       try {
         if (!["GET", "HEAD"].includes(req.method())) throw new KitError("INVALID_INPUT", "Capture blocks requests that can submit data.");
         let redirects = 0; for (let previous = req.redirectedFrom(); previous; previous = previous.redirectedFrom()) if (++redirects > 5) throw new KitError("INVALID_INPUT", "Too many page redirects.");
-        const response = await fetchResource(req.url(), req.isNavigationRequest() ? 4 * 1024 ** 2 : 8 * 1024 ** 2);
+        const response = cache.get(req.url()) || await fetchResource(req.url(), req.isNavigationRequest() ? 4 * 1024 ** 2 : 8 * 1024 ** 2);
         await route.fulfill({ status: response.status, headers: response.headers, body: req.method() === "HEAD" ? Buffer.alloc(0) : response.body });
       } catch (error) {
         if (blocked.length < 30) blocked.push({ url: req.url().slice(0, 8192), reason: error instanceof Error ? error.message : "Request blocked" });
@@ -97,6 +102,25 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
         Promise.all([...document.images].filter(image => { const r = image.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).slice(0, 30).map(image => image.decode().catch(() => undefined))),
         new Promise(resolve => setTimeout(resolve, 2000)),
       ]));
+    }
+    const amazon = isAmazonProductPage(url);
+    const productImages = amazon ? await page.evaluate(amazonProductImages) : [];
+    if (amazon) {
+      await page.evaluate(hideAmazonAppInterstitial);
+      // Gallery URLs come from page data even when the ordinary page-request
+      // budget is exhausted. Their bounded reserve shares all byte/time/SSRF limits.
+      for (const image of productImages) priorityImages.add(image.url);
+      const first = productImages[0];
+      if (first) {
+        try {
+          const image = cache.get(first.url) || await fetchResource(first.url, 8 * 1024 ** 2);
+          if (image.status >= 200 && image.status < 300) await page.evaluate(async source => {
+            const main = document.querySelector<HTMLImageElement>('#landingImage, #main-image, #imgBlkFront, #imageBlock img, #imageBlock_feature_div img');
+            if (main && main.naturalWidth < 1000) { main.srcset = ''; main.src = source; await main.decode().catch(() => undefined); }
+          }, first.url);
+        } catch { /* Keep the screenshot even when an original photo is unavailable. */ }
+      }
+      await page.evaluate(hideAmazonAppInterstitial);
     }
     const observations = await page.evaluate(() => {
       const colors = new Map<string, number>(), fonts = new Map<string, number>();
@@ -141,8 +165,9 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
     }
     const id = randomUUID(), capturedAt = new Date().toISOString(), assets: Array<{ sourceUrl: string; alt: string; file: string; sha256: string; bytes: number; width?: number; height?: number; logoCandidate: boolean; license: "unknown" }> = [];
     await mkdir(path.join(directory, "images"));
-    const candidates = [...new Map(observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate)).map(image => [image.url, image])).values()].slice(0, options.maxImages);
+    const candidates = [...new Map((amazon ? productImages : observations.images.sort((a, b) => Number(b.logoCandidate) - Number(a.logoCandidate))).map(image => [image.url, image])).values()].slice(0, amazon ? 16 : options.maxImages);
     for (const candidate of candidates) {
+      if (assets.length >= options.maxImages) break;
       const temp = await mkdtemp(path.join(tmpdir(), "v4v-capture-image-"));
       try {
         const result = cache.get(candidate.url) || await fetchResource(candidate.url, 8 * 1024 ** 2);
@@ -150,6 +175,7 @@ export async function capturePublicPage(urlValue: string, outputDirectory: strin
         const file = path.join(temp, "image"); await writeFile(file, result.body); const probe = await probeMedia(file);
         const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/bmp": "bmp" } as Record<string, string>)[probe.mimeType];
         if (probe.kind !== "image" || !extension) throw new Error("Image format is not supported by the editor.");
+        if (amazon && Math.max(probe.width || 0, probe.height || 0) < 1000) throw new Error("Amazon product photo is smaller than 1000 pixels.");
         const sha256 = hashBytes(result.body), relative = `images/${sha256}.${extension}`; await atomicWrite(path.join(directory, relative), await readFile(file));
         assets.push({ sourceUrl: candidate.url, alt: candidate.alt, file: relative, sha256, bytes: result.body.length, width: probe.width, height: probe.height, logoCandidate: candidate.logoCandidate, license: "unknown" });
       } catch (error) { if (signal.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499); if (blocked.length < 30) blocked.push({ url: candidate.url, reason: error instanceof Error ? error.message : "Image not imported" }); }
