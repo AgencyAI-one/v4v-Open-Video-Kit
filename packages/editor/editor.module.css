@@ -537,7 +537,12 @@
   background: #a49baf;
   border-radius: 50%;
 }
-.previewHeader button {
+.previewActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.previewActions > button {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -647,15 +652,13 @@
   padding: 0 22px;
   border-top: 1px solid #eae6ef;
 }
-.playButton {
-  height: 31px;
-  width: 31px;
-  display: grid;
-  place-items: center;
-  border: 0;
+.previewActions > .playButton {
+  min-height: 32px;
+  gap: 5px;
+  border-color: transparent;
   background: var(--accent);
-  border-radius: 50%;
   color: white;
+  font-weight: 600;
 }
 .timecode {
   font-variant-numeric: tabular-nums;

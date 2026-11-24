@@ -1806,14 +1806,29 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           <div className={s.previewHeader}>
             <span>
               <i /><EditorMessage text={"Preview"} /></span>
-            <button onClick={() => setSelectedId(null)}>
-              {timeline.width === timeline.height
-                ? "1:1"
-                : timeline.width > timeline.height
-                  ? "16:9"
-                  : "9:16"}
-              <Icon name="settings" size={14} />
-            </button>
+            <div className={s.previewActions}>
+              <button
+                type="button"
+                className={s.playButton}
+                aria-label={playing ? uiT("Pause") : uiT("Play")}
+                disabled={!timeline.clips.length}
+                onClick={() => {
+                  if (!playing && time >= timelineDuration(timeline)) seek(0);
+                  setPlaying(!playing);
+                }}
+              >
+                <Icon name={playing ? "pause" : "play"} size={16} />
+                {playing ? <EditorMessage text={"Pause"} /> : <EditorMessage text={"Play"} />}
+              </button>
+              <button onClick={() => setSelectedId(null)}>
+                {timeline.width === timeline.height
+                  ? "1:1"
+                  : timeline.width > timeline.height
+                    ? "16:9"
+                    : "9:16"}
+                <Icon name="settings" size={14} />
+              </button>
+            </div>
           </div>
           <EditorPreview
             safeArea={safeGuides ? safeArea : undefined}
@@ -1837,17 +1852,6 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               onClick={() => seek(0)}
             >
               <Icon name="skip" size={17} />
-            </button>
-            <button
-              className={s.playButton}
-              aria-label={playing ? uiT("Pause") : uiT("Play")}
-              disabled={!timeline.clips.length}
-              onClick={() => {
-                if (time >= timelineDuration(timeline)) setTime(0);
-                setPlaying(!playing);
-              }}
-            >
-              <Icon name={playing ? "pause" : "play"} size={20} />
             </button>
             <span className={s.timecode}>
               {formatTime(time)}
