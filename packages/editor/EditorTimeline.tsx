@@ -1,9 +1,12 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useRef, useState } from "react";
 import { snapTimelinePosition } from "../core/snapping.js";
 import { sliceAudioEnvelope } from "../core/audio-envelope.js";
 import {
   editorMaxSeconds,
+  emptyTimeline,
   roundTime,
   timelineDuration,
   type EditorClip,
@@ -13,6 +16,7 @@ import {
 } from "../core/schema.js";
 import { Icon } from "./EditorIcon.js";
 import s from "./editor.module.css";
+const defaultTrackNames = Object.fromEntries(emptyTimeline().tracks.map(track => [track.id, track.name]));
 export const formatTime = (seconds: number) =>
   `${seconds >= 3600 ? `${Math.floor(seconds / 3600)}:` : ""}${(Math.floor(seconds / 60) % (seconds >= 3600 ? 60 : Infinity))
     .toString()
@@ -54,6 +58,8 @@ export function EditorTimeline({
   onDelete: () => void;
   onDuplicate: () => void;
 }) {
+  const uiT = useEditorTranslator();
+
   const [zoom, setZoom] = useState(40);
   const [renamingLayer, setRenamingLayer] = useState<string | null>(null);
   type GhostClip = {
@@ -383,22 +389,22 @@ export function EditorTimeline({
     };
   }
   return (
-    <section className={s.timeline} aria-label="Multitrack timeline">
+    <section className={s.timeline} aria-label={uiT("Multitrack timeline")}>
       <div className={s.timelineToolbar}>
         <div className={s.toolbarGroup}>
-          <span className={s.sectionLabel}>TIMELINE</span>
+          <span className={s.sectionLabel}><EditorMessage text={"TIMELINE"} /></span>
           <span className={s.divider} />
           <button
-            title="Split at playhead (S)"
-            aria-label="Split at playhead"
+            title={uiT("Split at playhead (S)")}
+            aria-label={uiT("Split at playhead")}
             disabled={readOnly || selected.length !== 1 || isLocked}
             onClick={onSplit}
           >
             <Icon name="cut" />
           </button>
           <button
-            title="Duplicate clip"
-            aria-label="Duplicate clip"
+            title={uiT("Duplicate clip")}
+            aria-label={uiT("Duplicate clip")}
             disabled={readOnly || selected.length !== 1 || isLocked}
             onClick={onDuplicate}
           >
@@ -407,11 +413,11 @@ export function EditorTimeline({
           <button
             title={
               selected.length > 1
-                ? "Delete selected clips (Delete)"
-                : "Delete clip (Delete)"
+                ? uiT("Delete selected clips (Delete)")
+                : uiT("Delete clip (Delete)")
             }
             aria-label={
-              selected.length > 1 ? "Delete selected clips" : "Delete clip"
+              selected.length > 1 ? uiT("Delete selected clips") : uiT("Delete clip")
             }
             disabled={readOnly || !selected.length || isLocked}
             onClick={onDelete}
@@ -424,11 +430,11 @@ export function EditorTimeline({
               role="status"
               title={
                 isLocked
-                  ? "Unlock selected layers to move or delete these clips"
+                  ? uiT("Unlock selected layers to move or delete these clips")
                   : undefined
               }
             >
-              {selected.length} selected{" "}
+              {selected.length}{" "}<EditorMessage text={"selected"} />{" "}
               {isLocked ? <Icon name="lock" size={12} /> : null}
             </span>
           ) : null}
@@ -436,7 +442,7 @@ export function EditorTimeline({
         <div className={s.toolbarGroup}>
           <span className={s.zoomLabel}>−</span>
           <input
-            aria-label="Timeline zoom"
+            aria-label={uiT("Timeline zoom")}
             type="range"
             step="0.05"
             min="0.05"
@@ -445,7 +451,7 @@ export function EditorTimeline({
             onChange={(e) => setZoom(Number(e.target.value))}
           />
           <span>+</span>
-          <button className={s.textButton} title="Fit timeline" onClick={() => { setZoom(Math.max(0.05, Math.min(100, ((scroll.current?.clientWidth || 800) - 180) / length))); scroll.current?.scrollTo({ left: 0 }); }}>Fit</button>
+          <button className={s.textButton} title={uiT("Fit timeline")} onClick={() => { setZoom(Math.max(0.05, Math.min(100, ((scroll.current?.clientWidth || 800) - 180) / length))); scroll.current?.scrollTo({ left: 0 }); }}><EditorMessage text={"Fit"} /></button>
           <span className={s.durationLabel}>
             {formatTime(timelineDuration(timeline))}
           </span>
@@ -456,10 +462,10 @@ export function EditorTimeline({
           <div className={s.rulerRow}>
             <div className={s.layerLabel}>
               <Icon name="layers" size={14} />
-              <span>Layers</span>
+              <span><EditorMessage text={"Layers"} /></span>
               <select
                 disabled={readOnly}
-                aria-label="Add layer"
+                aria-label={uiT("Add layer")}
                 value=""
                 onChange={(e) => {
                   onAddTrack(e.target.value as EditorTrack["kind"]);
@@ -468,9 +474,9 @@ export function EditorTimeline({
                 <option value="" disabled>
                   ＋
                 </option>
-                <option value="visual">Video / image</option>
-                <option value="audio">Audio</option>
-                <option value="text">Text</option>
+                <option value="visual">{uiT("Video / image")}</option>
+                <option value="audio">{uiT("Audio")}</option>
+                <option value="text">{uiT("Text")}</option>
               </select>
             </div>
             <div
@@ -507,7 +513,7 @@ export function EditorTimeline({
                   size={15}
                 />
                 {renamingLayer === track.id && !readOnly && !track.locked ? (
-                  <input className={s.layerNameInput} aria-label="Layer name" autoFocus defaultValue={track.name} maxLength={80}
+                  <input className={s.layerNameInput} aria-label={uiT("Layer name")} autoFocus defaultValue={track.name} maxLength={80}
                     onFocus={event => event.currentTarget.select()}
                     onBlur={event => {
                       const name = event.currentTarget.value.trim();
@@ -520,15 +526,15 @@ export function EditorTimeline({
                       if (event.key === "Enter") event.currentTarget.blur();
                     }} />
                 ) : (
-                  <button className={s.layerNameButton} title={`Rename ${track.name}`} aria-label={`Rename layer ${track.name}`}
+                  <button className={s.layerNameButton} title={uiT("Rename {p0}", {p0: String(track.name)})} aria-label={uiT("Rename layer {p0}", {p0: String(track.name)})}
                     disabled={readOnly || track.locked} onClick={() => setRenamingLayer(track.id)}>
-                    <span>{track.name}</span><Icon name="rename" size={11} />
+                    <span>{defaultTrackNames[track.id] === track.name ? uiT(track.name) : track.name}</span><Icon name="rename" size={11} />
                   </button>
                 )}
                 <div className={s.trackActions}>
                   <button
-                    aria-label={`${track.muted ? "Unmute" : "Mute"} ${track.name}`}
-                    title="Mute layer"
+                    aria-label={uiT(track.muted ? "Unmute {name}" : "Mute {name}", { name: track.name })}
+                    title={uiT("Mute layer")}
                     className={track.muted ? s.toggled : ""}
                     disabled={readOnly}
                     onClick={() => onTrack(track.id, { muted: !track.muted })}
@@ -536,8 +542,8 @@ export function EditorTimeline({
                     <Icon name={track.muted ? "muted" : "volume"} size={12} />
                   </button>
                   <button
-                    aria-label={`${track.hidden ? "Show" : "Hide"} ${track.name}`}
-                    title="Hide layer"
+                    aria-label={uiT(track.hidden ? "Show {name}" : "Hide {name}", { name: track.name })}
+                    title={uiT("Hide layer")}
                     className={track.hidden ? s.toggled : ""}
                     disabled={readOnly}
                     onClick={() => onTrack(track.id, { hidden: !track.hidden })}
@@ -545,8 +551,8 @@ export function EditorTimeline({
                     <Icon name="eye" size={12} />
                   </button>
                   <button
-                    aria-label={`${track.locked ? "Unlock" : "Lock"} ${track.name}`}
-                    title="Lock layer"
+                    aria-label={uiT(track.locked ? "Unlock {name}" : "Lock {name}", { name: track.name })}
+                    title={uiT("Lock layer")}
                     className={track.locked ? s.toggled : ""}
                     disabled={readOnly}
                     onClick={() => onTrack(track.id, { locked: !track.locked })}
@@ -554,8 +560,8 @@ export function EditorTimeline({
                     <Icon name={track.locked ? "lock" : "unlock"} size={12} />
                   </button>
                   <button
-                    title="Move layer up"
-                    aria-label={`Move ${track.name} up`}
+                    title={uiT("Move layer up")}
+                    aria-label={uiT("Move {p0} up", {p0: String(track.name)})}
                     disabled={readOnly}
                     onClick={() => onMoveLayer(track.id, 1)}
                   >
@@ -615,7 +621,7 @@ export function EditorTimeline({
                         key={clip.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${clip.name}, ${formatTime(clip.start)}, ${clip.duration.toFixed(1)} seconds`}
+                        aria-label={uiT("{p0}, {p1}, {p2} seconds", {p0: String(clip.name), p1: String(formatTime(clip.start)), p2: String(clip.duration.toFixed(1))})}
                         aria-pressed={selectedIds.includes(clip.id)}
                         className={`${s.clip} ${s[clip.kind]} ${selectedIds.includes(clip.id) ? s.selectedClip : ""} ${clip.review === "replace" ? s.rejectedClip : ""} ${preview?.trackId ? s.draggingClip : ""}`}
                         style={{
@@ -682,14 +688,14 @@ export function EditorTimeline({
                           {clip.review === "keep"
                             ? " · ✓"
                             : clip.review === "replace"
-                              ? " · Replace"
+                              ? uiT(" · Replace")
                               : ""}
                         </span>
                         {!track.locked ? (
                           <>
                             <span
                               role="slider"
-                              aria-label={`Trim start of ${clip.name}`}
+                              aria-label={uiT("Trim start of {p0}", {p0: String(clip.name)})}
                               aria-valuenow={clip.trimStart}
                               tabIndex={-1}
                               className={`${s.trimHandle} ${s.trimLeft}`}
@@ -699,7 +705,7 @@ export function EditorTimeline({
                             />
                             <span
                               role="slider"
-                              aria-label={`Trim end of ${clip.name}`}
+                              aria-label={uiT("Trim end of {p0}", {p0: String(clip.name)})}
                               aria-valuenow={
                                 clip.trimStart + clip.duration * clip.speed
                               }
@@ -715,15 +721,12 @@ export function EditorTimeline({
                     );
                   })}
                 {!timeline.clips.some((c) => c.trackId === track.id) ? (
-                  <span className={s.emptyTrack}>
-                    Drop{" "}
+                  <span className={s.emptyTrack}><EditorMessage text={"Drop"} />{" "}
                     {track.kind === "visual"
-                      ? "video or images"
+                      ? uiT("video or images")
                       : track.kind === "audio"
-                        ? "music or voice"
-                        : "titles"}{" "}
-                    here
-                  </span>
+                        ? uiT("music or voice")
+                        : uiT("titles")}{" "}<EditorMessage text={"here"} /></span>
                 ) : null}
               </div>
             </div>
@@ -735,18 +738,15 @@ export function EditorTimeline({
             <div
               className={s.snapGuide}
               style={{ left: 170 + ghost.guide * zoom }}
-              aria-label="Clip edge aligned"
+              aria-label={uiT("Clip edge aligned")}
             />
           ) : null}
         </div>
       </div>
       <div className={s.timelineFooter}>
+        <span><EditorMessage text={"Cmd/Ctrl-click to toggle · Shift-click to add · Drag selection to move · Shift-drag to bypass snapping · Delete to remove"} /></span>
         <span>
-          Cmd/Ctrl-click to toggle · Shift-click to add · Drag selection to move
-          · Shift-drag to bypass snapping · Delete to remove
-        </span>
-        <span>
-          {timeline.fps} fps <span className={s.dot}>·</span> {timeline.width} ×{" "}
+          {timeline.fps}{" "}<EditorMessage text={"fps"} />{" "}<span className={s.dot}>·</span> {timeline.width} ×{" "}
           {timeline.height}
         </span>
       </div>

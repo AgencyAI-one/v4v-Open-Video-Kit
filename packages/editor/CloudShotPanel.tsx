@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useRef, useState } from "react";
 import { useEditorHost } from "./host.js";
 import { CloudFields, cloudDefaults, type CloudModel } from "./cloud-fields.js";
@@ -19,6 +21,8 @@ type Props = {
   onUpdated: (project: EditorProject, base: SavedCloudProject) => Promise<void>;
 };
 export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveShot, onUpdated }: Props) {
+  const uiT = useEditorTranslator();
+
   const host = useEditorHost(), baseUrl = host.cloudGeneration!.apiBase;
   const [models, setModels] = useState<CloudModel[]>([]), [modelId, setModelId] = useState("");
   const [clipId, setClipId] = useState(""), [prompt, setPrompt] = useState("");
@@ -85,11 +89,11 @@ export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveSh
   const unresolvedIntent = intent?.clip_id === clipId && (!receipt || receipt.status === "submitting");
   const attemptLimit = quote ? Math.max(.01, quote.value.credits_estimated) : 0;
   return <section>
-    <div className={s.panelHeading}><h2>Create a Cloud shot</h2></div>
-    <p className={s.panelIntro}>Save your scene, review its price and choose a credit ceiling. Existing media remains editable offline.</p>
-    {balance !== undefined ? <p className={s.mutedHint}>Account balance: {balance} credits</p> : null}
-    <button className={s.secondaryButton} disabled={busy} onClick={() => run(async () => { setClipId(await onCreate()); })}>Add a planned shot</button>
-    {shots.length ? <label className={s.field}><span>Planned scene</span><select aria-label="Planned scene" value={clipId} disabled={busy} onChange={e => setClipId(e.target.value)}>{shots.map(clip => <option key={clip.id} value={clip.id}>{clip.name || clip.id} · {clip.shot!.status}</option>)}</select></label> : <p className={s.mutedHint}>Add a shot to describe the image or footage you need.</p>}
+    <div className={s.panelHeading}><h2><EditorMessage text={"Create a Cloud shot"} /></h2></div>
+    <p className={s.panelIntro}><EditorMessage text={"Save your scene, review its price and choose a credit ceiling. Existing media remains editable offline."} /></p>
+    {balance !== undefined ? <p className={s.mutedHint}><EditorMessage text={"Account balance:"} />{" "}{balance}{" "}<EditorMessage text={"credits"} /></p> : null}
+    <button className={s.secondaryButton} disabled={busy} onClick={() => run(async () => { setClipId(await onCreate()); })}><EditorMessage text={"Add a planned shot"} /></button>
+    {shots.length ? <label className={s.field}><span><EditorMessage text={"Planned scene"} /></span><select aria-label={uiT("Planned scene")} value={clipId} disabled={busy} onChange={e => setClipId(e.target.value)}>{shots.map(clip => <option key={clip.id} value={clip.id}>{clip.name || clip.id} · {clip.shot!.status}</option>)}</select></label> : <p className={s.mutedHint}><EditorMessage text={"Add a shot to describe the image or footage you need."} /></p>}
     {shot ? <form ref={form} onInvalidCapture={event => {
       let parent = (event.target as HTMLElement).parentElement;
       while (parent && parent !== form.current) { if (parent instanceof HTMLDetailsElement) parent.open = true; parent = parent.parentElement; }
@@ -101,23 +105,23 @@ export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveSh
         const value = await request<Quote>("quote", exact); setQuote({ value, request: exact, clipId });
       });
     }}>
-      <label className={s.field}><span>Scene prompt</span><textarea aria-label="Scene prompt" rows={4} required maxLength={10000} value={prompt} disabled={busy || Boolean(active) || Boolean(unresolvedIntent) || shot.shot?.status === "completed"} onChange={e => { setPrompt(e.target.value); setQuote(undefined); }} /></label>
-      <label className={s.field}><span>Cloud model</span><select aria-label="Cloud model" required value={modelId} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={e => setModelId(e.target.value)}><option value="">Choose an enabled model</option>{models.map(value => <option key={value.id} value={value.id}>{value.name || value.id} · {value.type}</option>)}</select></label>
-      {model ? <details><summary>Model settings and references</summary><CloudFields key={`${model.id}-input`} fields={model.input_schema} values={input} allValues={{ ...input, ...parameters }} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={(key, value) => { setInput(old => ({ ...old, [key]: value })); setQuote(undefined); }} /><CloudFields key={`${model.id}-parameters`} fields={model.parameters_schema} values={parameters} allValues={{ ...input, ...parameters }} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={(key, value) => { setParameters(old => ({ ...old, [key]: value })); setQuote(undefined); }} /></details> : null}
-      <button type="submit" className={s.secondaryButton} disabled={busy || !model || Boolean(active) || Boolean(unresolvedIntent) || shot.shot?.status === "completed"}>Save scene and estimate · no charge</button>
+      <label className={s.field}><span><EditorMessage text={"Scene prompt"} /></span><textarea aria-label={uiT("Scene prompt")} rows={4} required maxLength={10000} value={prompt} disabled={busy || Boolean(active) || Boolean(unresolvedIntent) || shot.shot?.status === "completed"} onChange={e => { setPrompt(e.target.value); setQuote(undefined); }} /></label>
+      <label className={s.field}><span><EditorMessage text={"Cloud model"} /></span><select aria-label={uiT("Cloud model")} required value={modelId} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={e => setModelId(e.target.value)}><option value="">{uiT("Choose an enabled model")}</option>{models.map(value => <option key={value.id} value={value.id}>{value.name || value.id} · {value.type}</option>)}</select></label>
+      {model ? <details><summary><EditorMessage text={"Model settings and references"} /></summary><CloudFields key={`${model.id}-input`} fields={model.input_schema} values={input} allValues={{ ...input, ...parameters }} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={(key, value) => { setInput(old => ({ ...old, [key]: value })); setQuote(undefined); }} /><CloudFields key={`${model.id}-parameters`} fields={model.parameters_schema} values={parameters} allValues={{ ...input, ...parameters }} disabled={busy || Boolean(active) || Boolean(unresolvedIntent)} onChange={(key, value) => { setParameters(old => ({ ...old, [key]: value })); setQuote(undefined); }} /></details> : null}
+      <button type="submit" className={s.secondaryButton} disabled={busy || !model || Boolean(active) || Boolean(unresolvedIntent) || shot.shot?.status === "completed"}><EditorMessage text={"Save scene and estimate · no charge"} /></button>
     </form> : null}
-    {quote ? <p role="status" className={s.mutedHint}>{quote.value.budget_supported ? `Estimated ${quote.value.credits_estimated} credits. This take's charge ceiling is ${attemptLimit} credits.` : "This model does not support a hard credit ceiling. Choose another model."}</p> : null}
+    {quote ? <p role="status" className={s.mutedHint}>{quote.value.budget_supported ? uiT("Estimated {p0} credits. This take's charge ceiling is {p1} credits.", {p0: String(quote.value.credits_estimated), p1: String(attemptLimit)}) : uiT("This model does not support a hard credit ceiling. Choose another model.")}</p> : null}
     <details className={s.capturePanel} open={Boolean(quote) && !budget}>
-      <summary>Generation budget</summary>
-      {budget ? <><p className={s.mutedHint}>{budget.name}: {budget.credits_used} used, {budget.credits_committed} committed, {budget.credits_available} available of {budget.max_credits} credits. {budget.closed ? "Closed." : "Open."}</p><button disabled={busy} onClick={() => run(() => loadBudget(budget.budget_id))}>Refresh budget</button>{!budget.closed ? <button disabled={busy} onClick={() => run(async () => { setBudget(await request<Budget>(`budgets/${budget.budget_id}/close`, {})); })}>Close to new charges</button> : null}</> : null}
-      <label className={s.field}><span>Total credit ceiling</span><input aria-label="Total credit ceiling" type="number" min="0.01" max="1000000" step="0.01" value={limit} disabled={busy || Boolean(budgetIntent)} onChange={e => setLimit(e.target.value)} /></label>
+      <summary><EditorMessage text={"Generation budget"} /></summary>
+      {budget ? <><p className={s.mutedHint}>{budget.name}: {budget.credits_used}{" "}<EditorMessage text={"used,"} />{" "}{budget.credits_committed}{" "}<EditorMessage text={"committed,"} />{" "}{budget.credits_available}{" "}<EditorMessage text={"available of"} />{" "}{budget.max_credits}{" "}<EditorMessage text={"credits."} />{" "}{budget.closed ? uiT("Closed.") : uiT("Open.")}</p><button disabled={busy} onClick={() => run(() => loadBudget(budget.budget_id))}><EditorMessage text={"Refresh budget"} /></button>{!budget.closed ? <button disabled={busy} onClick={() => run(async () => { setBudget(await request<Budget>(`budgets/${budget.budget_id}/close`, {})); })}><EditorMessage text={"Close to new charges"} /></button> : null}</> : null}
+      <label className={s.field}><span><EditorMessage text={"Total credit ceiling"} /></span><input aria-label={uiT("Total credit ceiling")} type="number" min="0.01" max="1000000" step="0.01" value={limit} disabled={busy || Boolean(budgetIntent)} onChange={e => setLimit(e.target.value)} /></label>
       <button disabled={busy || !projectId || Boolean(budget && !budget.closed)} onClick={() => run(async () => {
         await onSave(); const exact = budgetIntent || { name: timeline.title, max_credits: cloudCredits.parse(Number(limit)), operation_id: crypto.randomUUID() };
         remember("budget-intent", exact); setBudgetIntent(exact);
         const value = await request<Budget>("budgets", exact); remember("budget", value.budget_id); setBudget(value); setBudgetId(value.budget_id); remember("budget-intent", undefined); setBudgetIntent(undefined);
-      })}>{budgetIntent ? "Recover this budget" : "Set credit ceiling · no charge"}</button>
-      {!projectId ? <p className={s.mutedHint}>Save a planned scene before setting its budget.</p> : null}
-      <label className={s.field}><span>Use an existing budget ID</span><input aria-label="Use an existing budget ID" value={budgetId} disabled={busy} onChange={e => setBudgetId(e.target.value)} /></label><button disabled={busy || !budgetId} onClick={() => run(() => loadBudget(budgetId))}>Load budget</button>
+      })}>{budgetIntent ? uiT("Recover this budget") : uiT("Set credit ceiling · no charge")}</button>
+      {!projectId ? <p className={s.mutedHint}><EditorMessage text={"Save a planned scene before setting its budget."} /></p> : null}
+      <label className={s.field}><span><EditorMessage text={"Use an existing budget ID"} /></span><input aria-label={uiT("Use an existing budget ID")} value={budgetId} disabled={busy} onChange={e => setBudgetId(e.target.value)} /></label><button disabled={busy || !budgetId} onClick={() => run(() => loadBudget(budgetId))}><EditorMessage text={"Load budget"} /></button>
     </details>
     {quoteValid && !active && !unresolvedIntent && shot?.shot?.status !== "completed" ? <button className={s.uploadButton} disabled={busy || !budget || budget.closed || budget.credits_available < attemptLimit} onClick={() => run(async () => {
       if (!form.current?.reportValidity() || !quote || !budget) return;
@@ -125,18 +129,18 @@ export function CloudShotPanel({ projectId, timeline, onCreate, onSave, onSaveSh
       const saved = await onSave();
       const exact: ShotSubmission = { project_id: saved.id, revision: saved.revision, clip_id: clipId, operation_id: crypto.randomUUID(), request: quote.request, budget_id: budget.budget_id, max_credits: attemptLimit, quote_token: quote.value.quote_token! };
       remember("submission", exact); setIntent(exact); await submit(exact, false); setQuote(undefined);
-    })}>Generate · up to {attemptLimit} credits</button> : null}
-    {quote && !quoteValid && quote.value.budget_supported ? <p className={s.mutedHint}>Request a fresh estimate before generating.</p> : null}
-    {receipt ? <p role="status" className={s.mutedHint}>Take: {receipt.status}{receipt.creditsUsed !== undefined ? ` · ${receipt.creditsUsed} credits used` : ""}. {receipt.error?.message}</p> : null}
-    {unresolvedIntent || receipt?.status === "submitting" ? <><p className={s.mutedHint}>Recover the original saved scene: {receipt?.approvedPrompt || String(intent?.request.input.prompt || "")}. A previously unconfirmed charge may complete within its original ceiling.</p><button disabled={busy} onClick={() => run(async () => {
+    })}><EditorMessage text={"Generate · up to"} />{" "}{attemptLimit}{" "}<EditorMessage text={"credits"} /></button> : null}
+    {quote && !quoteValid && quote.value.budget_supported ? <p className={s.mutedHint}><EditorMessage text={"Request a fresh estimate before generating."} /></p> : null}
+    {receipt ? <p role="status" className={s.mutedHint}><EditorMessage text={"Take:"} />{" "}{receipt.status}{receipt.creditsUsed !== undefined ? uiT(" · {p0} credits used", {p0: String(receipt.creditsUsed)}) : ""}. {receipt.error?.message}</p> : null}
+    {unresolvedIntent || receipt?.status === "submitting" ? <><p className={s.mutedHint}><EditorMessage text={"Recover the original saved scene:"} />{" "}{receipt?.approvedPrompt || String(intent?.request.input.prompt || "")}<EditorMessage text={". A previously unconfirmed charge may complete within its original ceiling."} /></p><button disabled={busy} onClick={() => run(async () => {
       if (intent?.clip_id === clipId) await submit(intent, true);
       else if (receipt) { const saved = await onSave(); updateReceipt(await request<Receipt>(`shots/${receipt.operationId}/retry`, {})); await refreshProject(saved); }
-    })}>Recover take · ceiling {receipt?.maxCredits ?? intent?.max_credits} credits</button></> : null}
-    {receipt && ["queued", "processing"].includes(receipt.status) ? <button disabled={busy} onClick={() => run(async () => updateReceipt(await request<Receipt>(`shots/${receipt.operationId}?refresh=1`)))}>Refresh recorded take</button> : null}
-    {receipt?.status === "completed" ? <>{receipt.resolved ? <p className={s.mutedHint}>This take is attached to the saved scene.</p> : receipt.results?.filter(result => result.type !== "audio").map((result, index) => <button key={result.fileId} className={s.uploadButton} disabled={busy} onClick={() => run(async () => {
+    })}><EditorMessage text={"Recover take · ceiling"} />{" "}{receipt?.maxCredits ?? intent?.max_credits}{" "}<EditorMessage text={"credits"} /></button></> : null}
+    {receipt && ["queued", "processing"].includes(receipt.status) ? <button disabled={busy} onClick={() => run(async () => updateReceipt(await request<Receipt>(`shots/${receipt.operationId}?refresh=1`)))}><EditorMessage text={"Refresh recorded take"} /></button> : null}
+    {receipt?.status === "completed" ? <>{receipt.resolved ? <p className={s.mutedHint}><EditorMessage text={"This take is attached to the saved scene."} /></p> : receipt.results?.filter(result => result.type !== "audio").map((result, index) => <button key={result.fileId} className={s.uploadButton} disabled={busy} onClick={() => run(async () => {
       const saved = await onSave(), resolved = await request<{ attempt: Receipt; project: EditorProject }>(`shots/${receipt.operationId}/resolve`, { revision: saved.revision, file_id: result.fileId });
       updateReceipt(resolved.attempt); await onUpdated(resolved.project, saved);
-    })}>Use {result.type} {index + 1} in this scene</button>)}</> : null}
-    {error ? <p role="alert" className={s.mutedHint}>{error}</p> : null}
+    })}><EditorMessage text={"Use"} />{" "}{result.type} {index + 1}{" "}<EditorMessage text={"in this scene"} /></button>)}</> : null}
+    {error ? <p role="alert" className={s.mutedHint}>{<EditorMessage text={error} />}</p> : null}
   </section>;
 }

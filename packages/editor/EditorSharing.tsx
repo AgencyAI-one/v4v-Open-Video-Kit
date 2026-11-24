@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useEffect, useRef, useState } from "react";
 import { useEditorHost } from "./host.js";
 
@@ -16,6 +18,8 @@ export function EditorSharing({
   onChanged: () => Promise<void>;
   onTransferred: () => void;
 }) {
+  const uiT = useEditorTranslator();
+
   const { request: editorRequest, projectUrl: editorProjectPath } = useEditorHost();
   const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
   const [email, setEmail] = useState("");
@@ -110,7 +114,7 @@ export function EditorSharing({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Share editor project"
+        aria-label={uiT("Share editor project")}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.stopPropagation();
@@ -137,18 +141,15 @@ export function EditorSharing({
         }}
       >
         <div className={s.modalHeader}>
-          <h2>Share project</h2>
-          <button aria-label="Close sharing" disabled={busy} onClick={onClose}>
+          <h2><EditorMessage text={"Share project"} /></h2>
+          <button aria-label={uiT("Close sharing")} disabled={busy} onClick={onClose}>
             <Icon name="close" />
           </button>
         </div>
         <div className={s.dialogBody}>
-          <p className={s.mutedHint}>
-            Invite an existing V4V user by email. Access includes the media used
-            in this project.
-          </p>
-          {error ? <p role="alert">{error}</p> : null}
-          {notice ? <p role="status">{notice}</p> : null}
+          <p className={s.mutedHint}><EditorMessage text={"Invite an existing V4V user by email. Access includes the media used in this project."} /></p>
+          {error ? <p role="alert">{<EditorMessage text={error} />}</p> : null}
+          {notice ? <p role="status">{<EditorMessage text={notice} />}</p> : null}
           <form
             className={s.sharingForm}
             onSubmit={(e) => {
@@ -157,7 +158,7 @@ export function EditorSharing({
             }}
           >
             <label className={s.field}>
-              <span>V4V user email</span>
+              <span><EditorMessage text={"V4V user email"} /></span>
               <input
                 type="email"
                 required
@@ -168,14 +169,14 @@ export function EditorSharing({
               />
             </label>
             <label className={s.field}>
-              <span>Access level</span>
+              <span><EditorMessage text={"Access level"} /></span>
               <select
                 value={access}
                 disabled={busy}
                 onChange={(e) => setAccess(e.target.value as "read" | "write")}
               >
-                <option value="read">Read — view only</option>
-                <option value="write">Write — make changes</option>
+                <option value="read">{uiT("Read — view only")}</option>
+                <option value="write">{uiT("Write — make changes")}</option>
               </select>
             </label>
             <label className={s.notifyCheckbox}>
@@ -184,23 +185,16 @@ export function EditorSharing({
                 checked={notifyByEmail}
                 disabled={busy}
                 onChange={(e) => setNotifyByEmail(e.target.checked)}
-              />
-              Notify user by email
-            </label>
+              /><EditorMessage text={"Notify user by email"} /></label>
             <button
               className={s.primaryButton}
               disabled={busy || !email.trim()}
-            >
-              Share project
-            </button>
+            ><EditorMessage text={"Share project"} /></button>
           </form>
-          <div className={s.fieldDivider}>Project link</div>
-          <p className={s.mutedHint}>
-            Send this link to the people you shared with. Only invited users can
-            open it after signing in.
-          </p>
+          <div className={s.fieldDivider}><EditorMessage text={"Project link"} /></div>
+          <p className={s.mutedHint}><EditorMessage text={"Send this link to the people you shared with. Only invited users can open it after signing in."} /></p>
           <label className={s.field}>
-            <span>Shared project link</span>
+            <span><EditorMessage text={"Shared project link"} /></span>
             <input
               type="url"
               readOnly
@@ -214,17 +208,17 @@ export function EditorSharing({
             onClick={() => void copyProjectLink()}
           >
             <Icon name="copy" size={16} />
-            {copied ? "Copied!" : "Copy project link"}
+            {copied ? uiT("Copied!") : uiT("Copy project link")}
           </button>
-          <div className={s.fieldDivider}>People with access</div>
+          <div className={s.fieldDivider}><EditorMessage text={"People with access"} /></div>
           {!busy && !collaborators.length ? (
-            <p className={s.mutedHint}>Only you have access.</p>
+            <p className={s.mutedHint}><EditorMessage text={"Only you have access."} /></p>
           ) : null}
           {collaborators.map((person) => (
             <div className={s.collaborator} key={person.userId}>
               <span>{person.email}</span>
               <select
-                aria-label={`Access for ${person.email}`}
+                aria-label={uiT("Access for {p0}", {p0: String(person.email)})}
                 value={person.access}
                 disabled={busy}
                 onChange={(e) =>
@@ -235,8 +229,8 @@ export function EditorSharing({
                   })
                 }
               >
-                <option value="read">Read</option>
-                <option value="write">Write</option>
+                <option value="read">{uiT("Read")}</option>
+                <option value="write">{uiT("Write")}</option>
               </select>
               <button
                 className={s.textButton}
@@ -244,17 +238,11 @@ export function EditorSharing({
                 onClick={() =>
                   void change({ action: "remove", userId: person.userId })
                 }
-              >
-                Remove
-              </button>
+              ><EditorMessage text={"Remove"} /></button>
             </div>
           ))}
-          <div className={s.fieldDivider}>Transfer ownership</div>
-          <p className={s.mutedHint}>
-            Move this project to another V4V user. Other collaborators keep
-            their access. You will lose access; the new owner can invite you
-            again. Source files remain in their original Libraries.
-          </p>
+          <div className={s.fieldDivider}><EditorMessage text={"Transfer ownership"} /></div>
+          <p className={s.mutedHint}><EditorMessage text={"Move this project to another V4V user. Other collaborators keep their access. You will lose access; the new owner can invite you again. Source files remain in their original Libraries."} /></p>
           <form
             className={s.sharingForm}
             onSubmit={(e) => {
@@ -265,7 +253,7 @@ export function EditorSharing({
             }}
           >
             <label className={s.field}>
-              <span>New owner email</span>
+              <span><EditorMessage text={"New owner email"} /></span>
               <input
                 type="email"
                 required
@@ -279,17 +267,15 @@ export function EditorSharing({
               />
             </label>
             {confirmTransfer ? (
-              <p role="alert">
-                Transfer ownership to {transferEmail}? This removes your access.
-              </p>
+              <p role="alert"><EditorMessage text={"Transfer ownership to"} />{transferEmail}<EditorMessage text={"? This removes your access."} /></p>
             ) : null}
             <button
               className={s.secondaryButton}
               disabled={busy || !transferEmail.trim()}
             >
               {confirmTransfer
-                ? "Confirm ownership transfer"
-                : "Transfer ownership"}
+                ? uiT("Confirm ownership transfer")
+                : uiT("Transfer ownership")}
             </button>
           </form>
         </div>

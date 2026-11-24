@@ -1,4 +1,6 @@
 "use client";
+import { EditorMessage, useEditorTranslator } from "./i18n.js";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorHostProvider, useEditorHost, type EditorHost } from "./host.js";
 import { VoicePanel } from "./VoicePanel.js";
@@ -73,10 +75,12 @@ export default function VideoEditor({ userId, host }: { userId: string | null; h
   return <EditorHostProvider value={host}><EditorWorkspace userId={userId} /></EditorHostProvider>;
 }
 function EditorWorkspace({ userId }: { userId: string | null }) {
+  const uiT = useEditorTranslator();
+
   const host = useEditorHost(), editorRequest = host.request;
   const buildLabHref = host.generationHref, DEFAULT_LAB_MODULE_ID = host.defaultGenerationModule;
   const initialProjectId = useRef(host.initialProjectId || (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("project") : null));
-  const [timeline, setTimeline] = useState<Timeline>(emptyTimeline);
+  const [timeline, setTimeline] = useState<Timeline>(() => ({ ...emptyTimeline(), title: uiT("Untitled film") }));
   const [media, setMedia] = useState<EditorMedia[]>([]);
   const [projectId, setProjectId] = useState<string | null>(
     initialProjectId.current,
@@ -1058,7 +1062,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         "timeline-backup.json",
       );
     session.current++;
-    const next = emptyTimeline();
+    const next = { ...emptyTimeline(), title: uiT("Untitled film") };
     setExported(null);
     setTimeline(next);
     setMedia([]);
@@ -1407,7 +1411,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         <span className={s.headerDivider} />
         <div className={s.projectTitle}>
           <input
-            aria-label="Project title"
+            aria-label={uiT("Project title")}
             readOnly={readOnly}
             value={timeline.title}
             maxLength={160}
@@ -1418,14 +1422,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           />
           <span>
             <i className={conflict ? s.warningDot : s.savedDot} />
-            {saveState}
+            {<EditorMessage text={saveState} />}
           </span>
         </div>
         <div className={s.headerActions}>
           <button
             className={s.iconButton}
-            title="Undo (Ctrl/⌘ Z)"
-            aria-label="Undo"
+            title={uiT("Undo (Ctrl/⌘ Z)")}
+            aria-label={uiT("Undo")}
             disabled={readOnly || !undoStack.current.length}
             onClick={() => history("undo")}
           >
@@ -1433,8 +1437,8 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           </button>
           <button
             className={s.iconButton}
-            title="Redo"
-            aria-label="Redo"
+            title={uiT("Redo")}
+            aria-label={uiT("Redo")}
             disabled={readOnly || !redoStack.current.length}
             onClick={() => history("redo")}
           >
@@ -1449,13 +1453,13 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             }}
           >
             <Icon name="folder" size={16} />
-            <span>Projects</span>
+            <span><EditorMessage text={"Projects"} /></span>
           </button>
           {host.capabilities.sharing && userId && access === "owner" ? (
             <button
               className={s.secondaryButton}
-              aria-label="Share project"
-              title="Share project"
+              aria-label={uiT("Share project")}
+              title={uiT("Share project")}
               disabled={!ready || Boolean(busy)}
               onClick={async () => {
                 await saveCurrent();
@@ -1468,10 +1472,10 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               }}
             >
               <Icon name="share" size={16} />
-              <span>Share project</span>
+              <span><EditorMessage text={"Share project"} /></span>
             </button>
           ) : null}
-          {host.hookVariants && timeline.mode !== "audiobook" ? <button className={s.secondaryButton} disabled={readOnly || !timeline.clips.length || !ready || Boolean(busy)} onClick={() => { setPlaying(false); setHookOpen(true); setExportOpen(true); }}>3 more hooks</button> : null}
+          {host.hookVariants && timeline.mode !== "audiobook" ? <button className={s.secondaryButton} disabled={readOnly || !timeline.clips.length || !ready || Boolean(busy)} onClick={() => { setPlaying(false); setHookOpen(true); setExportOpen(true); }}><EditorMessage text={"3 more hooks"} /></button> : null}
           <button
             className={s.primaryButton}
             disabled={readOnly || !timeline.clips.length || !ready}
@@ -1482,13 +1486,13 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             }}
           >
             <Icon name="download" size={16} />
-            {timeline.mode === "audiobook" ? "Export audio" : "Export video"}
+            {timeline.mode === "audiobook" ? uiT("Export audio") : uiT("Export video")}
           </button>
         </div>
       </header>
       {notice ? (
         <div className={s.notice} role="status">
-          <span>{notice}</span>
+          <span>{<EditorMessage text={notice} />}</span>
           {conflict && projectId ? (
             <>
               <button
@@ -1500,15 +1504,11 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     "local-timeline.json",
                   )
                 }
-              >
-                Download my edits
-              </button>
-              <button onClick={() => void loadProject(projectId)}>
-                Reload saved project
-              </button>
+              ><EditorMessage text={"Download my edits"} /></button>
+              <button onClick={() => void loadProject(projectId)}><EditorMessage text={"Reload saved project"} /></button>
             </>
           ) : null}
-          <button aria-label="Dismiss message" onClick={() => setNotice("")}>
+          <button aria-label={uiT("Dismiss message")} onClick={() => setNotice("")}>
             <Icon name="close" size={15} />
           </button>
         </div>
@@ -1516,10 +1516,10 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       {busy ? (
         <div className={s.busy} role="status">
           <span className={s.spinner} />
-          {busy}
+          {<EditorMessage text={busy} />}
         </div>
       ) : null}
-      <nav className={s.mobileTabs} aria-label="Editor panels">
+      <nav className={s.mobileTabs} aria-label={uiT("Editor panels")}>
         {(["media", "preview", "properties"] as const).map((view) => (
           <button
             key={view}
@@ -1527,15 +1527,15 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             onClick={() => setMobileView(view)}
           >
             {view === "media"
-              ? "Media & tools"
+              ? uiT("Media & tools")
               : view === "preview"
-                ? "Preview"
-                : "Properties"}
+                ? uiT("Preview")
+                : uiT("Properties")}
           </button>
         ))}
       </nav>
       <div className={s.workspace}>
-        <nav className={s.toolRail} aria-label="Editor tools">
+        <nav className={s.toolRail} aria-label={uiT("Editor tools")}>
           {(
             [
               { id: "media", icon: "media", name: "Media" },
@@ -1556,43 +1556,36 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               }}
             >
               <Icon name={tool.icon} size={21} />
-              <span>{tool.name}</span>
+              <span>{<EditorMessage text={tool.name} />}</span>
             </button>
           ))}
-          <a href={host.agentUrl} className={s.agentLink} title="Build with an AI agent">
+          <a href={host.agentUrl} className={s.agentLink} title={uiT("Build with an AI agent")}>
             <Icon name="help" size={21} />
-            <span>MCP</span>
+            <span><EditorMessage text={"MCP"} /></span>
           </a>
         </nav>
         <aside className={s.mediaPanel}>
           {readOnly ? (
-            <p className={s.panelMessage}>
-              Read-only project. You can play the preview, select clips and
-              inspect the timeline.
-            </p>
+            <p className={s.panelMessage}><EditorMessage text={"Read-only project. You can play the preview, select clips and inspect the timeline."} /></p>
           ) : null}
           <fieldset className={s.readOnlyFields} disabled={readOnly}>
             {replaceId ? (
-              <div className={s.replacing}>
-                Choose a replacement for the selected clip.
-                <button
+              <div className={s.replacing}><EditorMessage text={"Choose a replacement for the selected clip."} /><button
                   onClick={() => {
                     setReplaceId(null);
                     current.current.replaceId = null;
                   }}
-                >
-                  Cancel
-                </button>
+                ><EditorMessage text={"Cancel"} /></button>
               </div>
             ) : null}
             {panel === "media" ? (
               <>
               {timeline.mode === "audiobook" ? <div className={s.audioPlacement}>
-                <label className={s.field}><span>Audio destination</span><select aria-label="Audio destination" value={audioTrack} onChange={event => setAudioTrack(event.target.value)}>
+                <label className={s.field}><span><EditorMessage text={"Audio destination"} /></span><select aria-label={uiT("Audio destination")} value={audioTrack} onChange={event => setAudioTrack(event.target.value)}>
                   {timeline.tracks.filter(track => track.kind === "audio" && !track.locked).map(track => <option key={track.id} value={track.id}>{track.name}</option>)}
                 </select></label>
-                <label className={s.checkField}><input type="checkbox" checked={appendAudio} onChange={event => setAppendAudio(event.target.checked)} />Append audio in sequence</label>
-                <p className={s.mutedHint}>{appendAudio ? "Files are added in selection order at the end of this layer." : "Audio is inserted at the playhead. Drag clips to overlap voices."}</p>
+                <label className={s.checkField}><input type="checkbox" checked={appendAudio} onChange={event => setAppendAudio(event.target.checked)} /><EditorMessage text={"Append audio in sequence"} /></label>
+                <p className={s.mutedHint}>{appendAudio ? uiT("Files are added in selection order at the end of this layer.") : uiT("Audio is inserted at the playhead. Drag clips to overlap voices.")}</p>
               </div> : null}
               {host.capture && userId && timeline.mode !== "audiobook" ? <CapturePanel key={projectId || "draft"} onBrandFont={customFont => { commit(t => applyEditorOperations(t, [{ type: "set_brand", brand: { ...t.brand, customFont } }])); }} onCapture={result => {
                 if (current.current.access === "read") throw new Error("This project is read-only. Captured files remain in Library.");
@@ -1620,15 +1613,12 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             {panel === "audio" ? <>{host.silenceAnalysis ? <SilencePanel timeline={timeline} selectedId={selectedId || undefined} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}<MusicPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onProject={acceptCloudProject} onError={showError} />{host.duckingAnalysis ? <AudioDuckingPanel timeline={timeline} readOnly={access === "read"} onSave={saveForAudioAnalysis} onTimeline={commit} onSeek={seek} onError={showError} /> : null}{host.localSpeech ? <VoicePanel onUse={item => useMedia(item, undefined, "voice")} /> : null}<EditorAudioPanel timeline={timeline} media={media} authenticated={Boolean(userId)} onTimeline={changes => {
               if (commit(t => ({ ...t, ...changes })) && changes.mode === "audiobook") setFormat("mp3");
             }} onCover={chooseCover} onUploadCover={uploadCover} onError={showError} /></> : null}
-            {panel === "generate" ? host.cloudGeneration ? host.cloudGeneration.ownerOnly && access !== "owner" ? <section><h2>Cloud shots</h2><p>Only the project owner can generate and attach Cloud shots.</p></section> : <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (
+            {panel === "generate" ? host.cloudGeneration ? host.cloudGeneration.ownerOnly && access !== "owner" ? <section><h2><EditorMessage text={"Cloud shots"} /></h2><p><EditorMessage text={"Only the project owner can generate and attach Cloud shots."} /></p></section> : <CloudShotPanel key={projectId || "new"} projectId={projectId} timeline={timeline} onCreate={createCloudShot} onSave={saveForCloud} onSaveShot={saveCloudShot} onUpdated={acceptCloudProject} /> : (
               <>
                 <div className={s.panelHeading}>
-                  <h2>Make something new</h2>
+                  <h2><EditorMessage text={"Make something new"} /></h2>
                 </div>
-                <p className={s.panelIntro}>
-                  From an idea to the next scene. Create with the models in your
-                  Lab.
-                </p>
+                <p className={s.panelIntro}><EditorMessage text={"From an idea to the next scene. Create with the models in your Lab."} /></p>
                 <div className={s.generationList}>
                   {[
                     {
@@ -1664,39 +1654,28 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                         <Icon name={g.icon} size={22} />
                       </span>
                       <span>
-                        <strong>{g.title}</strong>
-                        <small>{g.text}</small>
+                        <strong>{<EditorMessage text={g.title} />}</strong>
+                        <small>{<EditorMessage text={g.text} />}</small>
                       </span>
                       <Icon name="arrow" size={17} />
                     </button>
                   ))}
                 </div>
-                <p className={s.mutedHint}>
-                  Uses your existing models and credits. Review the cost in Lab
-                  before generating, then add the result to your timeline.
-                </p>
+                <p className={s.mutedHint}><EditorMessage text={"Uses your existing models and credits. Review the cost in Lab before generating, then add the result to your timeline."} /></p>
               </>
             ) : null}
             {panel === "text" ? (
               <>
                 <div className={s.panelHeading}>
-                  <h2>Say it your way</h2>
+                  <h2><EditorMessage text={"Say it your way"} /></h2>
                 </div>
-                <p className={s.panelIntro}>
-                  Add a title, a call to action, or a caption. Edit the words
-                  and style on the right.
-                </p>
+                <p className={s.panelIntro}><EditorMessage text={"Add a title, a call to action, or a caption. Edit the words and style on the right."} /></p>
                 <button
                   className={s.titlePreset}
                   onClick={() => addTitle("Your story.\nYour way.")}
                 >
-                  <b>
-                    Your story.
-                    <br />
-                    Your way.
-                  </b>
-                  <span>
-                    Add a title <Icon name="plus" size={16} />
+                  <b><EditorMessage text={"Your story."} /><br /><EditorMessage text={"Your way."} /></b>
+                  <span><EditorMessage text={"Add a title"} /><Icon name="plus" size={16} />
                   </span>
                 </button>
                 <button
@@ -1704,8 +1683,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                   onClick={() =>
                     addTitle("A little context goes a long way.", true)
                   }
-                >
-                  A little context goes a long way.<span>Add a subtitle</span>
+                ><EditorMessage text={"A little context goes a long way."} /><span><EditorMessage text={"Add a subtitle"} /></span>
                 </button>
                 <button
                   className={s.secondaryButton}
@@ -1714,19 +1692,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     fileInput.current?.click();
                   }}
                 >
-                  <Icon name="upload" size={16} />
-                  Add your logo
-                </button>
-                <p className={s.mutedHint}>
-                  Upload a transparent PNG, move it to an overlay layer, and
-                  adjust its size in Clip properties.
-                </p>
+                  <Icon name="upload" size={16} /><EditorMessage text={"Add your logo"} /></button>
+                <p className={s.mutedHint}><EditorMessage text={"Upload a transparent PNG, move it to an overlay layer, and adjust its size in Clip properties."} /></p>
               </>
             ) : null}
             {panel === "captions" ? (
               <>
                 <div className={s.panelHeading}>
-                  <h2>Every word, on screen</h2>
+                  <h2><EditorMessage text={"Every word, on screen"} /></h2>
                 </div>
                 <p className={s.panelIntro}>
                   {host.transcriptionDescription || "Turn a voiceover or a clip’s speech into editable captions with Gemini 3.5 Transcribe."}
@@ -1739,18 +1712,18 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 </div>
                 <TextStylePicker captionsOnly value={captionStyle} onChange={setCaptionStyle} />
                 <label className={s.field}>
-                  <span>Language</span>
+                  <span><EditorMessage text={"Language"} /></span>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                   >
-                    {!host.localSpeech ? <option value="auto">Detect automatically</option> : null}
-                    <option value="uk">Ukrainian</option>
-                    <option value="en">English</option>
-                    {!host.localSpeech ? <><option value="es">Spanish</option>
-                    <option value="de">German</option>
-                    <option value="fr">French</option>
-                    <option value="pl">Polish</option></> : null}
+                    {!host.localSpeech ? <option value="auto">{uiT("Detect automatically")}</option> : null}
+                    <option value="uk">{uiT("Ukrainian")}</option>
+                    <option value="en">{uiT("English")}</option>
+                    {!host.localSpeech ? <><option value="es">{uiT("Spanish")}</option>
+                    <option value="de">{uiT("German")}</option>
+                    <option value="fr">{uiT("French")}</option>
+                    <option value="pl">{uiT("Polish")}</option></> : null}
                   </select>
                 </label>
                 <button
@@ -1767,42 +1740,35 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 >
                   <Icon name="sparkle" size={16} />
                   {transcription
-                    ? "Transcribing…"
-                    : `Generate captions${captionPrice !== null ? ` · ${captionPrice} credits` : ""}`}
+                    ? uiT("Transcribing…")
+                    : uiT("Generate captions{p0}", {p0: String(captionPrice !== null ? ` · ${captionPrice} credits` : "")})}
                 </button>
                 {captionFeedback ? (
                   <div className={s.captionFeedback} data-kind={captionFeedback.kind} role={captionFeedback.kind === "error" ? "alert" : "status"}>
-                    <strong>{captionFeedback.kind === "success" ? "Captions added" : captionFeedback.kind === "error" ? "Caption generation needs attention" : "Generating captions"}</strong>
+                    <strong>{captionFeedback.kind === "success" ? uiT("Captions added") : captionFeedback.kind === "error" ? uiT("Caption generation needs attention") : uiT("Generating captions")}</strong>
                     <p>{captionFeedback.text}</p>
                   </div>
                 ) : null}
-                {!host.capabilities.transcription ? <p className={s.mutedHint}>Import a transcript with real word timings, or an SRT file. Local speech providers can be configured separately.</p> : !userId ? (
-                  <p className={s.mutedHint}>
-                    Sign in to generate captions. You can import SRT below.
-                  </p>
+                {!host.capabilities.transcription ? <p className={s.mutedHint}><EditorMessage text={"Import a transcript with real word timings, or an SRT file. Local speech providers can be configured separately."} /></p> : !userId ? (
+                  <p className={s.mutedHint}><EditorMessage text={"Sign in to generate captions. You can import SRT below."} /></p>
                 ) : (
-                  <p className={s.mutedHint}>
-                    Transcribes the original source; captions follow this clip’s
-                    trim and speed.
-                  </p>
+                  <p className={s.mutedHint}><EditorMessage text={"Transcribes the original source; captions follow this clip’s trim and speed."} /></p>
                 )}
-                <div className={s.fieldDivider}>Or import your captions</div>
-                <p className={s.mutedHint}>JSON from Lab preserves word timings. New captions use large text and up to 3 words per phrase; SRT keeps its original lines.</p>
+                <div className={s.fieldDivider}><EditorMessage text={"Or import your captions"} /></div>
+                <p className={s.mutedHint}><EditorMessage text={"JSON from Lab preserves word timings. New captions use large text and up to 3 words per phrase; SRT keeps its original lines."} /></p>
                 <button
                   className={s.secondaryButton}
                   onClick={() => srtInput.current?.click()}
                 >
-                  <Icon name="upload" size={16} />
-                  Import SRT or JSON
-                </button>
+                  <Icon name="upload" size={16} /><EditorMessage text={"Import SRT or JSON"} /></button>
                 <label className={s.field}>
-                  <span>Paste SRT or JSON</span>
+                  <span><EditorMessage text={"Paste SRT or JSON"} /></span>
                   <textarea
                     value={srt}
                     onChange={(e) => setSrt(e.target.value)}
                     rows={6}
                     placeholder={
-                      "1\n00:00:00,000 --> 00:00:02,000\nYour first line"
+                      uiT("1\n00:00:00,000 --> 00:00:02,000\nYour first line")
                     }
                   />
                 </label>
@@ -1822,9 +1788,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                       showError((e as Error).message);
                     }
                   }}
-                >
-                  Add captions to timeline
-                </button>
+                ><EditorMessage text={"Add captions to timeline"} /></button>
                 <button
                   className={s.textButton}
                   onClick={() =>
@@ -1833,9 +1797,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                       `${timeline.title}.srt`,
                     )
                   }
-                >
-                  Download captions as SRT
-                </button>
+                ><EditorMessage text={"Download captions as SRT"} /></button>
               </>
             ) : null}
           </fieldset>
@@ -1843,9 +1805,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         <section className={s.previewColumn}>
           <div className={s.previewHeader}>
             <span>
-              <i />
-              Preview
-            </span>
+              <i /><EditorMessage text={"Preview"} /></span>
             <button onClick={() => setSelectedId(null)}>
               {timeline.width === timeline.height
                 ? "1:1"
@@ -1873,14 +1833,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           <div className={s.transport}>
             <button
               className={s.iconButton}
-              aria-label="Go to start"
+              aria-label={uiT("Go to start")}
               onClick={() => seek(0)}
             >
               <Icon name="skip" size={17} />
             </button>
             <button
               className={s.playButton}
-              aria-label={playing ? "Pause" : "Play"}
+              aria-label={playing ? uiT("Pause") : uiT("Play")}
               disabled={!timeline.clips.length}
               onClick={() => {
                 if (time >= timelineDuration(timeline)) setTime(0);
@@ -1894,7 +1854,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               <span> / {formatTime(timelineDuration(timeline))}</span>
             </span>
             <input
-              aria-label="Seek video"
+              aria-label={uiT("Seek video")}
               type="range"
               min="0"
               max={timelineDuration(timeline) || 1}
@@ -1902,7 +1862,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               value={time}
               onChange={(e) => seek(Number(e.target.value))}
             />
-            <span className={s.previewHint}>Fit</span>
+            <span className={s.previewHint}><EditorMessage text={"Fit"} /></span>
           </div>
         </section>
         <fieldset className={s.readOnlyFields} disabled={readOnly}>
@@ -1977,25 +1937,23 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             className={s.generationModal}
             role="dialog"
             aria-modal="true"
-            aria-label="Generate media in Lab"
+            aria-label={uiT("Generate media in Lab")}
             ref={modal}
           >
             <div className={s.modalHeader}>
               <div>
                 <Icon name="sparkle" />
-                <strong>Create in Lab</strong>
-                <span>
-                  Generate, then add your favorite take to the timeline.
-                </span>
+                <strong><EditorMessage text={"Create in Lab"} /></strong>
+                <span><EditorMessage text={"Generate, then add your favorite take to the timeline."} /></span>
               </div>
               <button
-                aria-label="Close generation"
+                aria-label={uiT("Close generation")}
                 onClick={() => setGeneration(null)}
               >
                 <Icon name="close" />
               </button>
             </div>
-            <iframe ref={iframe} src={generation} title="Lab generation form" />
+            <iframe ref={iframe} src={generation} title={uiT("Lab generation form")} />
           </div>
         </div>
       ) : null}
@@ -2030,13 +1988,13 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             className={s.dialog}
             role="dialog"
             aria-modal="true"
-            aria-label="Editor projects"
+            aria-label={uiT("Editor projects")}
             ref={modal}
           >
             <div className={s.modalHeader}>
-              <h2>Your editor projects</h2>
+              <h2><EditorMessage text={"Your editor projects"} /></h2>
               <button
-                aria-label="Close projects"
+                aria-label={uiT("Close projects")}
                 onClick={() => setOpenProjects(false)}
               >
                 <Icon name="close" />
@@ -2048,16 +2006,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                 disabled={Boolean(busy)}
                 onClick={() => void newProject()}
               >
-                <Icon name="plus" size={16} />
-                New project
-              </button>
+                <Icon name="plus" size={16} /><EditorMessage text={"New project"} /></button>
               {userId ? (
                 <>
                   <div className={s.sharingForm}>
                     <label className={s.field}>
-                      <span>Projects</span>
+                      <span><EditorMessage text={"Projects"} /></span>
                       <select
-                        aria-label="Project list"
+                        aria-label={uiT("Project list")}
                         value={projectScope}
                         onChange={(e) => {
                           const scope = e.target.value as "owned" | "shared";
@@ -2065,11 +2021,11 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                           void listProjects(0, scope);
                         }}
                       >
-                        <option value="owned">My projects</option>
-                        <option value="shared">Shared with me</option>
+                        <option value="owned">{uiT("My projects")}</option>
+                        <option value="shared">{uiT("Shared with me")}</option>
                       </select>
                     </label>
-                    <a href="/shared">Open Shared section</a>
+                    <a href="/shared"><EditorMessage text={"Open Shared section"} /></a>
                   </div>
                   <div className={s.projectList}>
                     {projects.map((p) => (
@@ -2098,20 +2054,15 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                       </button>
                     ))}
                     {projectCursor !== null ? (
-                      <button onClick={() => void listProjects(projectCursor)}>
-                        Load more projects
-                      </button>
+                      <button onClick={() => void listProjects(projectCursor)}><EditorMessage text={"Load more projects"} /></button>
                     ) : null}
                   </div>
                 </>
               ) : (
                 <p className={s.panelMessage}>
-                  <a href="/login?next=/video-editor">Sign in</a> to save
-                  projects online and collaborate with an AI agent. Your current
-                  draft stays in this browser.
-                </p>
+                  <a href="/login?next=/video-editor"><EditorMessage text={"Sign in"} /></a><EditorMessage text={"to save projects online and collaborate with an AI agent. Your current draft stays in this browser."} /></p>
               )}
-              <div className={s.fieldDivider}>Project file</div>
+              <div className={s.fieldDivider}><EditorMessage text={"Project file"} /></div>
               {host.portableBundles && userId ? <>
                 <input ref={bundleInput} type="file" accept=".zip,application/zip" hidden onChange={event => {
                   const file = event.currentTarget.files?.[0]; event.currentTarget.value = "";
@@ -2134,9 +2085,9 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                       downloadBlob(await host.portableBundles!.export(current.current.projectId, current.current.revision), `${timeline.title.replace(/[/\\]/g, "-")}.v4v.zip`);
                     } catch (error) { showError((error as Error).message); } finally { setBusy(""); }
                   })();
-                }}>Download project with media</button>
-                <button className={s.secondaryButton} disabled={Boolean(busy)} onClick={() => bundleInput.current?.click()}>Open project ZIP</button>
-                <p className={s.mutedHint}>Move an editable project and its original media between V4V and local Studio. Up to 100 MiB per ZIP.</p>
+                }}><EditorMessage text={"Download project with media"} /></button>
+                <button className={s.secondaryButton} disabled={Boolean(busy)} onClick={() => bundleInput.current?.click()}><EditorMessage text={"Open project ZIP"} /></button>
+                <p className={s.mutedHint}><EditorMessage text={"Move an editable project and its original media between V4V and local Studio. Up to 100 MiB per ZIP."} /></p>
               </> : null}
               <button
                 className={s.secondaryButton}
@@ -2148,9 +2099,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     `${timeline.title}.json`,
                   )
                 }
-              >
-                Download timeline JSON
-              </button>
+              ><EditorMessage text={"Download timeline JSON"} /></button>
               <button
                 className={s.secondaryButton}
                 disabled={readOnly}
@@ -2158,13 +2107,8 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                   projectInput.current?.click();
                   setOpenProjects(false);
                 }}
-              >
-                Import timeline JSON
-              </button>
-              <p className={s.mutedHint}>
-                Project files reference media in your Library or this browser.
-                They do not include the original media files.
-              </p>
+              ><EditorMessage text={"Import timeline JSON"} /></button>
+              <p className={s.mutedHint}><EditorMessage text={"Project files reference media in your Library or this browser. They do not include the original media files."} /></p>
             </div>
           </div>
         </div>
@@ -2175,15 +2119,15 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             className={`${s.dialog} ${hookOpen ? s.hookDialog : ""}`}
             role="dialog"
             aria-modal="true"
-            aria-label="Export video or audio"
+            aria-label={uiT("Export video or audio")}
             ref={modal}
           >
             <div className={s.modalHeader}>
               <h2>
-                {hookOpen ? "Three openings, one film" : exported ? "Ready for the world" : "Give your story a home"}
+                {hookOpen ? uiT("Three openings, one film") : exported ? uiT("Ready for the world") : uiT("Give your story a home")}
               </h2>
               <button
-                aria-label="Close export"
+                aria-label={uiT("Close export")}
                 disabled={progress !== null || Boolean(busy)}
                 onClick={() => setExportOpen(false)}
               >
@@ -2201,17 +2145,14 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                   />
                   <p className={s.panelIntro}>
                     {exported.filename} ·{" "}
-                    {(exported.blob.size / 1024 / 1024).toFixed(1)} MB
-                  </p>
+                    {(exported.blob.size / 1024 / 1024).toFixed(1)}<EditorMessage text={"MB"} /></p>
                   <button
                     className={s.primaryButton}
                     onClick={() =>
                       downloadBlob(exported.blob, exported.filename)
                     }
                   >
-                    <Icon name="download" size={17} />
-                    Download video
-                  </button>
+                    <Icon name="download" size={17} /><EditorMessage text={"Download video"} /></button>
                   <div className={s.exportActions}>
                     <button
                       className={s.secondaryButton}
@@ -2222,26 +2163,22 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     >
                       <Icon name="save" size={16} />
                       {exported.assetId
-                        ? "Saved in Library"
-                        : "Save to Library"}
+                        ? uiT("Saved in Library")
+                        : uiT("Save to Library")}
                     </button>
                     {host.capabilities.sharing ? <button
                       className={s.secondaryButton}
                       disabled={!userId || Boolean(busy)}
                       onClick={() => void saveResult(true)}
                     >
-                      <Icon name="share" size={16} />
-                      Create share link
-                    </button> : null}
+                      <Icon name="share" size={16} /><EditorMessage text={"Create share link"} /></button> : null}
                   </div>
                   {!userId ? (
-                    <p className={s.mutedHint}>
-                      Sign in to save to Library or create a share link.
-                    </p>
+                    <p className={s.mutedHint}><EditorMessage text={"Sign in to save to Library or create a share link."} /></p>
                   ) : null}
                   {exported.shareUrl ? (
                     <label className={s.field}>
-                      <span>Your share link</span>
+                      <span><EditorMessage text={"Your share link"} /></span>
                       <input
                         readOnly
                         value={exported.shareUrl}
@@ -2257,42 +2194,37 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                               setNotice("Select and copy the link above."),
                             )
                         }
-                      >
-                        Copy link
-                      </button>
+                      ><EditorMessage text={"Copy link"} /></button>
                     </label>
                   ) : null}
                 </>
               ) : (
                 <>
-                  <p className={s.panelIntro}>
-                    Choose a finished video, an audio mix, or an audiobook with its cover.
-                  </p>
+                  <p className={s.panelIntro}><EditorMessage text={"Choose a finished video, an audio mix, or an audiobook with its cover."} /></p>
                   <div className={s.exportSummary}>
                     <strong>{timeline.title}</strong>
                     <span>
-                      {timeline.width} × {timeline.height} · {timeline.fps} fps
-                      · {formatTime(timelineDuration(timeline))}
+                      {timeline.width} × {timeline.height} · {timeline.fps}<EditorMessage text={"fps ·"} />{formatTime(timelineDuration(timeline))}
                     </span>
                   </div>
                   <label className={s.field}>
-                    <span>File format</span>
+                    <span><EditorMessage text={"File format"} /></span>
                     <select
-                      aria-label="File format"
+                      aria-label={uiT("File format")}
                       disabled={progress !== null}
                       value={format}
                       onChange={(e) =>
                         setFormat(e.target.value as typeof format)
                       }
                     >
-                      <option value="mp4">MP4 · H.264 + AAC</option>
-                      <option value="webm">WebM · VP9 + Opus</option>
-                      <option value="mp3">MP3 · audio with tags & album cover</option>
-                      <option value="mp4-cover">MP4 with cover · audiobook video</option>
+                      <option value="mp4">{uiT("MP4 · H.264 + AAC")}</option>
+                      <option value="webm">{uiT("WebM · VP9 + Opus")}</option>
+                      <option value="mp3">{uiT("MP3 · audio with tags & album cover")}</option>
+                      <option value="mp4-cover">{uiT("MP4 with cover · audiobook video")}</option>
                     </select>
                   </label>
                   {format === "mp3" || format === "mp4-cover" ? <>
-                    <button className={s.textButton} onClick={() => { setExportOpen(false); setPanel("audio"); setMobileView("media"); }}>Edit audio tags & album cover</button>
+                    <button className={s.textButton} onClick={() => { setExportOpen(false); setPanel("audio"); setMobileView("media"); }}><EditorMessage text={"Edit audio tags & album cover"} /></button>
                     <EditorAudioExport key={format} format={format} projectId={projectId} revision={revision} allowed={host.capabilities.audioExport && Boolean(userId) && access === "owner"} hasCover={Boolean(timeline.audioSettings?.coverAssetId)} prepare={async () => {
                       await saveCurrent();
                       if (!current.current.projectId || dirty.current || current.current.conflict) throw new Error("Save the project online before exporting audio.");
@@ -2300,26 +2232,23 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
                     }} />
                   </> : <>
                   <p className={s.mutedHint}>
-                    {host.exportVideo && (!host.backgroundExportOwnerOnly || access === "owner") ? (host.backgroundExportDescription || "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting.") : "Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM."}
+                    {host.exportVideo && (!host.backgroundExportOwnerOnly || access === "owner") ? (host.backgroundExportDescription || "Your computer renders this video in the background. Use Export again to recover the same saved job after reconnecting.") : uiT("Rendered in your browser. Keep this tab open until export finishes. If MP4 is unavailable on your device, use WebM.")}
                   </p>
                   {progress !== null ? (
                     <div className={s.exportProgress} role="status">
                       <progress max="1" value={progress} />
-                      <span>Rendering · {Math.round(progress * 100)}%</span>
+                      <span><EditorMessage text={"Rendering ·"} />{" "}{Math.round(progress * 100)}%</span>
                       <button
                         className={s.textButton}
                         onClick={() => exportAbort.current?.abort()}
-                      >
-                        Cancel export
-                      </button>
+                      ><EditorMessage text={"Cancel export"} /></button>
                     </div>
                   ) : (
                     <button
                       className={s.primaryButton}
                       onClick={() => void renderVideo()}
                     >
-                      <Icon name="download" size={17} />
-                      Export {format.toUpperCase()}
+                      <Icon name="download" size={17} /><EditorMessage text={"Export"} />{format.toUpperCase()}
                     </button>
                   )}
                   </>}
@@ -2327,7 +2256,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
               )}
               {notice ? (
                 <p className={s.modalNotice} role="status">
-                  {notice}
+                  {<EditorMessage text={notice} />}
                 </p>
               ) : null}
               </>}

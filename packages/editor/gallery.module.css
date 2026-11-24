@@ -1,4 +1,4 @@
-.gallery { color: #242624; background: #f8f8f4; font-family: Inter, Arial, sans-serif; min-height: 100%; }
+.gallery { color: #242624; background: #f8f8f4; font-family: var(--font-provid, Inter), Arial, sans-serif; min-height: 100%; }
 .gallery * { box-sizing: border-box; }
 .gallery button, .gallery input { font: inherit; }
 .gallery button, .gallery a { touch-action: manipulation; }
