@@ -5,15 +5,17 @@ import { recipeRemixInputSchema, recipeSceneProps, type RecipeMedia } from "./re
 import { recipePresentationSchema } from "./product-recipe.js";
 import { HYPERFRAMES_PACKAGES } from "./hyperframes.js";
 import { hyperframesScene } from "./hyperframes-scenes.js";
+import { videoLanguageSchema } from "./production-defaults.js";
 
 export const hookVariantsInputSchema = z.object({
-  language: z.enum(["en", "uk"]).default("en"),
+  language: videoLanguageSchema.default("en"),
   openingSeconds: z.number().min(.5).max(3).default(1.5),
   values: recipeRemixInputSchema.shape.values,
   facts: recipeRemixInputSchema.shape.facts,
   variants: z.array(z.object({
     hookId: z.string().min(1).max(80), mediaAssetId: z.string().min(1).max(100).optional(),
     mediaStart: z.number().min(0).max(86400).default(0), presentation: recipePresentationSchema.optional(),
+    localized: z.object({ name: z.string().trim().min(1).max(100), formula: z.string().trim().min(1).max(500) }).strict().optional(),
   }).strict()).length(3),
 }).strict();
 export type HookVariantsInput = z.input<typeof hookVariantsInputSchema>;
@@ -28,7 +30,11 @@ export function planHookVariants(rawTimeline: Timeline, raw: HookVariantsInput, 
   if (new Set(input.variants.map(v => v.hookId)).size !== 3) throw new Error("Choose three different hooks.");
   if (new Set(input.facts.map(f => f.key)).size !== input.facts.length) throw new Error("Supply one verified value per fact.");
   const variants = input.variants.map(binding => {
-    const hook = getProductHook(binding.hookId), title = fillHookFormula(hook, input.language, input.values, input.facts);
+    const hook = getProductHook(binding.hookId), language = new Intl.Locale(input.language).language;
+    if (language !== "en" && language !== "uk" && !binding.localized) throw new Error(`Supply a localized name and formula for hook ${hook.id} in ${input.language}, preserving its placeholders.`);
+    const base = language === "uk" ? "uk" : "en";
+    const title = fillHookFormula(hook, base, input.values, input.facts, binding.localized?.formula);
+    const name = binding.localized?.name || hook.name[base];
     const asset = binding.mediaAssetId ? media.find(a => a.id === binding.mediaAssetId) : undefined;
     if (binding.mediaAssetId && (!asset || asset.kind === "audio")) throw new Error("Import your own image or video before creating hooks.");
     if (hyperframesScene(hook.firstFrame.sceneId)!.requiredMedia && !asset) throw new Error(`Hook ${hook.id} needs your product image or video.`);
@@ -41,11 +47,11 @@ export function planHookVariants(rawTimeline: Timeline, raw: HookVariantsInput, 
       props.wordTimes = Array.from({ length: words }, (_, i) => i * Math.min(hook.timing.revealEnd, openingSeconds - .2) / Math.max(1, words - 1));
     }
     hyperframesScene(hook.firstFrame.sceneId)!.schema.parse(props);
-    const track = trackSchema.parse({ id: newId(), name: `Hook · ${hook.name[input.language]}`.slice(0, 80), kind: "visual" });
-    const clip = clipSchema.parse({ id: newId(), trackId: track.id, kind: "motion", name: hook.name[input.language], start: 0, duration: openingSeconds,
+    const track = trackSchema.parse({ id: newId(), name: `Hook · ${name}`.slice(0, 80), kind: "visual" });
+    const clip = clipSchema.parse({ id: newId(), trackId: track.id, kind: "motion", name, start: 0, duration: openingSeconds,
       trimStart: binding.mediaStart, sourceDuration: asset?.kind === "video" ? asset.duration : undefined,
       motion: { blockId: HYPERFRAMES_PACKAGES.find(p => p.id === hook.firstFrame.sceneId)!.blockId, htmlPackageId: hook.firstFrame.sceneId, mediaAssetId: binding.mediaAssetId, props } });
-    const variant = timelineSchema.parse({ ...timeline, version: 2, title: `${timeline.title} · ${hook.name[input.language]}`.slice(0, 160), tracks: [...timeline.tracks, track], clips: [...timeline.clips, clip] });
+    const variant = timelineSchema.parse({ ...timeline, version: 2, title: `${timeline.title} · ${name}`.slice(0, 160), tracks: [...timeline.tracks, track], clips: [...timeline.clips, clip] });
     return { hookId: hook.id, title, openingClipId: clip.id, timeline: variant };
   });
   return { openingFrames, openingSeconds, totalFrames, variants, factSources: input.facts,

@@ -1,0 +1,11 @@
+# Project versions and production defaults
+
+A version 2 brand kit saves reusable production choices with its colors, font and logo. Use `defaults` in `save_brand_kit` for the voice ID and delivery line, music track ID, caption preset and overrides, avatar ID, languages, tone, CTA and product links. Existing version 1 kits remain readable. In V4V MCP, pass the `capture` object from `capture_product` instead of project details to start from site colors and owned Library media. Review the captured logo and font rights before publication.
+
+Returning factory runs expose the previous kit in `brandKitId` and its settings in `productionDefaults`. The newest kit with production defaults is used unless `brand_kit_id` is supplied. Use those settings to write and assemble the film. Apply the kit to the new project and omit the caption style preset when adding timed captions to inherit its style. In V4V, applying a kit also inserts an included music track when the timeline has room and a free music layer. Quotes and generation permissions still apply to speech and avatar media.
+
+Call `reframe_editor_project` with the desired even pixel dimensions to branch the source project. Timing and source media are preserved. Review the identified `cannotFit` clips. The `launch-sequence`, `data-story`, `website-showcase`, `timeline-steps` and `profile-card` scene planners require a 16:9 canvas.
+
+For a V4V language version, call `translate_editor_project` in dry-run mode to read editable copy and the saved voice. Supply translated fields. For a voiced version, send `narration_text` to quote the exact speech request, get approval, and use the approved speech operation. Pass the owned narration file and actual source-time caption cues to `translate_editor_project`. Saving creates a new project with retimed scenes and captions. The workflow supports BCP 47 language tags. For hooks beyond the built-in English and Ukrainian formulas, provide each variant's `localized.name` and `localized.formula`, retaining its original placeholders.
+
+Use `return: "summary"` in `edit_editor_project` and `add_library_music` for revisions, affected IDs and issues. When real narration changes the initial duration, use `repair_factory_run` with `restart_stage: "brief"` before assembly. Preview the measured mix with `preview_factory_audio`.

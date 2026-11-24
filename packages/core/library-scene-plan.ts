@@ -11,8 +11,13 @@ export const libraryScenePlanSchema = z.object({
   voiceClipId: z.string().min(1).max(100).optional(),
   referenceId: z.string().regex(/^[a-z0-9-]{1,100}$/).optional(),
 }).strict();
+const landscapeRecipes = new Set(["launch-sequence", "data-story", "website-showcase", "timeline-steps", "profile-card"]);
+export function isLibraryLandscapeOnly(id: unknown) { return typeof id === "string" && landscapeRecipes.has(id); }
 export function planLibraryScene(timeline: Timeline, raw: z.input<typeof libraryScenePlanSchema>, media: { id: string; kind: string; duration?: number }[]) {
   const input = libraryScenePlanSchema.parse(raw), recipe = libraryRecipe(input.props.recipeId)!;
+  if (isLibraryLandscapeOnly(recipe.id) && Math.abs(timeline.width * 9 - timeline.height * 16) > 16) {
+    throw new Error(`${recipe.id} requires a 16:9 canvas. Choose a different scene for ${timeline.width}×${timeline.height}.`);
+  }
   const reference = input.referenceId ? getLibraryReference(input.referenceId) : undefined;
   if (timeline.clips.some(clip => clip.id === input.id)) throw new Error("This scene ID already exists; edit it at the current revision.");
   if (input.start + input.duration > 7200) throw new Error("Keep the scene within the timeline limit.");
