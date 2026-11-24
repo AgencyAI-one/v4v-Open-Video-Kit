@@ -17,3 +17,13 @@ CLI equivalents: `montage beats --project ID --revision N --file beats.json`, `m
 Generated narration stays one intact take at speed 1. Write the script to fit the duration; ask about unfamiliar names before recording. Do not fix generated narration by swallowing words or speeding it up. Existing recordings may be cleaned only within the user's request. Paid transcription, regeneration and a separate reviewer follow the connected service's normal quote and authorization flow, without automatic paid retries.
 
 Before delivery review real frames, dated factual sources and the final speech. Match the confirmed output languages, preserve clean UI without outlines, and deliver one chosen final video. Local normalized export targets −14 LUFS and validates the encoded file at ±1 LUFS and true peak ≤−1.5 dBTP; pre-encode headroom is −2 dBTP. Browser audio measurements must be reported separately and may not claim a verified encoded true peak without a meter.
+
+## Product, app and lesson pass
+
+`apply_editorial_animation` plans or applies one native pass at the saved revision. Choose `preset: premium|lesson|app`, up to 50 clip IDs on one visual layer and optional `holdImageIds`. The pass preserves existing scale curves and joins. The CLI equivalent is `montage animate --project ID --revision N --file pass.json --apply`.
+
+`align_editor_narration` maps script spans and written-to-spoken aliases onto saved source words. It supports plain Ukrainian and English cardinal phrases through 999. Review unmatched spans and supply a pronunciation alias for other forms. Use `append_editor_audio.take_options` for explicit edge-silence analysis and a 0.5-second opening offset. The default gap in take mode is 0.45 seconds. The usual intact append remains available.
+
+Use `audioSettings.voiceMastering.trackId` for a selected audible narration track in local server export. It normalizes the voice stem to −14.2 LUFS with true-peak headroom before mixdown. `add_library_music` accepts `loopToFit` and `crossfadeSeconds` for a music bed that ends with the film. Listen through the seams and check the relative voice and music levels.
+
+Omit `times` from the local `preview_editor_project` call for one contact sheet with the opening, sampled scene midpoints and ending. Supply twelve or fewer exact timestamps for a targeted review.

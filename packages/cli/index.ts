@@ -3,6 +3,7 @@ import { getMontageQualityGuide, planMontageBeats, montageBeatSchema, compareNar
 import { styleColorsSchema } from "../core/creative-schema.js";
 import { previewProjectStyle } from "../local/style-preview.js";
 import { analyzeProjectUi, rectifyProjectUi, detectProjectScenes } from "../local/montage-inspection.js";
+import { editorialAnimationSchema, planEditorialAnimation } from "../core/editorial-animation.js";
 import { getReviewedLibraryGuide, LIBRARY_RECIPES, REVIEWED_SOURCES, searchReviewedReferences, getLibraryReference } from "../core/reviewed-libraries.js";
 import { planLibraryScene, libraryScenePlanSchema } from "../core/library-scene-plan.js";
 import { techniqueExampleTimeline } from "../core/technique-example.js";
@@ -148,7 +149,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   speech get RUN | cancel RUN        durable local CPU inference
   speech attach RUN --project ID --revision N
   speech captions RUN --project ID --revision N --source-clip ID
-  montage guide|beats|ui|rectify|scenes|compare-voice  quality tools (montage guide for inputs)
+  montage guide|animate|beats|ui|rectify|scenes|compare-voice  quality tools (montage guide for inputs)
   libraries list|guide|references   discover reviewed native compositions
   libraries reference ID           read a reference; does not execute its code
   libraries plan --file JSON       plan native operations (--project, --revision)
@@ -225,6 +226,11 @@ async function main() {
     const p = await store.get(projectId());
     if (p.revision !== revision()) throw new KitError("CONFLICT", "Read the current project revision.");
     const input = arg("file") ? await readJson(path.resolve(arg("file")!)) : {};
+    if (action === "animate") {
+      if (flag("apply") && flag("dry-run")) throw new KitError("INVALID_INPUT", "Choose --apply or --dry-run, not both.");
+      const plan = planEditorialAnimation(p.timeline, editorialAnimationSchema.parse(input));
+      return { ...plan, dryRun: !flag("apply"), ...(flag("apply") && plan.operations.length ? { project: store.view(await store.edit(p.id, p.revision, plan.operations)) } : {}) };
+    }
     if (action === "beats") return planMontageBeats(p.timeline, montageBeatSchema.parse(input));
     if (action === "ui") return analyzeProjectUi(store, p.id, p.revision, arg("asset-id", true)!);
     if (action === "rectify") { const value = z.union([

@@ -4,7 +4,7 @@ These collections ship with Kit; no upstream repositories, installers, accounts 
 
 ## In the editor
 
-Open **Creative → Libraries**. Choose a composition, enter your own headline and beats, select imported images/videos, set timing and placement, then add it to the current timeline. Twenty-eight native compositions cover paper collage, cutouts, a continuous camera, orbital stories, spring panels, particles, painted characters/dialogue, rhythm, presenter layouts, spatial captions, handwriting, painting, scrapbooks, paired screens, score notation, session stories, profile cards, website/product/code walkthroughs, launch sequences, sourced charts, timelines, depth carousels, aurora backgrounds and custom layers. They remain editable motion clips.
+Open **Creative → Libraries**. Choose a composition, enter your own headline and beats, select imported images/videos, set timing and placement, then add it to the current timeline. Native compositions cover paper collage, cutouts, a continuous camera, orbital stories, spring panels, particles, painted characters/dialogue, rhythm, presenter layouts, spatial captions, handwriting, painting, scrapbooks, paired screens, score notation, session stories, profile cards, website/product/code walkthroughs, launch sequences, sourced charts, timelines, depth carousels, aurora backgrounds and custom layers. They remain editable motion clips.
 
 The Styles tab includes ten original treatments: editorial-halftone, continuous-stage, elastic-lab, painted-story, rhythm-notes, presenter-frame, documentary-collage, product-cinema, launch-grid and aurora-depth. Effects include halftone, paper-texture, rgb-split, bloom and ink-outline. Transitions include brush-wipe, paper-tear and thirteen `hf-` shader transitions; the shader transitions require working WebGL and support output up to 4096 pixels per side. Preview and export use the same renderer. Unsupported WebGL produces a visible error: choose a native transition on that device.
 
@@ -35,6 +35,12 @@ Example `scene-plan.json` (supply your actual content):
 ```
 
 Custom layers use at most eight distinct media IDs and accept at most 64 rectangles, ellipses, lines, polygons, text or owned images. Positions, dimensions, text lengths, opacity, colors and motion are bounded. Motion choices are still, reveal, spring, float, orbit, pulse and pan. Image nodes refer to owned media IDs; no URL/path is accepted. Project/bundle remapping preserves these references. Charts require values and their source. Thirty-one painted expressions use reviewed MIT sampling functions with deterministic timeline time.
+
+## Product, app and lesson compositions
+
+Choose **Product, app and lesson** in the Libraries collection filter. The [video recipes](../skills/v4v-video/SKILL.md) name the registered layouts, input requirements and review steps. Look up an individual layout with `get_creative_item`. Pass its data to `plan_library_scene` and apply the resulting operations at the saved revision. The local Studio accepts the same options in **Composition settings**.
+
+The layout’s `props.editorial` can include normalized image-coordinate marks and dimension endpoints, optional count values, a focal point, card crops and timed icons. The planner resolves optional `wordIndex` cues using a saved `voiceClipId`. Image and video windows use owned media IDs in asset-slot order. Video advances at source time inside a cascade. Original assets and narration are preserved.
 
 ## Source and capability boundaries
 

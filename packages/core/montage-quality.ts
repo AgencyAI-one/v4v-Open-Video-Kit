@@ -35,10 +35,24 @@ export function montageReviewTimes(timeline:Timeline,count=12) {
   count=Math.max(8,Math.min(12,Math.floor(count)));const last=Math.max(0,duration-1/timeline.fps);
   return [...new Set(Array.from({length:count},(_,i)=>Math.round(last*i/(count-1)*timeline.fps)/timeline.fps))];
 }
-export function compactSpeechCaptions(words:z.input<typeof captionWordSchema>[],maxWords=3){
- const parsed=z.array(captionWordSchema).max(20000).parse(words);if(!Number.isInteger(maxWords)||maxWords<1||maxWords>3)throw new Error("Use one to three words per caption.");
- const cues:Array<{start:number;end:number;text:string;words:typeof parsed}>=[];let group:typeof parsed=[];
- for(const word of parsed){if(group.length&&(group.length>=maxWords||word.start-group.at(-1)!.end>.5)){cues.push({start:group[0].start,end:group.at(-1)!.end,text:group.map(w=>w.text).join(" "),words:group});group=[];}group.push(word);}if(group.length)cues.push({start:group[0].start,end:group.at(-1)!.end,text:group.map(w=>w.text).join(" "),words:group});return cues;
+export function compactSpeechCaptions(words: z.input<typeof captionWordSchema>[], maxWords = 3) {
+  const parsed = z.array(captionWordSchema).max(20000).parse(words);
+  if (!Number.isInteger(maxWords) || maxWords < 1 || maxWords > 3) throw new Error("Use one to three words per caption.");
+  if (parsed.some((word, index) => word.end <= word.start || index > 0 && word.start < parsed[index - 1].start)) throw new Error("Use genuine word timings in source order.");
+  const cues: { start: number; end: number; text: string; words: typeof parsed }[] = [];
+  let group: typeof parsed = [];
+  const flush = (nextStart?: number) => {
+    const start = group[0].start, spokenEnd = Math.max(...group.map(word => word.end));
+    cues.push({ start, end: nextStart === undefined ? spokenEnd : Math.max(spokenEnd, Math.min(nextStart, start + 1.1)), text: group.map(word => word.text).join(" "), words: group });
+    group = [];
+  };
+  for (const word of parsed) {
+    const last = group.at(-1);
+    if (last && (group.length >= maxWords || /[,.;:!?…]["'”’)]*$/.test(last.text) || word.start - last.end > .5 || word.end - group[0].start > 1.1 || [...group.map(item => item.text), word.text].join(" ").length > 24)) flush(word.start);
+    group.push(word);
+  }
+  if (group.length) flush();
+  return cues;
 }
 export const voiceComparisonSchema=z.object({script:z.string().min(1).max(40000),transcript:z.string().min(1).max(40000),names:z.array(z.object({written:z.string().min(1).max(100),spoken:z.string().min(1).max(160).optional(),confirmed:z.boolean().default(false)}).strict()).max(40).default([])}).strict();
 export function compareNarrationText(raw:z.input<typeof voiceComparisonSchema>){
@@ -51,4 +65,4 @@ export function compareNarrationText(raw:z.input<typeof voiceComparisonSchema>){
  const names=input.names.map(name=>({...name,heardAsWritten:wordKey(input.transcript).includes(wordKey(name.written)),requiresPronunciationConfirmation:!name.confirmed}));
  return {status:differences.length?"repair":names.some(name=>!name.confirmed)?"unverified":"text_match",scriptWords:a.length,transcriptWords:b.length,editDistance:previous[b.length],differences:differences.reverse(),names,limitations:"Text matching does not prove pronunciation stress, natural delivery, audio synchronization or voice quality. No retake is submitted or approved by this comparison."};
 }
-export function getMontageQualityGuide(){return {version:1,taste:MONTAGE_TASTE_POLICY,criteria:MONTAGE_CRITERIA,tools:["plan_montage_beats","plan_compact_captions","analyze_ui_regions","rectify_ui_region","detect_media_scenes","compare_narration_transcript","preview_editor_project"],review:{frames:"8–12 actual saved-revision frames in one contact sheet; include the opening and cover the full film",answers:"yes / no / unknown with actual evidence; unknown evidence cannot be called passed",passes:["content","finish"],maxRepairRounds:2},recordingHypotheses:{validated:false,note:"Evaluate on selected real recordings; do not apply destructive cleanup or promise quality from synthetic examples."},spending:"Planning, crop geometry, scene detection and text comparison are local. Transcription, paid multimodal reviewers and retakes use the existing quote/consent workflow."};}
+export function getMontageQualityGuide(){return {version:1,taste:MONTAGE_TASTE_POLICY,criteria:MONTAGE_CRITERIA,tools:["plan_montage_beats","apply_editorial_animation","align_editor_narration","plan_compact_captions","analyze_ui_regions","rectify_ui_region","detect_media_scenes","compare_narration_transcript","preview_editor_project"],review:{frames:"8–12 actual saved-revision frames in one contact sheet; include the opening and cover the full film",answers:"yes / no / unknown with actual evidence; unknown evidence cannot be called passed",passes:["content","finish"],maxRepairRounds:2},recordingHypotheses:{validated:false,note:"Evaluate on selected real recordings; do not apply destructive cleanup or promise quality from synthetic examples."},spending:"Planning, crop geometry, scene detection and text comparison are local. Transcription, paid multimodal reviewers and retakes use the existing quote/consent workflow."};}

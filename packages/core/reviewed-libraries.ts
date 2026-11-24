@@ -5,7 +5,8 @@ import { libraryScenePropsSchema } from "./library-scene-props.js";
 
 export { LIBRARY_RECIPES, REVIEWED_SOURCES, REVIEWED_SHADER_IDS };
 export const libraryRecipe = (id: string) => LIBRARY_RECIPES.find(recipe => recipe.id === id);
-export const reviewedSource = (id: string) => REVIEWED_SOURCES.find(source => source.id === id);
+const originalEditorial = { id: "kit-editorial", repository: "https://github.com/AgencyAI-one/v4v-Open-Video-Kit", license: "Apache-2.0", integration: "original", note: "Original Kit compositions and icon geometry. No reference production code or media is included." } as const;
+export const reviewedSource = (id: string) => id === originalEditorial.id ? originalEditorial : REVIEWED_SOURCES.find(source => source.id === id);
 export const REVIEWED_LIBRARY_AGENT_POLICY = "For collage, continuous-camera, physics, painted characters, launch treatments and shader transitions, read get_reviewed_library_guide. Distinguish executable native recipes from reference metadata. plan_library_scene returns bounded native operations. Do not download or run upstream HTML, JS, installers or music code. Preserve the user's brief, owned media, timing and spending approval.";
 export function getLibraryReference(id: string) {
   const item = UPSTREAM_CREATIVE_INVENTORY.find(entry => entry.id === id);
@@ -22,7 +23,7 @@ export function creativeAgentPrompt(kind: "recipe" | "reference", id: string, la
 }
 export function getReviewedLibraryGuide() {
   return {
-    version: 1, checkedAt: "2026-11-08", sources: REVIEWED_SOURCES, recipes: LIBRARY_RECIPES,
+    version: 1, checkedAt: "2026-11-08", sources: [...REVIEWED_SOURCES, originalEditorial], recipes: LIBRARY_RECIPES,
     shaderTransitions: REVIEWED_SHADER_IDS, upstreamReferenceCount: UPSTREAM_CREATIVE_INVENTORY.length,
     runtime: "Bundled native Canvas compositions, reviewed static shaders and existing isolated HyperFrames. No upstream installer, arbitrary HTML, JS, shell or music-code execution.",
     propsSchema: z.toJSONSchema(libraryScenePropsSchema, { io: "input", target: "draft-7" }),

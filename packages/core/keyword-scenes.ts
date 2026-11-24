@@ -21,6 +21,8 @@ export const keywordScenePlanSchema = z.object({
     transition: beatTransitionSchema.nullable().optional(),
     continueCard: z.boolean().optional(),
   }).strict()).min(1).max(100),
+  cutTiming: z.object({ leadSeconds: z.number().min(0).max(1).default(.1), snapSeconds: z.number().min(.01).max(1).default(.05), minimumSceneSeconds: z.number().min(.04).max(10).default(1.2) }).strict().optional(),
+  counterEndAtSentence: z.boolean().default(false),
   maxHoldSeconds: z.number().finite().min(.5).max(10).default(1.5),
 }).strict();
 export type KeywordScenePlan = z.input<typeof keywordScenePlanSchema>;
@@ -42,10 +44,11 @@ export function buildKeywordScenes(timeline: Timeline, raw: KeywordScenePlan) {
     if (beat.keyword && normalize(beat.keyword) !== normalize(word.text)) throw new Error(`Keyword ${beat.keyword} does not match word ${beat.wordIndex}: ${word.text}.`);
     if (word.start < voice.trimStart - .000001 || word.start >= sourceEnd) throw new Error(`Word ${beat.wordIndex} lies outside the narration clip's retained source range.`);
     const sourceTime = word.start, timelineTime = voice.start + (sourceTime - voice.trimStart) / voice.speed;
-    const startFrame = Math.max(Math.ceil(voice.start * timeline.fps - 1e-8), Math.round(timelineTime * timeline.fps));
+    const cut = plan.cutTiming ? Math.round((timelineTime - plan.cutTiming.leadSeconds) / plan.cutTiming.snapSeconds) * plan.cutTiming.snapSeconds : timelineTime;
+    const startFrame = Math.max(Math.ceil(voice.start * timeline.fps - 1e-8), Math.round(cut * timeline.fps));
     return { ...beat, word: word.text, sourceTime, timelineTime, startFrame };
   });
-  const endFrame = Math.round((voice.start + voice.duration) * timeline.fps), minFrames = Math.ceil(.04 * timeline.fps);
+  const endFrame = Math.round((voice.start + voice.duration) * timeline.fps), minFrames = Math.ceil((plan.cutTiming?.minimumSceneSeconds ?? .04) * timeline.fps - 1e-8);
   const clips = beats.map((beat, i) => {
     const durationFrames = (beats[i + 1]?.startFrame ?? endFrame) - beat.startFrame;
     if (durationFrames < minFrames) throw new Error(`Keywords ${i + 1} and ${i + 2} are too close after frame rounding. Choose fewer cuts.`);
@@ -54,8 +57,18 @@ export function buildKeywordScenes(timeline: Timeline, raw: KeywordScenePlan) {
     // Subtract the frame endpoints so start + duration does not drift just past
     // the narration end (e.g. 1.6 + .8), creating an extra export frame.
     const start = beat.startFrame / timeline.fps, duration = (beats[i + 1]?.startFrame ?? endFrame) / timeline.fps - start;
+    const props = { ...beat.props };
+    if (plan.counterEndAtSentence && ["hf-color-card", "hf-screen-focus"].includes(pack.id) && typeof props.counterTo === "number" && props.counterDuration === undefined) {
+      const counterStart = typeof props.counterStart === "number" ? props.counterStart : 0;
+      const sentenceEnd = words.slice(beat.wordIndex).find(word => /[.!?…]["'”’)]*$/.test(word.text));
+      const available = duration - counterStart;
+      if (sentenceEnd && available >= .6) {
+        const end = voice.start + (sentenceEnd.end - voice.trimStart) / voice.speed;
+        props.counterDuration = Math.min(available, Math.max(.6, Math.min(2.2, end - start - counterStart)));
+      }
+    }
     return clipSchema.parse({ id: newId(), kind: "motion", trackId: plan.trackId, name: `${beat.word} · ${pack.name}`, start, duration,
-      motion: { blockId: pack.blockId, htmlPackageId: pack.id, mediaAssetId: beat.mediaAssetId, props: beat.props },
+      motion: { blockId: pack.blockId, htmlPackageId: pack.id, mediaAssetId: beat.mediaAssetId, props },
     });
   });
   for (let i = 0; i < clips.length; i++) if (beats[i].continueCard) {

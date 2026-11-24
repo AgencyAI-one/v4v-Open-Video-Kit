@@ -1,6 +1,8 @@
 import type {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {z} from 'zod';
 import {getMontageQualityGuide,planMontageBeats,montageBeatSchema,compactSpeechCaptions,compareNarrationText,voiceComparisonSchema} from '../core/montage-quality.js';
+import { editorialAnimationSchema, planEditorialAnimation } from '../core/editorial-animation.js';
+import { alignNarrationWords, narrationAlignmentSchema } from '../core/narration-alignment.js';
 import {captionWordSchema} from '../core/schema.js';
 import {analyzeProjectUi,rectifyProjectUi,detectProjectScenes} from '../local/montage-inspection.js';
 import type {ProjectStore} from '../local/project-store.js';
@@ -15,6 +17,28 @@ export function registerMontageQualityTools(server:McpServer,store:ProjectStore)
  server.registerTool('get_montage_quality_guide',{description:'Read shared montage taste, evidence questions, deterministic planning tools and explicit limits. No generation or downloads.',inputSchema:{},annotations:read},()=>result(getMontageQualityGuide));
  server.registerResource('montage-quality','v4v://montage-quality',{title:'Montage quality and taste',mimeType:'application/json'},async uri=>({contents:[{uri:uri.href,mimeType:'application/json',text:JSON.stringify(getMontageQualityGuide())}]}));
  server.registerTool('plan_montage_beats',{description:'Compute frame-aligned visual beats from genuine source word timings, normally 1.5–2.5 seconds. Choose what to show; do not hand-calculate times. Preserves speech and all current edits.',inputSchema:{...args,...montageBeatSchema.shape},annotations:read},input=>result(async()=>{const p=await project(input.project_id,input.revision);const{project_id,revision,...plan}=input;return{projectId:p.id,revision:p.revision,...planMontageBeats(p.timeline,plan)};}));
+ server.registerTool("apply_editorial_animation", {
+  description: "Plan or atomically apply one native animation pass to a selected range of saved scenes. Preserves manual keyframes, transitions and narration. Defaults to dry run.",
+  inputSchema: { ...args, ...editorialAnimationSchema.shape, dry_run: z.boolean().default(true) },
+  annotations: { ...read, readOnlyHint: false },
+ }, input => result(async () => {
+  const p = await project(input.project_id, input.revision);
+  const { project_id: _id, revision, dry_run, ...settings } = input;
+  const plan = planEditorialAnimation(p.timeline, settings);
+  return { revision, dryRun: dry_run, ...plan, ...(!dry_run && plan.operations.length ? { project: store.view(await store.edit(p.id, revision, plan.operations)) } : {}) };
+ }));
+ server.registerTool("align_editor_narration", {
+  description: "Align an authored script to genuine source word timings on an existing narration clip. Accepts written-to-spoken aliases and reports unmatched text without guessing times.",
+  inputSchema: { ...args, source_clip_id: z.string().min(1).max(100), script: narrationAlignmentSchema.shape.script, pronunciation: narrationAlignmentSchema.shape.pronunciation },
+  annotations: read,
+ }, input => result(async () => {
+  const p = await project(input.project_id, input.revision);
+  const voice = p.timeline.clips.find(clip => clip.id === input.source_clip_id && ["audio", "video"].includes(clip.kind));
+  if (!voice) throw new KitError("NOT_FOUND", "Narration clip not found.");
+  return { revision: p.revision, sourceClipId: voice.id, coordinateSpace: "source seconds", ...alignNarrationWords({
+   script: input.script, words: voice.wordTimings.filter(word => word.start >= voice.trimStart && word.end <= voice.trimStart + voice.duration * voice.speed + .001), pronunciation: input.pronunciation,
+  }) };
+ }));
  server.registerTool('plan_compact_captions',{description:'Group genuine source word times into one to three words per phrase. Read-only; apply cues with add_captions and one coherent style. Never invent timestamps.',inputSchema:{...args,source_clip_id:z.string().max(100),words:z.array(captionWordSchema).max(20000).optional(),max_words:z.number().int().min(1).max(3).default(3)},annotations:read},input=>result(async()=>{const p=await project(input.project_id,input.revision),clip=p.timeline.clips.find(c=>c.id===input.source_clip_id);if(!clip||!['audio','video'].includes(clip.kind))throw new KitError('NOT_FOUND','Speech clip not found.');return{projectId:p.id,revision:p.revision,sourceClipId:clip.id,cues:compactSpeechCaptions(input.words||clip.wordTimings,input.max_words),coordinates:'source seconds; apply with sourceClipId through revisioned operations'};}));
  server.registerTool('analyze_ui_regions',{description:'Measure card/screen boundaries on this project’s actual still image, with labelled candidates and source fingerprint. No guessed model coordinates or writes. Ambiguous candidates require inspection.',inputSchema:asset,annotations:read},input=>result(()=>analyzeProjectUi(store,input.project_id,input.revision,input.asset_id)));
  server.registerTool("rectify_ui_region", {

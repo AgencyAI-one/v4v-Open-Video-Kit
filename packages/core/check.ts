@@ -64,3 +64,24 @@ export function snapshotTimes(timeline: Timeline, limit = 12) {
   if (limit === 1) return [times[Math.floor(times.length / 2)]];
   return times.length <= limit ? times : Array.from({ length: limit }, (_, i) => times[Math.round(i * (times.length - 1) / (limit - 1))]);
 }
+
+export function sceneMidpointTimes(timeline: Timeline, limit = 12) {
+  if (!Number.isInteger(limit) || limit < 1) throw new Error("Snapshot limit must be a positive integer.");
+  const tracks = new Set(timeline.tracks.filter(track => track.kind === "visual" && !track.hidden).map(track => track.id));
+  const clips = timeline.clips.filter(clip => tracks.has(clip.trackId));
+  const duration = timelineDuration(timeline);
+  if (!duration || !clips.length) return snapshotTimes(timeline, limit);
+  const last = Math.max(0, Math.ceil(duration * timeline.fps - 1e-8) - 1);
+  const midpoint = (time: number) => Math.min(last, Math.floor(time * timeline.fps + 1e-8)) / timeline.fps;
+  const boundaries = [...new Set(clips.map(clip => clip.start))].sort((a, b) => a - b);
+  const times = boundaries.map((start, index) => midpoint((start + (boundaries[index + 1] ?? duration)) / 2));
+  const sample = new Set([0, ...times, last / timeline.fps]);
+  for (const index of Array.from({ length: limit }, (_, i) => i)) {
+    if (sample.size >= Math.min(8, limit) || limit === 1) break;
+    sample.add(Math.round(last * index / (limit - 1)) / timeline.fps);
+  }
+  const frames = [...sample].sort((a, b) => a - b);
+  if (limit === 1) return [frames[Math.floor(frames.length / 2)]];
+  if (frames.length <= limit) return frames;
+  return Array.from({ length: limit }, (_, i) => frames[Math.round(i * (frames.length - 1) / (limit - 1))]);
+}

@@ -4,7 +4,7 @@ import { constants } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { capturePublicPage, captureOptionsSchema, type CaptureOptions, type CapturePorts } from "./capture.js";
+import { capturePublicPage, captureOptionsSchema, MAX_CAPTURE_IMAGES, type CaptureOptions, type CapturePorts } from "./capture.js";
 import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
 import { KitError } from "./errors.js";
 import { parsePublicUrl } from "./public-network.js";
@@ -66,7 +66,7 @@ export async function capturePageForHost(url: string, output: string, options: C
         finally { await file.close(); }
       };
       const report = JSON.parse((await read("capture.json", 16 * 1024 ** 2)).toString()) as Awaited<ReturnType<typeof capturePublicPage>>;
-      if (report.format !== "v4v-capture" || report.version !== 1 || report.screenshot.file !== "screen.png" || report.assets.length > 8) throw new KitError("INVALID_INPUT", "Invalid capture worker report.");
+      if (report.format !== "v4v-capture" || report.version !== 1 || report.screenshot.file !== "screen.png" || report.assets.length > MAX_CAPTURE_IMAGES) throw new KitError("INVALID_INPUT", "Invalid capture worker report.");
       for (const asset of [report.screenshot, ...report.assets]) {
         if (asset.file !== "screen.png" && !/^images\/[a-f0-9]{64}\.(png|jpg|webp|bmp)$/.test(asset.file)) throw new KitError("INVALID_INPUT", "Invalid capture artifact path.");
         // Images directory is also opened without symlink traversal by checking its canonical parent.

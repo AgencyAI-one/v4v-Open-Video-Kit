@@ -7,6 +7,7 @@ import { sceneLayoutSchema } from "./scene-layout.js";
 import { hyperframesScene } from "./hyperframes-scenes.js";
 import { brandFontSchema } from "./brand-font.js";
 import { libraryNodeSchema, libraryScenePropsSchema } from "./library-scene-props.js";
+import { EDITORIAL_RECIPES, editorialSettingsSchema } from "./editorial-scenes.js";
 import { REVIEWED_SHADER_IDS } from "./reviewed-libraries-data.js";
 export { MOTION_BLOCK_IDS } from "./motion-blocks.js";
 
@@ -17,7 +18,7 @@ export const EFFECT_IDS = ["brightness", "contrast", "saturation", "grayscale", 
 export const ANIMATION_PROPERTIES = ["x", "y", "width", "height", "rotation", "opacity", "scale"] as const;
 const identifier = z.string().min(1).max(100).regex(/^[a-zA-Z0-9:_-]+$/);
 const hex = z.string().regex(/^#[\da-f]{6}$/i);
-const value = z.union([z.string().max(4000), z.number().finite(), z.boolean(), z.array(z.string().max(500)).max(30), z.array(z.number().finite()).max(100), z.array(libraryNodeSchema).max(64)]);
+const value = z.union([z.string().max(4000), z.number().finite(), z.boolean(), z.array(z.string().max(500)).max(30), z.array(z.number().finite()).max(100), z.array(libraryNodeSchema).max(64), editorialSettingsSchema]);
 
 export const effectSchema = z.object({
   id: z.enum(EFFECT_IDS),
@@ -76,6 +77,16 @@ export const motionSchema = z.object({
 }).strict().superRefine((motion, ctx) => {
   const result = (motion.blockId === "library" ? libraryScenePropsSchema : hyperframesScene(motion.htmlPackageId)?.schema || motionPropsSchemas[motion.blockId]).safeParse(motion.props);
   if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: "custom", message: `${motion.blockId}: ${issue.message}`, path: ["props", ...issue.path] });
+  if (result.success && motion.blockId === "library") {
+    const props = libraryScenePropsSchema.parse(motion.props);
+    const editorial = EDITORIAL_RECIPES.find(recipe => recipe.id === props.recipeId);
+    const count = props.assetIds.length || Number(Boolean(motion.mediaAssetId));
+    if (editorial && (count < editorial.minMedia || count > editorial.maxMedia)) ctx.addIssue({ code: "custom", path: ["props", "assetIds"], message: `Supply ${editorial.minMedia}–${editorial.maxMedia} owned media IDs.` });
+    const settings = props.editorial;
+    if (settings && [...settings.marks, ...settings.dimensions, ...settings.windows, ...settings.icons].some(entry => entry.wordIndex !== undefined)) {
+      ctx.addIssue({ code: "custom", path: ["props", "editorial"], message: "Resolve narration word indices with plan_library_scene before saving." });
+    }
+  }
 });
 export const shotSchema = z.object({
   prompt: z.string().trim().min(1).max(10000),

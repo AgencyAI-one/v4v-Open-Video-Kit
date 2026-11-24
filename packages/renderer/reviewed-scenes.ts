@@ -2,6 +2,7 @@ import { libraryScenePropsSchema, librarySceneAssetIds, type LibraryNode } from 
 import { libraryRecipe } from "../core/reviewed-libraries.js";
 import { readableColor } from "../core/color.js";
 import { seededRandom } from "../core/animation.js";
+import { drawEditorialScene } from "./editorial-scenes.js";
 import { samplePaintedExpression } from "./vendor/painted-expressions.js";
 
 export type LibraryMediaFrame = CanvasImageSource & { width: number; height: number };
@@ -51,9 +52,14 @@ function character(c:CanvasRenderingContext2D,x:number,y:number,size:number,time
 }
 
 /** Deterministic Canvas scenes. Every input is schema-checked data; no script or URL is interpreted. */
-export function drawReviewedScene(c:CanvasRenderingContext2D,raw:Record<string,unknown>,time:number,w:number,h:number,media:readonly LibraryMediaFrame[],write:LibraryTextWriter,theme:{background:string;foreground:string;accent:string},seed:number,assetOrder:readonly string[]=[]) {
+export function drawReviewedScene(c:CanvasRenderingContext2D,raw:Record<string,unknown>,time:number,w:number,h:number,media:readonly LibraryMediaFrame[],write:LibraryTextWriter,theme:{background:string;foreground:string;accent:string},seed:number,assetOrder:readonly string[]=[], textStyle?: { duration: number; font: (size: number) => string }) {
   const p=libraryScenePropsSchema.parse(raw),recipe=libraryRecipe(p.recipeId)!;
   const u=Math.min(w,h),bg=p.background||theme.background,fg=p.foreground||theme.foreground,accent=p.accent||theme.accent;
+  if (recipe.renderer === "editorial" && textStyle) {
+    const slots = p.assetIds.length ? p.assetIds.map(id => media[assetOrder.indexOf(id)]) : media;
+    drawEditorialScene(c, p, time, textStyle.duration, w, h, slots, write, { background: bg, foreground: fg, accent }, textStyle.font);
+    return;
+  }
   const t=p.intensity===0?0:time,enter=p.intensity===0?1:clamp(time*2),items=p.items.length?p.items:(p.title?[p.title]:[]),count=Math.max(1,items.length),family=recipe.renderer;
   const ink=(text:string,x:number,y:number,width:number,height:number,size:number,align:CanvasTextAlign='left')=>{c.fillStyle=fg;write(text,x,y,width,height,size,align);};
   if(!p.transparent)panel(c,0,0,w,h,bg,0);

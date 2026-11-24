@@ -36,7 +36,7 @@ it("enforces project media membership and preserves nested asset references acro
   expect(()=>planLibraryScene(emptyTimeline(),{id:"pair",start:0,duration:2,props:{recipeId:"paired-screens",assetIds:["owned-one"]}},media)).toThrow("2–2");
 });
 it("pins all sources and distinguishes native implementations from the 456 non-executable references", () => {
-  expect(REVIEWED_SOURCES).toHaveLength(10);expect(LIBRARY_RECIPES).toHaveLength(28);expect(REVIEWED_SHADER_IDS).toHaveLength(13);
+  expect(REVIEWED_SOURCES).toHaveLength(10);expect(LIBRARY_RECIPES).toHaveLength(41);expect(REVIEWED_SHADER_IDS).toHaveLength(13);
   expect(REVIEWED_SOURCES.every(source=>/^[a-f0-9]{40}$/.test(source.commit))).toBe(true);
   expect(REVIEWED_SOURCES.filter(source=>source.integration==="independent")).toHaveLength(4);
   expect(searchReviewedReferences("",0,100).total).toBe(456);
