@@ -3,6 +3,7 @@ import { TEXT_PRESET_IDS, textPreset } from "./text-style.js";
 import { audioSettingsSchema } from "./audio-settings.js";
 import { legibleInk, resolveMotionStyle, styleBrand } from "./product-style.js";
 import { brandSchema, brandOverrideSchema, styleColorsSchema, transitionSchema, animationSchema, effectSchema, STYLE_VERSION } from "./creative-schema.js";
+import { librarySceneAssetIds } from "./library-scene-props.js";
 import { creativeStyle } from "./library.js";
 import { styleProfileSchema } from "./style-profile.js";
 import { safeAreaProfileSchema } from "./safe-area.js";
@@ -18,6 +19,7 @@ import {
   splitClip,
   timelineSchema,
   trackSchema,
+  type EditorClip,
   type Timeline,
 } from "./schema.js";
 
@@ -89,6 +91,19 @@ export const editorOperationSchema = z.discriminatedUnion("type", [
     })
     .strict(),
 ]);
+function needsMediaTextPanel(text: EditorClip, textIndex: number, media: { clip: EditorClip; index: number }[], layers: ReadonlyMap<string, number>) {
+  const layer = layers.get(text.trackId) ?? -1;
+  return media.some(({ clip, index }) => {
+    const mediaLayer = layers.get(clip.trackId) ?? -1;
+    if (mediaLayer > layer || mediaLayer === layer && index >= textIndex) return false;
+    if (clip.start >= text.start + text.duration || text.start >= clip.start + clip.duration) return false;
+    // Animated or rotated boxes can cross otherwise disjoint static bounds.
+    if (clip.rotation || text.rotation || clip.animations?.length || text.animations?.length) return true;
+    return text.x < clip.x + clip.width && clip.x < text.x + text.width
+      && text.y < clip.y + clip.height && clip.y < text.y + text.height;
+  });
+}
+
 export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
   const operations = z.array(editorOperationSchema).min(1).max(100).parse(raw);
   let timeline = structuredClone(input);
@@ -156,11 +171,16 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
           const clip = timeline.clips.find(c => c.id === t.toClipId)!;
           return clip.styleLocked || timeline.tracks.find(track => track.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id) ? [t] : style.tokens.transition === "cut" ? [] : [{ ...t, kind: style.tokens.transition, ...(colors === "style" ? { accent: style.tokens.accent } : {}) }];
         });
-        timeline.clips = timeline.clips.map(clip => {
+        const layerOrder = new Map(timeline.tracks.flatMap((track, index) => track.hidden || track.kind === "audio" ? [] : [[track.id, index] as const]));
+        const visibleMedia = timeline.clips.flatMap((clip, index) => layerOrder.has(clip.trackId) && clip.opacity > 0
+          && clip.kind !== "audio" && clip.kind !== "text"
+          && (clip.assetId || clip.shot?.resultAssetId || clip.motion?.mediaAssetId || clip.motion?.blockId === "library" && librarySceneAssetIds(clip.motion.props).length > 0) ? [{ clip, index }] : []);
+        timeline.clips = timeline.clips.map((clip, index) => {
           if (clip.styleLocked || timeline.tracks.find(t => t.id === clip.trackId)?.locked || op.clipIds && !op.clipIds.includes(clip.id)) return clip;
           if (clip.motion) return { ...clip, motion: { ...clip.motion, styleId: style.id, styleColors: colors, styleOverrides: op.clipIds && op.overrides ? { ...clip.motion.styleOverrides, ...op.overrides } : clip.motion.styleOverrides } };
           if (clip.kind === "text") {
             const caption = clip.wordTimings.length > 0;
+            const needsPanel = caption || clip.textBackground || needsMediaTextPanel(clip, index, visibleMedia, layerOrder);
             const fontFamily = brand.font || style.tokens.font;
             const foreground = brand.foreground || style.tokens.foreground, accent = brand.accent || style.tokens.accent;
             const backgroundColor = brand.background || style.tokens.background;
@@ -168,9 +188,13 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
               ...clip, ...textPreset(caption ? style.tokens.caption : "title-clean", timeline),
               ...(brand.customFont ? { useBrandFont: true, customFont: undefined } : { useBrandFont: undefined }),
               fontSize: clip.fontSize, fontFamily,
-              color: caption ? legibleInk(backgroundColor, foreground) : foreground,
-              accentColor: caption ? legibleInk(backgroundColor, accent) : accent,
-              ...(caption ? { textBackground: true, backgroundColor, backgroundOpacity: 1 } : {}),
+              color: needsPanel ? legibleInk(backgroundColor, foreground) : foreground,
+              accentColor: needsPanel ? legibleInk(backgroundColor, accent) : accent,
+              ...(needsPanel ? { textBackground: true, backgroundColor, backgroundOpacity: 1 } : {}),
+              ...(!caption && needsPanel ? {
+                backgroundFit: clip.textBackground ? clip.backgroundFit : "text" as const,
+                ...(clip.textBackground ? { backgroundRadius: clip.backgroundRadius } : {}),
+              } : {}),
             };
           }
           return clip;

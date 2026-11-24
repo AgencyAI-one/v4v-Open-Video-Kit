@@ -18,6 +18,8 @@ v4v apply-style signal-type --project PROJECT --revision N --dry-run --root ./wo
 
 MCP: `get_creative_item`, `get_style_format_guide`, `create_style_example`, `apply_style(dry_run=true)`; ресурс `v4v://style-format` має той самий контракт, що tool. `get_creative_item` також повертає точні схеми блоків, ефектів і переходів. Відносні шляхи preview/media належать каталогу пакета, а не довільному сайту.
 
+When applying a style to a text clip layered over media, Kit uses a fitted panel and checks the palette ink against it. Existing text panels keep their fit and radius. Style locks still preserve the complete treatment.
+
 ## Галерея
 
 Візуальна основа: світла редакційна поверхня, один великий фільм і вузький каталог зі справжніми постерами. Структура: вибір → preview → правила/промпт/JSON → редагований приклад. Взаємодія: відео запускається користувачем; зміна вибору замінює один плеєр; пошук і фільтри не змінюють монтаж. На мобільному каталог стає горизонтальним. Модальне вікно редактора показує план застосування до натискання Apply, підтримує Esc і повернення фокусу.
