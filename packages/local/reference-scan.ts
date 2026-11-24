@@ -12,7 +12,7 @@ export async function scanReference(file: string, duration: number, input: unkno
   let previous: Buffer | undefined, beforePrevious: Buffer | undefined, previousHistogram: Float64Array | undefined;
   if (signal?.aborted) throw new KitError("CANCELLED", "Reference analysis cancelled.", 499);
   await new Promise<void>((resolve, reject) => {
-    const child = spawn(process.env.V4V_FFMPEG || "ffmpeg", ["-v", "error", "-xerror", ...SAFE_MEDIA_INPUT, "-i", file, "-an", "-vf", `setpts=PTS-STARTPTS,${duration ? `fps=${options.sampleFps},` : ""}scale=${WIDTH}:${HEIGHT}:flags=area`, ...(!duration ? ["-frames:v", "1"] : []), "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    const child = spawn(process.env.V4V_FFMPEG || "ffmpeg", ["-v", "error", "-xerror", ...SAFE_MEDIA_INPUT, "-i", file, "-map", "0:V:0", "-an", "-vf", `setpts=PTS-STARTPTS,${duration ? `fps=${options.sampleFps}:eof_action=pass,` : ""}scale=${WIDTH}:${HEIGHT}:flags=area`, ...(!duration ? ["-frames:v", "1"] : []), "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"], { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     let pending = Buffer.alloc(0), failure: Error | undefined, stderr = "";
     const stop = (error: Error) => { failure ||= error; child.kill("SIGKILL"); };
     const cancel = () => stop(new KitError("CANCELLED", "Reference analysis cancelled.", 499));

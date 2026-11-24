@@ -57,6 +57,6 @@ export function getReferenceVideoGuide() {
       "Supply the user's own product copy, verified claims and owned media to remix_from_recipe. It defaults to dry run. Genuine narration word timings override approximate recipe cut positions. Review and apply at the saved revision, then inspect frames/audio and export MP4 plus editable ZIP.",
     ],
     reviewSchema: z.toJSONSchema(referenceVideoReviewSchema, { io: "input", target: "draft-7" }),
-    limits: { sourceSeconds: [3, 600], shots: [2, 40], copiedReferenceContent: false, localModelCalls: false, paidAnalysisRequiresQuote: true },
+    limits: { sourceSeconds: [3, 600], analysisSeconds: { exclusiveMinimum: 0, maximum: 600 }, shots: [2, 40], copiedReferenceContent: false, localModelCalls: false, paidAnalysisRequiresQuote: true },
   };
 }

@@ -3,7 +3,7 @@ import { KitError } from "./errors.js";
 import { probeSvg } from "./svg-probe.js";
 
 export const SAFE_MEDIA_INPUT = ["-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,matroska,webm,mp3,wav,ogg,aac,flac,image2,png_pipe,jpeg_pipe,webp_pipe,bmp_pipe,gif"];
-export type MediaProbe = { kind: "video" | "image" | "audio"; duration: number; width?: number; height?: number; hasAudio: boolean; codec: string; mimeType: string; fps?: number };
+export type MediaProbe = { kind: "video" | "image" | "audio"; duration: number; videoDuration?: number; width?: number; height?: number; hasAudio: boolean; codec: string; mimeType: string; fps?: number };
 type Stream = { codec_type?: string; codec_name?: string; width?: number; height?: number; duration?: string; avg_frame_rate?: string; nb_frames?: string; disposition?: { attached_pic?: number } };
 export async function probeMedia(file: string): Promise<MediaProbe> {
   const svg = await probeSvg(file); if (svg) return svg;
@@ -17,5 +17,9 @@ export async function probeMedia(file: string): Promise<MediaProbe> {
   if (video?.width && video.height && video.width * video.height > 40_000_000) throw new KitError("INVALID_INPUT", "Media exceeds 40 megapixels.");
   const [n, d] = (video?.avg_frame_rate || "0/1").split("/").map(Number);
   const mimeType = image ? ({ png: "image/png", mjpeg: "image/jpeg", webp: "image/webp", bmp: "image/bmp" }[video?.codec_name || ""] || "application/octet-stream") : video ? (/matroska|webm/.test(format) ? "video/webm" : "video/mp4") : /mp3/.test(format) ? "audio/mpeg" : /wav/.test(format) ? "audio/wav" : /ogg/.test(format) ? "audio/ogg" : /flac/.test(format) ? "audio/flac" : "audio/mp4";
-  return { kind: image ? "image" : video ? "video" : "audio", duration, ...(video ? { width: video.width, height: video.height, fps: d ? n / d : 0 } : {}), hasAudio: Boolean(audio), codec: video?.codec_name || audio?.codec_name || "unknown", mimeType };
+  const videoDuration = Number(video?.duration);
+  return { kind: image ? "image" : video ? "video" : "audio", duration,
+    ...(video ? { width: video.width, height: video.height, fps: d ? n / d : 0 } : {}),
+    ...(!image && Number.isFinite(videoDuration) && videoDuration > 0 ? { videoDuration } : {}),
+    hasAudio: Boolean(audio), codec: video?.codec_name || audio?.codec_name || "unknown", mimeType };
 }

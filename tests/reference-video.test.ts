@@ -31,6 +31,24 @@ beforeAll(async () => {
 }, 90000);
 afterAll(async () => { await rm(root, { recursive: true, force: true }); });
 
+it("analyzes a short MP4 whose audio outlasts the last video frame and can retrieve evidence at the tail", async () => {
+  const file = path.join(root, "audio-tail.mp4");
+  await runProcess("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=1", "-f", "lavfi", "-i", "sine=r=48000:d=1.02",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", file]);
+  const result = await recipes.analyze("short-audio-tail", { type: "file", file });
+  expect(result).toMatchObject({ status: "needs_review", analysis: { source: { kind: "video", width: 320, height: 180 } } });
+  expect(result.analysis.source.duration).toBeCloseTo(1.02, 2);
+  expect(result.analysis.frames).toHaveLength(5);
+  expect(result.analysis.frames.at(-1)!.time).toBeCloseTo(29 / 30, 5);
+  const tail = await recipes.references.frame("short-audio-tail", 1.01);
+  expect(tail.sha256).toBe(result.analysis.frames.at(-1)!.sha256);
+  expect(Buffer.from(tail.data, "base64").subarray(1, 4).toString()).toBe("PNG");
+  expect(result.next).toMatch(/three seconds/);
+  const unreadable = path.join(root, "incomplete.mp4");
+  await writeFile(unreadable, Buffer.from("Truncated fixture"));
+  await expect(recipes.analyze("incomplete", { type: "file", file: unreadable })).rejects.toMatchObject({ code: "INVALID_INPUT", message: expect.stringContaining("container or codec") });
+});
+
 it("persists a reviewed recipe idempotently, keeps the private transcript/OCR separate and verifies its provenance", async () => {
   const recipe = await recipes.review("owned-reference", review); recipeId = recipe.id;
   expect(await recipes.review("owned-reference", review)).toEqual(recipe);
