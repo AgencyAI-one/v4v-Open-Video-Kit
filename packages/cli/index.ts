@@ -38,6 +38,7 @@ import { startStudio } from "../local/studio-server.js";
 import { exportProjectArchive, importProjectArchive } from "../local/bundle.js";
 import { capturePageForHost } from "../local/capture-host.js";
 import { captureOptionsSchema } from "../local/capture.js";
+import { captureLibraryPost, captureProjectPost } from "../local/capture-post.js";
 import { captureProjectSources } from "../local/capture-project.js";
 import { buildProjectKeywordScenes, importProjectBrandFont } from "../local/product-scenes.js";
 import { keywordScenePlanSchema } from "../core/keyword-scenes.js";
@@ -109,6 +110,7 @@ const HELP = `v4v — Open Video Kit ${ENGINE_VERSION}
   style guide                       measurements, review and portable profile schema
   item ID --kind style|block|effect|transition|caption
   library [query]                   discover built-in creative capabilities
+  capture-post URL [--project ID --revision N] [--output DIR] [--max-images N] [--max-sections N]
   capture URL [--output DIR] [--project ID --revision N] [--device desktop|mobile] [--viewport WIDTHxHEIGHT]
   brand-font ID --revision N --file font.woff2|captured-font.json [--family NAME] [--license TEXT]
   keyword-scenes ID --revision N --file plan.json [--dry-run]
@@ -167,7 +169,7 @@ Cloud is optional: set V4V_API_KEY in the environment; a key is not payment appr
 const stringOptions = ["kind", "root", "project", "revision", "file", "output", "format", "template", "title", "language", "aspect", "fps", "size", "style", "times", "id", "source-clip", "timeout", "port", "viewport", "selector", "max-images", "settle-ms", "run", "request", "operation", "reason", "stage", "credits", "file-id", "python", "asset-id"];
 stringOptions.push("source-type", "time", "profile-id", "sample-fps", "cut-threshold");
 stringOptions.push("request-kind", "video-type", "creative-brief", "query", "offset", "limit");
-stringOptions.push("device", "colors");
+stringOptions.push("device", "colors", "max-sections");
 stringOptions.push("family", "license", "font-weight");
 stringOptions.push("recipe", "reference-id", "source-url");
 const options: Record<string, { type: "string" | "boolean" }> = Object.fromEntries([...stringOptions.map(name => [name, { type: "string" as const }]), ...["json", "help", "version", "overwrite", "source-levels", "retry-failed", "dry-run", "apply"].map(name => [name, { type: "boolean" as const }])]);
@@ -382,6 +384,12 @@ async function main() {
   if (command === "style-guide") return getStyleFormatGuide();
   if (command === "item") return getCreativeItem(z.enum(["style", "block", "effect", "transition", "caption", "animation", "technique"]).parse(arg("kind", true)), positional());
   if (command === "library") return { items: first ? searchCreativeLibrary(positionals.slice(1).join(" "), undefined, 100) : creativeLibrary() };
+  if (command === "capture-post") {
+    if (Boolean(arg("project")) !== Boolean(arg("revision"))) throw new KitError("INVALID_INPUT", "Article capture import requires both --project and --revision.");
+    const directory = path.resolve(arg("output") || path.join(root, "captures", randomUUID()));
+    const options = { maxImages: integer("max-images"), maxSections: integer("max-sections") };
+    return arg("project") ? captureProjectPost(store, projectId(), revision(), positional(), directory, options) : captureLibraryPost(root, positional(), directory, options);
+  }
   if (command === "capture") {
     if (Boolean(arg("project")) !== Boolean(arg("revision"))) throw new KitError("INVALID_INPUT", "Capture import requires both --project and --revision.");
     const match = arg("viewport")?.match(/^(\d+)x(\d+)$/); if (arg("viewport") && !match) throw new KitError("INVALID_INPUT", "Viewport must be WIDTHxHEIGHT.");

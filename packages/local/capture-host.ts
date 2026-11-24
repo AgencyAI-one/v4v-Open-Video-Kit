@@ -4,7 +4,7 @@ import { constants } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { capturePublicPage, captureOptionsSchema, MAX_CAPTURE_IMAGES, type CaptureOptions, type CapturePorts } from "./capture.js";
+import { capturePublicPage, captureViewOptions, MAX_CAPTURE_IMAGES, type CaptureMode, type CaptureOptions, type ArticleViewOptions, type CapturePorts } from "./capture.js";
 import { atomicWrite, hashBytes, jsonBytes } from "./files.js";
 import { KitError } from "./errors.js";
 import { parsePublicUrl } from "./public-network.js";
@@ -19,12 +19,12 @@ export function captureCapability() {
 }
 let active = 0;
 /** Root hosts drop privileges in a separate process; configuration comes only from the host environment. */
-export async function capturePageForHost(url: string, output: string, options: CaptureOptions = {}, ports: CapturePorts = {}, signal?: AbortSignal) {
-  parsePublicUrl(url); captureOptionsSchema.parse(options);
+export async function capturePageForHost(url: string, output: string, options: CaptureOptions | ArticleViewOptions = {}, ports: CapturePorts = {}, signal?: AbortSignal, mode: CaptureMode = "product") {
+  parsePublicUrl(url); captureViewOptions(options, mode);
   if (active >= 2) throw new KitError("CONFLICT", "Two captures are already running. Retry after one finishes.", 429);
   active++;
   try {
-    if (process.getuid?.() !== 0 || ports.browser || ports.request) return await capturePublicPage(url, output, options, ports, signal);
+    if (process.getuid?.() !== 0 || ports.browser || ports.request) return await capturePublicPage(url, output, options, ports, signal, mode);
     const config = workerConfig();
     if (!config) throw new KitError("UNSUPPORTED_CAPABILITY", captureCapability().requirements, 503);
     if (signal?.aborted) throw new KitError("CANCELLED", "Capture cancelled.", 499);
@@ -45,7 +45,7 @@ export async function capturePageForHost(url: string, output: string, options: C
         const timeout = setTimeout(() => stop(new KitError("RENDER_TIMEOUT", "Capture worker exceeded 55 seconds.", 503)), 55000);
         signal?.addEventListener("abort", cancel, { once: true }); if (signal?.aborted) cancel();
         child.stderr.on("data", data => { stderr = (stderr + data).slice(-2000); });
-        child.stdin.on("error", () => undefined); child.stdin.end(JSON.stringify({ url, options }));
+        child.stdin.on("error", () => undefined); child.stdin.end(JSON.stringify({ url, options, mode }));
         const cleanup = () => { clearTimeout(timeout); signal?.removeEventListener("abort", cancel); };
         child.on("error", error => { cleanup(); reject(new KitError("UNSUPPORTED_CAPABILITY", "Cannot start the isolated capture worker. Check its executable and permissions.", 503)); });
         child.on("close", code => { cleanup(); if (failure) reject(failure); else if (code !== 0) {
@@ -66,9 +66,9 @@ export async function capturePageForHost(url: string, output: string, options: C
         finally { await file.close(); }
       };
       const report = JSON.parse((await read("capture.json", 16 * 1024 ** 2)).toString()) as Awaited<ReturnType<typeof capturePublicPage>>;
-      if (report.format !== "v4v-capture" || report.version !== 1 || report.screenshot.file !== "screen.png" || report.assets.length > MAX_CAPTURE_IMAGES) throw new KitError("INVALID_INPUT", "Invalid capture worker report.");
-      for (const asset of [report.screenshot, ...report.assets]) {
-        if (asset.file !== "screen.png" && !/^images\/[a-f0-9]{64}\.(png|jpg|webp|bmp)$/.test(asset.file)) throw new KitError("INVALID_INPUT", "Invalid capture artifact path.");
+      if (report.format !== "v4v-capture" || report.version !== 1 || report.screenshot.file !== "screen.png" || report.assets.length > (mode === "article" ? 24 : MAX_CAPTURE_IMAGES) || mode === "article" && (!report.article || report.article.sectionScreenshots.length > 16)) throw new KitError("INVALID_INPUT", "Invalid capture worker report.");
+      for (const asset of [report.screenshot, ...report.assets, ...(report.article?.sectionScreenshots || [])]) {
+        if (asset.file !== "screen.png" && !/^images\/[a-f0-9]{64}\.(png|jpg|webp|bmp)$/.test(asset.file) && !(mode === "article" && /^sections\/section-\d{1,2}\.png$/.test(asset.file))) throw new KitError("INVALID_INPUT", "Invalid capture artifact path.");
         // Images directory is also opened without symlink traversal by checking its canonical parent.
         if (await realpath(path.dirname(path.join(source, asset.file))) !== path.join(source, path.dirname(asset.file))) throw new KitError("INVALID_INPUT", "Capture artifact parent is a symlink.");
         const bytes = await read(asset.file, 16 * 1024 ** 2);
