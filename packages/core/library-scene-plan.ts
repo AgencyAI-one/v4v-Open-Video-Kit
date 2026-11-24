@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { editorialCropWarnings } from "./editorial-photo.js";
 import { librarySceneAssetIds, libraryScenePropsSchema } from "./library-scene-props.js";
 import { libraryRecipe, reviewedSource, getLibraryReference } from "./reviewed-libraries.js";
 import { clipSchema, trackSchema, type Timeline } from "./schema.js";
@@ -13,7 +14,7 @@ export const libraryScenePlanSchema = z.object({
 }).strict();
 const landscapeRecipes = new Set(["launch-sequence", "data-story", "website-showcase", "timeline-steps", "profile-card"]);
 export function isLibraryLandscapeOnly(id: unknown) { return typeof id === "string" && landscapeRecipes.has(id); }
-export function planLibraryScene(timeline: Timeline, raw: z.input<typeof libraryScenePlanSchema>, media: { id: string; kind: string; duration?: number }[]) {
+export function planLibraryScene(timeline: Timeline, raw: z.input<typeof libraryScenePlanSchema>, media: { id: string; kind: string; duration?: number; width?: number; height?: number }[]) {
   const input = libraryScenePlanSchema.parse(raw), recipe = libraryRecipe(input.props.recipeId)!;
   if (isLibraryLandscapeOnly(recipe.id) && Math.abs(timeline.width * 9 - timeline.height * 16) > 16) {
     throw new Error(`${recipe.id} requires a 16:9 canvas. Choose a different scene for ${timeline.width}×${timeline.height}.`);
@@ -54,5 +55,6 @@ export function planLibraryScene(timeline: Timeline, raw: z.input<typeof library
   const clip = clipSchema.parse({ id: input.id, trackId, kind: "motion", name: input.props.title || recipe.name, start: input.start, duration: input.duration, ...box,
     motion: { blockId: "library", seed: 7, props: input.props }, volume: 0 });
   operations.push({ type: "add_clip", clip });
-  return { recipe, source: reviewedSource(recipe.sourceId), ...(reference ? { reference } : {}), operations, preserves: ["existing clips and their timing", "source audio", "manual edits", "existing spending approval"], guide: "v4v://reviewed-libraries" };
+  const warnings = editorialCropWarnings(timeline, clip, input.props, media.find(item => item.id === input.props.assetIds[0]));
+  return { recipe, warnings, source: reviewedSource(recipe.sourceId), ...(reference ? { reference } : {}), operations, preserves: ["existing clips and their timing", "source audio", "manual edits", "existing spending approval"], guide: "v4v://reviewed-libraries" };
 }

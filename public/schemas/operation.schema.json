@@ -1814,7 +1814,8 @@
               "type": "string",
               "enum": [
                 "contain",
-                "cover"
+                "cover",
+                "contain-blur"
               ]
             },
             "text": {
@@ -3729,7 +3730,8 @@
               "type": "string",
               "enum": [
                 "contain",
-                "cover"
+                "cover",
+                "contain-blur"
               ]
             },
             "text": {

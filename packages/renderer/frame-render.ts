@@ -80,8 +80,18 @@ async function drawClipContent(canvas: HTMLCanvasElement, raw: EditorClip, timel
       if (resource.duration && clip.trimStart + clip.duration * clip.speed > resource.duration + 0.06) throw new Error(`${clip.name} extends beyond its source. Shorten the clip.`);
       const image = await mediaFrame(resources, id, clip.trimStart + local * clip.speed, clip.id);
       if (!image) throw new Error(`Cannot decode ${clip.name}. Use a supported image, MP4 or WebM.`);
-      const scale = clip.fit === "cover" ? Math.max(w / image.width, h / image.height) : Math.min(w / image.width, h / image.height);
+      const cover = Math.max(w / image.width, h / image.height);
+      const contain = Math.min(w / image.width, h / image.height);
+      const scale = clip.fit === "cover" ? cover : contain;
       c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip();
+      if (clip.fit === "contain-blur" && cover / contain > 1.001) {
+        const blur = Math.min(w, h) * .025;
+        const backdrop = Math.max((w + 6 * blur) / image.width, (h + 6 * blur) / image.height);
+        c.save();
+        c.filter = `blur(${blur}px)`;
+        c.drawImage(image, -image.width * backdrop / 2, -image.height * backdrop / 2, image.width * backdrop, image.height * backdrop);
+        c.restore();
+      }
       c.drawImage(image, -image.width * scale / 2, -image.height * scale / 2, image.width * scale, image.height * scale);
     }
   }

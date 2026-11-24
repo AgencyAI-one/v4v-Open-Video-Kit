@@ -53,7 +53,7 @@ export const clipSchema = z
     width: z.number().finite().min(0.01).max(3).default(1),
     height: z.number().finite().min(0.01).max(3).default(1),
     rotation: z.number().finite().min(-360).max(360).default(0),
-    fit: z.enum(["contain", "cover"]).default("contain"),
+    fit: z.enum(["contain", "cover", "contain-blur"]).default("contain"),
     text: z.string().max(4000).default(""),
     fontSize: z.number().finite().min(8).max(240).default(56),
     ...textStyleSchema.shape,

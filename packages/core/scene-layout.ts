@@ -13,7 +13,7 @@ export const sceneLayoutSchema = z.object({
 }).strict();
 export type SceneLayout = z.infer<typeof sceneLayoutSchema>;
 
-export function resolveSceneLayout(clip: EditorClip & { scale?: number }, timeline: Timeline, width: number, height: number) {
+export function resolveSceneLayout(clip: Pick<EditorClip, "motion"> & { scale?: number }, timeline: Pick<Timeline, "width" | "height">, width: number, height: number) {
   const layout = clip.motion?.layout;
   if (!layout) return { left: 0, top: 0, width, height, minFontSize: 0 };
   return { left: width * layout.insets.left, top: height * layout.insets.top, width: width * (1 - layout.insets.left - layout.insets.right), height: height * (1 - layout.insets.top - layout.insets.bottom), minFontSize: layout.minFontSize * Math.min(timeline.width, timeline.height) / 1080 / (clip.scale ?? 1) };

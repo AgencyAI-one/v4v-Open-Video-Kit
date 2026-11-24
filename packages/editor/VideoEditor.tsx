@@ -89,6 +89,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
   const [access, setAccess] = useState<"owner" | "read" | "write">("owner");
   const readOnly = access === "read";
   const [sharing, setSharing] = useState(false);
+  const [productionOpen, setProductionOpen] = useState(false);
   const [projectScope, setProjectScope] = useState<"owned" | "shared">("owned");
   const [selection, setSelection] = useState<string[]>([]);
   const selectedIds = selection.filter((id) =>
@@ -878,7 +879,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
         });
     }, 12000);
     return () => clearInterval(timer);
-  }, [ready, userId, playing, busy, generation, exportOpen]);
+  }, [ready, userId, playing, busy, generation, exportOpen, productionOpen]);
   useEffect(() => {
     const before = (event: BeforeUnloadEvent) => {
       if (dirty.current || progress !== null) {
@@ -914,6 +915,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     const handler = (event: ClipboardEvent) => {
       if (
         generation ||
+        productionOpen ||
         exportOpen ||
         openProjects ||
         sharing ||
@@ -929,7 +931,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     };
     document.addEventListener("paste", handler);
     return () => document.removeEventListener("paste", handler);
-  }, [generation, exportOpen, openProjects, sharing]);
+  }, [generation, exportOpen, openProjects, sharing, productionOpen]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -942,6 +944,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       }
       if (
         generation ||
+        productionOpen ||
         exportOpen ||
         openProjects ||
         sharing ||
@@ -990,6 +993,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
     time,
     generation,
     exportOpen,
+    productionOpen,
     openProjects,
     sharing,
     progress,
@@ -1024,7 +1028,7 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
       document.removeEventListener("keydown", trap);
       previous?.focus();
     };
-  }, [generation, exportOpen, openProjects, sharing]);
+  }, [generation, exportOpen, openProjects, sharing, productionOpen]);
   function openGenerator(moduleId: string) {
     if (!host.capabilities.generation) { showError("Connect a generation provider to create new media."); return; }
     if (current.current.access === "read") return;
@@ -1455,6 +1459,12 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
             <Icon name="folder" size={16} />
             <span><EditorMessage text={"Projects"} /></span>
           </button>
+          {host.productionTools && userId && access === "owner" && timeline.mode !== "audiobook" ? (
+            <button type="button" className={s.secondaryButton} aria-label={uiT("Production tools")} title={uiT("Production tools")}
+              disabled={!ready || Boolean(busy)} onClick={() => { setPlaying(false); setProductionOpen(true); }}>
+              <Icon name="settings" size={16} /><span><EditorMessage text={"Production tools"} /></span>
+            </button>
+          ) : null}
           {host.capabilities.sharing && userId && access === "owner" ? (
             <button
               className={s.secondaryButton}
@@ -2117,6 +2127,11 @@ function EditorWorkspace({ userId }: { userId: string | null }) {
           </div>
         </div>
       ) : null}
+      {productionOpen && userId && access === "owner" && host.productionTools?.({
+        timeline, media, prepare: saveForAudioAnalysis, updateProject: applyProject,
+        addMedia: items => setMedia(previous => [...new Map([...previous, ...items].map(item => [item.id, item])).values()]),
+        close: () => setProductionOpen(false),
+      })}
       {exportOpen ? (
         <div className={s.modalBackdrop}>
           <div

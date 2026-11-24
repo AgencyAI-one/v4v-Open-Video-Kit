@@ -1,5 +1,6 @@
 import { ease } from "../core/animation.js";
 import { readableColor } from "../core/color.js";
+import { editorialPhotoPlacement, visibleEditorialLine } from "../core/editorial-photo.js";
 import { editorialSettingsSchema } from "../core/editorial-scenes.js";
 import type { LibrarySceneProps } from "../core/library-scene-props.js";
 import type { LibraryMediaFrame, LibraryTextWriter } from "./reviewed-scenes.js";
@@ -182,14 +183,13 @@ export function drawEditorialScene(
 
   function photo(fit: "cover" | "contain") {
     if (!image) return;
-    const camera = settings.camera;
-    const scale = (fit === "cover" ? Math.max : Math.min)(w / image.width, h / image.height)
-      * (fit === "contain" || camera?.hold || still ? 1 : mix(1, camera?.zoom ?? 1.08, clamp(time / duration)));
-    const iw = image.width * scale, ih = image.height * scale;
-    const [fx, fy] = camera?.focal ?? [.5, .5];
-    const x = fit === "cover" ? clamp(w / 2 - fx * iw, w - iw, 0) : (w - iw) / 2;
-    const y = fit === "cover" ? clamp(h / 2 - fy * ih, h - ih, 0) : (h - ih) / 2;
-    const locate = ([px, py]: Point): Point => [x + px * iw, y + py * ih];
+    const { x, y, width: iw, height: ih, locate } = editorialPhotoPlacement(
+      { width: w, height: h }, image, fit, settings.camera, still ? 0 : clamp(time / duration),
+    );
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, w, h);
+    c.clip();
     c.drawImage(image, x, y, iw, ih);
     if (props.title && fit === "cover" && props.recipeId !== "kinetic-words") {
       const gradient = c.createLinearGradient(0, 0, 0, h);
@@ -204,17 +204,26 @@ export function drawEditorialScene(
       const progress = enter(line.at ?? 0, line.duration, "linear");
       if (progress <= 0) return;
       const a = locate(line.from), b = locate(line.to), tick = short * .016;
+      const visible = visibleEditorialLine(a, b, { width: w, height: h });
+      const end = Math.min(visible?.end ?? 0, progress);
+      if (!visible || end <= visible.start) return;
+      const along = (amount: number): Point => [mix(a[0], b[0], amount), mix(a[1], b[1], amount)];
       const angle = Math.atan2(b[1] - a[1], b[0] - a[0]), dx = Math.sin(angle) * tick, dy = Math.cos(angle) * tick;
       c.strokeStyle = accent;
       c.lineWidth = short * .007;
-      stroke(c, a, b, progress);
-      const ticks = [a, [mix(a[0], b[0], progress), mix(a[1], b[1], progress)] as Point];
-      for (const [cx, cy] of ticks) stroke(c, [cx - dx, cy + dy], [cx + dx, cy - dy]);
+      stroke(c, along(visible.start), along(end));
+      const ticks = [visible.start === 0 ? a : undefined, end === progress ? along(end) : undefined];
+      for (const point of ticks) if (point) {
+        const [cx, cy] = point;
+        stroke(c, [cx - dx, cy + dy], [cx + dx, cy - dy]);
+      }
       const counter = line.counter, number = counter ? mix(counter.from, counter.to, progress).toFixed(counter.decimals) + counter.suffix : "";
       const caption = counter ? line.label.includes("{value}") ? line.label.replace("{value}", number) : line.label + " · " + number : line.label;
       const captionWidth = w * .48;
-      label(caption, clamp((a[0] + b[0] - captionWidth) / 2, w * .03, w * .97 - captionWidth), clamp((a[1] + b[1]) / 2 - short * .113, h * .03, h - short * .13), captionWidth);
+      const [cx, cy] = along((visible.start + visible.end) / 2);
+      label(caption, clamp(cx - captionWidth / 2, w * .03, w * .97 - captionWidth), clamp(cy - short * .113, h * .03, h - short * .13), captionWidth);
     });
+    c.restore();
   }
 
   function cards(style: "swatches" | "checks" | "numbered" | "chips", startY: number) {

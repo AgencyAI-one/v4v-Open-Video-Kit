@@ -422,10 +422,11 @@ export function EditorInspector({
                 <select
                   value={clip.fit}
                   onChange={(e) =>
-                    onChange({ fit: e.target.value as "contain" | "cover" })
+                    onChange({ fit: e.target.value as EditorClip["fit"] })
                   }
                 >
                   <option value="contain">{uiT("Contain")}</option>
+                  <option value="contain-blur">{uiT("Contain with blurred fill")}</option>
                   <option value="cover">{uiT("Fill")}</option>
                 </select>
               </label>

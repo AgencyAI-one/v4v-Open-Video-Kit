@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { planEditorialAnimation } from "../packages/core/editorial-animation.js";
 import { alignNarrationWords } from "../packages/core/narration-alignment.js";
+import { reframeTimeline } from "../packages/core/project-versions.js";
 import { planLibraryScene } from "../packages/core/library-scene-plan.js";
 import { buildKeywordScenes } from "../packages/core/keyword-scenes.js";
 import { compactSpeechCaptions } from "../packages/core/montage-quality.js";
@@ -148,3 +149,62 @@ it("plays actual video inside the landed cascade and reuses only static overview
   expect(render.composition.reusedFrames).toBeGreaterThan(0);
   await runProcess("ffmpeg", ["-v", "error", "-xerror", "-i", destination, "-f", "null", "-"]);
 }, 120000);
+
+it("identifies cropped photo annotations in plans and destination versions", () => {
+  const timeline = { ...base(), width: 180, height: 320 };
+  const media = [{ id: "slab", kind: "image", width: 400, height: 200 }];
+  const input = { id: "slab-scene", start: 0, duration: 2, props: { recipeId: "editorial-photo" as const, assetIds: ["slab"], editorial: {
+    marks: [{ kind: "ring" as const, point: [.03, .45] as [number, number] }, { kind: "dot" as const, point: [.5, .5] as [number, number] }],
+    dimensions: [
+      { from: [.03, .08] as [number, number], to: [.03, .88] as [number, number], label: '73"' },
+      { from: [.03, .6] as [number, number], to: [.55, .6] as [number, number], label: '28"' },
+      { from: [.48, .7] as [number, number], to: [.52, .7] as [number, number], label: '13"' },
+    ],
+  } } };
+  const plan = planLibraryScene(timeline, input, media);
+  expect(plan.warnings).toEqual([
+    { code: "MARK_OUTSIDE_CROP", index: 0, message: expect.stringContaining("mark extends outside") },
+    { code: "DIMENSION_OUTSIDE_CROP", index: 0, message: expect.stringContaining("label disappear") },
+    { code: "DIMENSION_OUTSIDE_CROP", index: 1, message: expect.stringContaining("partly outside") },
+  ]);
+  const wide = { ...timeline, width: 320, height: 180 };
+  const centered = { ...input, props: { ...input.props, editorial: { ...input.props.editorial, camera: { hold: true },
+    marks: [{ kind: "ring" as const, point: [.2, .45] as [number, number] }], dimensions: [] } } };
+  const widePlan = planLibraryScene(wide, centered, media);
+  expect(widePlan.warnings).toEqual([]);
+  const saved = applyEditorOperations(wide, widePlan.operations);
+  expect(reframeTimeline(saved, timeline, media).cannotFit).toEqual([
+    { clipId: "slab-scene", reason: expect.stringContaining("mark extends outside"), annotationIndex: 0 },
+  ]);
+});
+
+it("renders a cropped-out measurement without its pill and keeps a crossing measurement visible", async () => {
+  const store = new ProjectStore(root), photo = path.join(root, "slab.svg");
+  await writeFile(photo, '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><path fill="#777777" d="M0 0h400v200H0z"/></svg>');
+  let project = await store.create({ ...base(), width: 180, height: 320 });
+  project = (await store.addAsset(project.id, project.revision, photo, { id: "slab" })).project;
+  const media = store.view(project).media;
+  const hidden = planLibraryScene(project.timeline, { id: "hidden", start: 0, duration: 2, props: { recipeId: "editorial-photo", assetIds: ["slab"], editorial: {
+    dimensions: [{ from: [.03, .08], to: [.03, .88], label: '73"' }],
+  } } }, media);
+  const crossing = planLibraryScene(project.timeline, { id: "crossing", start: 2, duration: 2, props: { recipeId: "editorial-photo", assetIds: ["slab"], editorial: {
+    dimensions: [{ from: [.03, .6], to: [.97, .6], label: '73"' }],
+  } } }, media);
+  project = await store.edit(project.id, project.revision, hidden.operations.concat(crossing.operations.filter(op => op.type === "add_clip")));
+  const session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
+  try {
+    const nonPhotoPixels = async (time: number) => {
+      await session.frame(time);
+      return session.page.evaluate(() => {
+        const canvas = document.querySelector("canvas")!;
+        const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+        let changed = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] !== 119 || pixels[i + 1] !== 119 || pixels[i + 2] !== 119) changed++;
+        return changed;
+      });
+    };
+    expect(await nonPhotoPixels(1)).toBe(0);
+    expect(await nonPhotoPixels(2.1)).toBe(0);
+    expect(await nonPhotoPixels(3)).toBeGreaterThan(500);
+  } finally { await session.close(); }
+}, 30000);

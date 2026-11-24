@@ -144,3 +144,48 @@ it("audits verified camera text rectangles at title and frame edges", async () =
     expect((await inspectProjectText(store, project.id, project.revision)).issues.map(issue => issue.code)).not.toEqual(expect.arrayContaining(["SCENE_TITLE_COVERS_UI_TEXT", "SCENE_UI_TEXT_CLIPPED"]));
   } finally { await rm(directory, { recursive: true, force: true }); }
 }, 45000);
+
+it("keeps plain text readable on a photo without boxing separate titles", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "ovk-photo-text-"));
+  try {
+    const store = new ProjectStore(root);
+    const photo = path.join(root, "marble.svg");
+    await writeFile(photo, '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#343434"/><path d="M0 40h400m0 50H0m0 70h400" stroke="#cccccc" stroke-width="19"/></svg>');
+    let project = await store.create({ ...emptyTimeline(), width: 540, height: 960 });
+    project = (await store.addAsset(project.id, project.revision, photo, { id: "photo" })).project;
+    const label = clipSchema.parse({ id: "label", trackId: "titles", kind: "text", text: "Marble", color: "#ffffff", textBackground: false,
+      start: 0, duration: 2, x: .15, y: .39, width: .7, height: .22, fontSize: 48 });
+    const image = clipSchema.parse({ id: "image", trackId: "visual", kind: "image", fit: "cover", assetId: "photo", start: 0, duration: 2 });
+    const source = { ...project.timeline, clips: [image, label, { ...label, id: "later", start: 2 },
+      { ...label, id: "locked", start: 0, y: .65, styleLocked: true }] };
+    const planned = planStyleApplication(source, "editorial-halftone", { colors: "style" });
+    const [styledImage, styledLabel, later, locked] = planned.timeline.clips;
+    expect(styledLabel).toMatchObject({ text: label.text, x: label.x, y: label.y, start: label.start,
+      duration: label.duration, fontSize: label.fontSize, textBackground: true, backgroundFit: "text", backgroundOpacity: 1 });
+    expect(contrastRatio(styledLabel.backgroundColor, styledLabel.color)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(styledLabel.backgroundColor, styledLabel.accentColor)).toBeGreaterThanOrEqual(4.5);
+    expect(later.textBackground).toBe(false);
+    expect(locked).toEqual(source.clips[3]);
+    expect(styledImage).toEqual(image);
+    expect(planned.visibleChanges.find(entry => entry.clipId === label.id)?.changes).toContain("textBackground");
+    project = await store.update(project.id, project.revision, planned.timeline);
+    const session = await openFrameSession(store, await store.snapshot(project.id, project.revision));
+    try {
+      await session.frame(1);
+      const colors = await session.page.evaluate(({ background, foreground }) => {
+        const canvas = document.querySelector("canvas")!;
+        const rgba = canvas.getContext("2d")!.getImageData(170, 410, 200, 140).data;
+        return [background, foreground].map(color => {
+          const hex = parseInt(color.slice(1), 16);
+          let count = 0;
+          for (let i = 0; i < rgba.length; i += 4) {
+            if (rgba[i] === (hex >> 16) && rgba[i + 1] === ((hex >> 8) & 255) && rgba[i + 2] === (hex & 255)) count++;
+          }
+          return count;
+        });
+      }, { background: styledLabel.backgroundColor, foreground: styledLabel.color });
+      expect(colors[0]).toBeGreaterThan(100);
+      expect(colors[1]).toBeGreaterThan(50);
+    } finally { await session.close(); }
+  } finally { await rm(root, { recursive: true, force: true }); }
+}, 30000);

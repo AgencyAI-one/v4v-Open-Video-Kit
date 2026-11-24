@@ -66,7 +66,7 @@ export function planStyleApplication(timeline: Timeline, styleId: string, option
       const treatment = (s: typeof a) => clip.motion?.htmlPackageId && !s.colors ? null : productStyleTreatment(s.style.tokens);
       if (JSON.stringify(treatment(a)) !== JSON.stringify(treatment(b))) changes.push("scene treatment");
     } else if (clip.kind === "text") {
-      for (const key of ["fontFamily", "customFont", "useBrandFont", "color", "accentColor", "backgroundColor", "textBackground", "textAnimation", "activeWordEffect", "fontWeight"] as const) {
+      for (const key of ["fontFamily", "customFont", "useBrandFont", "color", "accentColor", "backgroundColor", "textBackground", "backgroundOpacity", "backgroundFit", "backgroundRadius", "textAnimation", "activeWordEffect", "fontWeight"] as const) {
         if (JSON.stringify(clip[key]) !== JSON.stringify(after[key])) changes.push(key);
       }
     }
