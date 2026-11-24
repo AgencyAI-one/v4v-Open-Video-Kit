@@ -34,7 +34,10 @@ it("keeps one project font for ordinary text, and preserves locked scene/text fo
   expect(updated.clips[0].customFont).toEqual(font); expect(updated.clips[0].useBrandFont).toBeUndefined();
   expect(updated.clips[10].motion!.styleOverrides!.customFont).toEqual(font);
   expect(updated.clips[1].useBrandFont).toBe(true);
-  const cleared = applyEditorOperations(updated, [{ type: "set_brand", brand: { font: "inter" } }]);
+  const recolored = applyEditorOperations(updated, [{ type: "set_brand", brand: { accent: "#e97893" } }]);
+  expect(recolored.brand).toMatchObject({ accent: "#e97893", customFont: replacement });
+  expect(recolored.clips[1].useBrandFont).toBe(true);
+  const cleared = applyEditorOperations(recolored, [{ type: "set_brand", brand: { font: "inter", customFont: null } }]);
   expect(cleared.clips[1].useBrandFont).toBeUndefined(); expect(cleared.clips[0].customFont).toEqual(font);
 });
 it("pins a locked bundled-font scene when the project imports its first custom font", () => {

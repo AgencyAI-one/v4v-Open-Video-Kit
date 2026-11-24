@@ -1012,7 +1012,6 @@
           "type": "object",
           "properties": {
             "name": {
-              "default": "",
               "type": "string",
               "maxLength": 160
             },
@@ -1029,24 +1028,31 @@
               "pattern": "^#[\\da-f]{6}$"
             },
             "font": {
-              "type": "string",
-              "enum": [
-                "sans",
-                "impact",
-                "serif",
-                "mono",
-                "inter",
-                "montserrat",
-                "manrope",
-                "oswald",
-                "rubik",
-                "roboto-condensed",
-                "unbounded",
-                "nunito",
-                "playfair-display",
-                "roboto-slab",
-                "jetbrains-mono",
-                "comfortaa"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "sans",
+                    "impact",
+                    "serif",
+                    "mono",
+                    "inter",
+                    "montserrat",
+                    "manrope",
+                    "oswald",
+                    "rubik",
+                    "roboto-condensed",
+                    "unbounded",
+                    "nunito",
+                    "playfair-display",
+                    "roboto-slab",
+                    "jetbrains-mono",
+                    "comfortaa"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "logoAssetId": {
@@ -1056,86 +1062,96 @@
               "pattern": "^[a-zA-Z0-9:_-]+$"
             },
             "customFont": {
-              "type": "object",
-              "properties": {
-                "family": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
-                },
-                "faces": {
-                  "minItems": 1,
-                  "maxItems": 12,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "format": {
-                        "type": "string",
-                        "enum": [
-                          "woff2",
-                          "woff",
-                          "ttf",
-                          "otf"
-                        ]
-                      },
-                      "data": {
-                        "type": "string",
-                        "minLength": 16,
-                        "maxLength": 2796204,
-                        "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
-                      },
-                      "sha256": {
-                        "type": "string",
-                        "pattern": "^[a-f0-9]{64}$"
-                      },
-                      "weight": {
-                        "default": "400",
-                        "type": "string",
-                        "pattern": "^(?:[1-9]\\d{0,2}|1000)(?: (?:[1-9]\\d{0,2}|1000))?$"
-                      },
-                      "style": {
-                        "default": "normal",
-                        "type": "string",
-                        "enum": [
-                          "normal",
-                          "italic",
-                          "oblique"
-                        ]
-                      },
-                      "unicodeRange": {
-                        "type": "string",
-                        "maxLength": 2000,
-                        "pattern": "^[Uu+0-9a-fA-F?,\\s-]+$"
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "family": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "faces": {
+                      "minItems": 1,
+                      "maxItems": 12,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "format": {
+                            "type": "string",
+                            "enum": [
+                              "woff2",
+                              "woff",
+                              "ttf",
+                              "otf"
+                            ]
+                          },
+                          "data": {
+                            "type": "string",
+                            "minLength": 16,
+                            "maxLength": 2796204,
+                            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "weight": {
+                            "default": "400",
+                            "type": "string",
+                            "pattern": "^(?:[1-9]\\d{0,2}|1000)(?: (?:[1-9]\\d{0,2}|1000))?$"
+                          },
+                          "style": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "italic",
+                              "oblique"
+                            ]
+                          },
+                          "unicodeRange": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "pattern": "^[Uu+0-9a-fA-F?,\\s-]+$"
+                          }
+                        },
+                        "required": [
+                          "format",
+                          "data",
+                          "sha256"
+                        ],
+                        "additionalProperties": false
                       }
                     },
-                    "required": [
-                      "format",
-                      "data",
-                      "sha256"
-                    ],
-                    "additionalProperties": false
-                  }
+                    "source": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "license": {
+                      "default": "unknown",
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "family",
+                    "faces",
+                    "source"
+                  ],
+                  "additionalProperties": false
                 },
-                "source": {
-                  "type": "string",
-                  "maxLength": 8192
-                },
-                "license": {
-                  "default": "unknown",
-                  "type": "string",
-                  "maxLength": 500
+                {
+                  "type": "null"
                 }
-              },
-              "required": [
-                "family",
-                "faces",
-                "source"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
           "additionalProperties": false
+        },
+        "replace": {
+          "type": "boolean"
         }
       },
       "required": [

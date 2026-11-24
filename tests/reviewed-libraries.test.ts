@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { LIBRARY_RECIPES, REVIEWED_SOURCES, REVIEWED_SHADER_IDS, getReviewedLibraryGuide, getLibraryReference, creativeAgentPrompt, searchReviewedReferences } from "../packages/core/reviewed-libraries.js";
 import { libraryScenePropsSchema, libraryNodeSchema, PAINTED_EMOTIONS } from "../packages/core/library-scene-props.js";
+import { errorResult } from "../packages/local/errors.js";
 import { planLibraryScene } from "../packages/core/library-scene-plan.js";
 import { applyEditorOperations } from "../packages/core/operations.js";
 import { emptyTimeline, timelineMediaIds, remapTimelineMedia, timelineSchema } from "../packages/core/schema.js";
@@ -10,7 +11,16 @@ import { samplePaintedExpression } from "../packages/renderer/vendor/painted-exp
 const media = [{ id: "owned-one", kind: "image" }, { id: "owned-two", kind: "image" }];
 it("plans all installed recipes as validated editable native operations without replacing existing material", () => {
   for (const recipe of LIBRARY_RECIPES) {
-    const before = emptyTimeline(), props = { recipeId: recipe.id, title: "Our actual story", items: ["One", "Two"], assetIds: media.slice(0,recipe.minMedia).map(item=>item.id), ...(recipe.id === "data-story" ? { values: [2,4], source: "Illustrative authored test data" } : {}) };
+    const portrait = emptyTimeline();
+    const before = "requiredAspect" in recipe ? { ...portrait, width: 1920, height: 1080 } : portrait;
+    const props = { recipeId: recipe.id, title: "Our actual story", items: ["One", "Two"], assetIds: media.slice(0,recipe.minMedia).map(item=>item.id), ...(recipe.id === "data-story" ? { values: [2,4], source: "Illustrative authored test data" } : {}) };
+    if ("requiredAspect" in recipe) {
+      try { planLibraryScene(portrait, { id: "scene", start: 0, duration: 2, props }, media); }
+      catch (cause) {
+        expect(errorResult(cause).error).toMatchObject({ code: "INVALID_INPUT", message: expect.stringContaining("requires a 16:9 canvas") });
+      }
+      expect(() => planLibraryScene(portrait, { id: "scene", start: 0, duration: 2, props }, media)).toThrow();
+    }
     const result = planLibraryScene(before, { id: "scene", start: 0, duration: 2, props }, media);
     const next = applyEditorOperations(before,result.operations);
     expect(next.clips[0].motion?.blockId).toBe("library"); expect(next.clips[0].motion?.props.recipeId).toBe(recipe.id);

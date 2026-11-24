@@ -249,7 +249,7 @@ async function main() {
     if (first === "references") return searchReviewedReferences(arg("query") || "", z.number().int().min(0).max(10000).parse(Number(arg("offset") || 0)), z.number().int().min(1).max(100).parse(Number(arg("limit") || 30)));
     if (first === "reference") return getLibraryReference(second || "");
     if (first === "plan") {
-      const project = await store.get(projectId()); if (project.revision !== revision()) throw new Error("Read the current revision before planning.");
+      const project = await store.get(projectId()); if (project.revision !== revision()) throw new KitError("CONFLICT", "Read the current revision before planning.", 409);
       return { project_id: project.id, revision: project.revision, ...planLibraryScene(project.timeline, libraryScenePlanSchema.parse(await readJson(path.resolve(arg("file", true)!), 1024 * 1024)), store.view(project).media) };
     }
     throw new Error("Use libraries list, guide, references, reference ID, or plan --project ID --revision N --file plan.json.");

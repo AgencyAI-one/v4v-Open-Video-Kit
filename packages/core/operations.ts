@@ -41,7 +41,7 @@ export const editorOperationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_scene_layout"), clipId: z.string(), layout: sceneLayoutSchema.nullable() }).strict(),
   z.object({ type: z.literal("add_style_profile"), profile: styleProfileSchema }).strict(),
   z.object({ type: z.literal("apply_style"), styleId: z.string(), colors: styleColorsSchema.optional(), clipIds: z.array(z.string()).min(1).max(500).optional(), overrides: brandOverrideSchema.optional() }).strict(),
-  z.object({ type: z.literal("set_brand"), brand: brandSchema }).strict(),
+  z.object({ type: z.literal("set_brand"), brand: brandOverrideSchema.extend({ font: brandSchema.shape.font.unwrap().nullable().optional() }), replace: z.boolean().optional() }).strict(),
   z.object({ type: z.literal("set_transition"), transition: transitionSchema }).strict(),
   z.object({ type: z.literal("remove_transition"), transitionId: z.string() }).strict(),
   z.object({ type: z.literal("set_animations"), clipId: z.string(), animations: z.array(animationSchema).max(7) }).strict(),
@@ -201,18 +201,24 @@ export function applyEditorOperations(input: Timeline, raw: unknown): Timeline {
         });
         break;
       }
-      case "set_brand":
+      case "set_brand": {
         timeline = freezeLockedMotionStyles(timeline);
-        timeline.version = 2; timeline.brand = op.brand;
+        const patch = Object.fromEntries(Object.entries(op.brand)
+          .filter(([, value]) => value !== undefined)
+          .map(([key, value]) => [key, value ?? undefined]));
+        timeline.version = 2;
+        timeline.brand = brandSchema.parse({ ...(op.replace ? {} : timeline.brand), ...patch });
         if (timeline.style) timeline.style = { ...timeline.style, overrides: undefined };
-        const appliedBrand = styleBrand(op.brand, timeline.style?.colors);
+        const appliedBrand = styleBrand(timeline.brand, timeline.style?.colors);
         timeline.background = appliedBrand.background || (timeline.style ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens.background : timeline.background);
         timeline.clips = timeline.clips.map(c => {
           if (c.kind !== "text" || c.styleLocked || timeline.tracks.find(t => t.id === c.trackId)?.locked) return c;
           const tokens = timeline.style ? creativeStyle(timeline.style.id, timeline.styleProfiles).tokens : undefined;
-          return { ...c, ...(appliedBrand.customFont ? { useBrandFont: true, customFont: undefined } : c.useBrandFont ? { useBrandFont: undefined } : {}), fontFamily: appliedBrand.font || tokens?.font || c.fontFamily, color: appliedBrand.foreground || tokens?.foreground || c.color, accentColor: appliedBrand.accent || tokens?.accent || c.accentColor };
+          return { ...c, ...(appliedBrand.customFont ? { useBrandFont: true, customFont: undefined } : c.useBrandFont ? { useBrandFont: undefined } : {}), fontFamily: appliedBrand.font || tokens?.font || c.fontFamily, color: c.textBackground && c.backgroundOpacity === 1 ? legibleInk(c.backgroundColor, appliedBrand.foreground || tokens?.foreground || c.color) : appliedBrand.foreground || tokens?.foreground || c.color,
+            accentColor: c.textBackground && c.backgroundOpacity === 1 ? legibleInk(c.backgroundColor, appliedBrand.accent || tokens?.accent || c.accentColor) : appliedBrand.accent || tokens?.accent || c.accentColor };
         });
         break;
+      }
       case "set_effects":
         timeline.version = 2; timeline.clips = timeline.clips.map(c => c.id === op.clipId ? { ...c, effects: op.effects } : c);
         break;

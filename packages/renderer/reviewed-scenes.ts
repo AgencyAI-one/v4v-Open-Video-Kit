@@ -1,6 +1,7 @@
 import { libraryScenePropsSchema, librarySceneAssetIds, type LibraryNode } from "../core/library-scene-props.js";
 import { libraryRecipe } from "../core/reviewed-libraries.js";
 import { readableColor } from "../core/color.js";
+import { legibleInk } from "../core/product-style.js";
 import { seededRandom } from "../core/animation.js";
 import { drawEditorialScene } from "./editorial-scenes.js";
 import { samplePaintedExpression } from "./vendor/painted-expressions.js";
@@ -77,27 +78,100 @@ export function drawReviewedScene(c:CanvasRenderingContext2D,raw:Record<string,u
       if(!media.length){c.fillStyle=accent;for(let k=0;k<25;k++){const x=(k%5-2)*cw*.12,y=(Math.floor(k/5)-2)*ch*.09;c.beginPath();c.arc(x,y,Math.max(1,u*.006),0,Math.PI*2);c.fill();}}
       c.fillStyle=readableColor(i%2?'#f3e7c7':'#ffffff',fg,bg);write(items[i%count]||'',-cw*.38,ch*.21,cw*.76,ch*.16,u*.029);c.restore();
     }
-  } else if(['continuous','orbit','carousel','features','steps'].includes(family)){
+  } else if(['continuous','orbit','features','steps'].includes(family)){
     header();const n=Math.max(1,Math.min(8,Math.max(items.length,media.length))),phase=Math.min(n-1,Math.max(0,t*.42));
-    const cards=Array.from({length:n},(_,i)=>{const angle=(i/n)*Math.PI*2-t*.35;return {i,depth:Math.sin(angle),angle};});if(family==='orbit'||family==='carousel')cards.sort((a,b)=>a.depth-b.depth);
+    const cards=Array.from({length:n},(_,i)=>{const angle=(i/n)*Math.PI*2-t*.35;return {i,depth:Math.sin(angle),angle};});if(family==='orbit')cards.sort((a,b)=>a.depth-b.depth);
     for(const {i,depth,angle} of cards){
-      const circular=family==='orbit'||family==='carousel',scale=circular?.64+.28*(depth+1)/2:1,cw=(w>h?w*.34:w*.74)*scale,ch=h*.46*scale;
+      const circular=family==='orbit',scale=circular?.64+.28*(depth+1)/2:1,cw=(w>h?w*.34:w*.74)*scale,ch=h*.46*scale;
       const cx=circular?w*.5+Math.cos(angle)*w*.3:w*.5+(i-phase)*(cw+w*.13),cy=circular?h*.61+depth*h*.055:h*.6;
       c.save();c.translate(cx,cy);c.globalAlpha*=enter*(circular?.55+.45*(depth+1)/2:1);panel(c,-cw/2,-ch/2,cw,ch,bg,u*.025);c.strokeStyle=accent;c.lineWidth=u*.006;c.strokeRect(-cw/2,-ch/2,cw,ch);
       image(c,media[i%Math.max(1,media.length)],-cw*.44,-ch*.4,cw*.88,ch*.62);if(!media.length){c.fillStyle=accent;star(c,0,-ch*.1,u*.08*scale);}
       ink(items[i%count]||p.title,-cw*.42,ch*.24,cw*.84,ch*.18,u*.04*scale,'center');c.restore();
     }
-  } else if(family==='spring'){
-    header();const n=Math.min(6,Math.max(3,items.length)),portrait=h>w;
-    for(let i=0;i<n;i++){const k=p.intensity===0?1:spring((t-i*.13)*1.5),cw=portrait?w*.8:w*.25,ch=portrait?h*.12:h*.48,x=portrait?w*.1:w*.075+i%3*w*.3,y=portrait?h*.36+i*h*.095:h*.4+Math.floor(i/3)*h*.15;
-      c.save();c.translate(x+(1-k)*w*.6,y);panel(c,0,0,cw,ch,i%2?accent:fg,u*.025);image(c,media[i%Math.max(1,media.length)],cw*.06,ch*.05,cw*.88,ch*.58);c.fillStyle=readableColor(i%2?accent:fg,i%2?bg:accent,bg);write(items[i%count]||'',cw*.06,ch*.65,cw*.88,ch*.24,u*.034);c.restore();}
+  } else if (family === "carousel") {
+    ink(p.title, w * .08, h * .047, w * .84, h * .215, u * .092, "center");
+    const count = Math.min(8, Math.max(media.length, p.items.length, 1));
+    const cursor = (t * .43) % count, active = Math.floor(cursor), phase = cursor - active;
+    const wide = w / h >= 1.3, center = w / 2, cardWidth = w * (wide ? .58 : .79);
+    const top = p.title ? h * .268 : h * .125;
+    const cardHeight = h * (p.subtitle ? .75 : .85) - top;
+    const cards = count === 1 ? [0] : count === 2 ? [active, (active + 1) % count] : [(active + count - 1) % count, active, (active + 1) % count];
+    const depthAt = (index: number) => {
+      const offset = index === active ? 0 : index === (active + 1) % count ? 1 : -1;
+      return offset - phase;
+    };
+    cards.sort((a, b) => Math.abs(depthAt(b)) - Math.abs(depthAt(a)));
+    c.save();
+    c.beginPath();
+    c.rect(0, top, w, cardHeight);
+    c.clip();
+    for (const index of cards) {
+      const offset = count === 1 ? 0 : depthAt(index);
+      const near = 1 - Math.min(1, Math.abs(offset));
+      const width = cardWidth * (.71 + near * .29), height = cardHeight * (.75 + near * .25);
+      const x = center + offset * w * .30 - width / 2, y = top + (cardHeight - height) / 2;
+      const label = p.items[index];
+      panel(c, x, y, width, height, fg, u * .035);
+      c.save();
+      c.clip();
+      const labelHeight = label ? height * .23 : 0;
+      const asset = media[index % Math.max(1, media.length)];
+      if (asset) image(c, asset, x, y, width, height - labelHeight, true);
+      else { c.fillStyle = accent; star(c, x + width / 2, y + height * .43, u * .08); }
+      if (label) {
+        c.fillStyle = legibleInk(fg, bg);
+        write(label, x + width * .07, y + height - labelHeight * .82, width * .86, labelHeight * .7, u * .046, "center");
+      }
+      c.restore();
+    }
+    c.restore();
+    if (p.subtitle) ink(p.subtitle, w * .08, h * .80, w * .84, h * .145, u * .054, "center");
+  } else if (family === "spring") {
+    ink(p.title, w * .07, h * .048, w * .86, h * .163, u * .083, "center");
+    if (p.subtitle) ink(p.subtitle, w * .075, h * .211, w * .85, h * .09, u * .047, "center");
+    const n = Math.min(6, Math.max(1, p.items.length, media.length));
+    const columns = Math.min(n, w / h > 1.30 ? 3 : w / h >= .86 ? 2 : 1);
+    const rows = Math.ceil(n / columns), margin = w * .055;
+    const top = h * (p.subtitle ? .327 : p.title ? .243 : .08);
+    const gapX = w * .025, gapY = h * .024;
+    const cw = (w - margin * 2 - (columns - 1) * gapX) / columns;
+    const ch = (h * .95 - top - (rows - 1) * gapY) / rows;
+    for (let i = 0; i < n; i++) {
+      const k = p.intensity === 0 ? 1 : spring((t - i * .13) * 1.5);
+      if (k <= 0) continue;
+      const x = margin + (i % columns) * (cw + gapX), y = top + Math.floor(i / columns) * (ch + gapY);
+      const color = i % 2 ? accent : fg, asset = media[i], item = p.items[i];
+      c.save();
+      c.beginPath();
+      c.rect(x, y, cw, ch);
+      c.clip();
+      c.globalAlpha *= clamp(k);
+      c.translate(x + (1 - clamp(k)) * cw * .18, y);
+      panel(c, 0, 0, cw, ch, color, u * .027);
+      const side = Boolean(asset && item && ch < cw * .45);
+      let textX = cw * .067, textY = ch * .22, textW = cw * .866, textH = ch * .62;
+      if (asset) {
+        if (side) {
+          image(c, asset, cw * .05, ch * .1, cw * .37, ch * .8, true);
+          textX = cw * .47;
+          textW = cw * .46;
+        } else {
+          image(c, asset, cw * .045, ch * .055, cw * .91, ch * (item ? .55 : .89), true);
+          textY = ch * .655;
+          textH = ch * .29;
+        }
+      }
+      c.fillStyle = legibleInk(color, bg);
+      if (item) write(item, textX, textY, textW, textH, u * .05, "center");
+      c.restore();
+    }
   } else if(family==='particles'||family==='aurora'){
     c.save();c.globalCompositeOperation='screen';
     for(let i=0;i<(family==='particles'?48:7);i++){
       const x=(seededRandom(seed,i)+.08*Math.sin(t*.32+i))*w,y=(seededRandom(seed,i+100)+.12*Math.cos(t*.23+i))*h;
       const r=family==='particles'?u*(.008+seededRandom(seed,i+200)*.025):u*(.25+i*.04),g=c.createRadialGradient(x,y,0,x,y,r);
       g.addColorStop(0,accent.slice(0,7)+(family==='particles'?'ff':'70'));g.addColorStop(1,accent.slice(0,7)+'00');c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,family==='aurora'?r*.36:r,Math.sin(t*.2+i)*.6,0,Math.PI*2);c.fill();
-    }c.restore();ink(p.title,w*.08,h*.35,w*.84,h*.28,u*.085,'center');if(p.subtitle)ink(p.subtitle,w*.13,h*.68,w*.74,h*.12,u*.032,'center');
+    }c.restore();ink(p.title,w*.08,h*.35,w*.84,h*.28,u*.085,'center');if(p.subtitle)ink(p.subtitle,w*.13,h*.68,w*.74,h*.15,u*.055,'center');
   } else if(['character','dialogue','beat'].includes(family)){
     header();if(family==='dialogue'){character(c,w*.27,h*.82,u*.3,t,p.emotion,p.tempo,accent,p.intensity);character(c,w*.73,h*.82,u*.3,t+.2,p.emotion2,p.tempo,'#88aeb5',p.intensity);}
     else character(c,w*.5,h*.84,u*.53,t,p.emotion,p.tempo,accent,p.intensity);
