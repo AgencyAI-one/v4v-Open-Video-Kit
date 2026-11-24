@@ -19,6 +19,8 @@ import type { StyleColors } from "../core/product-style.js";
 import { ProjectStylePreview } from "./ProjectStylePreview.js";
 import { planStyleApplication } from "../core/style-pack.js";
 import { SceneComposer, type SceneChoice } from "./SceneComposer.js";
+import { EDITORIAL_RECIPES } from "../core/editorial-scenes.js";
+import { EditorialSceneComposer } from "./EditorialSceneComposer.js";
 import { ClipMaskControls } from "./ClipMaskControls.js";
 import { CreativeGallery } from "./CreativeGallery.js";
 import { useEditorHost } from "./host.js";
@@ -53,7 +55,7 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
   const [colors, setColors] = useState<StyleColors>("style");
   const [scope, setScope] = useState<"project" | "selection">("project"), [query, setQuery] = useState("");
   const [category, setCategory] = useState("all"), [property, setProperty] = useState<typeof ANIMATION_PROPERTIES[number]>("opacity");
-  const [sceneChoice, setSceneChoice] = useState<SceneChoice | null>(null), [sceneStyle, setSceneStyle] = useState<string>();
+  const [sceneChoice, setSceneChoice] = useState<SceneChoice | { recipe: typeof EDITORIAL_RECIPES[number] } | null>(null), [sceneStyle, setSceneStyle] = useState<string>();
   const [feedback, setFeedback] = useState("");
   const clip = selectedIds.length === 1 ? timeline.clips.find(c => c.id === selectedIds[0]) : undefined;
   const locked = clip && timeline.tracks.find(t => t.id === clip.trackId)?.locked, visual = clip && clip.kind !== "audio";
@@ -76,7 +78,14 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
     setPreviewStyle(null);
   };
   const startScene = (styleId?: string) => { setSceneStyle(styleId); setSceneChoice({ blockId: "title", name: "Opening title" }); setPreviewStyle(null); setTab("scenes"); };
-  const addScene = (scene: ReturnType<typeof clipSchema.parse>) => { const next = apply([{ type: "add_clip", clip: scene }]); if (!next) return; showClip(scene.id, next); setSceneChoice(null); setFeedback(`${scene.name} added. Edit Scene content in the inspector; press Play to review the motion.`); };
+  const addSceneOperations = (id: string, operations: unknown) => {
+    const next = apply(operations);
+    if (!next) return;
+    showClip(id, next);
+    setSceneChoice(null);
+    setFeedback(`${next.clips.find(scene => scene.id === id)?.name} added. Edit Scene content in the inspector; press Play to review the motion.`);
+  };
+  const addScene = (scene: ReturnType<typeof clipSchema.parse>) => addSceneOperations(scene.id, [{ type: "add_clip", clip: scene }]);
   const animation = clip?.animations?.find(a => a.property === property), localTime = clip ? Math.max(0, Math.min(clip.duration, time - clip.start)) : 0;
   const updateAnimation = (next: ClipAnimation | undefined) => { if (!clip) return; apply([{ type: "set_animations", clipId: clip.id, animations: [...(clip.animations || []).filter(a => a.property !== property), ...(next ? [next] : [])] }]); };
   const setKey = () => {
@@ -134,9 +143,15 @@ export function CreativePanel({ timeline, selectedIds, media, time, onTimeline, 
       </details>
     </> : null}
     {tab === "scenes" ? <>
-      {sceneChoice ? <SceneComposer key={`${sceneChoice.htmlPackageId || sceneChoice.blockId}:${sceneStyle || "project"}`} choice={sceneChoice} timeline={timeline} media={media} styleId={sceneStyle} styleColors={sceneStyle ? colors : undefined} onAdd={addScene} onCancel={() => setSceneChoice(null)} /> : <>
+      {sceneChoice && "recipe" in sceneChoice
+        ? <EditorialSceneComposer key={sceneChoice.recipe.id} recipe={sceneChoice.recipe} timeline={timeline} media={media} onAdd={addSceneOperations} onCancel={() => setSceneChoice(null)} />
+        : sceneChoice ? <SceneComposer key={`${sceneChoice.htmlPackageId || sceneChoice.blockId}:${sceneStyle || "project"}`} choice={sceneChoice} timeline={timeline} media={media} styleId={sceneStyle} styleColors={sceneStyle ? colors : undefined} onAdd={addScene} onCancel={() => setSceneChoice(null)} /> : <>
         <p className={s.panelIntro}><EditorMessage text={"Choose a layout, write your content, then add it to your film."} /></p>
         <div className={c.sceneList}>{MOTION_BLOCK_DEFINITIONS.filter(block => block.id !== "technique" && block.id !== "library").map(block => <button key={block.id} className={c.scene} onClick={() => setSceneChoice({ blockId: block.id, name: block.name })}><strong>{block.name}</strong><span>{<EditorMessage text={block.description} />}</span><span aria-hidden="true">→</span></button>)}</div>
+        <p className={s.panelIntro}><EditorMessage text={"Product and editorial scenes"} /></p>
+        <div className={c.sceneList}>{EDITORIAL_RECIPES.map(recipe => <button key={recipe.id} className={c.scene} onClick={() => setSceneChoice({ recipe })}>
+          <strong>{uiT(recipe.name)}</strong><span>{uiT(recipe.description)}</span><span aria-hidden="true">→</span>
+        </button>)}</div>
         <p className={s.panelIntro}><EditorMessage text={"More animated layouts"} /></p>
         <div className={c.sceneList}>{HTML_MOTION_PACKAGES.map(pack => <button key={pack.id} className={c.scene} onClick={() => setSceneChoice({ blockId: pack.blockId, name: pack.name, htmlPackageId: pack.id })}><strong>{pack.name}</strong><span>{<EditorMessage text={pack.description} />}</span><span aria-hidden="true">→</span></button>)}</div>
       </>}

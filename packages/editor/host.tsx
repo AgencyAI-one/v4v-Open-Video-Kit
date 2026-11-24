@@ -8,6 +8,15 @@ import type { EditorCaptureResult } from "./capture.js";
 import type { SilenceOptions, SilenceProposal } from "../core/silence.js";
 import type { DuckingOptions, DuckingSelection, AudioDuckingProposal } from "../core/ducking.js";
 
+export type EditorProductionContext = {
+  timeline: Timeline;
+  media: EditorMedia[];
+  prepare: () => Promise<{ id: string; revision: number }>;
+  updateProject: (project: EditorProject) => Promise<void>;
+  addMedia: (media: EditorMedia[]) => void;
+  close: () => void;
+};
+
 export type EditorHost = {
   /** Interface language only; never changes project text, prompts or output language. */
   locale?: string;
@@ -38,6 +47,7 @@ export type EditorHost = {
   transcriptionDescription?: string;
   capture?: (url: string, viewport: { width: number; height: number }, signal?: AbortSignal) => Promise<EditorCaptureResult>;
   hookVariants?: boolean;
+  productionTools?: (context: EditorProductionContext) => ReactNode;
   musicLibrary?: boolean;
   portableBundles?: {
     export: (projectId: string, revision: number) => Promise<Blob>;
