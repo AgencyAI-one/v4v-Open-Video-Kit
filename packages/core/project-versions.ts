@@ -2,6 +2,8 @@ import { z } from "zod";
 import { addCaptions, captionSchema, timelineSchema, type EditorClip, type Timeline } from "./schema.js";
 import { clipAtTime } from "./animation.js";
 import { resolveSafeArea, type SafeAreaProfileBinding } from "./safe-area.js";
+import { editorialCropWarnings } from "./editorial-photo.js";
+import { libraryScenePropsSchema } from "./library-scene-props.js";
 import { checkTimeline } from "./check.js";
 import { isLibraryLandscapeOnly } from "./library-scene-plan.js";
 import { videoLanguageSchema } from "./production-defaults.js";
@@ -43,7 +45,7 @@ function frameGeometryIssue(clip: EditorClip, width: number, height: number, fps
   return clipped ? "The clip's position or rotation extends past the destination frame." : undefined;
 }
 
-export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeDimensionsSchema>) {
+export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeDimensionsSchema>, media: ReadonlyArray<{ id: string; width?: number; height?: number }> = []) {
   const dimensions = reframeDimensionsSchema.parse(raw);
   if (timeline.mode === "audiobook") throw new Error("Reframing requires a video timeline.");
   const { width, height } = dimensions;
@@ -53,7 +55,7 @@ export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeD
   const target = { ...timeline, version: 2 as const, width, height, safeAreaProfile };
   const { safeArea, minFontSize } = resolveSafeArea(target);
   const shortScale = Math.min(width, height) / Math.min(timeline.width, timeline.height);
-  const cannotFit: { clipId: string; reason: string }[] = [];
+  const cannotFit: { clipId: string; reason: string; annotationIndex?: number }[] = [];
   const hidden = new Set(timeline.tracks.filter(track => track.hidden).map(track => track.id));
   const clips = timeline.clips.map(clip => {
     if (clip.kind === "audio") return clip;
@@ -88,6 +90,15 @@ export function reframeTimeline(timeline: Timeline, raw: z.input<typeof reframeD
     return { ...clip, width: boxWidth, height: boxHeight, x: within(clip.x + (clip.width - boxWidth) / 2, boxWidth, safeArea.left, 1 - safeArea.right),
       y: within(clip.y + (clip.height - boxHeight) / 2, boxHeight, safeArea.top, 1 - safeArea.bottom), fontSize };
   });
+  const sizes = new Map(media.map(item => [item.id, item]));
+  for (const clip of clips) {
+    if (clip.motion?.blockId !== "library" || hidden.has(clip.trackId) || !clip.motion.props.editorial) continue;
+    const props = libraryScenePropsSchema.safeParse(clip.motion.props);
+    if (!props.success) continue;
+    for (const warning of editorialCropWarnings(target, clip, props.data, sizes.get(props.data.assetIds[0]))) {
+      cannotFit.push({ clipId: clip.id, reason: warning.message, annotationIndex: warning.index });
+    }
+  }
   return { timeline: timelineSchema.parse({ ...target, title: `${timeline.title.slice(0, 140)} · ${width}×${height}`, clips }), cannotFit };
 }
 

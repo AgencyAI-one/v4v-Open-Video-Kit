@@ -40,7 +40,7 @@ Custom layers use at most eight distinct media IDs and accept at most 64 rectang
 
 Choose **Product, app and lesson** in the Libraries collection filter. The [video recipes](../skills/v4v-video/SKILL.md) name the registered layouts, input requirements and review steps. Look up an individual layout with `get_creative_item`. Pass its data to `plan_library_scene` and apply the resulting operations at the saved revision. The local Studio accepts the same options in **Composition settings**.
 
-The layout’s `props.editorial` can include normalized image-coordinate marks and dimension endpoints, optional count values, a focal point, card crops and timed icons. The planner resolves optional `wordIndex` cues using a saved `voiceClipId`. Image and video windows use owned media IDs in asset-slot order. Video advances at source time inside a cascade. Original assets and narration are preserved.
+The layout’s `props.editorial` can include normalized image-coordinate marks and dimension endpoints, optional count values, a focal point, card crops and timed icons. The planner resolves optional `wordIndex` cues using a saved `voiceClipId`. Image and video windows use owned media IDs in asset-slot order. Video advances at source time inside a cascade. Original assets and narration are preserved. With source dimensions, `plan_library_scene` reports crop warnings by annotation index. Move the image-coordinate points or change the focal point when an annotation falls outside the crop. A dimension label is shown only when the line has a visible segment.
 
 ## Source and capability boundaries
 

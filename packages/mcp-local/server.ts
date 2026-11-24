@@ -169,7 +169,7 @@ export function createLocalMcpServer(store: ProjectStore, options: { remote?: bo
   server.registerTool("reframe_editor_project", { description: "Create an independent project at a new size with preserved timing and audio. Review cannotFit clips and actual frames.", inputSchema: { project_id: revisionArgs.project_id, revision: revisionArgs.revision.optional(), ...reframeDimensionsSchema.shape }, annotations: edit }, args => result(async () => {
     const source = await store.get(args.project_id);
     if (args.revision !== undefined && args.revision !== source.revision) throw new KitError("CONFLICT", "Reload the project before reframing.", 409);
-    const plan = reframeTimeline(source.timeline, { width: args.width, height: args.height });
+    const plan = reframeTimeline(source.timeline, { width: args.width, height: args.height }, source.assets);
     const assets = await Promise.all(source.assets.map(async asset => ({ asset, file: await store.assetPath(source, asset.id, true) })));
     if ((await store.get(source.id)).revision !== source.revision) throw new KitError("CONFLICT", "Project changed while reframing.", 409);
     const project = await store.create(plan.timeline, undefined, assets);
