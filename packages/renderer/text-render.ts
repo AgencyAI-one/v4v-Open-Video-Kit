@@ -100,14 +100,30 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
     }
     lines.push(line);
   }
+  const alignment = clip.textAlign === "left" ? -1 : clip.textAlign === "right" ? 1 : 0;
+  const layout = lines.map(line => {
+    const value = line.map(token => token.text).join(" ");
+    const advance = lineWidth(line);
+    const metrics = alignment && !timed ? ctx.measureText(value) : undefined;
+    const stroke = clip.strokeWidth * pixelScale / 2;
+    const left = metrics ? metrics.actualBoundingBoxLeft + stroke : advance / 2;
+    const right = metrics ? metrics.actualBoundingBoxRight + stroke : advance / 2;
+    const inkWidth = left + right;
+    const fit = Math.min(1, width * .92 / Math.max(1, advance, alignment ? inkWidth : 0));
+    const fittedPanel = clip.textBackground && clip.backgroundFit === "text";
+    const inset = fittedPanel ? Math.min(size * .225, Math.max(0, width - inkWidth * fit) / 2) : 0;
+    const x = alignment === -1 ? -width / 2 + inset + left * fit
+      : alignment === 1 ? width / 2 - inset - right * fit : 0;
+    const panelWidth = Math.min(width, (alignment ? inkWidth * fit : advance) + size * .45);
+    return { value, advance, fit, x, panelWidth };
+  });
   if (clip.textBackground) {
     ctx.fillStyle = clip.backgroundColor;
     const alpha = ctx.globalAlpha;
     ctx.globalAlpha *= clip.backgroundOpacity;
     if (clip.backgroundFit === "text") {
-      lines.forEach((line, i) => {
-        const w = Math.min(width, lineWidth(line) + size * 0.45);
-        box(-w / 2, (i - (lines.length - 1) / 2) * lineHeight - size * 0.62, w, size * 1.24, clip.backgroundRadius * pixelScale);
+      layout.forEach(({ panelWidth: w }, i) => {
+        box(alignment * (width - w) / 2 - w / 2, (i - (lines.length - 1) / 2) * lineHeight - size * 0.62, w, size * 1.24, clip.backgroundRadius * pixelScale);
       });
     } else box(-width / 2, -lines.length * lineHeight / 2 - size * 0.2, width, lines.length * lineHeight + size * 0.4, clip.backgroundRadius * pixelScale);
     ctx.globalAlpha = alpha;
@@ -134,13 +150,12 @@ export function drawEditorText(ctx: CanvasRenderingContext2D, clip: EditorClip, 
   };
   lines.forEach((line, lineIndex) => {
     const y = (lineIndex - (lines.length - 1) / 2) * lineHeight;
-    const w = lineWidth(line);
+    const { value, advance: w, fit, x: lineX } = layout[lineIndex];
     ctx.save();
-    const fit = Math.min(1, width * 0.92 / Math.max(1, w));
     currentFit = fit;
-    ctx.translate(0, y); ctx.scale(fit, fit);
+    ctx.translate(lineX, y); ctx.scale(fit, fit);
     if (!timed) {
-      draw(line.map(token => token.text).join(" "), 0, 0, baseColor);
+      draw(value, 0, 0, baseColor);
     } else {
       let x = -w / 2;
       for (const [tokenIndex, token] of line.entries()) {

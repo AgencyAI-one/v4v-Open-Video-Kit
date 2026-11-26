@@ -15,6 +15,7 @@ export const textStyleSchema = z.object({
   useBrandFont: z.boolean().optional(),
   fontWeight: z.union([z.literal(400), z.literal(500), z.literal(600), z.literal(700), z.literal(800), z.literal(900)]).default(700),
   letterSpacing: z.number().finite().min(-0.06).max(0.2).default(0),
+  textAlign: z.enum(["left", "center", "right"]).optional(),
   lineHeight: z.number().finite().min(0.9).max(1.8).default(1.25),
   textShadow: z.boolean().default(false),
   shadowColor: color.default("#000000"),

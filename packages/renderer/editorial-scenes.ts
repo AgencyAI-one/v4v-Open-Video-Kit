@@ -117,7 +117,7 @@ function kineticTitle(c: CanvasRenderingContext2D, title: string, box: Rectangle
 export function drawEditorialScene(
   c: CanvasRenderingContext2D, props: LibrarySceneProps, time: number, duration: number,
   w: number, h: number, media: readonly (LibraryMediaFrame | undefined)[], write: LibraryTextWriter,
-  colors: { background: string; foreground: string; accent: string }, font: (size: number) => string,
+  colors: { background: string; foreground: string; accent: string; titleSurface?: string }, font: (size: number) => string,
 ) {
   const settings = props.editorial ?? editorialSettingsSchema.parse({});
   const { background: bg, foreground: fg, accent } = colors;
@@ -135,16 +135,37 @@ export function drawEditorialScene(
   const enter = (at: number, seconds = .46, easing = "ease-out") => still ? 1 : ease((time - at) / seconds, easing);
   const themeInk = legibleInk(accent, "#ffffff");
   const lightInk = legibleInk(bg, fg);
-  const photoSurface = "#171923";
+  const titleSurface = colors.titleSurface ?? "#171923";
 
   if (!props.transparent) fill(c, [0, 0, w, h], props.recipeId === "media-cascade" ? accent : bg);
 
-  function label(text: string, x: number, y: number, width: number, color = bg, chipInk = lightInk) {
+  const chipSize = short * .044, chipHeight = short * .089, chipTextWidth = .88;
+  function rowLabelSize(items: string[], width: number) {
+    const labels = items.map(item => item.replace(/\s+/g, " ").trim());
+    let size = chipSize;
+    c.save();
+    c.textAlign = "center";
+    c.textBaseline = "alphabetic";
+    while (size > 8) {
+      c.font = font(size);
+      const fits = labels.every(item => {
+        const metrics = c.measureText(item);
+        return metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight <= width * chipTextWidth
+          && metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent <= chipHeight;
+      });
+      if (fits) break;
+      size = Math.max(8, size * .9);
+    }
+    c.restore();
+    return size;
+  }
+
+  function label(text: string, x: number, y: number, width: number, color = bg, chipInk = lightInk, size = chipSize) {
     if (!text) return;
-    const height = short * .089;
-    fill(c, [x, y, width, height], color, height / 2);
+    fill(c, [x, y, width, chipHeight], color, chipHeight / 2);
     c.fillStyle = chipInk;
-    write(text, x + width * .06, y + height * .13, width * .88, height * .74, short * .044, "center");
+    write(text, x + width * (1 - chipTextWidth) / 2, y, width * chipTextWidth, chipHeight, size, "center",
+      { verticalAlign: "middle", singleLine: true });
   }
 
   function check(x: number, y: number, amount: number) {
@@ -256,7 +277,7 @@ export function drawEditorialScene(
       }
       const caption = dimensionText(line, progress);
       c.font = font(short * .044);
-      const pillHeight = short * .089;
+      const pillHeight = chipHeight;
       const captionWidth = Math.min(width * .66, Math.max(short * .105, c.measureText(caption).width * 1.08 + short * .04));
       const [cx, cy] = along((visible.start + visible.end) / 2);
       const vertical = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]);
@@ -281,14 +302,18 @@ export function drawEditorialScene(
     const items = props.items.slice(0, style === "checks" ? 5 : 8);
     const columns = style === "checks" || style === "numbered" ? 1 : Math.min(3, items.length);
     const width = w * .86 / Math.max(1, columns), row = Math.min(short * .105, (h * .95 - startY) / Math.max(1, Math.ceil(items.length / Math.max(1, columns))));
+    const labelWidth = width * .94;
+    const rowSizes = Array.from({ length: Math.ceil(items.length / Math.max(1, columns)) }, (_, rowIndex) =>
+      columns > 1 ? rowLabelSize(items.slice(rowIndex * columns, (rowIndex + 1) * columns), labelWidth) : chipSize);
     items.forEach((item, index) => {
       const progress = enter(settings.windows[index]?.at ?? index * .14, .42, "back-out");
       if (progress <= 0) return;
-      const x = w * .07 + index % columns * width, y = startY + Math.floor(index / columns) * row + (1 - progress) * short * .04;
+      const rowIndex = Math.floor(index / columns);
+      const x = w * .07 + index % columns * width, y = startY + rowIndex * row + (1 - progress) * short * .04;
       const prefix = style === "numbered" ? String(index + 1).padStart(2, "0") + " · " : "";
       const paint = style === "swatches" ? settings.swatches[index] ?? bg : bg;
-      label(prefix + item, x, y, width * .94, paint, legibleInk(paint, fg));
-      if (style === "checks") check(x + width * .072, y + short * .04, clamp(progress));
+      label(prefix + item, x, y, labelWidth, paint, legibleInk(paint, fg), rowSizes[rowIndex]);
+      if (style === "checks") check(x + width * .072, y + chipHeight / 2, clamp(progress));
     });
   }
 
@@ -400,13 +425,14 @@ export function drawEditorialScene(
       const y = contentTop + (1 - enter(0)) * h * .3;
       const phonesHeight = h * (props.items.length ? .887 : .96) - contentTop;
       const phones: Rectangle[] = [[w * .035, y, w * .445, phonesHeight], [w * .52, y, w * .445, phonesHeight]];
+      const size = rowLabelSize(props.items.slice(0, phones.length), phones[0][2]);
       for (const [i, box] of phones.entries()) {
         const screen = media[i];
         if (!screen) continue;
         const width = Math.min(box[2], box[3] * screen.width / screen.height);
         const height = Math.min(box[3], box[2] * screen.height / screen.width);
         phone(screen, [box[0] + (box[2] - width) / 2, box[1] + (box[3] - height) / 2, width, height], i ? -.028 : .028);
-        label(props.items[i], box[0], h * .904, box[2]);
+        label(props.items[i], box[0], h * .904, box[2], bg, lightInk, size);
       }
       markAt(w * .5, contentTop + phonesHeight / 2, "dot", short * (.055 + (still ? 0 : .015 * Math.sin(time * TAU))), accent, enter(.33));
       break;
@@ -431,7 +457,7 @@ export function drawEditorialScene(
           if (input) mediaWindow(c, input, [x + w * .027, y + body[3] * .08, w * .30, body[3] * .84], crop ?? fullImage, true, short * .016);
           if (props.items[i]) {
             c.fillStyle = lightInk;
-            write(props.items[i], textX, y + body[3] * .22, w * (input ? .38 : .70), body[3] * .62, short * .049);
+            write(props.items[i], textX, y + body[3] * .19, w * (input ? .38 : .70), body[3] * .62, short * .049, "left", { verticalAlign: "middle" });
           }
         }
         check(x + w * .81, y + body[3] / 2, enter(cue + .27, .30));
@@ -534,10 +560,11 @@ export function drawEditorialScene(
   if (titlePanel && useHeader) {
     const panelTop = Math.max(h * .019, titleY - short * .02);
     const panelBottom = Math.min(h, titleY + titleHeight + (subtitle ? h * .081 : short * .018));
-    fill(c, [w * .045, panelTop, w * .91, panelBottom - panelTop], photoSurface, short * .028);
+    fill(c, [w * .045, panelTop, w * .91, panelBottom - panelTop], titleSurface, short * .028);
   }
-  const titleColor = titlePanel || props.transparent ? "#ffffff" : recipe === "media-cascade" ? themeInk : lightInk;
-  const highlight = legibleInk(titlePanel || props.transparent ? photoSurface : recipe === "media-cascade" ? accent : bg, recipe === "media-cascade" ? bg : accent);
+  const titleColor = titlePanel ? legibleInk(titleSurface, colors.titleSurface ? fg : "#ffffff")
+    : props.transparent ? "#ffffff" : recipe === "media-cascade" ? themeInk : lightInk;
+  const highlight = legibleInk(titlePanel ? titleSurface : props.transparent ? "#171923" : recipe === "media-cascade" ? accent : bg, recipe === "media-cascade" ? bg : accent);
   if (subtitle) {
     c.fillStyle = titleColor;
     write(subtitle, w * .085, hasTitle ? titleY + titleHeight : titleY, w * .83, h * .077, short * .052, "center");

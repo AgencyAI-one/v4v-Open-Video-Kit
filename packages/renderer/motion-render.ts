@@ -8,17 +8,21 @@ import { ease, seededRandom } from "../core/animation.js";
 import type { EditorClip, Timeline } from "../core/schema.js";
 import type { StyleMotif } from "../core/library.js";
 import { readableColor, contrastRatio } from "../core/color.js";
-import { drawReviewedScene, type LibraryMediaFrame } from "./reviewed-scenes.js";
+import { drawReviewedScene, type LibraryMediaFrame, type LibraryTextOptions } from "./reviewed-scenes.js";
 
 function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius = 0) {
   c.beginPath(); c.roundRect(x, y, Math.max(0, w), Math.max(0, h), radius); c.fill();
 }
-function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, w: number, h: number, size: number, font: string, align: CanvasTextAlign = "left", minimum = 0, onTextBox?: (box?: LayoutBounds) => void) {
-  size = Math.max(size, minimum); c.textAlign = align; c.textBaseline = "top";
+function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, w: number, h: number, size: number, font: string, align: CanvasTextAlign = "left", minimum = 0, onTextBox?: (box?: LayoutBounds) => void, options?: LibraryTextOptions) {
+  const centered = options?.verticalAlign === "middle";
+  size = Math.max(size, minimum);
+  c.textAlign = align;
+  c.textBaseline = centered ? "alphabetic" : "top";
   let lines: string[] = [], metrics: TextMetrics[] = [], verticalOffset = 0;
   for (let attempt = 0; attempt < 30; attempt++) {
     c.font = font.replace("SIZE", `${size}px`); lines = [];
-    for (const paragraph of value.split("\n")) {
+    if (options?.singleLine) lines = [value.replace(/\s+/g, " ").trim()];
+    else for (const paragraph of value.split("\n")) {
       let line = "";
       for (const word of paragraph.split(/\s+/)) {
         if (line && c.measureText(`${line} ${word}`).width > w) { lines.push(line); line = word; } else line += `${line ? " " : ""}${word}`;
@@ -26,16 +30,18 @@ function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, 
       lines.push(line);
     }
     metrics = lines.map(line => c.measureText(line));
-    verticalOffset = minimum ? Math.max(0, ...metrics.map((m, i) => m.actualBoundingBoxAscent - i * size * 1.2)) : 0;
-    const fits = minimum
-      ? metrics.every(m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight <= w) && Math.max(...metrics.map((m, i) => i * size * 1.2 + m.actualBoundingBoxDescent)) + verticalOffset <= h
+    const top = Math.min(...metrics.map((m, i) => i * size * 1.2 - m.actualBoundingBoxAscent));
+    const bottom = Math.max(...metrics.map((m, i) => i * size * 1.2 + m.actualBoundingBoxDescent));
+    verticalOffset = centered ? (h - top - bottom) / 2 : minimum ? Math.max(0, -top) : 0;
+    const fits = minimum || centered
+      ? metrics.every(m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight <= w) && bottom - (centered ? top : Math.min(0, top)) <= h
       : lines.length * size * 1.2 <= h && metrics.every(m => m.width <= w);
     if (fits || size <= (minimum || 8) || minimum > 0 && attempt === 29) break;
     size = minimum ? Math.max(minimum, size * .9) : size * .9;
   }
   onTextBox?.({ left: x, top: y, right: x + w, bottom: y + h });
   try { lines.forEach((line, i) => {
-    let tx = align === "center" ? x + w / 2 : x;
+    let tx = align === "center" ? x + w / 2 : align === "right" ? x + w : x;
     const ty = y + i * size * 1.2 + verticalOffset, m = metrics[i];
     // Preserve diacritics and side bearings; never squeeze an unreadable word.
     if (minimum && m.actualBoundingBoxLeft + m.actualBoundingBoxRight <= w) tx = Math.max(x + m.actualBoundingBoxLeft, Math.min(x + w - m.actualBoundingBoxRight, tx));
@@ -102,8 +108,8 @@ export function drawMotionFrame(c: CanvasRenderingContext2D, clip: EditorClip, t
   if (motion.blockId === "library") {
     c.translate(layout.left, layout.top);
     drawReviewedScene(c, { ...p, ...(staticProfile ? { intensity: 0 } : {}) }, local, w, h, libraryFrames?.frames || (media ? [media] : []),
-      (value,x,y,width,height,size,align="left") => text(c,value,x,y,width,height,size,fontTemplate,align,layout.minFontSize,onTextBox),
-      { background, foreground, accent }, motion.seed, libraryFrames?.ids || (motion.mediaAssetId ? [motion.mediaAssetId] : []),
+      (value,x,y,width,height,size,align="left",options) => text(c,value,x,y,width,height,size,fontTemplate,align,layout.minFontSize,onTextBox,options),
+      { background, foreground, accent, titleSurface: brand.background || (colors === "style" ? background : undefined) }, motion.seed, libraryFrames?.ids || (motion.mediaAssetId ? [motion.mediaAssetId] : []),
       { duration: motion.sourceDuration || clip.duration, font: size => fontTemplate.replace("SIZE", `${size}px`) });
     c.restore(); return;
   }
