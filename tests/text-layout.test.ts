@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { clipSchema, emptyTimeline, timelineSchema, type Timeline } from "../packages/core/schema.js";
 import { EDITOR_FONT_CATALOG } from "../packages/core/fonts.js";
+import { checkTimeline } from "../packages/core/check.js";
 import { applyEditorOperations } from "../packages/core/operations.js";
 import { ProjectStore } from "../packages/local/project-store.js";
 import { openFrameSession } from "../packages/local/render-host.js";
@@ -31,6 +32,35 @@ it("contains actual rendered Ukrainian glyph pixels for all 12 fonts and four as
     for (const edge of ["left", "right", "top", "bottom"] as const) expect(Math.abs(bounds[edge] - pixels[edge]), `${font.id} ${width}x${height} ${edge}`).toBeLessThanOrEqual(2);
   }
 }, 60000);
+
+it("aligns glyphs and fitted backgrounds, while checking visible ink against the safe area", async () => {
+  const shortTitle = text({ text: "Marble", x: .09, width: .91, fontSize: 40, textBackground: true, backgroundFit: "text" });
+  const legacy = film({ clips: [shortTitle] });
+  const setAlignment = (timeline: Timeline, textAlign: "left" | "right" | "center") =>
+    applyEditorOperations(timeline, [{ type: "update_clip", clipId: "text", changes: { textAlign } }]);
+  const measure = async (timeline: Timeline) => (await inspect(timeline)).clips[0].bounds!;
+  expect(await measure(legacy)).toEqual(await measure(setAlignment(legacy, "center")));
+
+  const left = setAlignment(legacy, "left");
+  expect(checkTimeline(left).issues.map(issue => issue.code)).not.toContain("SAFE_AREA");
+  expect((await measure(left)).left).toBeCloseTo(.09 * legacy.width);
+  expect((await inspect(left)).issues.map(issue => issue.code)).not.toContain("TEXT_SAFE_AREA");
+
+  const right = setAlignment(legacy, "right");
+  expect((await measure(right)).right).toBeCloseTo(legacy.width);
+  expect((await inspect(right)).issues.map(issue => issue.code)).toContain("TEXT_SAFE_AREA");
+
+  const lines = film({ clips: [text({ text: "Taj Mahal\nQuartzite", textAlign: "left", x: .14, width: .72, fontSize: 44, strokeWidth: 2 })] });
+  expect((await measure(lines)).left).toBeCloseTo(.14 * lines.width);
+  expect((await inspect(lines)).issues.map(issue => issue.code)).not.toContain("TEXT_BOX_OVERFLOW");
+
+  const karaoke = film({ clips: [text({ text: "A name", textAlign: "right", x: .14, width: .72, activeWordEffect: "color",
+    wordTimings: [{ text: "A", start: 0, end: 1 }, { text: "name", start: 1, end: 2 }],
+  })] });
+  const ink = await measure(karaoke);
+  expect(ink.right).toBeCloseTo(.86 * karaoke.width, -1);
+  expect(ink.left).toBeGreaterThan(karaoke.width * .5);
+});
 
 it("finds long-text overflow, proposes a readable size without writing, and refuses impossible or animated fits", async () => {
   const timeline = film({ clips: [text({ fontSize: 100, y: .4, height: .16, width: .6, x: .2, text: "Довгий український заголовок про власну майстерню відео" })] });

@@ -223,6 +223,14 @@ export function EditorInspector({
               <NumberField label={uiT("Letter spacing (em)")} value={clip.letterSpacing} min={-0.06} max={0.2} step={0.01} onChange={letterSpacing => onChange({ letterSpacing })} />
               <NumberField label={uiT("Line height")} value={clip.lineHeight} min={0.9} max={1.8} step={0.05} onChange={lineHeight => onChange({ lineHeight })} />
             </div>
+            <label className={s.field}>
+              <span><EditorMessage text={"Text alignment"} /></span>
+              <select aria-label={uiT("Text alignment")} value={clip.textAlign ?? "center"} onChange={e => onChange({ textAlign: e.target.value as EditorClip["textAlign"] })}>
+                <option value="left">{uiT("Align left")}</option>
+                <option value="center">{uiT("Align center")}</option>
+                <option value="right">{uiT("Align right")}</option>
+              </select>
+            </label>
             <label className={s.checkField}><input type="checkbox" checked={clip.textShadow} onChange={e => onChange({ textShadow: e.target.checked })} /><EditorMessage text={"Text shadow"} /></label>
             {clip.textShadow ? <div className={s.fieldRow}>
               <label className={s.field}><span><EditorMessage text={"Shadow color"} /></span><input type="color" value={clip.shadowColor} onChange={e => onChange({ shadowColor: e.target.value })} /></label>

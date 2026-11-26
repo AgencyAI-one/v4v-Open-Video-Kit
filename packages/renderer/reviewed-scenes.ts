@@ -7,7 +7,8 @@ import { drawEditorialScene } from "./editorial-scenes.js";
 import { samplePaintedExpression } from "./vendor/painted-expressions.js";
 
 export type LibraryMediaFrame = CanvasImageSource & { width: number; height: number };
-export type LibraryTextWriter = (text: string, x: number, y: number, width: number, height: number, size: number, align?: CanvasTextAlign) => void;
+export type LibraryTextOptions = { verticalAlign?: "middle"; singleLine?: boolean };
+export type LibraryTextWriter = (text: string, x: number, y: number, width: number, height: number, size: number, align?: CanvasTextAlign, options?: LibraryTextOptions) => void;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const spring = (n: number) => 1-Math.exp(-Math.max(0,n)*7)*Math.cos(Math.max(0,n)*10);
 function panel(c: CanvasRenderingContext2D, x: number,y: number,w: number,h: number,color: string,radius=12) {
@@ -53,12 +54,12 @@ function character(c:CanvasRenderingContext2D,x:number,y:number,size:number,time
 }
 
 /** Deterministic Canvas scenes. Every input is schema-checked data; no script or URL is interpreted. */
-export function drawReviewedScene(c:CanvasRenderingContext2D,raw:Record<string,unknown>,time:number,w:number,h:number,media:readonly LibraryMediaFrame[],write:LibraryTextWriter,theme:{background:string;foreground:string;accent:string},seed:number,assetOrder:readonly string[]=[], textStyle?: { duration: number; font: (size: number) => string }) {
+export function drawReviewedScene(c:CanvasRenderingContext2D,raw:Record<string,unknown>,time:number,w:number,h:number,media:readonly LibraryMediaFrame[],write:LibraryTextWriter,theme:{background:string;foreground:string;accent:string;titleSurface?:string},seed:number,assetOrder:readonly string[]=[], textStyle?: { duration: number; font: (size: number) => string }) {
   const p=libraryScenePropsSchema.parse(raw),recipe=libraryRecipe(p.recipeId)!;
   const u=Math.min(w,h),bg=p.background||theme.background,fg=p.foreground||theme.foreground,accent=p.accent||theme.accent;
   if (recipe.renderer === "editorial" && textStyle) {
     const slots = p.assetIds.length ? p.assetIds.map(id => media[assetOrder.indexOf(id)]) : media;
-    drawEditorialScene(c, p, time, textStyle.duration, w, h, slots, write, { background: bg, foreground: fg, accent }, textStyle.font);
+    drawEditorialScene(c, p, time, textStyle.duration, w, h, slots, write, { background: bg, foreground: fg, accent, titleSurface: p.background || theme.titleSurface }, textStyle.font);
     return;
   }
   const t=p.intensity===0?0:time,enter=p.intensity===0?1:clamp(time*2),items=p.items.length?p.items:(p.title?[p.title]:[]),count=Math.max(1,items.length),family=recipe.renderer;

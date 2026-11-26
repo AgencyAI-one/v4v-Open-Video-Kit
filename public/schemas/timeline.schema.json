@@ -1562,6 +1562,14 @@
             "minimum": -0.06,
             "maximum": 0.2
           },
+          "textAlign": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
           "lineHeight": {
             "default": 1.25,
             "type": "number",
